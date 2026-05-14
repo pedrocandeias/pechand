@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.0 - 2026-05-14T16:35:24+01:00
+
+- Replace Flexy-Beast `minkowski(fingerbasesolid)` distal phalanx with a `hull()` that tapers from a `rounded_box` full cross-section to a small ellipsoid at the tip.
+- Add `TIP_WIDTH_RATIO = 0.28` and `TIP_HEIGHT_RATIO = 0.35` named constants at the top of `fingertip()` module for easy ratio tuning.
+- Add `use <../modules/rounded-box.scad>` to `parts/finger.scad`.
+- Remove now-unused `fingertip_edge_r` and `fingertip_cap_scale` parameters from `parameters.scad`.
+- Tendon channel subtraction verified: channel still intersects the hull body through `fingertip_curved_solid`.
+
+## 0.1.0 - 2026-05-14T16:11:18+01:00
+
+- Remove large cylinder intersection from `fingertip` module that clipped the minkowski-rounded distal face into a flat rim.
+- Expose the natural `fingerbasesolid` distal dome; all fingertip edges are now smoothly rounded by the minkowski ellipsoid.
+- Parametric `fingertip_edge_r` and `fingertip_cap_scale` in `parameters.scad` continue to control rounding intensity.
+
+## 0.1.0 - 2026-05-14T00:00:00+01:00
+
+- Replace finger phalanx cross-section with a direct copy of Flexy-Beast `fingerbasesolid` geometry.
+- Scale copied module to actual phalanx dimensions via `phalanx_body(len, w, h)` wrapper.
+- Retain tendon channels, elastic channels, and pin bores from previous implementation.
+- Add temporary `comparison.scad` for side-by-side visual evaluation against Flexy-Beast reference.
+- Update `docs/third-party.md` with Flexy-Beast attribution and correct Cyborg Beast entry.
+
 ## 0.1.0 - 2026-05-12T17:14:31+01:00
 
 - Add a middle-phalanx-specific pin-hole relief scale parameter.

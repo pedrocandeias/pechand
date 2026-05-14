@@ -38,4 +38,14 @@ This file is kept as reference material for adaptation. PEC HAND assemblies shou
 
 License: not stated in the local file header. Verify upstream licensing before copying any source geometry verbatim.
 
-PEC HAND finger geometry in `openscad/parts/finger.scad` copies its mid-phalanx, fingertip dome, and hinge cutout modules, with local edits to remove fingertip grip texture. Local wrappers scale and place those modules into the project part API.
+This file was previously used as a reference for finger phalanx and fingertip geometry in `openscad/parts/finger.scad`. That geometry has since been replaced by a direct copy of the Flexy-Beast `fingerbasesolid` cross-section (see below).
+
+## Flexy-Beast
+
+`openscad/Flexy-Beast-master/` is the Flexy-Beast prosthetic hand by Dale Price (daprice). The Flexy-Beast is itself a mashup of the Parametric Cyborg Beast by MakerBlock and the Flexy Hand by Steve Wood / Gyrobot.
+
+The `fingerbasesolid()` module from `src/parts/util/finger_base.scad` has been copied verbatim into `openscad/parts/finger.scad` as `_fb_solid()`, with global variable references replaced by local parameters. No other Flexy-Beast modules are imported or called.
+
+Source: `openscad/Flexy-Beast-master/README.md` — thingiverse.com/thing:380665 (Flexy Hand upstream).
+
+License: not stated in the local files. Verify upstream licensing before distributing derived geometry. The Flexy Hand upstream (Steve Wood / Gyrobot) is listed on Thingiverse under CC BY-NC-SA.
