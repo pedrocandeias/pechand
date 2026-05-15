@@ -28,7 +28,11 @@ Source references listed in the file:
 
 License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
 
-PEC HAND connector pins may use this source as visual/mechanical reference, but should remain parametric project-owned OpenSCAD geometry.
+PEC HAND finger geometry in `parts/finger.scad` is derived from the Phoenix Hand's
+joint approach: a tongue on the proximal phalanx mates with a C-shaped socket carved
+into the distal phalanx body. The overall body proportions (thickness ≈ 0.80 × width)
+are also taken from visual study of Phoenix at 100% scale. All OpenSCAD code is
+original PEC-owned parametric geometry; no mesh data was copied.
 
 ## Anthropometric Cyborg Beast
 

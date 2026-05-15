@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.0 - 2026-05-15T00:00:00+01:00
+
+- Rewrite `parts/finger.scad` from scratch: replace all Flexy-Beast geometry with
+  clean parametric modules inspired by Phoenix Hand joint style.
+- Two-phalanx design: `phalanx_proximal` (body + tongue at distal end) and
+  `phalanx_distal` (C-shaped socket carved into body, walls connected to body).
+- Coordinate convention (+X distal, +Y dorsal, +Z pin axis) matches `modules/hinges.scad`.
+- Pin holes in Z direction: MCP (mcp_hole_d, at X = MCP_FD/2) and PIP (joint_hole_d,
+  at X = length − PIP_FD/2 through tongue).
+- Tendon channel on palmar face (Y ≈ 0) and elastic return channel on dorsal face in
+  both phalanges.
+- `finger_make()` normalises pp_ratio + dp_ratio to two phalanges; mp_ratio unused.
+- Add Phoenix Hand attribution to `docs/third-party.md`.
+
 ## 0.1.0 - 2026-05-14T16:35:24+01:00
 
 - Replace Flexy-Beast `minkowski(fingerbasesolid)` distal phalanx with a `hull()` that tapers from a `rounded_box` full cross-section to a small ellipsoid at the tip.

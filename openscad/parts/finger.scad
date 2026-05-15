@@ -1,176 +1,212 @@
 // PEC HAND — parts/finger.scad
-// Finger geometry copied verbatim from Flexy-Beast:
-//   finger_base.scad, finger_mid.scad, finger_tip.scad
-//   by Dale Price / Steve Wood / Gyrobot
-//   (see docs/third-party.md for attribution and license notes)
+// Parametric two-phalanx finger (proximal + distal).
 //
-// TODO: parametrize finger_make() to total_length and width.
+// Shape inspired by Phoenix Hand (Jason Bryant / Team UnLimbited, CC BY-NC-SA 4.0).
+// See docs/third-party.md for attribution.
+//
+// Key geometry insight from Phoenix STL analysis:
+//   - Body walls are ~37 % of finger width each (body_arm_w), NOT just the prong-ear width.
+//   - Prong ears at MCP and PIP joints narrow to joint_ear_w (needed for the pin hardware).
+//   - Channel inner width ≈ 26 % of total width — much narrower than a simple 2×arm_w gap.
+//   - Body is a rounded rectangular prism (BODY_R corner radius) minus palmar U-channel.
+//   - U-channel depth ≈ 38 % of body height (CHAN_RATIO), leaving 62 % solid dorsal cap.
+//
+// Coordinate convention:
+//   +X = distal   +Y = dorsal   +Z = pin axis (lateral / ulnar)
+// Palmar face at Y = 0.   X = 0 = proximal face of each phalanx in local coords.
 
 include <../parameters.scad>
 use <../modules/rounded-box.scad>
 
+// ── Constants ──────────────────────────────────────────────────────────────────
 
-// ── Flexy-Beast config (verbatim from config.scad) ────────────────────────────
+PIP_FD = joint_ear_w * 2;   // PIP fork depth along X
+MCP_FD = mcp_ear_w  * 2;   // MCP fork depth along X
 
-knuckleR       = 4.85;
-knucklePadding = 0.5;
-knuckleW       = 9.5;
-jointDia       = 7;
-jointThick     = 4;
-xScaleFactor   = 1.5;
-yScaleFactor   = 1.5;
-zScaleFactor   = 1.6;
+THICKNESS_RATIO = 0.72;     // t = width × ratio  (Phoenix proportion)
+function _t(w) = w * THICKNESS_RATIO;
+
+function _baw(w) = w * 0.37;  // body wall width in Z (≈37% of finger width)
+
+CHAN_RATIO      = 0.38;    // U-channel depth (fraction of t) — ~38 % leaves 62 % solid cap
+MCP_PRONG_RATIO = 0.70;   // MCP fork: dorsal 70 % of t
+PIP_PRONG_RATIO = 0.84;   // PIP fork / tongue height: palmar 84 % of t
+
+BODY_R = 4.5;              // body corner rounding radius (mm)
 
 
-// ── fingerbasesolid (verbatim from finger_base.scad) ─────────────────────────
+// ── _prong_ear ─────────────────────────────────────────────────────────────────
+// One side of a prong ear, hulled from a body-region anchor to prong spheres.
+// The anchor cube is placed fully inside the body to avoid coplanar face artifacts.
+//
+// anchor_x0 : X start of anchor (inside body)
+// anchor_len : X length of anchor (into body)
+// prong_x0  : X start of prong cluster (outside body)
+// prong_len : X length of prong cluster
+// h         : height of prong in Y
+// y0        : Y base of prong (0 for PIP, mcp_y0 for MCP)
+// z_cw      : Z centre of this prong ear
+// arm_w     : prong ear width in Z
 
-module fingerbasesolid(length=50, cutout=true) {
-	difference() {
-		//cubic part
-		translate([0,0.001 + knucklePadding/2,1]) cube([length, knuckleW - knucklePadding - 0.002, 8]);
-	}
-
-	//cylindrical-ish part around finger
-	intersection() {
-		//overly large shape to get the cross section in the XZ plane from
-		difference() {
-			union() {
-				translate([length-4,-5,5]) rotate([-90,0,0]) cylinder(r=8,h=knuckleW + 10);
-				translate([0,-5,-5]) cube([length,knuckleW + 10,20]);
-			}
-			//cutout for the side "guards" of the previous knuckle
-			if(cutout) {
-				translate([-4,-knuckleW+0.001,5.3]) rotate([-90,0,0]) cylinder(r=11,h=10);
-				translate([-4,knuckleW - knucklePadding*(1/xScaleFactor),5.3]) rotate([-90,0,0]) cylinder(r=11,h=10);
-			}
-		}
-
-		hull() {
-			for(i=[-1,1], j=[-1,1]) {
-				//angled cylinders to provide the outer shape of the finger
-				translate([length/10,i*2.4 + knuckleW/2,j*2.2 + 5]) rotate([i*j*-4,j*86,0]) cylinder(d=6,h=20,center=true);
-				translate([length+4, i*2.4 + knuckleW/2, j*2.2 + 5]) rotate([i*j*-4,j*-86,0]) cylinder(d=6,h=20,center=true);
-			}
-		}
-	}
+module _prong_ear(anchor_x0, anchor_len, prong_x0, prong_len,
+                  h, y0, z_cw, arm_w) {
+    r_w = arm_w / 2 - 0.05;
+    e   = 0.05;   // epsilon: keeps anchor faces off body-cube faces → no CGAL coplanar artefacts
+    hull() {
+        translate([anchor_x0 + e, y0 + e, z_cw - arm_w / 2 + e])
+            cube([anchor_len - 2*e, h - 2*e, arm_w - 2*e]);
+        for (x = [prong_x0 + r_w, prong_x0 + prong_len - r_w])
+            for (y = [y0 + r_w, y0 + h - r_w])
+                translate([x, y, z_cw]) sphere(r = r_w);
+    }
 }
 
 
-// ── fingerhardwarecutouts (verbatim from finger_base.scad) ───────────────────
+// ── phalanx_proximal ──────────────────────────────────────────────────────────
 
-module fingerhardwarecutouts(jointDia,jointThick,knuckleW,fingerLen,holeCutoff=100) {
-	//slot for flex joint
-	translate([7 - (15/jointDia),0,6*zScaleFactor - (1.8/jointThick)]) {
-		rotate([90,0,0]) translate([-0.25,0,-knuckleW*xScaleFactor]) cylinder(d=jointDia, h=knuckleW*xScaleFactor, $fn=50);
-		translate([-25,(knuckleW*xScaleFactor) / 2,0]) cube([50,knuckleW*xScaleFactor,jointThick], center=true);
-	}
-	//cubic parts
-	translate([-100,0,0]) cube([100,knuckleW*xScaleFactor,100]);
-	translate([-13/zScaleFactor,0,0]) rotate([0,45,0]) translate([-50,0,0]) cube([100,knuckleW * xScaleFactor, 10]);
+module phalanx_proximal(length, width) {
+    t      = _t(width);
+    arm_w  = joint_ear_w;
+    baw    = _baw(width);
+    ch     = t * CHAN_RATIO;
 
-	//channel for string/tendon
-	translate([-fingerLen/2 * yScaleFactor, knuckleW/2 * xScaleFactor, 2.3]) rotate([0,90,0]) cylinder(d=2.5, h=holeCutoff, $fn=50);
+    mcp_h  = t * MCP_PRONG_RATIO;
+    mcp_y0 = t - mcp_h;
+    pip_h  = t * PIP_PRONG_RATIO;
+
+    r_w = arm_w / 2 - 0.05;
+
+    mcp_pin_y = mcp_y0 + mcp_h * 0.50;
+    pip_pin_y = pip_h  * 0.55;
+
+    // Anchor depth into body for prong hull (avoids coplanar face at body end)
+    anch = baw;
+
+    difference() {
+        union() {
+            // Body: rounded slab minus palmar U-channel
+            difference() {
+                hull()
+                    for (bx = [BODY_R, length - BODY_R])
+                        for (by = [BODY_R, t - BODY_R])
+                            for (bz = [BODY_R, width - BODY_R])
+                                translate([bx, by, bz]) sphere(r = BODY_R, $fn = 16);
+                translate([-0.01, -0.01, baw])
+                    cube([length + 0.02, ch + 0.01, width - 2 * baw]);
+            }
+
+            // MCP prong ears (both Z sides)
+            for (z_cw = [arm_w / 2, width - arm_w / 2])
+                _prong_ear(0, anch, -MCP_FD, MCP_FD,
+                           mcp_h, mcp_y0, z_cw, arm_w);
+
+            // PIP prong ears (both Z sides)
+            for (z_cw = [arm_w / 2, width - arm_w / 2])
+                _prong_ear(length - anch, anch, length, PIP_FD,
+                           pip_h, 0, z_cw, arm_w);
+        }
+
+        translate([-MCP_FD / 2, mcp_pin_y, -1])
+            cylinder(d = mcp_hole_d, h = width + 2);
+
+        translate([length + PIP_FD / 2, pip_pin_y, -1])
+            cylinder(d = joint_hole_d, h = width + 2);
+
+        translate([-MCP_FD - 1, tendon_channel_d / 2, width / 2])
+            rotate([0, 90, 0])
+            cylinder(d = tendon_channel_d, h = length + MCP_FD + PIP_FD + 2);
+
+        translate([-1, t - elastic_channel_d / 2, width / 2])
+            rotate([0, 90, 0])
+            cylinder(d = elastic_channel_d, h = length + 2);
+    }
 }
 
 
-// ── fingerbase (verbatim from finger_base.scad) ──────────────────────────────
+// ── phalanx_distal ────────────────────────────────────────────────────────────
 
-module fingerbase(length=20, proximalHole=true, distalHole=true)
-{
-	difference() {
-		scale([yScaleFactor,xScaleFactor,zScaleFactor]) {
-			fingerbasesolid(length);
-		}
-		if(proximalHole) {
-			translate([0,knucklePadding/2 * xScaleFactor,0]) fingerhardwarecutouts(jointDia, jointThick, knuckleW=knuckleW-knucklePadding, fingerLen=length);
-		}
-		if (distalHole) {
-			translate([length * yScaleFactor,0,0]) mirror([1,0,0]) fingerhardwarecutouts(jointDia, jointThick, knuckleW=knuckleW, fingerLen=length);
-		}
-	}
+module phalanx_distal(length, width) {
+    t      = _t(width);
+    arm_w  = joint_ear_w;
+    baw    = _baw(width);
+    ch     = t * CHAN_RATIO;
+
+    pip_h     = t * PIP_PRONG_RATIO;
+    pip_pin_y = pip_h * 0.55;
+
+    // Tongue sized by prong ear (must slide between proximal prong ears)
+    shoulder  = arm_w + fit_clearance;
+    tongue_z  = width - 2 * shoulder;
+    r_tongue  = min(PIP_FD * 0.48, pip_h * 0.48, tongue_z * 0.48);
+
+    body_x0  = PIP_FD;
+    body_end = PIP_FD + length;
+
+    anch = baw;
+
+    // Fingertip dome
+    tip_ext = baw * 1.2;
+    tip_r   = min(t * 0.38, width * 0.24);
+
+    difference() {
+        union() {
+            // PIP tongue
+            translate([PIP_FD / 2, pip_h / 2, shoulder + tongue_z / 2])
+                rounded_box([PIP_FD, pip_h, tongue_z], r_tongue);
+
+            // Body: rounded slab minus palmar U-channel (channel stops before body_end)
+            difference() {
+                translate([body_x0, 0, 0])
+                    hull()
+                        for (bx = [BODY_R, length - BODY_R])
+                            for (by = [BODY_R, t - BODY_R])
+                                for (bz = [BODY_R, width - BODY_R])
+                                    translate([bx, by, bz]) sphere(r = BODY_R, $fn = 16);
+                translate([body_x0 - 0.01, -0.01, baw])
+                    cube([length - 0.02, ch + 0.01, width - 2 * baw]);
+            }
+
+            // Fingertip dome: four body-end sphere columns tapering to dome sphere
+            hull() {
+                r_b = baw / 2 - 0.05;
+                for (y = [r_b, t - r_b])
+                    for (z = [r_b, width - r_b])
+                        translate([body_end - r_b, y, z]) sphere(r = r_b);
+                translate([body_end + tip_ext, t * 0.45, width / 2])
+                    sphere(r = tip_r);
+            }
+        }
+
+        // PIP pin hole through tongue
+        translate([PIP_FD / 2, pip_pin_y, shoulder - 1])
+            cylinder(d = joint_hole_d, h = tongue_z + 2);
+
+        translate([-1, tendon_channel_d / 2, width / 2])
+            rotate([0, 90, 0])
+            cylinder(d = tendon_channel_d, h = body_end + baw * 2 + 2);
+
+        translate([body_x0 - 1, t - elastic_channel_d / 2, width / 2])
+            rotate([0, 90, 0])
+            cylinder(d = elastic_channel_d, h = length + 2);
+    }
 }
 
 
-// ── fingermid (verbatim from finger_mid.scad) ────────────────────────────────
-
-module fingermid(length=19, proximalHole=true, distalHole=true)
-{
-	difference() {
-		scale([yScaleFactor,xScaleFactor,zScaleFactor]) {
-			fingerbasesolid(length);
-		}
-		if(proximalHole) {
-			translate([0,knucklePadding/2 * xScaleFactor,0]) fingerhardwarecutouts(jointDia, jointThick, knuckleW=knuckleW-knucklePadding, fingerLen=length);
-		}
-		if(distalHole) {
-			translate([length * yScaleFactor,0,0]) mirror([1,0,0]) fingerhardwarecutouts(jointDia, jointThick, knuckleW=knuckleW, fingerLen=length);
-		}
-	}
-}
-
-
-// ── fingertip (distal phalanx — hull from full cross-section to ellipsoid tip) ─
-
-module fingertip(length=15, proximalHole=true, cutout=true)
-{
-	TIP_WIDTH_RATIO  = 0.28;   // tip ellipsoid Y semi-axis as fraction of width_dp/2
-	TIP_HEIGHT_RATIO = 0.35;   // tip ellipsoid Z semi-axis as fraction of width_dp/2
-
-	dp_length = length * yScaleFactor;     // phalanx length in mm
-	width_dp  = knuckleW * xScaleFactor;   // full cross-section width
-	height_dp = 8 * zScaleFactor;          // full cross-section height (cube portion of fingerbasesolid)
-	corner_r  = joint_fillet_r;            // all-edge rounding radius
-
-	difference() {
-		hull() {
-			// proximal face flush with DIP joint at x = 0
-			translate([dp_length/2, width_dp/2, height_dp/2])
-				rounded_box([dp_length, width_dp, height_dp], r = corner_r);
-			// distal tip: small ellipsoid centred at x = dp_length
-			translate([dp_length, width_dp/2, height_dp/2])
-				scale([1, TIP_WIDTH_RATIO, TIP_HEIGHT_RATIO])
-				sphere(r = width_dp/2);
-		}
-		if(proximalHole) {
-			translate([0,knucklePadding/2 * xScaleFactor,0]) fingerhardwarecutouts(jointDia, jointThick, knuckleW=knuckleW-knucklePadding, fingerLen=length, holeCutoff=(length-0.5)*2);
-			translate([(length - 5) * yScaleFactor,(knuckleW/2) * xScaleFactor,0])
-				rotate([0,30,0]) translate([0,0,2]) cylinder(d=2.5, h=100, $fn=50);
-		}
-	}
-}
-
-
-// ── fingertip_curved_solid (verbatim from finger_tip.scad) ───────────────────
-
-module fingertip_curved_solid(length=17, pad=false, hole=true) {
-		render() difference() {
-			union() {
-				fingermid(length=length+3, proximalHole=true, distalHole=false);
-				translate([length*yScaleFactor - 0.5,0,1.6*zScaleFactor]) rotate([0,30,0]) fingertip(length=15, proximalHole=false, cutout=false);
-			}
-			//hole for string
-			if(hole) translate([0,xScaleFactor * knuckleW/2,2]) rotate([0,90,0]) cylinder(d=2.5,h=100, $fn=50);
-		}
-}
-
-
-// ── PEC HAND wrapper ──────────────────────────────────────────────────────────
-// TODO: parametrize to total_length and width.
-// Renders the Flexy-Beast index finger at indexProp=0.8 proportions.
+// ── finger_make ───────────────────────────────────────────────────────────────
 
 module finger_make(total_length, width, side = "right") {
-	base_len = 20 * 0.8;
-	tip_len  = 17 * 0.8;
-	base_x   = base_len * yScaleFactor;
+    two_ph = pp_ratio + dp_ratio;
+    pp_len = total_length * pp_ratio / two_ph;
+    dp_len = total_length * dp_ratio / two_ph;
 
-	fingerbase(length = base_len);
-	translate([base_x, 0, 0])
-		fingertip_curved_solid(length = tip_len, pad = false);
+    phalanx_proximal(pp_len, width);
+    translate([pp_len, 0, 0])
+        phalanx_distal(dp_len, width);
 }
 
 
-// ── Preview ────────────────────────────────────────────────────────────────────
-PREVIEW = true;
+// ── Preview ───────────────────────────────────────────────────────────────────
+PREVIEW = false;
 if (PREVIEW) {
-	finger_make(index_length, finger_widths[0]);
+    finger_make(index_length, finger_widths[0]);
 }
