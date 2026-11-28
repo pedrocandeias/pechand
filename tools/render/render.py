@@ -1,10 +1,12 @@
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
-    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all]
+    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all|assembly]
 
 Writes <out_dir>/<name>-open.png, <name>-closed.png and, for anim, PNG frames in
-<out_dir>/<name>-frames/ (turn them into a GIF with ffmpeg, see README).
+<out_dir>/<name>-frames/ (turn them into a GIF with ffmpeg, see README). For a scene exported
+with drive="servo", `assembly` writes <name>-step0.png .. <name>-step4.png and
+<name>-exploded.png: close views of the servo pod as it is assembled.
 Colours, lighting and the drawn tendon thickness are presentation choices only; they say nothing
 about materials.
 """
@@ -39,12 +41,19 @@ MAT = {
     "accent": material("accent", (238, 200, 62), 0.45),
     "steel": material("steel", (190, 192, 196), 0.3, 1.0),
     "floor": material("floor", (232, 234, 238), 0.9),
+    "pod": material("pod", (104, 142, 166), 0.45),
+    "servo": material("servo", (44, 84, 170), 0.5),
+    "board": material("board", (30, 112, 72), 0.5),
+    "battery": material("battery", (126, 130, 140), 0.35, 0.6),
 }
 
 def mat_for(part):
+    if part.startswith("aid_"): return MAT.get(part[4:], MAT["steel"])
+    if part == "servo_cover": return MAT["pod"]
+    if part == "servo_drums": return MAT["accent"]
     if "pin" in part: return MAT["steel"]
     if part.endswith("_pad"): return MAT["rubber"]
-    if part in ("gauntlet", "forearm"): return MAT["shell"]
+    if part in ("gauntlet", "forearm", "servo_tray"): return MAT["shell"]
     if part == "shoulder_cap": return MAT["cap"]
     if part in ("palm_cover", "act_cover"): return MAT["dark"]
     if part in ("act_sliders", "tendon_carriage"): return MAT["accent"]
@@ -55,7 +64,7 @@ def frame_of(part):
     for i, d in enumerate(DIGITS):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
-    if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap"): return ("gauntlet", 0)
+    if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap") or part.startswith(("servo_", "aid_")): return ("gauntlet", 0)
     if part == "tendon_carriage": return ("carriage", 0)
     return ("palm", 0)
 
@@ -168,3 +177,29 @@ if mode in ("anim", "all"):
     for k, c in enumerate(seq):
         set_pose(frames[round(c * n)])
         render(os.path.join(out_dir, name + "-frames", "%03d.png" % k), (800, 500), 32)
+
+if mode == "assembly":
+    # Close views of the servo pod, one per assembly step, then an exploded view. The shell that
+    # carries the pod is held still, so the pod's parts are lifted along the scene's Z axis.
+    STEPS = [[], ["aid_servo", "aid_metal"], ["servo_drums"], ["aid_board", "aid_battery"], ["servo_cover"]]
+    LIFT = {"servo_cover": 1.0, "servo_drums": 0.55, "aid_servo": 0.3, "aid_metal": 0.3, "aid_board": 0.3, "aid_battery": 0.3}
+    set_pose(frames[0])
+    bpy.context.view_layer.update()
+    pod = [objs["servo_tray"].matrix_world @ Vector(c) for c in objs["servo_tray"].bound_box]
+    pc = sum(pod, Vector()) / 8
+    pd = max((p - pc).length for p in pod) * 2
+    cam.location = pc + Vector((0.5, -0.85, 0.75)).normalized() * 6.2 * pd
+    cam.rotation_euler = (pc + Vector((0, 0, 0.1 * pd)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    tendon_objs = [o for o in bpy.data.objects if o.name.startswith("tendon_")]
+    def show(step):
+        for k, names in enumerate(STEPS):
+            for n in names: objs[n].hide_render = k > step
+        for o in tendon_objs: o.hide_render = step < 2
+    for step in ([] if "exploded-only" in sys.argv else range(5)):
+        show(step)
+        render(os.path.join(out_dir, "%s-step%d.png" % (name, step)), (1600, 1000), 128)
+    show(4)
+    for o in tendon_objs: o.hide_render = True
+    for n, dz in LIFT.items(): objs[n].matrix_world = Matrix.Translation((0, 0, dz)) @ objs[n].matrix_world
+    cam.location = pc + Vector((0, 0, 0.45)) + Vector((0.5, -0.85, 0.75)).normalized() * 9.5 * pd
+    render(os.path.join(out_dir, name + "-exploded.png"), (1600, 1000), 128)

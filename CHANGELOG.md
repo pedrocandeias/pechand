@@ -3,6 +3,14 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.36.2] - 2026-11-28
+
+### 2026-11-28
+#### Renders – Servo pod assembly
+- update: `assets/electronics/assembly-step0.png` to `assembly-step4.png` and `assembly-exploded.png` are Blender renders instead of OpenSCAD previews
+- new: `tools/render/render.py` has an `assembly` mode that renders the servo pod step by step and exploded; `export_scene.sh` and `scene_export.scad` export the pod, the drums and the servo, board and battery blocks when `drive="servo"` is passed
+- update: `servo_parts_aid()` can draw one kind of component at a time, for the scene export
+
 ## [0.36.1] - 2026-11-28
 
 ### 2026-11-28

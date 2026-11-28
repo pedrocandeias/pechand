@@ -12,7 +12,7 @@ mkdir -p "$OUT"
 SCAD="$OUT/_scene.scad"
 cat "$ROOT/openscad/pechand.scad" "$ROOT/tools/render/scene_export.scad" >"$SCAD"
 ACT="act_sliders act_cover"
-case "$*" in *humeral*) ACT="tendon_carriage forearm" ;; *shoulder*) ACT="tendon_carriage forearm shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; esac
+case "$*" in *humeral*) ACT="tendon_carriage forearm" ;; *shoulder*) ACT="tendon_carriage forearm shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; *servo*) ACT="servo_tray servo_cover servo_drums aid_servo aid_metal aid_board aid_battery" ;; esac
 PARTS="palm palm_cover palm_pad gauntlet $ACT pins_palm"
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pinviz"; done
 for p in $PARTS; do

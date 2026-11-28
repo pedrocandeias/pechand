@@ -2073,22 +2073,23 @@ module servo_drums_place() {
     multmatrix(M_tray) servo_rows() translate([tr_xs, tr_hb + 1, tr_zax]) rotate([-90, 0, 0]) servo_drum_make();
 }
 // Visual aids only: the purchased servos, board and battery (never exported).
-module servo_parts_aid(step) {
+module servo_parts_aid(step, what = "all") {
+    function on(w) = what == "all" || what == w;
     multmatrix(M_tray) {
         if (step >= 1) servo_rows() {
-            color("RoyalBlue") {
+            if (on("servo")) color("RoyalBlue") {
                 translate([-servo_body[0] / 2, -tr_hb, tr_zf]) cube(servo_body + [0, servo_body[2] - servo_body[1], servo_body[1] - servo_body[2]]);
                 translate([-servo_tab[0] / 2, tr_ytab, tr_zf]) cube([servo_tab[0], servo_tab[1], servo_body[1]]);
             }
-            color("Gainsboro") translate([tr_xs, tr_hb, tr_zax]) rotate([-90, 0, 0]) cylinder(d = 4.8, h = 2.2, $fn = 20);
+            if (on("metal")) color("Gainsboro") translate([tr_xs, tr_hb, tr_zax]) rotate([-90, 0, 0]) cylinder(d = 4.8, h = 2.2, $fn = 20);
         }
         if (step >= 3) {
-            color("SeaGreen") translate([-tr_len / 2 + 0.3, brd_y0 + servo_fit, 0.6]) cube([board_size[0], 1.6, board_size[1]]);
-            color("Silver") {
+            if (on("board")) color("SeaGreen") translate([-tr_len / 2 + 0.3, brd_y0 + servo_fit, 0.6]) cube([board_size[0], 1.6, board_size[1]]);
+            if (on("metal")) color("Silver") {
                 translate([-tr_len / 2 - 0.9, brd_y0 + servo_fit + 1.6, 0.6 + board_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
                 translate([-tr_len / 2 + 8.5, brd_y0 + servo_fit + 1.6, 0.6 + 3]) cube([11.5, 2.4, 11.5]);
             }
-            color("LightSlateGray") translate([tr_len / 2 - battery_size[0] - 0.3, -bat_y0 - servo_fit - battery_size[2], -1.2])
+            if (on("battery")) color("LightSlateGray") translate([tr_len / 2 - battery_size[0] - 0.3, -bat_y0 - servo_fit - battery_size[2], -1.2])
                 cube([battery_size[0], battery_size[2], battery_size[1]]);
         }
     }
