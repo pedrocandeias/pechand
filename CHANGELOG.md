@@ -3,6 +3,17 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.35.0] - 2026-11-28
+
+### 2026-11-28
+#### Electronics – Servo tray, wiring diagrams, assembly
+- new: `drive = "servo"` (wrist variant) replaces the tensioner block by the part `servo_tray`, which follows the crown of the gauntlet and seats one or two servos, the board and the battery, and by one `servo_drum` per servo
+- new: `servo_drum` is a stepped drum whose radii come from the tendon strokes and `servo_sweep`, so that one servo can pull the thumb and a finger
+- new: Customizer section 12 with `servo_count`, `servo_body`, `servo_tab`, `servo_shaft_x`, `servo_tab_holes`, `servo_sweep`, `board_size`, `battery_size`, `servo_tray_offset` and `servo_fit`, with asserts for the fit on the gauntlet
+- new: `tools/electronics/wiring.py` draws the wiring diagrams in `assets/electronics/` for the button, wrist-sensor and muscle-sensor inputs
+- update: `docs/pechand-electronics.md` has the diagrams, the printed mounts and the assembly steps; `tests/export_parts.sh` exports the servo parts when `drive="servo"` is passed
+- note: component sizes are assumed, the tray is an open block without a cover, and the wrist still pulls the tendons; nothing has been printed or wired
+
 ## [0.34.0] - 2026-11-28
 
 ### 2026-11-28

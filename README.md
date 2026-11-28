@@ -32,7 +32,7 @@ The level of the residual limb decides how the device is suspended and what driv
 | `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion | Geometry complete, checks pass |
 | `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Geometry complete, checks pass |
 | `"humeral"` | Residual upper arm, no elbow | A harness control cable pulls a tendon carriage on the forearm; the printed elbow is set by hand and pinned | Geometry complete, checks pass; harness described, not designed |
-| `"shoulder"` | No residual arm | As `"humeral"`, with a shoulder cap on a free hinge | Geometry complete, checks pass; cap is a generic shape |
+| `"shoulder"` | No residual arm | As `"humeral"`, with a shoulder cap on a free hinge | Geometry complete, checks pass; the cap follows an assumed shoulder, not a real one |
 
 | Wrist-powered | Elbow-powered |
 |---|---|
@@ -77,6 +77,8 @@ docs/third-party.md       Attribution and licences of reference material
 firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (untested)
 tests/                    Part export, mesh check and interference check
 tools/render/             Export to Blender, stills and animation
+tools/electronics/        Generator for the wiring diagrams
+assets/electronics/       Wiring diagrams
 assets/previews/          OpenSCAD previews of details
 assets/renders/           Blender renders and animations
 exports/                  Generated STL files
@@ -103,12 +105,13 @@ All lengths are millimetres, angles degrees. The main groups:
 | 3. Fingers | Per-finger lengths and sections (index, middle, ring, little) | `finger_prox_len`, `finger_dist_len`, `finger_width`, `finger_thick` |
 | 4. Thumb | Thumb size, position and angles | `thumb_prox_len`, `thumb_dist_len`, `thumb_pos_x`, `thumb_abduction`, `thumb_opposition` |
 | 5. Rest posture and joint travel | Joint limits and the flexion available for actuation | `mcp_rest_flex`, `*_flex_max`, `wrist_flex_max` |
-| 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections`; artificial elbow and shoulder: `elbow_angle`, `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth` |
+| 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections`; artificial elbow and shoulder: `elbow_angle`, `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth`, `shoulder_cap_reach`, `shoulder_slope`, `shoulder_wing_drop` |
 | 7. Shell and structure | Wall thicknesses and shell shape, independent of hand size | `shell_t`, `palm_crown`, `lug_t_ref`, `arm_t` |
 | 8. Hardware | Pins, tendon, elastic, screws | `pin_style` (`snap` or `rod`), `pin_d_ref`, `tendon_d`, `elastic_d` |
 | 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
 | 10. Actuation module interface | Tensioner geometry | `act_pitch` and related |
 | 11. Printer | Build volume and resolution | `build_volume`, `fn_preview`, `fn_export` |
+| 12. Servo drive | Experimental motorised tray for the wrist variant | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size` |
 
 Limb sections are lists of `[distance, width, thickness, superellipse exponent]`. The default
 values are assumptions, not anthropometric recommendations; replace them with measurements.
@@ -181,9 +184,13 @@ A first motorised control for the wrist variant is described in
 servos (thumb, index, and middle+ring+little; one, two or five are options), a table of programmed
 grips (power, pinch, point, hook and others), and three alternative inputs (button,
 wrist-angle sensor, muscle sensor), all set at build time in
-`firmware/pechand_wrist/config.h`. The firmware has not been
-compiled for the board or run on hardware, and the servo mount, the differential bar and the
-enclosure are not designed yet.
+`firmware/pechand_wrist/config.h`. The document has the wiring diagrams and the assembly
+steps. `drive = "servo"` in the model replaces the tensioner by a printed tray for one or two
+servos, the board and the battery, with a stepped drum per servo. The firmware has not been
+compiled for the board or run on hardware, the tray is a first geometry for assumed
+component sizes, and a cover and the differential between fingers are not designed.
+
+![Servo tray on the gauntlet](assets/previews/pechand-servo-drive.png)
 
 ## Contributing
 

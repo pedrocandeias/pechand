@@ -168,8 +168,12 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `elbow_flex_max` | 60 | 20–110 | deg | Elbow variant: elbow flexion available for actuation (assumed) |
 | `upper_sections` | [22,84,70,2.6], [70,90,84,2.5], [120,96,92,2.5] | ≥ 2 stations | mm | Elbow variant: upper-arm sections from the elbow axis (assumed) |
 | `elbow_angle` | 0 | 0, 30, 60, 90 | deg | Transhumeral and shoulder variants: angle of the artificial elbow in the assembly and interference views (the lock positions) |
-| `shoulder_cap_ap`, `shoulder_cap_depth` | 104, 124 | 80–180, 100–200 | mm | Shoulder variant: anterior-posterior size and medial-lateral depth of the cap (assumed; to be set from measurements) |
-| `shoulder_cap_len` | 90 | 60–140 | mm | Shoulder variant: length of the shoulder cap (assumed) |
+| `shoulder_cap_ap`, `shoulder_cap_depth` | 120, 190 | 80–180, 150–240 | mm | Shoulder variant: anterior-posterior size of the cap, and its depth from the medial rim to the lateral wall (assumed; to be set from measurements) |
+| `shoulder_cap_len` | 90 | 60–140 | mm | Shoulder variant: height of the cap above its floor, at the side of the trunk (assumed) |
+| `shoulder_cap_reach` | 45 | 20–80 | mm | Shoulder variant: how far the top band and the wings reach over the trunk (assumed) |
+| `shoulder_slope` | 15 | 0–30 | deg | Shoulder variant: rise of the top of the shoulder towards the neck (assumed) |
+| `shoulder_wing_drop` | 40 | 0–80 | mm | Shoulder variant: how far the anterior and posterior wings hang below the floor of the cap (assumed) |
+| `drive` | `body` | `body`, `servo` | – | Wrist variant: body-powered tensioner, or the experimental servo tray (section 12 of the Customizer; parameters in `docs/pechand-electronics.md`) |
 | `shoulder_flex` | 0 | 0–50 | deg | Shoulder variant: angle of the free shoulder hinge in the assembly and interference views |
 | `pad_t` | 3 | 0–6 | mm | liner allowance, radial |
 | `shell_t` | 3 | 2–5 | mm | ≥ 4 × nozzle |
@@ -217,9 +221,10 @@ and are echoed on every run.
 | `palm_pad` | 1 | Optional flexible grip pad for the palm cover, same honeycomb openings (print separately in TPU) |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
+| `servo_tray`, `servo_drum` | 1, and 1 per servo (`drive = "servo"`, wrist variant) | Tray for servos, board and battery on the gauntlet, and stepped tendon drum; replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
 | `tendon_carriage` | 1 (transhumeral and shoulder variants) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
 | `cable_hanger` | 1 (transhumeral and shoulder variants) | Plate that joins the control cable to the harness strap |
-| `shoulder_cap` | 1 (shoulder variant only) | Bowl over the shoulder with a flat open medial rim, end wall and two hinge arms; 8 `wrist_pin` in this variant |
+| `shoulder_cap` | 1 (shoulder variant only) | Saddle over the shoulder: closed lateral cap with a floor and two hinge arms, top band and two wings over the trunk, flat medial rim; 8 `wrist_pin` in this variant |
 | `act_slider` | 5 | Tendon tension slider |
 | `act_cover` | 1 | Flat lid that slides into the dovetail pocket on top of the tensioner block, flush with it |
 | `<digit>_prox` | 1 each | Proximal phalanx; `<digit>` = index, middle, ring, little, thumb |
@@ -379,9 +384,11 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 | `palm` | Palmar rim and knuckle block down (flat cut plane) | Cavity roof and lightening pocket roof; under the four hinge knuckles and the thumb base. All reachable from the open palmar side. | PETG | 4 perimeters, 5 top/bottom, 30–40 % gyroid |
 | `gauntlet` | Open rim down (two rim strips and arm undersides); use a brim | Inside the crown of the arch; reachable from both ends and below | PETG | 4 perimeters, 25–30 % |
 | `forearm` | Open rim down, as the gauntlet; use a brim; 209 mm long at the defaults, close to a 220 mm bed | Inside the crown of the arch | PETG | as gauntlet |
+| `servo_tray` | Proximal end face down | None intended; bridges across the pockets | PETG | as gauntlet |
+| `servo_drum` | Horn face down | None | PETG | 100 % |
 | `tendon_carriage` | Wide face down | None | PETG | 100 % |
 | `cable_hanger` | Flat | None | PETG | 100 % |
-| `shoulder_cap` | Medial rim down (flat cut plane); 126 × 104 × 124 mm at the defaults | Whole inside of the bowl | PETG | as gauntlet |
+| `shoulder_cap` | Medial rim down (flat C-shaped rim); 142 × 120 × 190 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
 | `<digit>_prox`, `<digit>_dist` | Palmar flat down | None expected (3 mm horizontal pin holes; 2 mm bores) | PETG | 4 perimeters, 40 % or solid |
 | `act_slider` | Nut slot up | None | PETG | 100 % |
 | `act_cover` | Top face down (detent up) | None | PETG or PLA | 100 % (1.5 mm plate) |
@@ -574,13 +581,23 @@ testing and regulatory assessment. None of that is addressed here.
     the friction of the tendons at the end of the duct, the slack the cable housing needs to
     cross the elbow, the cable seats (5.4 mm housing, 5 mm cable end).
 - Shoulder variant (0.32.0, `arm_style = "shoulder"`): as the transhumeral variant, with no limb
-  in the upper-arm shell and a `shoulder_cap` on a free hinge at its proximal end. The cap is a
-  bowl open on the medial side, sized by `shoulder_cap_ap`, `shoulder_cap_depth` and
-  `shoulder_cap_len` (104 × 124 × 90 mm, 107 cm³ at the defaults). These three sizes let it be
-  scaled to measurements, but the shape stays a superellipse bowl: it is not fitted to a body,
-  and a real fit needs a cast or a scan, which this model does not take. The hinge allows
-  flexion only, has no friction or lock, and is checked for overlap up to 55° (`shoulder_flex`
-  is limited to 50°). The upper-arm shell is an open shell with nothing inside it and carries
+  in the upper-arm shell and a `shoulder_cap` on a free hinge at its proximal end.
+  - Since 0.34.0 the cap is a saddle over an assumed shoulder. Lateral of the assumed side of
+    the trunk it is a closed cap with a floor that carries the two hinge arms. Medial of it, a
+    top band (rising towards the neck by `shoulder_slope`) and an anterior and a posterior wing
+    lie over the trunk for `shoulder_cap_reach`, and the wings hang `shoulder_wing_drop` below
+    the floor. The trunk passes through the open underside. Strap slots are in both wings.
+  - The side of the trunk is placed 3 mm medial of the upper-arm shell's medial lug, so the
+    lug no longer reaches past the cap's body side as it did in 0.32.0.
+  - Assumed anatomy: a shoulder with a rounded end, a top that slopes up to the neck, and the
+    same shape front and back. Sections are superellipses; the front and the back of a real
+    trunk differ (chest, scapula, clavicle) and none of that is modelled. All six sizes are
+    assumptions to be replaced by measurements, and a real fit still needs a cast or a scan.
+  - 142 × 120 × 190 mm and 183 cm³ at the defaults (the 0.32.0 bowl was 107 cm³). Where it
+    bears on the body, whether the wings hold the arm, and the pressure under the top band
+    are not assessed. The hinge allows
+  flexion only, has no friction or lock, and is checked for overlap at 0°, 30° and 50° (`shoulder_flex`
+  is limited to 50°; the 0.32.0 cap met the shell between 55° and 60°). The upper-arm shell is an open shell with nothing inside it and carries
   the bending load of the whole arm; this is not assessed. Weight is likely to be the dominant
   problem.
 - Harness and control cable (0.32.0): not printed parts, described in section 6 as an
