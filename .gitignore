@@ -1,3 +1,11 @@
 tools/bin/OpenSCAD-*.AppImage
 tools/squashfs-root/
 openscad/old/
+
+# agent instruction files: local only
+CLAUDE.md
+AGENTS.md
+ARCHITECTURE.md
+SKILL.md
+.claude/
+.mcp.json
