@@ -1,0 +1,39 @@
+#!/usr/bin/env sh
+# Export every printable part of openscad/pechand.scad as STL (export quality,
+# print orientation), then run the mesh checks and the pose interference check.
+# Usage: tests/export_parts.sh [output_dir] [extra openscad args, e.g. -D 'side="left"']
+# OPENSCAD selects the binary (default: tools/bin/openscad).
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+OPENSCAD=${OPENSCAD:-"$ROOT/tools/bin/openscad"}
+OUT=${1:-"$ROOT/exports"}
+[ $# -gt 0 ] && shift
+SCAD="$ROOT/openscad/pechand.scad"
+PARTS="palm palm_cover palm_pad gauntlet act_slider act_cover coupon coupon_lid"
+for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pin"; done
+PARTS="$PARTS thumb_base_pin knuckle_pin_r knuckle_pin_u wrist_pin"
+# the elbow-powered variant has one more part
+case "$*" in *elbow*) PARTS="$PARTS forearm" ;; esac
+mkdir -p "$OUT"
+for p in $PARTS; do
+    "$OPENSCAD" --backend Manifold -o "$OUT/$p.stl" -D 'view="part"' -D "part=\"$p\"" \
+        -D 'quality="export"' "$@" "$SCAD" >"$OUT/$p.log" 2>&1 &
+done
+wait
+for p in $PARTS; do
+    [ -s "$OUT/$p.stl" ] || { echo "export failed: $p"; cat "$OUT/$p.log"; exit 1; }
+    if grep -E "^(ERROR|WARNING)" "$OUT/$p.log"; then echo "messages in $p.log"; exit 1; fi
+done
+set -- "$@" # keep extra args for the interference runs
+python3 "$ROOT/tests/check_mesh.py" $(for p in $PARTS; do echo "$OUT/$p.stl"; done)
+# Interference: the view is empty when no listed pair of parts overlaps.
+# The thumb and index meet by design near the pinch pose (echoed by the model), so
+# that pair is only checked up to pose 0.5; all other pairs are checked to pose 1.
+for c in 0 0.25 0.5 0.75 1; do
+    : >"$OUT/_interference_$c.stl"
+    PAIR=true; case $c in 0.75|1) PAIR=false ;; esac
+    "$OPENSCAD" --backend Manifold -o "$OUT/_interference_$c.stl" -D 'view="interference"' \
+        -D "pose=$c" -D "interference_pinch_pair=$PAIR" "$@" "$SCAD" >"$OUT/_interference_$c.log" 2>&1 || true
+done
+python3 "$ROOT/tests/check_interference.py" "$OUT"/_interference_*.stl
+rm -f "$OUT"/_interference_*.stl "$OUT"/_interference_*.log "$OUT"/*.log
