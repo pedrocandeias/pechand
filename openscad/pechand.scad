@@ -152,16 +152,22 @@ elbow_width = 84; // [60:1:110]
 elbow_flex_max = 60; // [20:1:110]
 // Elbow-powered variant only: upper-arm cross-sections [distance proximal of the elbow axis, width, thickness, superellipse exponent]
 upper_sections = [[22, 84, 70, 2.6], [70, 90, 84, 2.5], [120, 96, 92, 2.5]];
-// Shoulder variant only: length of the shoulder cap along the arm
+// Shoulder variant only: height of the shoulder cap above its floor, at the side of the trunk
 shoulder_cap_len = 90; // [60:1:140]
 // Shoulder variant only: flexion of the free shoulder hinge shown in the assembly and used by the interference check
 shoulder_flex = 0; // [0:1:50]
 // Transhumeral and shoulder variants: angle at which the artificial elbow is shown and checked (lock positions every 30 deg)
 elbow_angle = 0; // [0:30:90]
-// Shoulder variant only: anterior-posterior size of the shoulder cap (to be set from measurements)
-shoulder_cap_ap = 104; // [80:1:180]
-// Shoulder variant only: depth of the cap from its medial rim to its lateral wall (to be set from measurements)
-shoulder_cap_depth = 124; // [100:1:200]
+// Shoulder variant only: anterior-posterior size of the shoulder cap (assumed; to be set from measurements)
+shoulder_cap_ap = 120; // [80:1:180]
+// Shoulder variant only: depth of the cap from its medial rim to its lateral wall (assumed; to be set from measurements)
+shoulder_cap_depth = 190; // [150:1:240]
+// Shoulder variant only: how far the cap reaches over the trunk, medial of the side of the trunk (assumed)
+shoulder_cap_reach = 45; // [20:1:80]
+// Shoulder variant only: rise of the top of the shoulder towards the neck (assumed)
+shoulder_slope = 15; // [0:1:30]
+// Shoulder variant only: how far the anterior and posterior wings hang below the floor of the cap (assumed)
+shoulder_wing_drop = 40; // [0:1:80]
 // Radial allowance for a foam liner between limb and shell
 pad_t = 3; // [0:0.5:6]
 // Outward flare of the proximal brim
@@ -428,15 +434,21 @@ lock_step = 30;
 lock_n = 4;                                              // positions 0, 30, 60, 90 deg
 lock_tab_r = 4;
 // Shoulder hinge (shoulder variant): proximal of the upper-arm shell, axis parallel to the elbow axis.
-// The cap's arms run inside the shell's lugs. The cap is a bowl with a flat, open medial face.
+// The cap's arms run inside the shell's lugs. The cap is a saddle over the shoulder: a closed lateral
+// part with a floor that carries the arms, and a top band and two wings over the trunk.
 sh_n = len(upper_sections);
 ys_arm0 = upper_sections[sh_n - 1][1] / 2 + pad_t;       // inner face of the cap arms
 ys_lug0 = ys_arm0 + arm_t + arm_gap;                     // inner face of the upper-arm shell's shoulder lugs
-ys_cut = ys_arm0 + arm_t;                                // medial cut plane of the cap (its bed face)
-sh_Hy = shoulder_cap_depth - ys_cut / 2;                 // cap half-width; its centre is at Y = -ys_cut / 2
+ys_cut = ys_arm0 + arm_t;                                // outer face of the cap arms
+sh_yw = ys_lug0 + lug_t + 3;                             // assumed side of the trunk, clear of the shell's medial lug
+sh_ymed = sh_yw + shoulder_cap_reach;                    // medial rim of the cap (its bed face) at Y = -sh_ymed
+sh_ylat = shoulder_cap_depth - sh_ymed;                  // lateral end of the cap
+sh_top = shoulder_cap_len + shoulder_cap_reach * tan(shoulder_slope);   // height of the top band at the medial rim
 sh_Hz = shoulder_cap_ap / 2;
 sh_exp = 2.5;
 function sh_f(t) = pow(1 - pow(t, sh_exp), 1 / sh_exp);
+// taper of the cap's sections lateral of the side of the trunk, for a surface that ends at Y = yl
+function sh_g(y, yl) = sh_f(min(0.985, max(0, (y + sh_yw) / (yl + sh_yw))));
 drive_sections = elbow ? upper_sections : forearm_sections;
 drive_flex_max = elbow ? elbow_flex_max : wrist_flex_max;
 drive_name = elbow ? "elbow" : "wrist";
@@ -737,7 +749,8 @@ assert(humeral || wrist_travel(drive_flex_max) >= travel_max,
 assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
        "arm_style must be wrist, elbow, humeral or shoulder");
 assert(!shoulder || (g_d1 + sh_off + lug_r <= build_volume[0] && 2 * (ys_lug0 + lug_t) <= build_volume[1]
-                     && sh_off + shoulder_cap_len + lug_r <= build_volume[0] && 2 * sh_Hz <= build_volume[1] && ys_cut / 2 + sh_Hy <= build_volume[2]),
+                     && sh_off + sh_top + max(lug_r, shoulder_wing_drop - sh_off) <= build_volume[0] && 2 * sh_Hz <= build_volume[1]
+                     && shoulder_cap_depth <= build_volume[2]),
        "shoulder variant: the upper-arm shell or the shoulder cap does not fit the build volume");
 assert(shoulder_flex >= 0 && shoulder_flex <= 50, "shoulder_flex out of range: the cap meets the upper-arm shell between 55 and 60 deg");
 assert(!humeral || (trk_d0 >= fa_d0 + 20 && car_w / 2 + trk_wall + 4 < forearm_sections[0][1] / 2 + pad_t),
@@ -746,8 +759,10 @@ assert(!humeral || (lock_r * sin(lock_phi - (lock_n - 1) * lock_step) - lock_tab
                     && lock_r * 2 * sin(lock_step / 2) - lock_hole_d >= 2),
        "elbow lock: the hole sector must stay above the bed plane and clear of the upper-arm shell");
 assert(!shoulder || (sh_Hz >= upper_sections[sh_n - 1][2] / 2 + pad_t + shell_t
-                     && sh_Hy >= 1.5 * ys_cut + lug_t + arm_gap + 3.5 + shell_t),
-       "shoulder_cap_ap / shoulder_cap_depth too small for the upper-arm shell and its lugs");
+                     && sh_ylat >= ys_cut + shell_t + 2 && sh_Hz * sh_g(ys_cut, sh_ylat) >= lug_r + shell_t),
+       "shoulder_cap_ap / shoulder_cap_depth too small for the upper-arm shell and the lateral arm of the cap");
+assert(shoulder_cap_reach >= strap_t + 16 && shoulder_cap_reach <= 80 && shoulder_slope >= 0 && shoulder_slope <= 30
+       && shoulder_wing_drop >= 0 && shoulder_wing_drop <= 80, "shoulder_cap_reach, shoulder_slope or shoulder_wing_drop out of range");
 assert(elbow_angle >= 0 && elbow_angle <= (lock_n - 1) * lock_step, "elbow_angle out of range");
 assert(fa_duct_cover >= 5 * 0.2 && fa_duct_rise - fa_duct_d / 2 >= 0.3 && fa_duct_w / 2 + 4 < forearm_sections[0][1] / 2 + pad_t,
        "forearm tendon duct: cover, floor or width out of range for the forearm sections");
@@ -1673,7 +1688,7 @@ module part_print(id) {
         if (id == "forearm" && elbow) translate([0, 0, -z_cut]) forearm_make();
         if (id == "tendon_carriage" && humeral) translate([0, 0, -trk_w0 - 0.2]) tendon_carriage_make();
         if (id == "cable_hanger" && humeral) cable_hanger_make();
-        if (id == "shoulder_cap" && shoulder) translate([0, 0, ys_cut]) rotate([90, 0, 0]) shoulder_cap_make();
+        if (id == "shoulder_cap" && shoulder) translate([0, 0, sh_ymed]) rotate([90, 0, 0]) shoulder_cap_make();
         if (id == "act_slider") act_slider_make();
         // the lid prints top face down, so the detent points up
         if (id == "act_cover") translate([0, 0, lid_t - lid_sink]) rotate([180, 0, 0]) act_cover_make();
@@ -1819,30 +1834,48 @@ module forearm_make() {
 
 // ===========================================================================
 //  SHOULDER CAP (shoulder variant only), in the shoulder hinge frame: the axis is the local Y axis,
-//  -X is proximal. A bowl closed at the proximal end and by an end wall towards the arm, open on
-//  the medial side (-Y) on a flat rim, which is the bed face. Two arms reach the hinge.
+//  -X is proximal (up with the arm hanging), -Y is medial. A saddle over an assumed shoulder:
+//  lateral of the side of the trunk (Y = -sh_yw) it is a closed cap with a floor that carries the
+//  two arms; medial of it a top band and an anterior and a posterior wing lie over the trunk,
+//  which passes through the open underside. The flat medial rim is the bed face.
 // ===========================================================================
-module cap_loft(inset, x0, x1) {
+// Solid through sections in planes of constant Y (lofted along Y, then turned into the hinge frame).
+module cap_loft(inset, y0, y1) {
     n = 3 * NS;
-    rs = [for (k = [0:n]) let (x = lerp(x0, x1, k / n), f = sh_f(min(0.985, (-sh_off - x) / shoulder_cap_len)))
-        if (min(sh_Hy, sh_Hz) * f - inset > 2) ring(x, sh_Hy * f - inset, sh_Hz * f - inset, sh_Hz * f - inset, sh_exp)];
-    translate([0, -ys_cut / 2, 0]) loft([for (k = [len(rs) - 1:-1:0]) rs[k]]);   // loft() wants rings in increasing X
+    yl = sh_ylat - inset;
+    rs = [for (k = [0:n]) let (y = lerp(y0, y1, k / n), g = sh_g(y, yl),
+                               hz = sh_Hz * g - inset,
+                               zt = (shoulder_cap_len - (y + sh_yw) * tan(shoulder_slope)) * g - inset,
+                               zb = (shoulder_wing_drop + 60) * g)
+        if (min(hz, zt) > 2) ring(y, hz, zt, zb, sh_exp, sh_off)];
+    multmatrix([[0, 0, -1, 0], [1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 0, 1]]) loft(rs);
 }
 module shoulder_cap_make() {
     difference() {
         union() {
-            cap_loft(0, -sh_off, -sh_off - shoulder_cap_len);
+            intersection() {
+                cap_loft(0, -sh_ymed, sh_ylat);
+                union() {
+                    translate([-1000 - sh_off, -500, -500]) cube(1000);                                   // above the floor
+                    translate([-1000 - sh_off + shoulder_wing_drop, -1000 - sh_yw, -500]) cube(1000);     // wings
+                }
+            }
             for (sy = [-1, 1]) hull() for (x = [0, -sh_off - shell_t / 2])
                 translate([x, sy * (ys_arm0 + arm_t / 2), 0]) pill_disc(lug_r, arm_t, edge_r);
         }
-        cap_loft(shell_t, -sh_off - shell_t, -sh_off - shoulder_cap_len);
-        // medial face: open, flat (bed plane)
-        translate([-500, -ys_cut - 1000, -500]) cube(1000);
+        // inside: closed by the floor lateral of the trunk, open underneath medial of it
+        intersection() {
+            cap_loft(shell_t, -sh_ymed - 1, sh_ylat - shell_t);
+            union() {
+                translate([-1000 - sh_off - shell_t, -500, -500]) cube(1000);
+                translate([-500, -1000 - sh_yw, -500]) cube(1000);
+            }
+        }
         // pivot holes, with barb counterbores on the inner faces of the arms
         y_cyl(wrist_hole_d, 4 * ys_lug0);
         for (sy = [-1, 1]) translate([0, sy * ys_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
-        // harness strap slots through the anterior and posterior walls, near the rim
-        for (f = [0.3, 0.65]) translate([-sh_off - f * shoulder_cap_len - strap_w / 2, -ys_cut + 6, -500])
+        // harness strap slots through both wings, near the medial rim
+        for (k = [0, 1]) translate([-sh_off + shoulder_wing_drop - 8 - strap_w - k * (strap_w + 12), -sh_ymed + 8, -500])
             cube([strap_w, strap_t, 1000]);
     }
 }
@@ -1973,7 +2006,7 @@ module print_layout() {
     }
     translate([bx + 8, 190, 0]) part_print("coupon");
     translate([bx + 140, 190, 0]) part_print("coupon_lid");
-    if (shoulder) { plate(4); translate([4 * bx + sh_off + shoulder_cap_len + 8, 70, 0]) part_print("shoulder_cap"); }
+    if (shoulder) { plate(4); translate([4 * bx + sh_off + sh_top + 8, 70, 0]) part_print("shoulder_cap"); }
     if (elbow) { plate(3); translate([3 * bx + elbow_dist + lug_r + 4, 62, 0]) part_print("forearm"); }
     plate(2);
     for (i = [0:4]) translate([2 * bx + 10, 15 + 22 * i, 0]) part_print(str(digit_names[i], "_pad"));

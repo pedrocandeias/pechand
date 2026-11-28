@@ -136,6 +136,10 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
 - **As built (0.32.0):** part `shoulder_cap`, a bowl closed at the top and towards the arm, open
   on a flat medial rim, with two arms to a free flexion hinge; `gauntlet` gains two lugs at its
   proximal end; eight `wrist_pin`; parameters `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth` and `shoulder_flex`. 34 parts.
+- **Cap shape (0.34.0):** the cap is a saddle: a closed lateral part with the floor and the hinge
+  arms, and a top band and anterior and posterior wings over the trunk (`shoulder_cap_reach`,
+  `shoulder_slope`, `shoulder_wing_drop`). The body shape behind it is assumed, symmetric front
+  to back, and not taken from a person.
 - **Checked:** export, mesh and interference for the default and left configurations, and the
   hinge at 0°, 30° and up to 55° (it meets the shell before 60°).
 - **Not designed:** the harness, a shoulder lock or friction, abduction, the control cable path
@@ -150,7 +154,7 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
 1. E — forearm part, upper-arm cuff, elbow hinge, elbow travel check.
 2. WL — reuses E's cuff and hinge with W's gauntlet and actuation.
 3. H — built as geometry with a cable-driven hand and a pinned elbow; a cable-operated elbow remains open.
-4. S — built as geometry with a free shoulder hinge and a generic cap; harness and cap shape remain open.
+4. S — built as geometry with a free shoulder hinge and a saddle cap over an assumed shoulder; fit to a real body and the harness remain open.
 
 Each variant is added behind `arm_style`, with its own part IDs, export list in
 `tests/export_parts.sh`, parameter table and limitations in `docs/pechand-reference.md`, and

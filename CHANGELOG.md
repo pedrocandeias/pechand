@@ -3,6 +3,15 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.34.0] - 2026-11-28
+
+### 2026-11-28
+#### Shoulder variant – Saddle-shaped cap
+- update: `shoulder_cap` is a saddle over an assumed shoulder instead of a bowl: a closed lateral part with the floor and the hinge arms, and a top band and anterior and posterior wings over the trunk, on a flat C-shaped medial rim
+- new: `shoulder_cap_reach`, `shoulder_slope` and `shoulder_wing_drop` set the reach over the trunk, the rise towards the neck and the length of the wings; `shoulder_cap_ap` and `shoulder_cap_depth` default to 120 and 190 mm
+- fix: the body side of the cap is 3 mm medial of the upper-arm shell's medial lug, which reached past the medial rim before
+- note: the body shape is assumed and symmetric front to back; the part is 183 cm³ at the defaults and needs supports under the medial hinge arm
+
 ## [0.33.0] - 2026-11-28
 
 ### 2026-11-28
