@@ -72,7 +72,9 @@ compliant element to take up further movement. The full list is in section 10 of
 openscad/pechand.scad     The model: all parameters, parts and views in one file
 docs/pechand-reference.md Design notes, parameter table, BOM, assembly, printing, test plan, limitations
 docs/pechand-variants.md  Limb-level variants and their assumptions
+docs/pechand-electronics.md Motorised control for the wrist variant: servo, XIAO ESP32, three inputs
 docs/third-party.md       Attribution and licences of reference material
+firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (untested)
 tests/                    Part export, mesh check and interference check
 tools/render/             Export to Blender, stills and animation
 assets/previews/          OpenSCAD previews of details
@@ -171,6 +173,17 @@ ffmpeg -framerate 24 -i /tmp/render/pechand-wrist-frames/%03d.png \
 
 The export works for the right hand only. The animation moves the rigid parts with the same
 joint matrices the model uses; it is a kinematic illustration, not a simulation.
+
+## Electronics (early work)
+
+A first motorised control for the wrist variant is described in
+[`docs/pechand-electronics.md`](docs/pechand-electronics.md): a Seeed XIAO ESP32 driving three
+servos (thumb, index, and middle+ring+little; one, two or five are options), a table of programmed
+grips (power, pinch, point, hook and others), and three alternative inputs (button,
+wrist-angle sensor, muscle sensor), all set at build time in
+`firmware/pechand_wrist/config.h`. The firmware has not been
+compiled for the board or run on hardware, and the servo mount, the differential bar and the
+enclosure are not designed yet.
 
 ## Contributing
 

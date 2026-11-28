@@ -3,6 +3,16 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.33.0] - 2026-11-28
+
+### 2026-11-28
+#### Electronics – Wrist variant, three inputs
+- new: `docs/pechand-electronics.md` describes a motorised control for the wrist variant: one, two, three or five servos, a Seeed XIAO ESP32-S3 or C3, wiring, power, bill of materials, servo sizing, limitations and bench test order
+- new: `firmware/pechand_wrist/` holds an Arduino sketch with three input variants selected by `INPUT_MODE`: button (toggle or hold), wrist-angle sensor (proportional, calibrated) and muscle sensor (threshold with hysteresis, optional latch)
+- new: the digits can move separately: three servos by default (thumb, index, middle+ring+little), one, two (thumb+index, middle+ring+little) or five as options, with a table of programmed grips (`power`, `pinch`, `pinch-t`, `point`, `hook`, `tripod`) selected by a long press of the button
+- note: the sketch passes a syntax check against stub headers and a simulated run on a PC only; it has not been compiled with the ESP32 board package, flashed or run
+- note: the servo mount, the differential bar, the tendon path past the wrist and the enclosure are not designed; the tendon force has not been measured, so no servo is chosen
+
 ## [0.32.0] - 2026-11-28
 
 ### 2026-11-28
