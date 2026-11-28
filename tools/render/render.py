@@ -33,6 +33,7 @@ MAT = {
     "body": material("body", (214, 158, 108), 0.45),   # not white: the backdrop is light
     "tendon": material("tendon", (196, 30, 34), 0.6),
     "shell": material("shell", (52, 92, 116), 0.45),
+    "cap": material("cap", (38, 62, 84), 0.45),
     "dark": material("dark", (58, 60, 64), 0.6),
     "rubber": material("rubber", (34, 35, 38), 0.85),
     "accent": material("accent", (238, 200, 62), 0.45),
@@ -44,8 +45,9 @@ def mat_for(part):
     if "pin" in part: return MAT["steel"]
     if part.endswith("_pad"): return MAT["rubber"]
     if part in ("gauntlet", "forearm"): return MAT["shell"]
+    if part == "shoulder_cap": return MAT["cap"]
     if part in ("palm_cover", "act_cover"): return MAT["dark"]
-    if part == "act_sliders": return MAT["accent"]
+    if part in ("act_sliders", "tendon_carriage"): return MAT["accent"]
     return MAT["body"]
 
 def frame_of(part):
@@ -53,14 +55,15 @@ def frame_of(part):
     for i, d in enumerate(DIGITS):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
-    if part in ("gauntlet", "act_sliders", "act_cover"): return ("gauntlet", 0)
+    if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap"): return ("gauntlet", 0)
+    if part == "tendon_carriage": return ("carriage", 0)
     return ("palm", 0)
 
 def world(part, f):
     """The shell that carries the tensioner is held still; everything else moves against it."""
     kind, i = frame_of(part)
     G = Matrix(f["gauntlet"])
-    M = {"palm": Matrix.Identity(4), "gauntlet": G}.get(kind) or Matrix(f[kind][i])
+    M = {"palm": Matrix.Identity(4), "gauntlet": G, "carriage": Matrix(f["carriage"])}.get(kind) or Matrix(f[kind][i])
     return Matrix.Scale(SCALE, 4) @ G.inverted() @ M
 
 objs = {}

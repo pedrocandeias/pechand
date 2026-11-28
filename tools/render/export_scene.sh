@@ -11,9 +11,10 @@ shift
 mkdir -p "$OUT"
 SCAD="$OUT/_scene.scad"
 cat "$ROOT/openscad/pechand.scad" "$ROOT/tools/render/scene_export.scad" >"$SCAD"
-PARTS="palm palm_cover palm_pad gauntlet act_sliders act_cover pins_palm"
+ACT="act_sliders act_cover"
+case "$*" in *humeral*) ACT="tendon_carriage forearm" ;; *shoulder*) ACT="tendon_carriage forearm shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; esac
+PARTS="palm palm_cover palm_pad gauntlet $ACT pins_palm"
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pinviz"; done
-case "$*" in *elbow*) PARTS="$PARTS forearm" ;; esac
 for p in $PARTS; do
     "$OPENSCAD" --backend Manifold -o "$OUT/$p.stl" -D 'view="part"' -D 'part="none"' \
         -D "scene_part=\"$p\"" -D 'quality="export"' "$@" "$SCAD" >"$OUT/$p.log" 2>&1 &
@@ -26,7 +27,7 @@ import json, sys
 out = sys.argv[1]
 line = next(l for l in open(out + "/frames.echo") if l.startswith("ECHO: SCENE = "))
 frames = json.loads(line[len("ECHO: SCENE = "):])
-json.dump([{"pose": f[0], "gauntlet": f[1], "prox": f[2], "dist": f[3], "tendons": f[4], "tendon_d": f[5]} for f in frames], open(out + "/frames.json", "w"))
+json.dump([{"pose": f[0], "gauntlet": f[1], "prox": f[2], "dist": f[3], "tendons": f[4], "tendon_d": f[5], "carriage": f[6]} for f in frames], open(out + "/frames.json", "w"))
 print(len(frames), "frames")
 PY
 rm -f "$OUT"/*.log "$OUT/frames.echo" "$SCAD"

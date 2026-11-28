@@ -6,8 +6,8 @@ limb pulls five cords that close the fingers, and elastic cords open them again.
 
 ![Wrist-powered variant closing](assets/renders/pechand-wrist.gif)
 
-> **Experimental bench prototype.** Nothing in this repository has been printed, fitted,
-> load-tested or clinically assessed. It is not a medical device. Do not use a model
+> **Experimental bench prototype.** Nothing in this repository has been fitted, load-tested
+> or clinically assessed. It is not a medical device. Do not use a model
 > generated from it on a person without physical testing and assessment by qualified clinical
 > and engineering professionals. The images are renders of the CAD model, not photographs.
 
@@ -29,9 +29,10 @@ The level of the residual limb decides how the device is suspended and what driv
 
 | `arm_style` | Assumed residual limb | Driven by | Status |
 |---|---|---|---|
-| `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion | Geometry complete, checks pass, not printed |
-| `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Geometry complete, checks pass, not printed |
-| transhumeral, shoulder | No elbow / no residual arm | Not decided | Planned only |
+| `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion | Geometry complete, checks pass |
+| `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Geometry complete, checks pass |
+| `"humeral"` | Residual upper arm, no elbow | A harness control cable pulls a tendon carriage on the forearm; the printed elbow is set by hand and pinned | Geometry complete, checks pass; harness described, not designed |
+| `"shoulder"` | No residual arm | As `"humeral"`, with a shoulder cap on a free hinge | Geometry complete, checks pass; cap is a generic shape |
 
 | Wrist-powered | Elbow-powered |
 |---|---|
@@ -39,6 +40,11 @@ The level of the residual limb decides how the device is suspended and what driv
 | ![Wrist-powered, closed](assets/renders/pechand-wrist-closed.png) | ![Elbow-powered, closed](assets/renders/pechand-elbow-closed.png) |
 
 ![Elbow-powered variant closing](assets/renders/pechand-elbow.gif)
+
+| Transhumeral | Shoulder |
+|---|---|
+| ![Transhumeral, closed](assets/renders/pechand-humeral-closed.png) | ![Shoulder, open](assets/renders/pechand-shoulder-open.png) |
+| ![Transhumeral variant closing](assets/renders/pechand-humeral.gif) | ![Shoulder variant closing](assets/renders/pechand-shoulder.gif) |
 
 The renders show the printed parts, the pins and the five tendons (red, drawn thicker than
 they are). Elastics, straps and liner are not shown. Colours are for presentation only.
@@ -95,7 +101,7 @@ All lengths are millimetres, angles degrees. The main groups:
 | 3. Fingers | Per-finger lengths and sections (index, middle, ring, little) | `finger_prox_len`, `finger_dist_len`, `finger_width`, `finger_thick` |
 | 4. Thumb | Thumb size, position and angles | `thumb_prox_len`, `thumb_dist_len`, `thumb_pos_x`, `thumb_abduction`, `thumb_opposition` |
 | 5. Rest posture and joint travel | Joint limits and the flexion available for actuation | `mcp_rest_flex`, `*_flex_max`, `wrist_flex_max` |
-| 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections` |
+| 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections`; artificial elbow and shoulder: `elbow_angle`, `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth` |
 | 7. Shell and structure | Wall thicknesses and shell shape, independent of hand size | `shell_t`, `palm_crown`, `lug_t_ref`, `arm_t` |
 | 8. Hardware | Pins, tendon, elastic, screws | `pin_style` (`snap` or `rod`), `pin_d_ref`, `tendon_d`, `elastic_d` |
 | 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
@@ -124,17 +130,19 @@ OPENSCAD=/path/to/openscad tests/export_parts.sh exports
 # the same for another configuration
 OPENSCAD=/path/to/openscad tests/export_parts.sh exports-left -D 'side="left"'
 OPENSCAD=/path/to/openscad tests/export_parts.sh exports-elbow -D 'arm_style="elbow"'
+OPENSCAD=/path/to/openscad tests/export_parts.sh exports-shoulder -D 'arm_style="shoulder"'
 ```
 
 Views: `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`.
 
-The wrist variant has 32 printed parts, the elbow variant 33. Every part has one flat bed
+The wrist variant has 32 printed parts, the elbow and transhumeral variants 33, the shoulder
+variant 34. Every part has one flat bed
 face and is exported lying on it. Purchased items at the defaults: five M3 × 30 screws and
 nuts, about 0.8 mm braided line, 2 mm elastic cord, 20 mm hook-and-loop strap and 3 mm foam
 liner; metal rods only with `pin_style = "rod"`.
 
 The reference document proposes PETG for rigid parts and TPU for the optional pads, 0.4 mm
-nozzle and 0.2 mm layers. These are design assumptions; no part has been sliced or printed.
+nozzle and 0.2 mm layers. These are design assumptions, not validated settings.
 Print the `coupon` part first to check the fits on your printer. Orientation, supports,
 assembly order and tendon threading are in sections 6 to 8 of the reference document.
 
@@ -143,7 +151,7 @@ assembly order and tendon threading are in sections 6 to 8 of the reference docu
 `tests/export_parts.sh` verifies that every part exports, is watertight, is a single body,
 fits the build volume, and that neighbouring parts do not overlap at five poses from open to
 closed. That is all it verifies. It says nothing about strength, fit, comfort, grip function
-or durability. Slicing, printing, browser (WASM) builds and all physical tests are not done.
+or durability. Slicing, browser (WASM) builds and physical tests are not part of these checks.
 
 ## Renders and animations
 
@@ -172,7 +180,9 @@ joint matrices the model uses; it is a kinematic illustration, not a simulation.
 - Include a preview or render for visual changes.
 - Do not add medical, ergonomic or strength claims without qualified review.
 
-Conventions for the model are in [`CLAUDE.md`](CLAUDE.md).
+## Author
+
+PEC HAND is designed and maintained by Pedro Candeias.
 
 ## Attribution and licence
 
