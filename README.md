@@ -1,99 +1,186 @@
 # PEC HAND
 
-PEC HAND is an open-source project for a parametric upper-limb prosthesis designed in OpenSCAD for 3D printing.
+PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
+for FDM 3D printing. It is body-powered and tendon-driven: bending a joint of the user's own
+limb pulls five cords that close the fingers, and elastic cords open them again.
 
-The goal is to make the prosthesis adaptable to different measurements, printable with accessible fabrication tools, and easy to inspect, modify, and document.
+![Wrist-powered variant closing](assets/renders/pechand-wrist.gif)
 
-## Project Status
+> **Experimental bench prototype.** Nothing in this repository has been printed, fitted,
+> load-tested or clinically assessed. It is not a medical device. Do not use a model
+> generated from it on a person without physical testing and assessment by qualified clinical
+> and engineering professionals. The images are renders of the CAD model, not photographs.
 
-This repository is at the initial documentation stage. CAD source files, print profiles, assembly instructions, and validation notes will be added as the design evolves.
+## Purpose
 
-Do not use any generated model from this repository as a medical device without review by qualified clinical and engineering professionals.
+- Make a prosthetic hand that is sized from a person's measurements instead of by scaling a
+  fixed mesh, so that hardware sizes, clearances and wall thicknesses stay printable at every
+  hand size.
+- Keep the whole design in one readable, standalone OpenSCAD file, with every dimension
+  explicit and every assumption written down.
+- Stay printable on a common FDM printer (220 × 220 × 250 mm assumed) with few purchased parts.
+- Check what can be checked automatically (dimensional relationships, closed meshes, part
+  overlap over the range of motion) and state plainly what has not been checked.
 
-## Goals
+## Variants
 
-- Build the prosthesis as a parametric OpenSCAD model.
-- Keep dimensions and fit-related values explicit and documented.
-- Support common FDM 3D printing workflows.
-- Provide clear assembly, adjustment, and maintenance documentation.
-- Track design decisions so changes remain reviewable.
+The level of the residual limb decides how the device is suspended and what drives it.
+`arm_style` selects the variant; see [`docs/pechand-variants.md`](docs/pechand-variants.md).
 
-## Planned Repository Structure
+| `arm_style` | Assumed residual limb | Driven by | Status |
+|---|---|---|---|
+| `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion | Geometry complete, checks pass, not printed |
+| `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Geometry complete, checks pass, not printed |
+| transhumeral, shoulder | No elbow / no residual arm | Not decided | Planned only |
+
+| Wrist-powered | Elbow-powered |
+|---|---|
+| ![Wrist-powered, open](assets/renders/pechand-wrist-open.png) | ![Elbow-powered, open](assets/renders/pechand-elbow-open.png) |
+| ![Wrist-powered, closed](assets/renders/pechand-wrist-closed.png) | ![Elbow-powered, closed](assets/renders/pechand-elbow-closed.png) |
+
+![Elbow-powered variant closing](assets/renders/pechand-elbow.gif)
+
+The renders show the printed parts, the pins and the five tendons (red, drawn thicker than
+they are). Elastics, straps and liner are not shown. Colours are for presentation only.
+
+## How it works
+
+- **Hand:** a palm shell and five two-segment digits on printed snap pins (or metal rods).
+- **Tendons:** one cord per digit, tied in the fingertip, running through closed bores on the
+  palmar side of the joints and across the back of the palm.
+- **Tensioner:** five sliders with M3 adjusting screws under a flush sliding lid. It sits on
+  the forearm gauntlet (wrist variant) or on the upper-arm cuff (elbow variant).
+- **Actuation:** flexing the driving joint lengthens the tendon path and closes the digits.
+  The model computes the travel needed and the travel available and refuses to build if the
+  second is smaller.
+- **Return:** an elastic cord along the back of each digit.
+
+Known limits of this principle, as built: the hand closes whenever the driving joint flexes,
+and in the elbow variant the digits are fully closed at about 24° of elbow flexion with no
+compliant element to take up further movement. The full list is in section 10 of
+[`docs/pechand-reference.md`](docs/pechand-reference.md).
+
+## Repository layout
 
 ```text
-openscad/        OpenSCAD source files and reusable modules
-exports/         Generated STL/3MF files, when intentionally committed
-docs/            Design notes, assembly guides, and measurement references
-assets/          Images, diagrams, and reference media
-tests/           Geometry checks or validation scripts, if added
+openscad/pechand.scad     The model: all parameters, parts and views in one file
+docs/pechand-reference.md Design notes, parameter table, BOM, assembly, printing, test plan, limitations
+docs/pechand-variants.md  Limb-level variants and their assumptions
+docs/third-party.md       Attribution and licences of reference material
+tests/                    Part export, mesh check and interference check
+tools/render/             Export to Blender, stills and animation
+assets/previews/          OpenSCAD previews of details
+assets/renders/           Blender renders and animations
+exports/                  Generated STL files
+TODO.md                   Design brief and progress checklist
+CHANGELOG.md              Change history
 ```
 
-Generated files should be reproducible from source whenever possible. Prefer committing OpenSCAD source over binary exports.
+## Requirements
 
-Third-party CAD sources and license notes are tracked in `docs/third-party.md`.
+- OpenSCAD 2026.04 snapshot or newer with the Manifold backend. `tools/bin/openscad` wraps a
+  pinned AppImage that is not in git; otherwise set `OPENSCAD=/path/to/openscad`.
+- Python 3 with `trimesh` for the checks.
+- Optional, for renders: Blender (5.3 was used) and `ffmpeg`.
 
-## Attribution
+## Configuration
 
-PEC HAND keeps `openscad/dangercreations_finger_v3_5_5.scad` as reference material only. Project assemblies must use PEC HAND's own OpenSCAD files, not import or call this reference source directly.
+Open `openscad/pechand.scad` in OpenSCAD and use the Customizer, or pass values with `-D`.
+All lengths are millimetres, angles degrees. The main groups:
 
-The reference file is based on Knick's finger v3.5.5 by Nicholas Brookins and Danger Creations, LLC.
+| Customizer section | What it sets | Main variables |
+|---|---|---|
+| 1. View and export | What is shown or exported | `view`, `part`, `pose` (0 open … 1 closed), `quality`, `arm_style` |
+| 2. Hand | Palm size and shape, left or right | `side`, `palm_len`, `palm_width`, `palm_thick`, `stump_len` |
+| 3. Fingers | Per-finger lengths and sections (index, middle, ring, little) | `finger_prox_len`, `finger_dist_len`, `finger_width`, `finger_thick` |
+| 4. Thumb | Thumb size, position and angles | `thumb_prox_len`, `thumb_dist_len`, `thumb_pos_x`, `thumb_abduction`, `thumb_opposition` |
+| 5. Rest posture and joint travel | Joint limits and the flexion available for actuation | `mcp_rest_flex`, `*_flex_max`, `wrist_flex_max` |
+| 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections` |
+| 7. Shell and structure | Wall thicknesses and shell shape, independent of hand size | `shell_t`, `palm_crown`, `lug_t_ref`, `arm_t` |
+| 8. Hardware | Pins, tendon, elastic, screws | `pin_style` (`snap` or `rod`), `pin_d_ref`, `tendon_d`, `elastic_d` |
+| 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
+| 10. Actuation module interface | Tensioner geometry | `act_pitch` and related |
+| 11. Printer | Build volume and resolution | `build_volume`, `fn_preview`, `fn_export` |
 
-Original source references:
+Limb sections are lists of `[distance, width, thickness, superellipse exponent]`. The default
+values are assumptions, not anthropometric recommendations; replace them with measurements.
+The complete table with ranges and units is section 3 of
+[`docs/pechand-reference.md`](docs/pechand-reference.md). Out-of-range or inconsistent values
+stop the build with an `assert()` message that names what to change.
 
-- http://dangercreations.com/prosthetics
-- http://www.thingiverse.com/thing:1340624
-
-That source is released under Creative Commons Attribution-NonCommercial-ShareAlike 4.0. Any PEC HAND geometry derived from its ideas or structure must preserve attribution and license compatibility.
-
-## Getting Started
-
-PEC HAND uses a pinned OpenSCAD snapshot for reproducible renders. Use the repository wrapper:
+## Producing the parts
 
 ```bash
-tools/bin/openscad --version
+# look at the model
+openscad openscad/pechand.scad
+
+# export one part in print orientation
+openscad --backend Manifold -o exports/palm.stl \
+  -D 'view="part"' -D 'part="palm"' -D 'quality="export"' openscad/pechand.scad
+
+# export every part, then run the mesh and interference checks
+OPENSCAD=/path/to/openscad tests/export_parts.sh exports
+
+# the same for another configuration
+OPENSCAD=/path/to/openscad tests/export_parts.sh exports-left -D 'side="left"'
+OPENSCAD=/path/to/openscad tests/export_parts.sh exports-elbow -D 'arm_style="elbow"'
 ```
 
-The expected workflow is:
+Views: `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`.
+
+The wrist variant has 32 printed parts, the elbow variant 33. Every part has one flat bed
+face and is exported lying on it. Purchased items at the defaults: five M3 × 30 screws and
+nuts, about 0.8 mm braided line, 2 mm elastic cord, 20 mm hook-and-loop strap and 3 mm foam
+liner; metal rods only with `pin_style = "rod"`.
+
+The reference document proposes PETG for rigid parts and TPU for the optional pads, 0.4 mm
+nozzle and 0.2 mm layers. These are design assumptions; no part has been sliced or printed.
+Print the `coupon` part first to check the fits on your printer. Orientation, supports,
+assembly order and tendon threading are in sections 6 to 8 of the reference document.
+
+## What the checks do and do not show
+
+`tests/export_parts.sh` verifies that every part exports, is watertight, is a single body,
+fits the build volume, and that neighbouring parts do not overlap at five poses from open to
+closed. That is all it verifies. It says nothing about strength, fit, comfort, grip function
+or durability. Slicing, printing, browser (WASM) builds and all physical tests are not done.
+
+## Renders and animations
 
 ```bash
-tools/bin/openscad openscad/main.scad
-tools/bin/openscad -o exports/pec-hand.stl openscad/main.scad
+# 1. export the parts in their moving frames, with the joint matrices of a pose sweep
+OPENSCAD=/path/to/openscad tools/render/export_scene.sh /tmp/scene-wrist
+OPENSCAD=/path/to/openscad tools/render/export_scene.sh /tmp/scene-elbow -D 'arm_style="elbow"'
+
+# 2. render two stills and the animation frames with Blender (Cycles, CPU)
+blender -b -P tools/render/render.py -- /tmp/scene-wrist /tmp/render pechand-wrist all
+
+# 3. make the GIF
+ffmpeg -framerate 24 -i /tmp/render/pechand-wrist-frames/%03d.png \
+  -vf "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" \
+  assets/renders/pechand-wrist.gif
 ```
 
-Project-specific parameters should be edited in clearly named configuration files rather than directly inside reusable modules.
-
-## Design and Safety Notes
-
-Upper-limb prostheses affect comfort, skin pressure, load transfer, and user safety. Treat all dimensions and mechanisms as design inputs that require review, testing, and fitting.
-
-Document assumptions for:
-
-- user measurements and tolerances;
-- material choice and print orientation;
-- fasteners, cords, elastic elements, and wear parts;
-- known limitations and failure modes.
+The export works for the right hand only. The animation moves the rigid parts with the same
+joint matrices the model uses; it is a kinematic illustration, not a simulation.
 
 ## Contributing
 
-All repository documentation should be written in English.
+- Write documentation in English.
+- Keep changes small; say which parameters or parts changed and which checks were run.
+- Add an `assert()` for every new parameter range or dimensional relationship.
+- Include a preview or render for visual changes.
+- Do not add medical, ergonomic or strength claims without qualified review.
 
-For code and CAD contributions:
+Conventions for the model are in [`CLAUDE.md`](CLAUDE.md).
 
-- keep changes small and reviewable;
-- explain which parameters or parts changed;
-- include screenshots or rendered images for visual changes;
-- include generated exports only when they are needed for review or release;
-- avoid undocumented medical, ergonomic, or strength claims.
+## Attribution and licence
 
-Use clear commit messages such as:
+`openscad/pechand.scad` was written from scratch. It follows the general principle of
+e-NABLE body-powered devices (Phoenix Hand, UnLimbited Arm) and copies no geometry from them.
+Reference material kept in the repository and the ideas taken from it are recorded, with
+their licences, in [`docs/third-party.md`](docs/third-party.md).
 
-```text
-Add parametric palm width control
-Document measurement workflow
-```
-
-## License
-
-No overall project license has been selected yet. Until a license is added, reuse and redistribution of original PEC HAND work are not granted by default.
-
-Third-party files keep their original licenses. See `docs/third-party.md`.
+No overall project licence has been selected yet. Until one is added, reuse and
+redistribution of original PEC HAND work are not granted by default. Third-party files keep
+their original licences.

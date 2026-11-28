@@ -1,222 +1,753 @@
 # Changelog
 
-## 0.1.0 - 2026-05-15T00:00:00+01:00
+Format: one section per version; under it the date, the area changed, and one bullet per
+change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
-- Rewrite `parts/finger.scad` from scratch: replace all Flexy-Beast geometry with
+## [0.31.4] - 2026-11-28
+
+### 2026-11-28
+#### Renders – Tendons and colours
+- new: the renders and animations show the five tendons, exported per pose from the same points as the model's visual aids and drawn 1.5 times thicker than `tendon_d`
+- update: the hand is no longer rendered white, which was hard to read against the light backdrop; the sliders are yellow
+#### Repository – Old sources
+- update: the earlier multi-file sources and third-party reference files, moved to `openscad/old/`, are git-ignored and removed from the repository; `docs/third-party.md` still records their origins and licences
+
+
+### 2026-11-28
+#### Documentation – Changelog and commit format
+- update: `CHANGELOG.md` uses the version / date / area / `new:` `update:` `fix:` `note:` format for every entry; older entries were converted mechanically, with a generic area heading and the prefix taken from their first word
+- update: CLAUDE.md asks for commit messages in the same format, taken from the changelog entry
+- note: entries that shared a version number are now grouped under one version heading, by date
+
+## [0.31.2] - 2026-11-28
+
+### 2026-11-28
+#### Documentation and renders – README, Blender export
+- update: rewrite README.md: purpose, variants, how it works, configuration, producing parts, checks, renders
+- new: `tools/render/`: scene export (parts in their moving frames plus pose matrices) and a Blender script for stills and a closing animation
+- new: Blender renders and GIF animations of the wrist and elbow variants in `assets/renders/`
+- update: list `tools/render/` and `assets/renders/` in CLAUDE.md
+
+## [0.31.1] - 2026-11-28
+
+### 2026-11-28
+#### Elbow variant – Forearm tendon duct
+- update: replace the forearm tendon guide by a covered five-bore duct along the crown (`fa_duct_*`), with an assert on cover, floor and width
+- note: record the UnLimbited Arm v2.1 as the reference for the enclosed forearm guide idea
+- update: refresh the elbow previews; elbow closure angle is now 24.2 deg at the defaults
+
+## [0.31.0] - 2026-11-28
+
+### 2026-11-28
+#### Elbow variant – Forearm part and upper-arm cuff
+- new: `arm_style` switch; `"elbow"` builds the elbow-powered variant, `"wrist"` stays the default and its exports are unchanged
+- new: part `forearm`: forearm shell fixed to the palm by two pins per side, elbow lugs and tendon guide
+- update: reuse the gauntlet module as the upper-arm cuff on `upper_sections`, hinged at `elbow_dist`
+- new: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections` with asserts; travel check follows the driving joint
+- new: palm lock-pin bosses and forearm-arm pockets in the elbow variant; drop the palm strap slots there
+- update: check palm/forearm and forearm/cuff in the interference view; export `forearm` when the arguments select the elbow variant
+- new: previews `pechand-elbow.png` and `pechand-elbow-flexed.png`; document the variant and its limitations
+
+## [0.30.1] - 2026-11-28
+
+### 2026-11-28
+#### Documentation – Limb-level variants
+- new: `docs/pechand-variants.md`: limb-level variants W, WL, E, H, S with assumed anatomy, actuation, shared parts, open decisions and build order
+- update: reference the variants document from CLAUDE.md
+
+## [0.30.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: arch the back of the palm like the gauntlet section: new `palm_crown` (default 4 mm, 0 = flat facet), fading out over the knuckle ramp
+- update: assert `palm_crown` between 0 and `palm_facet_depth`; add preview `pechand-palm-arch.png`
+- note: re-run checks: default, left, large, small and thick hand, and default with `palm_cover_start=0`
+
+## [0.29.1] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: remove the proud elastic hoops from the palm (`elastic_hoop()`); palm knot pockets are open again
+- update: cover the elastic channel along the body of each proximal phalanx (tunnel with ramps at both ends); assert minimum covered length
+- note: re-run checks: default, left, large, small and thick hand, and default with `palm_cover_start=0`
+
+## [0.29.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: make the elastic anchors captive: closed tunnel next to each knot pocket (`elastic_anchor_cut()` in the distal phalanges, `elastic_hoop()` on the palm)
+- new: `elastic_bridge_t`, `elastic_bridge_len`, `elastic_tunnel_h`, `elastic_zs()`; asserts for bridge thickness, span and knot size
+- new: preview `pechand-elastic-anchors.png`
+- note: re-run checks: default, left, large, small and thick hand, and default with `palm_cover_start=0`
+
+## [0.28.2] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: flare the gauntlet's outer skin sideways at the distal end out to the hinge arms (`g_wide()`, `wide` argument of `g_loft()`)
+- update: first-section assert now compares the limb section with the arm outer faces
+- note: re-run checks: default, left, large, small and thick hand, and default with `palm_cover_start=0`
+
+## [0.28.1] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- new: the gauntlet shell 12 mm from the wrist axis instead of 20 (default `forearm_sections`)
+- update: relax the first-section assert: the palm lugs now swing outside the shell where it is narrower than the gap between them
+- note: re-run checks: default, left, large, small and thick hand (first section at 12 and 13 mm), and default with `palm_cover_start=0`
+
+## [0.28.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: flare the palm width at the wrist end out to the outer faces of the lugs (`hyp0()`, `hyp()`, `wrist_flare_len`)
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.27.1] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: reduce the palm wrist lug thickness `lug_t_ref` from 6 to 4 mm (range now 3.5-10)
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.27.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: reverse the wrist hinge: gauntlet arms run inside the palm lugs (`y_arm0`, `y_lug0` swapped)
+- update: cut arm pockets in the palm over the arm's swept envelope (`arm_swing_r`); lugs blend from the palm wall outwards
+- update: move the wrist pin barb counterbores to the inner faces of the gauntlet arms; `arm_t` 4.5 -> 5.5 mm, assert 3 mm behind the counterbore
+- new: previews `pechand-wrist-hinge.png`, `pechand-wrist-hinge-top.png`
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.26.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: gauntlet rim now lies in the palm's bed plane (`g_zcut = z_cut`); remove the `gauntlet_wrap` parameter
+- update: assert that the palm bed plane lies between the wrist axis and the palmar side of the first forearm section
+- new: preview `pechand-side-level.png`
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.25.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- new: `act_cover` again as a flush lid: slides in from the rear between two 45 degree guides on top of the tensioner block
+- update: tensioner block is 1.6 mm taller (`lid_t`, `act_top`) with a dovetail pocket (`act_lid_cut()`); lid detent and nail groove
+- update: asserts for pocket span, outer wall, lid thickness, detent height and clearance; lid added to the interference view
+- update: export list back to 32 parts
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.24.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: tensioner block sides and rear slope down to a wider foot on the shell (`act_flare` 8 mm, `act_tail` 14 mm); new `act_block_hull()`
+- update: round the top edges of the front ramp ribs (`rib_round` 1.5 mm, `ramp_rib()`)
+- update: adjuster grooves open upwards through the rear slope; asserts for fin and rib widths
+- update: remove the block's side snap rails (`hood_*`) and the unused `grow` argument of `gauntlet_solid()`
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.23.1] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: remove `act_cover` and its parameters; the tensioner block is open again (side rails kept for a future fairing)
+- update: export list is 31 parts; preview `pechand-tensioner.png` replaces `pechand-tensioner-cover.png`
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.23.0] - 2026-11-29
+
+### 2026-11-29
+#### Reference prototype (`pechand.scad`)
+- update: remove the dorsal `fairing` and its parameters (`fairing_h`, `fairing_bay`, `fairing_wall`, `fairing_exp`)
+- new: `act_cover`: flat clip-on lid over the tensioner, snapping onto the block's side rails, with end stops
+- update: tensioner block front comes down on a diagonal ramp to the distal gauntlet rim, with open tendon slots
+- update: adjuster access groove length is now the fixed `adj_access` (20 mm)
+- update: update CLAUDE.md part list and enclosure rule; export list stays at 32 parts
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.22.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: replace the `tendon_anchor` plug with a tie bar printed in one piece with each distal phalanx (`anchor_cut()`)
+- new: `anchor_bar_w`, `anchor_bar_h`; `anchor_d` is now the pocket width; asserts for flat width, elastic pocket, back of finger and tip
+- update: tendon bore now ends at the anchor pocket; grip pads start behind the longer pocket
+- update: remove the `tendon_anchor` part ID; export list back to 32 parts
+- note: re-run checks: default, left, large, small (rod pins, `anchor_d=4.8`), thick hand, and default with `palm_cover_start=0`
+
+## [0.21.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- new: `tendon_anchor`: printed slotted plug that holds the tendon knot in the fingertip pocket (5 per hand)
+- new: `anchor_d` (5 mm) for the fingertip pocket, with asserts for the palmar flat wall and the knot chamber
+- fix: `section` view in preview: finger pads were not cut by the section plane
+- update: show the anchor plugs in the assembly, print layout and interference view; export list now 33 parts
+- note: re-run checks: default, left, large, small (rod pins), thick hand, and default with `palm_cover_start=0`
+- update: correct the 0.20.1 pad volume (2.2 cm3)
+
+## [0.20.1] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: `palm_pad`: same honeycomb openings as the cover (`cover_holes2d()` shared); default pad 4.5 -> 2.2 cm3
+- note: re-run checks: default, left, large, small (rod pins), thick hand, and default with `palm_cover_start=0`
+
+## [0.20.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: default `palm_cover_start` 0 -> 12: the palm cover closes the whole palm by default (assumes no limb under it)
+- update: document the conflict with the assumed residual-palm anatomy; `palm_cover_start = 0` restores the short cover
+- note: re-run checks: default, left, large, small (rod pins), thick hand, and default with `palm_cover_start=0`
+
+## [0.19.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: palm: crossbar on the wrist side of the cover opening (`cover_bar()`), carrying a seat and lip; the cover is now seated on all four edges
+- new: `palm_pad`: TPU grip pad bonded to the rigid palm cover (new part, 32 parts); checked against the digits in the interference view
+- note: re-run checks: default, left, large, small (rod pins), thick hand, and default / large / small with `palm_cover_start=12`
+
+## [0.18.1] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: document the case of a user without a residual hand: whole-palm cover is available, wrist-powered actuation has no input
+
+## [0.18.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- new: `palm_cover_start`: 0 keeps the cover at the end of the residual hand, a distance extends it towards the wrist (12 = whole palm)
+- update: cover outline follows the limb cavity when it reaches back over it; assert the range, echo what the cover overlaps
+- update: drop specks thinner than 0.1 mm from the seat outline (stray body on the large palm with a full cover)
+- note: re-run checks: default, left, large, thick hand, and default / large / small (rod pins) with `palm_cover_start=12`
+
+## [0.17.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- new: `palm_cover`: perforated honeycomb plate closing the palm lightening pocket (new part, 31 parts)
+- update: palm: 45 deg seat and retaining lip added inside the pocket mouth (`palm_cover_seat()`); mouth trimmed to the cover outline
+- update: cover in the assembled, exploded, print-layout and interference views; assert lip and seat ranges
+- note: re-run checks: default, left, large, small (rod pins), thick hand with a larger wrist
+
+## [0.16.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: hollow the palm block between the limb cavity and the knuckle block (`palm_lighten()`, `lighten_wall`); open to the palmar side
+- note: keep the knuckle block, the thumb base and a rib around each rising tendon passage solid
+- update: default palm volume 97.0 -> 65.4 cm3
+- note: re-run checks: default, left, large, small (rod pins), thick hand with a larger wrist
+
+## [0.15.3] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: tendon slot under the knuckles: half-tube (arched) roof instead of a flat one; lips and mouth unchanged
+- note: re-run checks: default, left, large, small (rod pins), thick hand with a larger wrist
+
+## [0.15.2] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: remove the round access holes under the knuckles; the narrowed tendon slot and lips stay
+- note: re-run checks: default, left, large, small (rod pins), thick hand with a larger wrist
+
+## [0.15.1] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- fix: the empty preview (F5): pre-render the tendon slot cutter so the preview CSG tree stays small (was aborting past 100000 elements)
+- note: checked the preview in all five assembly views; default export and checks re-run
+
+## [0.15.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: guard the tendon under the knuckles: slot mouth narrowed to `tendon_mouth_w` by `tendon_lip` lips, one access hole per joint
+- update: run the closed tendon bore further into each knuckle (`bore_end_x()`); travel estimate and tendon aid follow it
+- update: tendon travel estimate drops to 16.5 mm (39.6 deg of wrist flexion, was 45.7)
+- update: assert the lips clear the tendon line and the mouth is narrower than the slot; echo the bore reach
+- note: re-run checks: default, left, large, small (rod pins), thick hand with a larger wrist
+
+## [0.14.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: enlarge the fingertip grip pads: outline follows the palmar flat of the distal phalanx to the tip (`pad_hw()`, `pad_margin`, `pad_corner`)
+- note: checked that each pad lies inside the flat of its phalanx
+- note: re-run checks: default, left, large, small (rod pins), thick hand with a larger wrist
+
+## [0.13.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: wrist lugs and wrist pin follow the wrist size within limits (`wrist_fit`, `wrist_fit_min` 0.85, `wrist_fit_max` 1.2)
+- update: rename the inputs to `lug_t_ref`, `lug_r_ref`, `wrist_pin_d_ref`, `wrist_pin_lip_ref`; `lug_t`, `lug_r`, `wrist_pin_d`, `wrist_pin_lip` are now derived
+- fix: zero-thickness slivers in `thumb_prox` at `thumb_thick` 17.5: close slits between steps of the swept joint cuts
+- fix: slivers in the palm lug band and degenerate faces in the gauntlet arm blend at scaled lug sizes
+- update: state the required distance in the first-forearm-section assert
+- update: default exports unchanged except `gauntlet` (-7 mm3); re-run checks: default, left, large, small (rod pins), thick hand with a larger wrist
+
+## [0.12.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: printed finger pins and their snap features follow the digit size within limits (`pin_fit`, `pin_fit_min` 0.97, `pin_fit_max` 1.15)
+- update: rename the inputs to `pin_d_ref`, `snap_lip_ref`, `snap_head_ref`, `snap_barb_ref`; `pin_d`, `snap_lip`, `snap_head_h`, `snap_barb_len` are now derived
+- update: tendon line follows the pin radius (`rt`) so the wall between pin and tendon passage is kept
+- update: echo the digit size factor and the resulting pin size; assert the limit range
+- update: default exports unchanged; re-run checks: default, left, large, small (rod pins), thick-fingered hand (factor 1.10)
+
+## [0.11.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: replace the M4 wrist screws and nuts with a printed snap pin: new part `wrist_pin` (`wrist_pin_d` 6, `wrist_pin_lip` 0.6)
+- update: factor the pin geometry into `snap_pin()`; finger pin exports unchanged (checked by volume and bounds)
+- update: palm lugs: barb counterbores instead of nut pockets; running-fit holes in lugs and arms
+- update: assert the lug has room for the wrist pin
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `wrist_flex_max=54`)
+
+## [0.10.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: fairing fixed by a snap fit: rails on both sides of the tensioner block, beads inside the hood walls (`hood_rail`, `hood_engage`, `hood_play`)
+- update: remove the fairing mount pad, its two heat-set inserts and screws, the screw wells and bosses (`insert_d`, `insert_depth`, `aux_*`, `fair_well_d`)
+- update: fairing shortened to the tensioner plus the adjuster bay (97 to 75 mm), rounded tail (`fair_nose` 5), roof follows the deck line (`fair_drop`)
+- update: `fair_side` 3.8 to 4.3 to keep the hood wall whole beside the rails
+- update: asserts: adjuster screw heads fit under the hood, rail fits between block and hood wall
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `wrist_flex_max=54`)
+
+## [0.9.4] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: tighten the fairing around the tensioner block: `fair_side` 4.5 to 3.8, `fair_gap` 0.8 to 0.4, `fairing_h` 11.5 to 11, `fairing_exp` 2.4 to 3.2
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `wrist_flex_max=54`)
+
+## [0.9.3] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: fit the fairing width to the tensioner block (`fair_side` 4.5) instead of the shell width: 71 to 57.5 mm
+- update: assert the minimum `fair_side`
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `fairing_exp=3`, `wrist_flex_max=54`)
+
+## [0.9.2] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: shrink the tensioner block: `act_len` 46 to 42 (end walls 7 to 5), `act_width` 50 to 48.5
+- update: narrow the block's foot on the shell from 4 to 1.5 mm (`act_foot`) and roll over its top edge (`act_edge` 1.2)
+- update: assert the material left over the outer channel lips; fix the actuator echo text
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `fairing_exp=3`, `wrist_flex_max=54`)
+
+## [0.9.1] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: remove the `act_cover` part and its four screws; sliders are held by 45 degree lips in the channels (`act_lip`, `act_land`)
+- update: lip-free loading window at the proximal end of each channel (`act_window`); chamfer the slider top edges (`slider_cham`)
+- update: tendon entry through a closed hole in the distal wall instead of an open slot
+- update: `fairing_h` 13 to 11.5
+- new: the sliders in their channels to the interference view
+- update: asserts: lip range, travel under the lips
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `fairing_exp=3`, `wrist_flex_max=54`)
+
+## [0.9.0] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: integrate the tensioner body into the gauntlet: remove the `act_body` part and the raised deck (`act_body_cut()`, `deck_sink` 1.5)
+- update: tensioner top about 5 mm lower; fairing follows
+- update: cover fixed with four self-tapping screws in printed pilots; four heat-set inserts removed
+- update: adjuster screw head channels behind the tensioner block (`adj_head_d`)
+- update: `wrist_flex_max` 45 to 48: full closure now needs 45.5 degrees of wrist flexion
+- update: asserts: channel floor above the cavity, adjuster head depth, pilot depth
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `fairing_exp=3`, `wrist_flex_max=54`)
+
+## [0.8.1] - 2026-11-28
+
+### 2026-11-28
+#### Reference prototype (`pechand.scad`)
+- update: tilt the actuation deck to follow the forearm taper (`deck_ang`, `deck_z()`); the deck front drops about 5 mm
+- update: fairing roof, module clearance assert and wrist travel (`G_act`) follow the tilted deck
+- update: wrist flexion needed for full closure rises from 42.2 to 43.4 degrees
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `fairing_exp=3`, `wrist_flex_max=50`)
+
+## [0.8.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: fairing: lower the roof (`fairing_h` 16 to 13) by thinning the tensioner floor (1.2), cover (1.4) and roof gap (`fair_gap` 0.8)
+- update: fairing: new section, an arch standing on the shell (`fair_zc`, `fair_over`) clamped at the roof; `fairing_exp` 3 to 2.4
+- update: fairing: roof and width descend in one S-curve to the tail; tail rounded in plan (`fair_plan`) and in section (`fair_nose`), mouth rim rounded (`fair_lip`)
+- update: fairing: screw wells and internal teardrop bosses at the mount pad; remove `fair_swoop` and its assert
+- update: replace the module corner assert with `fair_inner_z()` (includes the roof rounding); assert the tail covers the mount pad
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`, `fairing_exp=3`)
+
+## [0.7.1] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: gauntlet: roll over both end rims of the shell (`g_rim()`, `rim_round`) instead of a cut edge
+- update: gauntlet: fade the hinge arms into the shell wall over `arm_blend_len` (48 mm) with rounded edges
+- update: fairing: `fairing_h` 16.5 to 16, roof edge rounding decoupled from `edge_round` (`fair_round` 3)
+- new: an assert that the gauntlet is long enough for the arm blend
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`)
+
+## [0.7.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: remove the `palm_cover` part, its pocket, screw pilots and `lid_shape()`
+- update: replace the open dorsal grooves with closed straight tendon runs and an access window (`access_d`) at each bend
+- update: drop the palm cover from the part list, print layout, interference view, export script, BOM and assembly steps (31 parts)
+- update: lower the palm: `palm_back_z` 17 to 13, `palm_dorsal_t` 5.5 to 4.6, dorsal runs get their own depth (`run_roof` 1.2)
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`)
+
+## [0.6.1] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: narrow the palm to the finger row (`palm_width` 82 to 72), removing the flat cheeks beside the outer fingers
+- update: retune the thumb for the narrower palm: `thumb_standoff` 6.5 to 9, `thumb_opposition` 30 to 26
+- update: narrow the palm cover to fit the flat facet: tendon exits drawn towards the centre line (`cover_pinch` 0.66),
+  thumb exit placed just radial of the index exit, `palm_facet_depth` 2.5 to 4, `edge_round` 2.5 to 1.5
+- new: `facet_half()` and an assert that the cover is not wider than the flat dorsal facet
+- note: re-run checks: default, left, large, small (rod pins, `palm_facet_depth=5`)
+
+## [0.6.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: bring the palm top down to finger-top height before the knuckle face and round that edge
+  (`knuckle_round` 2.5 mm; `zf()` now has facet, ramp, level run and round-over)
+- update: slope the root of every hinge knuckle (`tongue2d()`), so no square block stands above the palm edge
+- new: asserts for the remaining extension stop face and the ramp length
+- note: re-run checks: default, left, large, small with rod pins; add `assets/previews/pechand-knuckles.png`
+
+## [0.5.4] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: fill the groove between the palm's lower lip and the wrist lug foot: the lug hull now includes
+  the lip's bed strip, so both form one bed face (`palm_lug()`, `palm_back_solid()`)
+- note: keep the inner rims of the lug discs square (`pill_disc(..., ysides)`), since that face is merged with the shell
+- note: re-run checks: default, left, large, small with rod pins; add `assets/previews/pechand-wrist-lug-underside.png`
+
+## [0.5.3] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: carry the palm's wrist-end shell section back to the pivot inside the lug outline (`palm_lug_band()`),
+  so the curved lower lip of the shell runs on into the ears
+- update: extend the limb cavity cut back through the lugs so their inner faces follow the cavity surface
+- note: re-run checks: default, left, large, small with rod pins; refresh `assets/previews/pechand-wrist-lug-inside.png`
+
+## [0.5.2] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: rebuild the palm wrist lugs as extensions of the side wall: hull of the pivot disc with a patch
+  of the real wall surface (`palm_lug()`), replacing the plate-plus-blend of 0.5.1
+- update: round the rims of the lug pivot discs and gauntlet hinge arms (`pill_disc()`, `edge_r` 1.2 mm)
+- update: round the lug bed foot; it relies on the final bed cut for its flat face
+- note: re-run checks: default, left, large, small with rod pins; add `assets/previews/pechand-wrist-lug-inside.png`
+
+## [0.5.1] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: blend the palm wrist lugs into the side walls over `lug_blend_len` (26 mm) instead of a plate standing off the shell
+- update: shorten the lug's bed foot behind the pivot so its rear edge is no longer square
+- note: re-run checks: default, left, large, small with rod pins; add `assets/previews/pechand-wrist-lug.png`
+
+## [0.5.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: lower the knuckles so the open fingers lie flush with the palm underside: `mcp_axis_z` 3 to -5,
+  `palm_thick` 24 to 16 (bed plane unchanged), `thumb_pos_z` 0 to -4
+- new: a dorsal knuckle ramp (`knuckle_ramp_len`, `palm_back_z`); the cover facet keeps its height over the limb
+- update: cut the finished palm on the bed plane so pitched hinge knuckles cannot dip below it
+- new: asserts for the ramp/cover relationship and for finger flats below the bed plane
+- note: re-run checks: default, left, large, small with rod pins; add `assets/previews/pechand-side.png`
+
+## [0.4.1] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: replace the stepped chin blocks under the knuckles with one chin that follows the palm section
+  and meets the bed plane through a 45 degree chamfer (`chin2d()`, `chin_edge`, `chin_drop`)
+- update: extend the palm knuckle sweep cut to the bed plane so no ledge is left under the fingers
+- note: re-run checks: default, left, large, small with rod pins
+- new: `assets/previews/pechand-palm-underside.png`
+
+## [0.4.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- new: printed hinge pins: `<digit>_pin`, `thumb_base_pin`, `knuckle_pin_r`, `knuckle_pin_u` (`pin_make()`)
+- new: `pin_style` (`snap` default, `rod`), `snap_lip`, `snap_head_h`, `snap_barb_len`, `pin_flat_ratio`
+- update: cut snap pin counterbores in the ear faces; all pin holes become running fits in snap style
+- update: change defaults: `pin_d` 3 to 3.5, `tendon_axis_offset` 3.6 to 3.8, little finger thickness 12.5 to 13
+- new: the pins to the print layout and to `tests/export_parts.sh` (32 parts)
+- note: record the Phoenix snap pin idea in `docs/third-party.md`
+- note: re-run checks: default, left, large, default with rod pins, small with rod pins
+
+## [0.3.2] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- new: `edge_round` (soft `zmax` clamp in `ring()`) for the palm facet and fairing roof edges
+- new: `rim_round`: roll over the palm's proximal rim
+- update: round the top of the wrist lugs; make the thumb mound fuller
+- update: change `palm_exp` default from 3.6 to 3.0 for a rounder palm section
+- note: re-run export, mesh and interference checks (default, left, small, large)
+
+## [0.3.1] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- update: blend the thumb base into the radial palm wall with a tapered mound (`thumb_stub()`)
+- new: derived `thenar_r0`, `thenar_z0`, `thenar_len` and an assert; the mound passes above the strap slot
+- note: re-run export, mesh and interference checks (default, left, small, large)
+- new: `assets/previews/pechand-thumb-base.png`
+
+## [0.3.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- new: a cupped rest posture: `mcp_rest_flex`, `pip_rest_flex`, `thumb_ip_rest_flex`.
+- update: lower the knuckle axis (`mcp_axis_z` 8 → 3) and thin the knuckle block (`palm_thick` 28 → 24)
+  so the fingers close to within 6–13 mm of the palm.
+- update: re-angle the thumb (abduction/pitch/opposition 30/30/30, travel 45/50) so its pad meets the
+  index pad near pose 0.74; echo grip aperture, pinch pose and fingertip-to-palm gap.
+- update: round the fingertips down to the pad.
+- update: replace the box-shaped motor envelope and auxiliary pad with a `fairing` part: a
+  forearm-wide hood over the module, sized by `fairing_h` and `fairing_bay`.
+- update: check the thumb/index pair only up to pose 0.5 in `tests/export_parts.sh`
+  (`interference_pinch_pair`); add fairing pairs to the interference view.
+- update: update `docs/pechand-reference.md`, `TODO.md`, `CLAUDE.md` and previews.
+
+## [0.2.0] - 2026-11-27
+
+### 2026-11-27
+#### Reference prototype (`pechand.scad`)
+- new: `TODO.md` with the reference-prototype design brief and a progress checklist.
+- new: `openscad/pechand.scad`: standalone, fully parametric wrist-powered hand (palm, four
+  two-segment fingers, thumb, gauntlet, tensioner module, covers, pads, calibration coupon)
+  with assembled, exploded, section, print-layout, part and interference views.
+- new: `tests/export_parts.sh`, `tests/check_mesh.py` and `tests/check_interference.py`.
+- new: `docs/pechand-reference.md` (architecture, parameters, BOM, assembly, printing,
+  coupon, bench-test plan, motorisation strategy, limitations, checks performed).
+- update: adapt `CLAUDE.md` to the standalone reference prototype and its conventions.
+- new: reference-prototype note to `docs/third-party.md`; add previews under `assets/previews/`.
+
+## [0.1.0] - 2026-05-16
+
+### 2026-05-16
+#### Legacy multi-file model
+- update: rebuild `openscad/unlimbitedphoenix_parts/3tensionpins.scad` as clean parametric
+  OpenSCAD: three rounded-bar pins (stadium prism, 3.80 × 30.00 × 4.30 mm) spaced
+  9.15 mm apart, replacing the corrupted polyhedron mesh from the original export.
+  Module name `Tensionpins3()` preserved for assembly compatibility.
+
+### 2026-05-15
+#### Legacy multi-file model
+- update: rewrite `parts/finger.scad` from scratch: replace all Flexy-Beast geometry with
   clean parametric modules inspired by Phoenix Hand joint style.
-- Two-phalanx design: `phalanx_proximal` (body + tongue at distal end) and
+- update: two-phalanx design: `phalanx_proximal` (body + tongue at distal end) and
   `phalanx_distal` (C-shaped socket carved into body, walls connected to body).
-- Coordinate convention (+X distal, +Y dorsal, +Z pin axis) matches `modules/hinges.scad`.
-- Pin holes in Z direction: MCP (mcp_hole_d, at X = MCP_FD/2) and PIP (joint_hole_d,
+- update: coordinate convention (+X distal, +Y dorsal, +Z pin axis) matches `modules/hinges.scad`.
+- update: pin holes in Z direction: MCP (mcp_hole_d, at X = MCP_FD/2) and PIP (joint_hole_d,
   at X = length − PIP_FD/2 through tongue).
-- Tendon channel on palmar face (Y ≈ 0) and elastic return channel on dorsal face in
+- update: tendon channel on palmar face (Y ≈ 0) and elastic return channel on dorsal face in
   both phalanges.
-- `finger_make()` normalises pp_ratio + dp_ratio to two phalanges; mp_ratio unused.
-- Add Phoenix Hand attribution to `docs/third-party.md`.
-
-## 0.1.0 - 2026-05-14T16:35:24+01:00
-
-- Replace Flexy-Beast `minkowski(fingerbasesolid)` distal phalanx with a `hull()` that tapers from a `rounded_box` full cross-section to a small ellipsoid at the tip.
-- Add `TIP_WIDTH_RATIO = 0.28` and `TIP_HEIGHT_RATIO = 0.35` named constants at the top of `fingertip()` module for easy ratio tuning.
-- Add `use <../modules/rounded-box.scad>` to `parts/finger.scad`.
-- Remove now-unused `fingertip_edge_r` and `fingertip_cap_scale` parameters from `parameters.scad`.
-- Tendon channel subtraction verified: channel still intersects the hull body through `fingertip_curved_solid`.
-
-## 0.1.0 - 2026-05-14T16:11:18+01:00
-
-- Remove large cylinder intersection from `fingertip` module that clipped the minkowski-rounded distal face into a flat rim.
-- Expose the natural `fingerbasesolid` distal dome; all fingertip edges are now smoothly rounded by the minkowski ellipsoid.
-- Parametric `fingertip_edge_r` and `fingertip_cap_scale` in `parameters.scad` continue to control rounding intensity.
-
-## 0.1.0 - 2026-05-14T00:00:00+01:00
-
-- Replace finger phalanx cross-section with a direct copy of Flexy-Beast `fingerbasesolid` geometry.
-- Scale copied module to actual phalanx dimensions via `phalanx_body(len, w, h)` wrapper.
-- Retain tendon channels, elastic channels, and pin bores from previous implementation.
-- Add temporary `comparison.scad` for side-by-side visual evaluation against Flexy-Beast reference.
-- Update `docs/third-party.md` with Flexy-Beast attribution and correct Cyborg Beast entry.
-
-## 0.1.0 - 2026-05-12T17:14:31+01:00
-
-- Add a middle-phalanx-specific pin-hole relief scale parameter.
-- Increase pin-hole edge relief on the middle phalanx while keeping other segments lighter.
-- Regenerate previews for middle-phalanx pin-hole inspection.
-
-## 0.1.0 - 2026-05-12T17:12:43+01:00
-
-- Replace connector lower-corner reliefs with pin-hole edge reliefs.
-- Add short conical reliefs at both side openings of each finger phalanx pin hole.
-- Regenerate the hand preview after pin-hole edge smoothing.
-
-## 0.1.0 - 2026-05-12T16:30:02+01:00
-
-- Add a small connector-zone relief radius parameter for finger phalanges.
-- Add rounded lower-corner reliefs near finger connector zones to reduce sharp 90-degree edges.
-- Regenerate the hand preview after connector-zone smoothing.
-
-## 0.1.0 - 2026-05-12T16:26:17+01:00
-
-- Match the middle phalanx lower-body thickness to the proximal phalanx.
-- Remove the unused middle phalanx height ratio parameter.
-- Regenerate the hand preview with the fuller middle phalanx.
-
-## 0.1.0 - 2026-05-12T15:58:06+01:00
-
-- Add a middle phalanx height ratio parameter.
-- Reduce middle phalanx height while preserving its length and width.
-- Regenerate the hand preview with the lower middle phalanx.
-
-## 0.1.0 - 2026-05-12T15:55:40+01:00
-
-- Remove raised fingertip texture from the copied Cyborg Beast fingertip geometry.
-- Regenerate the hand preview with smooth fingertip ends.
-
-## 0.1.0 - 2026-05-12T15:28:42+01:00
-
-- Replace edited finger geometry with copied Anthropometric Cyborg Beast finger modules.
-- Restore original fingertip grip texture and internal copied geometry.
-- Keep PEC wrappers limited to scale, placement, connector visibility, and Customizer-compatible module names.
-
-## 0.1.0 - 2026-05-12T15:22:03+01:00
-
-- Remove raised grip texture from the bottom of the Cyborg Beast-derived fingertips.
-- Regenerate the finger preview with smooth fingertip bottoms.
-
-## 0.1.0 - 2026-05-12T14:50:25+01:00
-
-- Replace PEC finger body geometry with copied and adapted Anthropometric Cyborg Beast phalanx and fingertip forms.
-- Preserve existing finger, thumb, connector pin, and Customizer module interfaces.
-- Regenerate the finger preview with the Cyborg Beast-derived finger shape.
-
-## 0.1.0 - 2026-05-12T14:38:52+01:00
-
-- Refine finger phalanx proportions using anthropometric Cyborg Beast reference measurements.
-- Add narrowed joint shoulders, side scallops, fingertip dome shaping, and pulp grip texture.
-- Document Anthropometric Cyborg Beast as reference-only third-party material.
-
-## 0.1.0 - 2026-05-12T13:18:27+01:00
-
-- Align finger connector pins to actual transformed phalanx hinge centers.
-- Align thumb connector pin to the transformed base phalanx hinge center.
-- Fix connector space mismatch between proximal, middle, and distal phalanges.
-
-## 0.1.0 - 2026-05-12T13:12:01+01:00
-
-- Replace square connector pull tab with a rounded paddle tab.
-- Add shallow side grip relief to the connector pull tab.
-
-## 0.1.0 - 2026-05-12T13:00:49+01:00
-
-- Refine Phoenix-style connector pin endings.
-- Add rounded pull tabs, rounded stop ends, and tapered insertion tips.
-- Add connector ending parameters for tab rounding, stop size, and tip taper.
-
-## 0.1.0 - 2026-05-12T12:49:39+01:00
-
-- Replace subtractive connector grooves with raised retention ribs.
-- Connect Phoenix-style pull tabs to pin shafts using hull geometry.
-- Fix connector pins rendering as disconnected parts.
-
-## 0.1.0 - 2026-05-12T12:10:13+01:00
-
-- Add Customizer toggles for proximal, middle, and distal finger phalanges.
-- Add Customizer toggles for thumb base and distal phalanges.
-- Thread part visibility flags through `finger()` and `thumb()` modules.
-
-## 0.1.0 - 2026-05-12T12:07:15+01:00
-
-- Move preview visibility toggles into `main.scad` so OpenSCAD Customizer shows checkboxes.
-- Keep dimensional parameters in `parameters.scad`.
-
-## 0.1.0 - 2026-05-12T12:05:02+01:00
-
-- Add Phoenix-style parametric connector pin option based on UnLimbited Phoenix reference.
-- Add connector style and tab/groove parameters to the Customizer.
-- Document Team UnLimbited Phoenix Hand third-party attribution.
-
-## 0.1.0 - 2026-05-12T12:00:36+01:00
-
-- Add OpenSCAD Customizer toggles for socket, wrist connector, palm, fingers, thumb, and connector pins.
-- Wire connector visibility through `finger()` and `thumb()` from `main.scad`.
-- Group central parameters into Customizer sections.
-
-## 0.1.0 - 2026-05-12T11:49:33+01:00
-
-- Add PEC-owned finger connector pin and cap modules.
-- Add visible hinge connector pins between finger segments.
-- Add matching thumb connector pin.
-- Add printable `finger-connector-pin.scad` part entry file.
-- Add connector dimensions to central parameters.
-
-## 0.1.0 - 2026-05-12T11:47:06+01:00
-
-- Make finger tendon and elastic channel offsets proportional to segment thickness.
-- Fix inconsistent channel placement across varied finger sizes and the thumb.
-
-## 0.1.0 - 2026-05-12T11:31:14+01:00
-
-- Add more human-like finger shaping with oval phalanges and natural taper.
-- Add dorsal joint pads, palm creases, fingertip pulp, and fingernail detail.
-- Add slight resting curvature across the finger segments.
-- Add parameter overrides to `finger()` and vary finger lengths in the main hand assembly.
-- Rebuild thumb from PEC-owned human-shaped finger segment modules for visual consistency.
-- Add rendered preview image for the human-shaped fingers and thumb.
-- Add parameters for nail, pulp, crease, joint pad, and curvature tuning.
-
-## 0.1.0 - 2026-05-12T10:42:15+01:00
-
-- Refine PEC finger hinges into alternating fork and center leaf geometry.
-- Add hinge fork, leaf, and gap parameters.
-- Add dorsal and palm-side flats to finger phalanges.
-- Add progressive phalange tapering for a more finger-like form.
-
-## 0.1.0 - 2026-05-12T10:11:31+01:00
-
-- Start porting reference finger concepts into PEC-owned geometry.
-- Replace rectangular finger segments with rounded cylindrical phalanges.
-- Add PEC finger hinge barrels, washer lips, pin holes, tendon tunnels, elastic tunnels, and a hinged tip base.
-- Add finger hinge and tunnel parameters to the central parameter file.
-
-## 0.1.0 - 2026-05-12T10:05:11+01:00
-
-- Remove direct adapter modules for the Danger Creations reference file.
-- Clarify that PEC HAND assemblies must use project-owned OpenSCAD modules.
-- Mark the third-party finger file as reference material only.
-
-## 0.1.0 - 2026-05-12T10:03:55+01:00
-
-- Add visible README attribution for Knick's finger v3.5.5.
-- Clarify third-party license handling in the README license section.
-
-## 0.1.0 - 2026-05-12T09:58:39+01:00
-
-- Add PEC adapter modules for the Danger Creations finger source.
-- Document third-party attribution and license constraints.
-- Verify upstream Danger Creations finger renders with OpenSCAD `2026.04.26`.
-
-## 0.1.0 - 2026-05-12T09:49:31+01:00
-
-- Refine fingers into proximal, middle, and tip segments.
-- Refine thumb into base and tip segments.
-- Add hinge knuckle and tendon channel helpers.
-- Add segment ratio and tendon channel parameters.
-
-## 0.1.0 - 2026-05-12T09:29:32+01:00
-
-- Switch pinned OpenSCAD runtime to snapshot `2026.04.26`.
-- Update README and AGENTS commands to use `tools/bin/openscad`.
-- Verify extracted OpenSCAD snapshot reports version `2026.04.26`.
-
-## 0.1.0 - 2026-05-12T09:15:00+01:00
-
-- Install repo-local OpenSCAD 2021.01 AppImage runtime.
-- Add OpenSCAD wrapper script under `tools/bin/openscad`.
-- Ignore downloaded OpenSCAD runtime artifacts.
-
-## 0.1.0 - 2026-05-12T09:13:15+01:00
-
-- Add initial GitHub README for PEC HAND.
-- Add repository-specific contributor and agent guidelines.
-- Scaffold parametric OpenSCAD project structure.
-- Add starter preview assembly and reusable geometry modules.
-- Add project version marker to `openscad/main.scad`.
+- update: `finger_make()` normalises pp_ratio + dp_ratio to two phalanges; mp_ratio unused.
+- new: Phoenix Hand attribution to `docs/third-party.md`.
+
+### 2026-05-14
+#### Legacy multi-file model
+- update: replace Flexy-Beast `minkowski(fingerbasesolid)` distal phalanx with a `hull()` that tapers from a `rounded_box` full cross-section to a small ellipsoid at the tip.
+- new: `TIP_WIDTH_RATIO = 0.28` and `TIP_HEIGHT_RATIO = 0.35` named constants at the top of `fingertip()` module for easy ratio tuning.
+- new: `use <../modules/rounded-box.scad>` to `parts/finger.scad`.
+- update: remove now-unused `fingertip_edge_r` and `fingertip_cap_scale` parameters from `parameters.scad`.
+- update: tendon channel subtraction verified: channel still intersects the hull body through `fingertip_curved_solid`.
+
+#### Legacy multi-file model
+- update: remove large cylinder intersection from `fingertip` module that clipped the minkowski-rounded distal face into a flat rim.
+- update: expose the natural `fingerbasesolid` distal dome; all fingertip edges are now smoothly rounded by the minkowski ellipsoid.
+- update: parametric `fingertip_edge_r` and `fingertip_cap_scale` in `parameters.scad` continue to control rounding intensity.
+
+#### Legacy multi-file model
+- update: replace finger phalanx cross-section with a direct copy of Flexy-Beast `fingerbasesolid` geometry.
+- update: scale copied module to actual phalanx dimensions via `phalanx_body(len, w, h)` wrapper.
+- update: retain tendon channels, elastic channels, and pin bores from previous implementation.
+- new: temporary `comparison.scad` for side-by-side visual evaluation against Flexy-Beast reference.
+- update: update `docs/third-party.md` with Flexy-Beast attribution and correct Cyborg Beast entry.
+
+### 2026-05-12
+#### Legacy multi-file model
+- new: a middle-phalanx-specific pin-hole relief scale parameter.
+- update: increase pin-hole edge relief on the middle phalanx while keeping other segments lighter.
+- update: regenerate previews for middle-phalanx pin-hole inspection.
+
+#### Legacy multi-file model
+- update: replace connector lower-corner reliefs with pin-hole edge reliefs.
+- new: short conical reliefs at both side openings of each finger phalanx pin hole.
+- update: regenerate the hand preview after pin-hole edge smoothing.
+
+#### Legacy multi-file model
+- new: a small connector-zone relief radius parameter for finger phalanges.
+- new: rounded lower-corner reliefs near finger connector zones to reduce sharp 90-degree edges.
+- update: regenerate the hand preview after connector-zone smoothing.
+
+#### Legacy multi-file model
+- update: match the middle phalanx lower-body thickness to the proximal phalanx.
+- update: remove the unused middle phalanx height ratio parameter.
+- update: regenerate the hand preview with the fuller middle phalanx.
+
+#### Legacy multi-file model
+- new: a middle phalanx height ratio parameter.
+- update: reduce middle phalanx height while preserving its length and width.
+- update: regenerate the hand preview with the lower middle phalanx.
+
+#### Legacy multi-file model
+- update: remove raised fingertip texture from the copied Cyborg Beast fingertip geometry.
+- update: regenerate the hand preview with smooth fingertip ends.
+
+#### Legacy multi-file model
+- update: replace edited finger geometry with copied Anthropometric Cyborg Beast finger modules.
+- update: restore original fingertip grip texture and internal copied geometry.
+- note: keep PEC wrappers limited to scale, placement, connector visibility, and Customizer-compatible module names.
+
+#### Legacy multi-file model
+- update: remove raised grip texture from the bottom of the Cyborg Beast-derived fingertips.
+- update: regenerate the finger preview with smooth fingertip bottoms.
+
+#### Legacy multi-file model
+- update: replace PEC finger body geometry with copied and adapted Anthropometric Cyborg Beast phalanx and fingertip forms.
+- update: preserve existing finger, thumb, connector pin, and Customizer module interfaces.
+- update: regenerate the finger preview with the Cyborg Beast-derived finger shape.
+
+#### Legacy multi-file model
+- update: refine finger phalanx proportions using anthropometric Cyborg Beast reference measurements.
+- new: narrowed joint shoulders, side scallops, fingertip dome shaping, and pulp grip texture.
+- update: document Anthropometric Cyborg Beast as reference-only third-party material.
+
+#### Legacy multi-file model
+- update: align finger connector pins to actual transformed phalanx hinge centers.
+- update: align thumb connector pin to the transformed base phalanx hinge center.
+- fix: connector space mismatch between proximal, middle, and distal phalanges.
+
+#### Legacy multi-file model
+- update: replace square connector pull tab with a rounded paddle tab.
+- new: shallow side grip relief to the connector pull tab.
+
+#### Legacy multi-file model
+- update: refine Phoenix-style connector pin endings.
+- new: rounded pull tabs, rounded stop ends, and tapered insertion tips.
+- new: connector ending parameters for tab rounding, stop size, and tip taper.
+
+#### Legacy multi-file model
+- update: replace subtractive connector grooves with raised retention ribs.
+- update: connect Phoenix-style pull tabs to pin shafts using hull geometry.
+- fix: connector pins rendering as disconnected parts.
+
+#### Legacy multi-file model
+- new: Customizer toggles for proximal, middle, and distal finger phalanges.
+- new: Customizer toggles for thumb base and distal phalanges.
+- update: thread part visibility flags through `finger()` and `thumb()` modules.
+
+#### Legacy multi-file model
+- update: move preview visibility toggles into `main.scad` so OpenSCAD Customizer shows checkboxes.
+- note: keep dimensional parameters in `parameters.scad`.
+
+#### Legacy multi-file model
+- new: Phoenix-style parametric connector pin option based on UnLimbited Phoenix reference.
+- new: connector style and tab/groove parameters to the Customizer.
+- update: document Team UnLimbited Phoenix Hand third-party attribution.
+
+#### Legacy multi-file model
+- new: OpenSCAD Customizer toggles for socket, wrist connector, palm, fingers, thumb, and connector pins.
+- update: wire connector visibility through `finger()` and `thumb()` from `main.scad`.
+- update: group central parameters into Customizer sections.
+
+#### Legacy multi-file model
+- new: PEC-owned finger connector pin and cap modules.
+- new: visible hinge connector pins between finger segments.
+- new: matching thumb connector pin.
+- new: printable `finger-connector-pin.scad` part entry file.
+- new: connector dimensions to central parameters.
+
+#### Legacy multi-file model
+- update: make finger tendon and elastic channel offsets proportional to segment thickness.
+- fix: inconsistent channel placement across varied finger sizes and the thumb.
+
+#### Legacy multi-file model
+- new: more human-like finger shaping with oval phalanges and natural taper.
+- new: dorsal joint pads, palm creases, fingertip pulp, and fingernail detail.
+- new: slight resting curvature across the finger segments.
+- new: parameter overrides to `finger()` and vary finger lengths in the main hand assembly.
+- update: rebuild thumb from PEC-owned human-shaped finger segment modules for visual consistency.
+- new: rendered preview image for the human-shaped fingers and thumb.
+- new: parameters for nail, pulp, crease, joint pad, and curvature tuning.
+
+#### Legacy multi-file model
+- update: refine PEC finger hinges into alternating fork and center leaf geometry.
+- new: hinge fork, leaf, and gap parameters.
+- new: dorsal and palm-side flats to finger phalanges.
+- new: progressive phalange tapering for a more finger-like form.
+
+#### Legacy multi-file model
+- new: porting reference finger concepts into PEC-owned geometry.
+- update: replace rectangular finger segments with rounded cylindrical phalanges.
+- new: PEC finger hinge barrels, washer lips, pin holes, tendon tunnels, elastic tunnels, and a hinged tip base.
+- new: finger hinge and tunnel parameters to the central parameter file.
+
+#### Legacy multi-file model
+- update: remove direct adapter modules for the Danger Creations reference file.
+- update: clarify that PEC HAND assemblies must use project-owned OpenSCAD modules.
+- update: mark the third-party finger file as reference material only.
+
+#### Legacy multi-file model
+- new: visible README attribution for Knick's finger v3.5.5.
+- update: clarify third-party license handling in the README license section.
+
+#### Legacy multi-file model
+- new: PEC adapter modules for the Danger Creations finger source.
+- update: document third-party attribution and license constraints.
+- note: verify upstream Danger Creations finger renders with OpenSCAD `2026.04.26`.
+
+#### Legacy multi-file model
+- update: refine fingers into proximal, middle, and tip segments.
+- update: refine thumb into base and tip segments.
+- new: hinge knuckle and tendon channel helpers.
+- new: segment ratio and tendon channel parameters.
+
+#### Legacy multi-file model
+- update: switch pinned OpenSCAD runtime to snapshot `2026.04.26`.
+- update: update README and AGENTS commands to use `tools/bin/openscad`.
+- note: verify extracted OpenSCAD snapshot reports version `2026.04.26`.
+
+#### Legacy multi-file model
+- update: install repo-local OpenSCAD 2021.01 AppImage runtime.
+- new: OpenSCAD wrapper script under `tools/bin/openscad`.
+- update: ignore downloaded OpenSCAD runtime artifacts.
+
+#### Legacy multi-file model
+- new: initial GitHub README for PEC HAND.
+- new: repository-specific contributor and agent guidelines.
+- update: scaffold parametric OpenSCAD project structure.
+- new: starter preview assembly and reusable geometry modules.
+- new: project version marker to `openscad/main.scad`.
