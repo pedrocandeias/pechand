@@ -288,6 +288,8 @@ fn_export = 56;
 /* [12. Servo drive (wrist variant, experimental)] */
 // body = body-powered tensioner on the gauntlet; servo = covered pod for servos, board and battery instead (docs/pechand-electronics.md)
 drive = "body"; // [body, servo]
+// Input variant: button = the button in the cover operates the hand; wrist = cable exit at the distal end for a wrist-angle sensor; emg = cable exit at the proximal end for a muscle sensor (the button stays, to select grips)
+servo_input = "button"; // [button, wrist, emg]
 // Servos on the tray: 1 = all digits; 2 = thumb+index and middle+ring+little
 servo_count = 2; // [1:1:2]
 // Servo body: length, thickness, height from the bottom to the top face (assumed 9 g micro servo; measure the one used)
@@ -302,11 +304,13 @@ servo_tab_holes = 27.7; // [24:0.1:32]
 servo_sweep = 120; // [60:5:180]
 // Controller board: length, width, thickness with its components (Seeed XIAO)
 board_size = [21, 17.8, 4.5];
-// Battery: length, width, thickness (assumed 1S LiPo of about 500 mAh; measure the one used)
-battery_size = [35, 20, 6];
+// Battery: length and diameter of one 18650 lithium-ion cell, with its tags or protection board (assumed; measure the one used)
+battery_size = [70, 18.6];
+// Charger module for the cell: length, width, thickness with its USB-C socket (assumed TP4056-type module with protection)
+charger_size = [28, 17.5, 4.8];
 // Distance from the wrist axis to the distal end of the pod's cavity
 servo_tray_offset = 30; // [28:1:60]
-// Assembly step shown in the assembled view: 0 = base, 1 = + servos, 2 = + drums and tendons, 3 = + board and battery, 4 = + cover
+// Assembly step shown in the assembled view: 0 = base, 1 = + servos, 2 = + drums and tendons, 3 = + board, charger module and cell, 4 = + cover
 servo_step = 4; // [0:1:4]
 // Clearance per side around the servo, board and battery
 servo_fit = 0.2; // [0.1:0.05:0.5]
@@ -646,10 +650,13 @@ servo_on = drive == "servo";
 noact = humeral || servo_on;                             // gauntlet without the tensioner block
 drum_rf = max([for (i = [0:3]) travel_req[i]]) / (servo_sweep * PI / 180);   // large step: finger stroke over servo_sweep
 drum_rt = travel_req[4] / (servo_sweep * PI / 180);                          // small step: thumb stroke
-drum_gw = 2.4;                                           // groove width
+drum_gw = 2.4;                                           // width of the thumb groove
+drum_nb = servo_count == 1 ? 4 : 3;                      // most finger tendons that share the large groove
+drum_tp = tendon_d + 0.2;                                // pitch of the tendons lying side by side in it
+drum_gb = drum_nb * drum_tp + 0.4;                       // width of the large groove
 drum_ft = 1;                                             // flange thickness
 drum_rim = 2;                                            // flange height above the groove
-drum_w = 3 * drum_ft + 2 * drum_gw;
+drum_w = 3 * drum_ft + drum_gb + drum_gw;
 tr_wall = 2;                                             // pod wall
 tr_floor = 1.6;                                          // pod floor over the gauntlet
 tr_nose = 16;                                            // length of each rounded end
@@ -663,23 +670,33 @@ tr_yd = tr_hb + 1 + drum_w;                              // outer face of a drum
 tr_zd = tr_zax + drum_rf + drum_rim + 0.8;               // top of a drum, with clearance
 pod_drop = 6;                                            // the pod's widest level, below the crown
 pod_n = 4;
-pod_hy = tr_yd + 8.5;                                    // inner half-width
+tr_yb = tr_hb + servo_fit + 1.6;                         // side face of a servo cradle
+brd_y0 = tr_yb + 1;                                      // board stands on edge beside the proximal servo
+chg_y0 = brd_y0 + board_size[2] + 2 * servo_fit + 1.2;   // charger module stands on edge beside the board
+cell_r = battery_size[1] / 2 + servo_fit;                // radius of the cell's seat
+cell_y = tr_yd + 1.2 + cell_r;                           // the cell lies along the pod on -Y, past the proximal drum
+cell_z = tr_zax;                                         // its axis is on the split plane: it drops into the base
+cell_sx = battery_size[0] / 2 - 10;                      // its two saddles
+pod_yp = chg_y0 + charger_size[2] + 2 * servo_fit + 7;   // inner width on +Y (board and charger)
+pod_ym = cell_y + cell_r + 2.5;                          // inner width on -Y (cell)
+pod_hy = (pod_yp + pod_ym) / 2;                          // inner half-width
+pod_yc = (pod_yp - pod_ym) / 2;                          // centre of the pod from the servo line; the pod is centred on the gauntlet
+sens_y = pod_yc - 7.5;                                   // sensor cable exit
 pod_zt = tr_zd + 2.5;                                    // inner top above the crown
 function pod_f(x, nose) = sh_f(min(0.985, max(0, (abs(x) - tr_len / 2) / nose)));
-function pod_z(y) = (pod_zt + pod_drop) * pow(1 - pow(y / pod_hy, pod_n), 1 / pod_n) - pod_drop;   // inner surface in the cavity
-tr_yb = tr_hb + servo_fit + 1.6;                         // side face of a servo cradle
-bat_y0 = tr_yb + 2.6;                                    // battery stands on edge beside the distal servo, past a tendon lane
-brd_y0 = tr_yb + 1;                                      // board stands on edge beside the proximal servo
+function pod_z(y) = (pod_zt + pod_drop) * pow(1 - pow(abs(y - pod_yc) / pod_hy, pod_n), 1 / pod_n) - pod_drop;   // inner surface in the cavity
 tr_x1 = (tr_cell + tr_wall) / 2;                         // centre of the distal row
 tr_xs = servo_body[0] / 2 - servo_shaft_x;               // shaft axis from the centre of a row (distal)
 tr_cov = tr_len / 2 + 5;                                 // the two cover screws, in the ends
 tr_ang = atan((g_top(servo_tray_offset + tr_len) - g_top(servo_tray_offset)) / tr_len);
 tr_zc = g_top(servo_tray_offset + tr_len / 2);
-M_tray = Tm([-(servo_tray_offset + tr_len / 2), 0, tr_zc]) * Rym(tr_ang);
-M_tray_inv = Rym(-tr_ang) * Tm([servo_tray_offset + tr_len / 2, 0, -tr_zc]);
+M_tray = Tm([-(servo_tray_offset + tr_len / 2), -pod_yc, tr_zc]) * Rym(tr_ang);
+M_tray_inv = Rym(-tr_ang) * Tm([servo_tray_offset + tr_len / 2, pod_yc, -tr_zc]);
 // groove centre (Y, in the pod frame) and row (X) for each digit's tendon
-function drum_y(i) = i == 4 ? tr_hb + 1 + 2 * drum_ft + 1.5 * drum_gw
-                   : (i == 0 || servo_count == 1 ? 1 : -1) * (tr_hb + 1 + drum_ft + drum_gw / 2);
+// (finger tendons that share a groove lie side by side in it, each with its own knot hole)
+function drum_k(i) = servo_count == 1 ? i - 1.5 : i == 0 ? 0 : i - 2;   // place across the large groove
+function drum_y(i) = i == 4 ? tr_hb + 1 + 2 * drum_ft + drum_gb + drum_gw / 2
+                   : (i == 0 || servo_count == 1 ? 1 : -1) * (tr_hb + 1 + drum_ft + drum_gb / 2 + drum_k(i) * drum_tp);
 function drum_x(i) = (i == 4 || i == 0 || servo_count == 1 ? tr_x1 : -tr_x1) + tr_xs;
 // Driving joint: straight span from the last fixed tendon guide P to the module entry G, both
 // relative to the joint axis. P is the palm fairlead mouth (wrist) or the guide at the proximal
@@ -823,13 +840,15 @@ assert(!servo_on || ((servo_count == 1 || servo_count == 2) && drum_rt >= 3 && s
                      && servo_tab[0] > servo_body[0] && servo_tab[2] + servo_tab[1] < servo_body[2] && servo_tab_holes < servo_tab[0] - 3),
        "servo drive: servo_count must be 1 or 2, the thumb step of the drum must be at least 3 mm in radius, and the servo sizes must be consistent");
 assert(!servo_on || (servo_tray_offset >= g_d0 + tr_nose && servo_tray_offset + tr_len + tr_nose <= g_d1
-                     && pod_hy + tr_wall <= fsec(servo_tray_offset)[0] / 2 + pad_t + shell_t),
+                     && pod_hy + tr_wall <= fsec(servo_tray_offset)[0] / 2 + pad_t + shell_t + 5),
        "servo pod does not fit on the gauntlet: change servo_tray_offset or use a longer or wider gauntlet");
-assert(!servo_on || (pod_z(tr_yd) >= tr_zd && battery_size[0] + 2 * servo_fit <= tr_len / 2 + tr_x1 - tr_xs - drum_rf - drum_rim - 1
-                     && pod_z(bat_y0 + battery_size[2] + 2 * servo_fit) >= battery_size[1] + 1
+assert(!servo_on || (pod_z(tr_yd) >= tr_zd && battery_size[0] + 2 * servo_fit <= tr_len
+                     && min([for (a = [0:15:90]) pod_z(-cell_y - cell_r * sin(a)) - cell_z - cell_r * cos(a)]) >= 0.3
+                     && charger_size[0] + 2 * servo_fit <= tr_cell && pod_z(chg_y0 + charger_size[2] + 2 * servo_fit) >= charger_size[1] + 2
                      && board_size[0] + 2 * servo_fit <= tr_cell && pod_z(brd_y0 + board_size[2] + 2 * servo_fit) >= board_size[1] + 2
-                     && servo_step >= 0 && servo_step <= 4),
-       "servo pod: the drum, the battery or the board does not fit under the cover");
+                     && servo_step >= 0 && servo_step <= 4 && pod_zt - btn_h >= tr_zf + servo_body[1] + 1
+                     && (servo_input == "button" || servo_input == "wrist" || servo_input == "emg")),
+       "servo pod: the drum, the cell, the charger module or the board does not fit under the cover");
 assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
        "arm_style must be wrist, elbow, humeral or shoulder");
 assert(!shoulder || (g_d1 + sh_off + lug_r <= build_volume[0] && 2 * (ys_lug0 + lug_t) <= build_volume[1]
@@ -1984,13 +2003,23 @@ module pod_loft(inset) {
     rs = [for (k = [0:n]) let (x = lerp(-xe, xe, k / n), f = pod_f(x, tr_nose - inset),
                                hy = (pod_hy + tr_wall) * f - inset, zt = (pod_zt + pod_drop + tr_wall) * f - inset)
         if (min(hy, zt) > 2) ring(x, hy, zt, 10, pod_n, -pod_drop)];
-    loft(rs);
+    translate([0, pod_yc, 0]) loft(rs);
 }
 module pod_half(upper) { translate([-200, -200, upper ? tr_zax : tr_zax - 100]) cube([400, 400, 100]); }
 // the two servos: k = 0 distal (drum on +Y), k = 1 proximal (drum on -Y); children are drawn for the first
 module servo_rows() { for (k = [0:servo_count - 1]) translate([k == 0 ? tr_x1 : -tr_x1, 0, 0]) mirror([0, k, 0]) children(); }
-// opening for the USB plug through the proximal end
-module usb_cut() { translate([-tr_len / 2 - tr_nose - 5, brd_y0 - 2, 2]) cube([tr_nose + 6, board_size[2] + 6, 15]); }
+// opening for the USB plugs of the board and of the charger module through the proximal end
+// button in the cover: a 6 x 6 mm tactile switch under the roof, between the two servos, its actuator through the roof
+btn_w = 6.3;
+btn_h = 3.6;
+// exit for the sensor cable on the split plane (wrist sensor: distal end; muscle sensor: proximal end)
+module sensor_cut() {
+    if (servo_input != "button") translate([(servo_input == "wrist" ? 1 : -1) * (tr_len / 2 + tr_nose / 2), sens_y, tr_zax])
+        rotate([0, 90, 0]) cylinder(d = 4, h = tr_nose + 12, center = true, $fn = 20);
+}
+module usb_cut() { translate([-tr_len / 2 - tr_nose - 5, brd_y0 - 2, 2]) cube([tr_nose + 6, chg_y0 - brd_y0 + charger_size[2] + 6, 15]); }
+// the cell, along the pod
+module cell_cut(grow = 0) { translate([0, -cell_y, cell_z]) rotate([0, 90, 0]) cylinder(r = cell_r + grow, h = battery_size[0] + 2 * servo_fit, center = true); }
 // Base of the pod, in the gauntlet frame; printed upside down on the split plane.
 module servo_tray_make() {
     bl = servo_body[0] + 2 * servo_fit;
@@ -2010,9 +2039,9 @@ module servo_tray_make() {
                     // seats under both rows (they hold the nuts), cradles behind the tabs of each servo
                     for (sx = [-1, 1]) translate([sx * tr_x1 - tr_cell / 2 - 1, -tr_yb, -40]) cube([tr_cell + 2, 2 * tr_yb, 40 + tr_zf]);
                     servo_rows() translate([-tr_cell / 2 - 1, -tr_yb, -40]) cube([tr_cell + 2, tr_yb + tr_ytab - servo_fit, 140]);
-                    // low fences for the battery and the board
-                    for (y = [bat_y0 - 1.2, bat_y0 + battery_size[2] + 2 * servo_fit]) translate([tr_x1 - 10, -y - 1.2, -40]) cube([20, 1.2, 44]);
-                    for (y = [brd_y0 - 1.2, brd_y0 + board_size[2] + 2 * servo_fit]) translate([-tr_len / 2 + 3, y, -40]) cube([14, 1.2, 44]);
+                    // two saddles for the cell; low fences for the board and the charger module
+                    for (x = [-cell_sx, cell_sx]) translate([x - 1.5, -cell_y - cell_r - 3, -40]) cube([3, 2 * cell_r + 3.6, 40 + cell_z]);
+                    for (y = [brd_y0 - 1.2, chg_y0 - 1.2, chg_y0 + charger_size[2] + 2 * servo_fit]) translate([-tr_len / 2 + 3, y, -40]) cube([14, 1.2, 44]);
                 }
             }
         }
@@ -2028,8 +2057,10 @@ module servo_tray_make() {
                 translate([0, 0, tr_zf - 2.6]) cylinder(d = 5.7 / cos(30), h = 40, $fn = 6);
             }
             // pilot holes for the cover screws
-            for (sx = [-1, 1]) translate([sx * tr_cov, 0, tr_zax - 8]) cylinder(d = 2.7, h = 20, $fn = 16);
+            for (sx = [-1, 1]) translate([sx * tr_cov, pod_yc, tr_zax - 8]) cylinder(d = 2.7, h = 20, $fn = 16);
+            cell_cut();
             usb_cut();
+            sensor_cut();
         }
         g_loft(pad_t + shell_t + 0.15, g_zcut);
     }
@@ -2037,23 +2068,40 @@ module servo_tray_make() {
 // Cover of the pod, in the gauntlet frame; printed on the split plane.
 module servo_cover_make() {
     multmatrix(M_tray) difference() {
-        intersection() { pod_loft(0); pod_half(true); }
-        intersection() { pod_loft(tr_wall); translate([-tr_len / 2, -200, tr_zax - 1]) cube([tr_len, 400, 200]); }
+        union() {
+            difference() {
+                intersection() { pod_loft(0); pod_half(true); }
+                intersection() { pod_loft(tr_wall); translate([-tr_len / 2, -200, tr_zax - 1]) cube([tr_len, 400, 200]); }
+            }
+            // a rib over each servo keeps it on its seat when the cover is closed
+            intersection() {
+                pod_loft(tr_wall / 2);
+                servo_rows() translate([-1.2, -tr_hb + 2, tr_zf + servo_body[1] + 0.3]) cube([2.4, 2 * tr_hb - 4, 60]);
+            }
+            // two ribs over the cell keep it in its saddles
+            intersection() { pod_loft(tr_wall / 2); for (x = [-cell_sx, cell_sx]) translate([x - 1.2, -cell_y - cell_r, cell_z + 2]) cube([2.4, 2 * cell_r, 60]); }
+            // seat for the button
+            intersection() { pod_loft(tr_wall / 2); translate([-btn_w / 2 - 1.6, -btn_w / 2 - 1.6, pod_zt - btn_h]) cube([btn_w + 3.2, btn_w + 3.2, 60]); }
+        }
         // tendon exits through the distal end
         for (sy = servo_count == 2 ? [-1, 1] : [1]) translate([tr_len / 2 - 1, sy > 0 ? tr_hb + 1.3 : -tr_yd + 0.3, tr_zax - 1])
             cube([tr_nose + 6, drum_w - 0.6, drum_rf + 2.6]);
         // screws into the base, heads sunk in the ends
-        for (sx = [-1, 1]) translate([sx * tr_cov, 0, 0]) {
+        cell_cut(0.1);
+        for (sx = [-1, 1]) translate([sx * tr_cov, pod_yc, 0]) {
             translate([0, 0, tr_zax - 1]) cylinder(d = 3.4, h = 60, $fn = 24);
             translate([0, 0, tr_zax + 3]) cylinder(d = 6.4, h = 60, $fn = 32);
         }
         usb_cut();
+        sensor_cut();
+        translate([-btn_w / 2, -btn_w / 2, pod_zt - btn_h - 1]) cube([btn_w, btn_w, btn_h + 1]);
+        translate([0, 0, pod_zt - 1]) cylinder(d = 3.8, h = 20, $fn = 20);
     }
 }
 // Stepped drum, printed on the face that meets the servo horn (Z = 0): large step for the finger
 // tendons, small step for the thumb tendon. Each tendon passes a hole in a flange and is knotted.
 module servo_drum_make() {
-    z1 = drum_ft + drum_gw;
+    z1 = drum_ft + drum_gb;
     difference() {
         union() {
             cylinder(r = drum_rf + drum_rim, h = drum_ft);
@@ -2065,7 +2113,8 @@ module servo_drum_make() {
         translate([0, 0, -1]) cylinder(d = 2.6, h = drum_w + 2, $fn = 16);                      // horn screw
         translate([0, 0, -0.01]) cylinder(d = 7.2, h = 2.4, $fn = 32);                          // horn hub
         translate([-2.8, -0.5, -0.01]) cube([5.6, drum_rf - 0.5, 1.8]);                         // single-arm horn
-        translate([0, -drum_rf + 0.3, z1 - 0.5]) cylinder(d = 1.6, h = drum_ft + 1, $fn = 12);  // finger tendon knot hole
+        for (k = [0:drum_nb - 1]) rotate([0, 0, (k - (drum_nb - 1) / 2) * 26])                  // one knot hole per finger tendon
+            translate([0, -drum_rf + 0.3, z1 - 0.5]) cylinder(d = 1.6, h = drum_ft + 1, $fn = 12);
         translate([0, -drum_rt + 0.3, drum_w - drum_ft - 0.5]) cylinder(d = 1.6, h = drum_ft + 1, $fn = 12);   // thumb tendon knot hole
     }
 }
@@ -2081,16 +2130,31 @@ module servo_parts_aid(step, what = "all") {
                 translate([-servo_body[0] / 2, -tr_hb, tr_zf]) cube(servo_body + [0, servo_body[2] - servo_body[1], servo_body[1] - servo_body[2]]);
                 translate([-servo_tab[0] / 2, tr_ytab, tr_zf]) cube([servo_tab[0], servo_tab[1], servo_body[1]]);
             }
-            if (on("metal")) color("Gainsboro") translate([tr_xs, tr_hb, tr_zax]) rotate([-90, 0, 0]) cylinder(d = 4.8, h = 2.2, $fn = 20);
+            if (on("shaft")) color("Gainsboro") translate([tr_xs, tr_hb, tr_zax]) rotate([-90, 0, 0]) cylinder(d = 4.8, h = 2.2, $fn = 20);
         }
         if (step >= 3) {
-            if (on("board")) color("SeaGreen") translate([-tr_len / 2 + 0.3, brd_y0 + servo_fit, 0.6]) cube([board_size[0], 1.6, board_size[1]]);
-            if (on("metal")) color("Silver") {
-                translate([-tr_len / 2 - 0.9, brd_y0 + servo_fit + 1.6, 0.6 + board_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
-                translate([-tr_len / 2 + 8.5, brd_y0 + servo_fit + 1.6, 0.6 + 3]) cube([11.5, 2.4, 11.5]);
+            // board on edge, component side towards the centre line: USB-C socket, shield can, pad rows
+            translate([-tr_len / 2 + 0.3, brd_y0 + servo_fit + board_size[2] - 1.6, 0.6]) {
+                if (on("board")) color("SeaGreen") cube([board_size[0], 1.6, board_size[1]]);
+                if (on("metal")) color("Silver") {
+                    translate([-1.2, -3.2, board_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
+                    translate([8.5, -2.4, 3]) cube([11.5, 2.4, 11.5]);
+                }
+                if (on("pads")) color("Gold") for (z = [0.6, board_size[1] - 1.6], k = [0:6])
+                    translate([1.5 + k * 2.54, -0.15, z]) cube([1.5, 0.2, 1]);
             }
-            if (on("battery")) color("LightSlateGray") translate([tr_len / 2 - battery_size[0] - 0.3, -bat_y0 - servo_fit - battery_size[2], -1.2])
-                cube([battery_size[0], battery_size[2], battery_size[1]]);
+            // charger module on edge beside the board, its USB-C socket at the same end
+            translate([-tr_len / 2 + 0.3, chg_y0 + servo_fit + charger_size[2] - 1.6, 0.6]) {
+                if (on("charger")) color("MidnightBlue") cube([charger_size[0], 1.6, charger_size[1]]);
+                if (on("metal")) color("Silver") translate([-1.2, -3.2, charger_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
+            }
+            // 18650 cell along the pod: can, a tag at each end, and two leads
+            translate([0, -cell_y, cell_z]) {
+                if (on("battery")) color("LightSlateGray") rotate([0, 90, 0]) cylinder(d = battery_size[1], h = battery_size[0] - 3, center = true);
+                if (on("tape")) color("Gold") for (sx = [-1, 1]) translate([sx * (battery_size[0] / 2 - 0.75), 0, 0]) rotate([0, 90, 0]) cylinder(d = 10, h = 1.5, center = true, $fn = 24);
+                if (on("leadp")) color("Crimson") translate([battery_size[0] / 2 - 0.75, 2, 2]) rotate([-90, 0, 0]) cylinder(d = 1.4, h = 6, $fn = 10);
+                if (on("leadn")) color("Black") translate([-battery_size[0] / 2 + 0.75, 2, 2]) rotate([-90, 0, 0]) cylinder(d = 1.4, h = 6, $fn = 10);
+            }
         }
     }
 }
