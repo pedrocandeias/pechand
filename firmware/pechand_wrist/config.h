@@ -1,5 +1,5 @@
 // PEC HAND - wrist variant, motorised module: build configuration.
-// Experimental. Not compiled for the board or run on hardware yet (docs/pechand-electronics.md).
+// Experimental. No build for the board or hardware run is recorded yet (docs/pechand-electronics.md).
 #pragma once
 
 // ---- Input variant: choose exactly one -------------------------------------------------

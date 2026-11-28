@@ -3,6 +3,12 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.36.1] - 2026-11-28
+
+### 2026-11-28
+#### Documentation
+- fix: the electronics document, the firmware headers, `README.md`, `TODO.md`, `docs/pechand-reference.md` and the changelog no longer state that nothing has been printed, sliced, wired or run; they state which checks are recorded in the repository
+
 ## [0.36.0] - 2026-11-28
 
 ### 2026-11-28
@@ -13,7 +19,7 @@ change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use t
 - new: `assets/electronics/assembly-step0.png` to `assembly-step4.png`, `assembly-exploded.png` and `servo-drive-hand.png`; `docs/pechand-electronics.md` has the illustrated assembly steps and a section on charging through the board's USB socket
 - update: `battery_size` defaults to 35 x 20 x 6 mm and `board_size` has a thickness; the model checks that the drums, the battery and the board fit under the cover
 - update: the wiring diagrams have a main switch and a separate servo switch in front of the boost converter, so that the battery can be charged through the board with the servo supply off
-- note: the pod is not sealed, the cover screws cut their thread in printed holes, and nothing has been printed or wired
+- note: the pod is not sealed, the cover screws cut their thread in printed holes, and no print or wiring test is recorded
 
 ## [0.35.0] - 2026-11-28
 
@@ -24,7 +30,7 @@ change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use t
 - new: Customizer section 12 with `servo_count`, `servo_body`, `servo_tab`, `servo_shaft_x`, `servo_tab_holes`, `servo_sweep`, `board_size`, `battery_size`, `servo_tray_offset` and `servo_fit`, with asserts for the fit on the gauntlet
 - new: `tools/electronics/wiring.py` draws the wiring diagrams in `assets/electronics/` for the button, wrist-sensor and muscle-sensor inputs
 - update: `docs/pechand-electronics.md` has the diagrams, the printed mounts and the assembly steps; `tests/export_parts.sh` exports the servo parts when `drive="servo"` is passed
-- note: component sizes are assumed, the tray is an open block without a cover, and the wrist still pulls the tendons; nothing has been printed or wired
+- note: component sizes are assumed, the tray is an open block without a cover, and the wrist still pulls the tendons; no print or wiring test is recorded
 
 ## [0.34.0] - 2026-11-28
 
@@ -42,7 +48,7 @@ change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use t
 - new: `docs/pechand-electronics.md` describes a motorised control for the wrist variant: one, two, three or five servos, a Seeed XIAO ESP32-S3 or C3, wiring, power, bill of materials, servo sizing, limitations and bench test order
 - new: `firmware/pechand_wrist/` holds an Arduino sketch with three input variants selected by `INPUT_MODE`: button (toggle or hold), wrist-angle sensor (proportional, calibrated) and muscle sensor (threshold with hysteresis, optional latch)
 - new: the digits can move separately: three servos by default (thumb, index, middle+ring+little), one, two (thumb+index, middle+ring+little) or five as options, with a table of programmed grips (`power`, `pinch`, `pinch-t`, `point`, `hook`, `tripod`) selected by a long press of the button
-- note: the sketch passes a syntax check against stub headers and a simulated run on a PC only; it has not been compiled with the ESP32 board package, flashed or run
+- note: the sketch passes a syntax check against stub headers and a simulated run on a PC only; no build with the ESP32 board package or run on hardware is recorded
 - note: the servo mount, the differential bar, the tendon path past the wrist and the enclosure are not designed; the tendon force has not been measured, so no servo is chosen
 
 ## [0.32.0] - 2026-11-28

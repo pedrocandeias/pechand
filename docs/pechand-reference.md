@@ -560,7 +560,7 @@ testing and regulatory assessment. None of that is addressed here.
   assumes that the dorsal side of the hand faces the posterior side of the elbow (no forearm
   rotation) and that the elbow is a single fixed axis. The wrist is rigid at 0°. The palm keeps
   its unused limb cavity. Interference is checked only up to the elbow angle of full closure.
-  Nothing in this variant has been printed, fitted or loaded; the lever arm from the cuff to
+  No print, fitting or load test is recorded for this variant; the lever arm from the cuff to
   the hand is much longer than in the wrist-powered device and the printed lugs and pins are
   not assessed for it.
 - Transhumeral variant (0.32.0, `arm_style = "humeral"`): assumes a residual upper arm that can

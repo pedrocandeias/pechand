@@ -74,7 +74,7 @@ docs/pechand-reference.md Design notes, parameter table, BOM, assembly, printing
 docs/pechand-variants.md  Limb-level variants and their assumptions
 docs/pechand-electronics.md Motorised control for the wrist variant: servo, XIAO ESP32, three inputs
 docs/third-party.md       Attribution and licences of reference material
-firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (untested)
+firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (checked on a PC only)
 tests/                    Part export, mesh check and interference check
 tools/render/             Export to Blender, stills and animation
 tools/electronics/        Generator for the wiring diagrams
@@ -187,8 +187,8 @@ wrist-angle sensor, muscle sensor), all set at build time in
 `firmware/pechand_wrist/config.h`. The document has the wiring diagrams and the assembly
 steps. `drive = "servo"` in the model replaces the tensioner by a covered, rounded pod for one or two
 servos, the board and the battery, with a stepped drum per servo; the battery charges through
-the board's USB socket. The firmware has not been
-compiled for the board or run on hardware, the pod is a first geometry for assumed
+the board's USB socket. No build for the board or run on
+hardware is recorded for the firmware, the pod is a first geometry for assumed
 component sizes, and the differential between fingers is not designed.
 
 | Open, before the cover | Closed |

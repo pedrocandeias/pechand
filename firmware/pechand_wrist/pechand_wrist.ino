@@ -3,7 +3,7 @@
 // a set of programmed grips, and reads one of three inputs: a button, a wrist-angle sensor or a
 // muscle (EMG) sensor. See config.h and docs/pechand-electronics.md.
 //
-// Experimental bench firmware. It has not been compiled for the board or run on hardware. It
+// Experimental bench firmware. No build for the board or hardware run is recorded for it. It
 // has no force or current sensing: it cannot tell that a digit is blocked. Not for use on a
 // person.
 //

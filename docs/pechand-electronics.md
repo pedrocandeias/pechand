@@ -3,9 +3,9 @@
 This document describes a first motorised control for the wrist-powered variant: one, two,
 three or five servos that pull the tendons, a Seeed XIAO ESP32 board, a set of programmed grips, and
 three alternative inputs. It is a
-bench design. The firmware has not been compiled against the board package or run on
-hardware, no circuit has been built, and the printed pod (section 8) is a first geometry
-for assumed component sizes that has not been printed. Nothing here is a medical device or a claim about function, safety or
+bench design. The checks recorded for it are listed in sections 7 and 8; no build for the
+board, hardware run, wiring test, slicing or print is recorded here yet, and the printed pod
+(section 8) is a first geometry for assumed component sizes. Nothing here is a medical device or a claim about function, safety or
 comfort.
 
 ## 1. Scope and assumptions
@@ -182,13 +182,13 @@ the stroke of a finger, so its horn can be about half as long.
 Checked so far: the source passes a syntax check for the three input modes and for one,
 two, three and five servos against stub headers on a PC, and a simulated run on the PC (fake
 clock and button) gave the expected pulse widths for grip selection, toggling and the
-`power`, `pinch` and `point` grips with three servos. It has **not** been compiled with the ESP32 board package, flashed or run.
+`power`, `pinch` and `point` grips with three servos. No build with the ESP32 board package and no run on hardware is recorded here.
 
 ## 8. Printed pod and assembly
 
 `drive = "servo"` in `openscad/pechand.scad` (wrist variant only) replaces the tensioner block
 of the gauntlet by a covered pod. This is a first geometry: it passes the export, mesh and
-interference checks, and nothing else has been verified. The servos, the board and the
+interference checks; no other check is recorded. The servos, the board and the
 battery in the images are plain blocks of the assumed sizes; they are drawn for
 illustration and are never exported.
 
@@ -226,8 +226,8 @@ OPENSCAD=/path/to/openscad tests/export_parts.sh exports-servo -D 'drive="servo"
 ```
 
 `servo_tray` prints upside down on the split plane and `servo_cover` on the split plane, both
-with supports inside; `servo_drum` prints on the face that meets the horn. PETG assumed. Not
-sliced.
+with supports inside; `servo_drum` prints on the face that meets the horn. PETG assumed. No
+slicer check is recorded.
 
 Purchased for the pod, besides section 5: two M3 × 10 low-head screws and two M3 nuts (pod
 to gauntlet), two M3 × 8 screws (cover, self-tapping into 2.7 mm printed holes), the screws

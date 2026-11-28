@@ -41,7 +41,7 @@ def diagram(variant):
     s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" font-family="Helvetica, Arial, sans-serif" font-size="13">',
          '<rect width="900" height="540" fill="#ffffff"/>',
          f'<text x="30" y="36" font-size="19" font-weight="bold">PEC HAND, servo drive: {title}</text>',
-         note(30, 58, "Connections only, not to scale. Two servos shown (default pod). Untested: see docs/pechand-electronics.md.", 12)]
+         note(30, 58, "Connections only, not to scale. Two servos shown (default pod). Checks recorded: see docs/pechand-electronics.md.", 12)]
     # controller
     s.append(box(380, 105, 520, 320, "XIAO ESP32", "S3 or C3", "#e3f2e6", ty=132))
     for y, n in [(170, "3V3"), (200, "A0"), (230, "GND"), (260, "D1")]:
