@@ -82,13 +82,13 @@ Last updated 2026-11-27. Details and the record of checks: `docs/pechand-referen
 - [ ] Deviation from the brief: the dorsal fairing is removed (0.23.0); the tensioner has a flush sliding lid (`act_cover`, 0.25.0) and there is no enclosure for a motorised module
 - [x] Deliverables 1–10 written in `docs/pechand-reference.md`
 - [ ] Slicer inspection (no slicer installed)
-- [ ] Limb-level variants (`docs/pechand-variants.md`): W wrist-powered built; E elbow-powered built as geometry (33 parts with `forearm`, 0.31.0), not printed; WL, H and S planned
+- [ ] Limb-level variants (`docs/pechand-variants.md`): W wrist-powered built; E elbow-powered (33 parts with `forearm`, 0.31.0), H transhumeral (33 parts, 0.32.0) and S shoulder (34 parts with `shoulder_cap`, 0.32.0) built as geometry; WL planned. H and S use a cable-pulled tendon carriage and a pinned elbow; the harness is described, not designed
 - [ ] Bench tests (section 9 of the reference notes)
 
 ### Housekeeping
 - [ ] `tools/bin/openscad` points at `tools/squashfs-root`, which is missing on this machine
-- [ ] Decide what happens to the legacy multi-file sources, and update `SKILL.md`,
-      `ARCHITECTURE.md`, `AGENTS.md` and `README.md` to match
+- [x] Legacy multi-file sources and third-party reference files moved to the git-ignored
+      `openscad/old/`; agent instruction files are kept locally and not tracked
 
 ---
 

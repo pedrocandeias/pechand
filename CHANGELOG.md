@@ -3,6 +3,23 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.32.0] - 2026-11-28
+
+### 2026-11-28
+#### Transhumeral variant – Cable-driven hand, pinned elbow
+- new: `arm_style = "humeral"` builds the transhumeral variant on the parts of the elbow variant: the upper-arm shell is the socket and the forearm part is empty
+- new: part `tendon_carriage`, a dovetail slider on the crown of the forearm part that holds the five tendon knots and is pulled by a Bowden control cable; the housing stops on the forearm part, so the hand is independent of the elbow
+- new: elbow positions at 0, 30, 60 and 90 deg, held by an M3 screw or 3 mm pin through a sector on each forearm lug and a tab on each shell arm (`elbow_angle`)
+- new: part `cable_hanger` joins the control cable to the harness strap; the upper-arm shell has a guide for the cable housing and no tensioner
+- note: the harness is described in the reference document as an arrangement, not designed; there are no per-tendon adjusters in this variant
+#### Shoulder variant – Shoulder cap
+- new: `arm_style = "shoulder"` adds the part `shoulder_cap`, a bowl with a flat open medial rim on a free flexion hinge at the proximal end of the upper-arm shell; 34 parts
+- new: `shoulder_cap_len`, `shoulder_cap_ap` and `shoulder_cap_depth` size the cap from measurements; `shoulder_flex` sets the hinge angle used by the assembly and the interference check
+- note: the cap stays a generic superellipse bowl, not fitted to a body; the hinge is checked to 55 deg and limited to 50 deg
+#### Documentation
+- update: README no longer states that nothing has been printed, names the author and drops the pointer to the untracked conventions file; the variants table, renders and part counts cover the four variants
+- update: `docs/pechand-variants.md`, `docs/pechand-reference.md` and `TODO.md` record the two new variants, the decisions taken and their limitations
+
 ## [0.31.4] - 2026-11-28
 
 ### 2026-11-28

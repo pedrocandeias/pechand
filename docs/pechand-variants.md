@@ -27,8 +27,8 @@ architectures. They share the hand, not the structure behind it.
 | W | `"wrist"` | Wrist present with active flexion; partial palm or carpus | Forearm gauntlet | Wrist flexion | none | Built (default) |
 | WL | `"wrist_long"` | As W, when more support is wanted | Forearm gauntlet plus upper-arm cuff, free elbow hinge | Wrist flexion | none | Planned |
 | E | `"elbow"` | Transradial: elbow present with active flexion, no wrist | Forearm socket plus upper-arm cuff | Elbow flexion | wrist (rigid) | Built as geometry (0.31.0), not printed |
-| H | `"humeral"` | Transhumeral: residual upper arm, no elbow | Upper-arm socket, harness | Shoulder harness cable, passive, or motor (open) | elbow, wrist | Planned |
-| S | `"shoulder"` | Shoulder disarticulation: no usable residual arm | Shoulder cap, chest harness | Harness cable, passive, or motor (open) | shoulder (passive), elbow, wrist | Planned |
+| H | `"humeral"` | Transhumeral: residual upper arm, no elbow | Upper-arm socket, harness | Harness control cable pulls a tendon carriage on the forearm; elbow positioned by hand and pinned | elbow, wrist | Built as geometry (0.32.0), not printed |
+| S | `"shoulder"` | Shoulder disarticulation: no usable residual arm | Shoulder cap, chest harness | As H | shoulder (free hinge), elbow, wrist | Built as geometry (0.32.0), not printed |
 
 `arm_style` is the Customizer switch in `openscad/pechand.scad` that selects the variant.
 Only the values marked Built exist in the file.
@@ -101,7 +101,7 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   - how the socket is retained on the forearm (straps assumed first);
   - alignment of the device's elbow axis with the anatomical elbow, which is not a pure hinge.
 
-## 7. Variant H — transhumeral (planned)
+## 7. Variant H — transhumeral (built as geometry)
 
 - **Anatomy assumed:** a residual upper arm that can carry a socket; no elbow.
 - **Structure:** upper-arm socket, artificial elbow, artificial forearm (a closed or ribbed
@@ -113,17 +113,33 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   body-powered arrangement; the harness is not a printed part); a passive hand positioned by
   the other hand; a motor module.
 - **Depends on:** the forearm structure and rigid wrist of variant E.
-- **Main risks to record when it is designed:** the lever arm from socket to hand is several
-  times longer than in W, so bending loads on printed parts and on the socket are much higher;
-  suspension of a socket on the upper arm; weight.
+- **Decisions taken for the first build (0.32.0):** the hand is driven by a Bowden control cable
+  from a shoulder harness and is independent of the elbow; the elbow is the printed hinge of
+  variant E, positioned by the other hand and pinned at 0°, 30°, 60° or 90°. A cable-operated
+  elbow and an elbow lock worked from the prosthesis side are not designed.
+- **As built:** `forearm` carries a dovetail track with a housing stop, and a lock sector on each
+  elbow lug; part `tendon_carriage` holds the five tendon knots and the cable end; `gauntlet`
+  loses the tensioner and gains a lock tab on each arm and a housing guide; part `cable_hanger`
+  joins the cable to the harness. 33 parts (no `act_slider`, no `act_cover`).
+- **Checked:** export, mesh and interference for the default and left configurations, at
+  elbow angles 0°, 60° and 90°.
+- **Not designed:** the harness itself (described as an arrangement in the reference document),
+  per-tendon adjusters, a differential between tendons.
 
-## 8. Variant S — shoulder disarticulation (planned)
+## 8. Variant S — shoulder disarticulation (built as geometry)
 
 - **Anatomy assumed:** no residual arm that can carry a socket.
 - **Structure:** shoulder cap held by a chest harness, passive shoulder joint, artificial upper
   arm, then as variant H.
 - **Finger actuation:** as H, with fewer body movements available for a harness cable.
 - **Depends on:** variant H in full.
+- **As built (0.32.0):** part `shoulder_cap`, a bowl closed at the top and towards the arm, open
+  on a flat medial rim, with two arms to a free flexion hinge; `gauntlet` gains two lugs at its
+  proximal end; eight `wrist_pin`; parameters `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth` and `shoulder_flex`. 34 parts.
+- **Checked:** export, mesh and interference for the default and left configurations, and the
+  hinge at 0°, 30° and up to 55° (it meets the shell before 60°).
+- **Not designed:** the harness, a shoulder lock or friction, abduction, the control cable path
+  across the shoulder, any shaping of the cap to a body.
 - **Main risks to record when it is designed:** the whole arm hangs from the harness; the cap
   must be shaped to a body, which a parametric superellipse loft may not describe well enough;
   weight is the dominant constraint. A motor is the likely actuation and is out of scope of
@@ -133,8 +149,8 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
 
 1. E — forearm part, upper-arm cuff, elbow hinge, elbow travel check.
 2. WL — reuses E's cuff and hinge with W's gauntlet and actuation.
-3. H — artificial forearm and elbow; decide elbow type and actuation first.
-4. S — shoulder cap and passive shoulder; decide actuation first.
+3. H — built as geometry with a cable-driven hand and a pinned elbow; a cable-operated elbow remains open.
+4. S — built as geometry with a free shoulder hinge and a generic cap; harness and cap shape remain open.
 
 Each variant is added behind `arm_style`, with its own part IDs, export list in
 `tests/export_parts.sh`, parameter table and limitations in `docs/pechand-reference.md`, and

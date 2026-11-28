@@ -21,9 +21,12 @@
 //
 // Variants (variable `arm_style`, see docs/pechand-variants.md): "wrist" is the wrist-powered
 //   device; "elbow" adds the part `forearm`, fixed to the palm, and the `gauntlet` part becomes
-//   the upper-arm cuff that carries the tensioner.
+//   the upper-arm cuff that carries the tensioner; "humeral" has an artificial elbow that is
+//   pinned at an angle, and the tendons end in `tendon_carriage`, pulled by a control cable;
+//   "shoulder" adds `shoulder_cap` on a free hinge.
 //
-// Part identifiers (variable `part`): palm, gauntlet, forearm (elbow variant only),
+// Part identifiers (variable `part`): palm, gauntlet, forearm (not in the wrist variant),
+//   tendon_carriage, cable_hanger, shoulder_cap (humeral / shoulder variants),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
 //   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin,
 //   palm_cover, palm_pad, coupon, coupon_lid   with <digit> = index | middle | ring | little | thumb
@@ -38,10 +41,10 @@
 /* [1. View and export] */
 // What to show
 view = "assembled"; // [assembled, exploded, section, print_layout, part, interference]
-// Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
-arm_style = "wrist"; // [wrist, elbow]
+// Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = as humeral plus a shoulder cap on a free hinge; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
+arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
+part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, shoulder_cap, tendon_carriage, cable_hanger, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -149,6 +152,16 @@ elbow_width = 84; // [60:1:110]
 elbow_flex_max = 60; // [20:1:110]
 // Elbow-powered variant only: upper-arm cross-sections [distance proximal of the elbow axis, width, thickness, superellipse exponent]
 upper_sections = [[22, 84, 70, 2.6], [70, 90, 84, 2.5], [120, 96, 92, 2.5]];
+// Shoulder variant only: length of the shoulder cap along the arm
+shoulder_cap_len = 90; // [60:1:140]
+// Shoulder variant only: flexion of the free shoulder hinge shown in the assembly and used by the interference check
+shoulder_flex = 0; // [0:1:50]
+// Transhumeral and shoulder variants: angle at which the artificial elbow is shown and checked (lock positions every 30 deg)
+elbow_angle = 0; // [0:30:90]
+// Shoulder variant only: anterior-posterior size of the shoulder cap (to be set from measurements)
+shoulder_cap_ap = 104; // [80:1:180]
+// Shoulder variant only: depth of the cap from its medial rim to its lateral wall (to be set from measurements)
+shoulder_cap_depth = 124; // [100:1:200]
 // Radial allowance for a foam liner between limb and shell
 pad_t = 3; // [0:0.5:6]
 // Outward flare of the proximal brim
@@ -402,13 +415,35 @@ y_lug0 = y_arm0 + arm_t + arm_gap;                       // lug inner face
 // Driving joint: the hinge of the shell that carries the tensioner. It is the wrist for the
 // wrist-powered device and the elbow for the elbow-powered one, where that shell is the
 // upper-arm cuff and the forearm part is fixed to the palm.
-elbow = arm_style == "elbow";
+shoulder = arm_style == "shoulder";                      // shoulder cap hinged to an artificial upper arm
+humeral = arm_style == "humeral" || shoulder;            // artificial elbow: no limb in the forearm part
+elbow = arm_style == "elbow" || humeral;                 // variants with a forearm part and an elbow hinge
+cable_hole_d = 2.4;                                      // control cable passage (inner cable up to about 1.6 mm)
+cable_housing_d = 5.4;                                   // seat for the cable housing (5 mm housing)
+cable_nipple_d = 5;                                      // seat for the cable end in the carriage
+lock_hole_d = 3.4;                                       // elbow lock: M3 screw or 3 mm pin
+lock_r = 12;                                             // lock holes, distance from the elbow axis
+lock_phi = 60;                                           // lock hole in the shell arm, angle above the proximal direction
+lock_step = 30;
+lock_n = 4;                                              // positions 0, 30, 60, 90 deg
+lock_tab_r = 4;
+// Shoulder hinge (shoulder variant): proximal of the upper-arm shell, axis parallel to the elbow axis.
+// The cap's arms run inside the shell's lugs. The cap is a bowl with a flat, open medial face.
+sh_n = len(upper_sections);
+ys_arm0 = upper_sections[sh_n - 1][1] / 2 + pad_t;       // inner face of the cap arms
+ys_lug0 = ys_arm0 + arm_t + arm_gap;                     // inner face of the upper-arm shell's shoulder lugs
+ys_cut = ys_arm0 + arm_t;                                // medial cut plane of the cap (its bed face)
+sh_Hy = shoulder_cap_depth - ys_cut / 2;                 // cap half-width; its centre is at Y = -ys_cut / 2
+sh_Hz = shoulder_cap_ap / 2;
+sh_exp = 2.5;
+function sh_f(t) = pow(1 - pow(t, sh_exp), 1 / sh_exp);
 drive_sections = elbow ? upper_sections : forearm_sections;
 drive_flex_max = elbow ? elbow_flex_max : wrist_flex_max;
 drive_name = elbow ? "elbow" : "wrist";
 yd_arm0 = (elbow ? elbow_width : wrist_width) / 2 + pad_t;   // inner face of the driving shell's hinge arms
 yd_lug0 = yd_arm0 + arm_t + arm_gap;                     // inner face of the lugs outside them
 wrist_lock_x = 2 * lug_r + 2;                            // elbow variant: second pin that fixes the forearm part to the palm
+sh_off = lug_r + 20;                                     // shoulder axis to the end of the shell and to the cap's end wall
 // Forearm part of the elbow variant: a shell through forearm_sections, fixed to the palm
 fa_n = len(forearm_sections);
 fa_d0 = forearm_sections[0][0];
@@ -431,7 +466,7 @@ function fa_tz(d) = secS(forearm_sections, d)[1] / 2 + pad_t + shell_t + fa_duct
 function fa_zo(d, y) = let (s = secS(forearm_sections, d))   // outer shell surface at lateral position y
     (s[1] / 2 + pad_t + shell_t) * pow(1 - pow(y / (s[0] / 2 + pad_t + shell_t), s[2]), 1 / s[2]);
 fa_duct_n = 24;
-function fa_duct_s(k) = lerp(fa_d0 + 0.4, fa_guide_d, k / fa_duct_n);
+function fa_duct_s(k) = lerp(fa_d0 + 0.4, fa_duct_end, k / fa_duct_n);
 fa_guide_z = fa_tz(fa_guide_d);                          // tendon height at the proximal end of the duct
 wrist_flare_len = 14 + lug_blend_len;                    // length over which the palm widens towards the wrist lugs
 // Palm half-width: wrist to knuckles, plus a flare at the wrist end out to the outer faces of the
@@ -478,6 +513,7 @@ function fsec(d) = let (S = drive_sections)
     let (k = max([for (j = [0:g_n - 2]) if (d >= S[j][0]) j]),
          t = sstep((d - S[k][0]) / (S[k + 1][0] - S[k][0])))
     [lerp(S[k][1], S[k + 1][1], t), lerp(S[k][2], S[k + 1][2], t), lerp(S[k][3], S[k + 1][3], t)];
+function g_hz(d) = fsec(d)[1] / 2 + pad_t + shell_t;         // crown height of the shell's outer skin
 function g_flare(d) = brim_flare * sstep((d - (g_d1 - 12)) / 12);
 // Side flare of the outer skin at the distal end: the shell widens (sideways only) to just outside
 // the outer faces of the hinge arms, so the arms run out of the wall without a step.
@@ -574,6 +610,28 @@ function wrist_for(t, lo = 0, hi = 90, n = 24) =
     wrist_travel((lo + hi) / 2) < t ? wrist_for(t, (lo + hi) / 2, hi, n - 1)
                                     : wrist_for(t, lo, (lo + hi) / 2, n - 1);
 wrist_needed = wrist_for(travel_max);
+// Tendon carriage (transhumeral and shoulder variants): the five tendons end in a carriage that
+// slides in a dovetail track on the crown of the forearm part and is pulled by the control cable.
+// The cable housing stops on the forearm part, so the hand is independent of the elbow angle.
+// Track frame M_trk: origin at the distal end of the track on the tendon line, +X proximal along
+// the crown, +Z away from the shell (the frame is mirrored; the track is symmetric).
+car_len = 14;
+car_w = 4 * fa_duct_pitch + 10;
+trk_wall = 3;
+trk_w0 = -(fa_duct_d / 2 + 0.3);                         // track floor
+trk_top = 4.5;                                           // top of the dovetail
+trk_in = 3.2;                                            // dovetail narrowing per side
+trk_a0 = 1.5;                                            // end wall
+trk_a1 = trk_a0 + travel_max + 4 + car_len;              // end of the working length
+trk_a2 = trk_a1 + car_len + 1;                           // end of the entry pocket
+trk_len = trk_a2 + 8;                                    // with the housing stop
+trk_d0 = fa_guide_d - trk_len;
+trk_ang = atan2(fa_tz(fa_guide_d) - fa_tz(trk_d0), trk_len);
+M_trk = [[-cos(trk_ang), 0, sin(trk_ang), -trk_d0], [0, 1, 0, 0], [sin(trk_ang), 0, cos(trk_ang), fa_tz(trk_d0)], [0, 0, 0, 1]];
+cable_w = cable_nipple_d / 2 + 2.1;                      // cable height above the tendon line
+car_top = trk_top + 3;
+fa_duct_end = humeral ? trk_d0 + 0.5 : fa_guide_d;
+function car_u(c) = trk_a0 + 1 + c * travel_max;         // carriage position along the track
 
 // ===========================================================================
 //  PARAMETER CHECKS (dimensional relationships only — not mesh, interference,
@@ -673,13 +731,27 @@ assert(act_adjust - act_window >= 5, "less than 5 mm of slider travel fully unde
 assert(act_width >= 4 * act_pitch + slider_w + 2 * slide_clear + 4, "act_width too small for five sliders");
 assert(act_pitch >= slider_w + 2 * slide_clear + 2 * nozzle_d, "act_pitch too small");
 assert(act_width + 8 <= 2 * (fsec(act_deck_offset)[0] / 2 + pad_t + shell_t), "deck wider than the forearm shell");
-assert(wrist_travel(drive_flex_max) >= travel_max,
+assert(humeral || wrist_travel(drive_flex_max) >= travel_max,
        str(drive_name, " travel ", wrist_travel(drive_flex_max), " mm is below the required tendon travel ",
            travel_max, " mm: raise ", drive_name, "_flex_max or reduce the joint limits"));
-assert(arm_style == "wrist" || arm_style == "elbow", "arm_style must be wrist or elbow");
+assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
+       "arm_style must be wrist, elbow, humeral or shoulder");
+assert(!shoulder || (g_d1 + sh_off + lug_r <= build_volume[0] && 2 * (ys_lug0 + lug_t) <= build_volume[1]
+                     && sh_off + shoulder_cap_len + lug_r <= build_volume[0] && 2 * sh_Hz <= build_volume[1] && ys_cut / 2 + sh_Hy <= build_volume[2]),
+       "shoulder variant: the upper-arm shell or the shoulder cap does not fit the build volume");
+assert(shoulder_flex >= 0 && shoulder_flex <= 50, "shoulder_flex out of range: the cap meets the upper-arm shell between 55 and 60 deg");
+assert(!humeral || (trk_d0 >= fa_d0 + 20 && car_w / 2 + trk_wall + 4 < forearm_sections[0][1] / 2 + pad_t),
+       "tendon carriage track does not fit on the forearm part: extend forearm_sections");
+assert(!humeral || (lock_r * sin(lock_phi - (lock_n - 1) * lock_step) - lock_tab_r >= z_cut + 0.5 && lock_r + lock_tab_r + 1 <= g_d0
+                    && lock_r * 2 * sin(lock_step / 2) - lock_hole_d >= 2),
+       "elbow lock: the hole sector must stay above the bed plane and clear of the upper-arm shell");
+assert(!shoulder || (sh_Hz >= upper_sections[sh_n - 1][2] / 2 + pad_t + shell_t
+                     && sh_Hy >= 1.5 * ys_cut + lug_t + arm_gap + 3.5 + shell_t),
+       "shoulder_cap_ap / shoulder_cap_depth too small for the upper-arm shell and its lugs");
+assert(elbow_angle >= 0 && elbow_angle <= (lock_n - 1) * lock_step, "elbow_angle out of range");
 assert(fa_duct_cover >= 5 * 0.2 && fa_duct_rise - fa_duct_d / 2 >= 0.3 && fa_duct_w / 2 + 4 < forearm_sections[0][1] / 2 + pad_t,
        "forearm tendon duct: cover, floor or width out of range for the forearm sections");
-assert(!elbow || (fa_d1 + lug_swing_r + 2 <= elbow_dist && elbow_dist + lug_r + wrist_lock_x + lug_r <= build_volume[0]),
+assert(!elbow || (fa_d1 + lug_swing_r + 2 <= elbow_dist && elbow_dist + (humeral ? lock_r + lock_tab_r : lug_r) + wrist_lock_x + lug_r <= build_volume[0]),
        "elbow_dist: the forearm part must end clear of the elbow hinge and fit the build volume");
 assert(!elbow || forearm_sections[len(forearm_sections) - 1][1] / 2 + pad_t + shell_t <= yd_lug0,
        "elbow_width too small: the forearm part is wider than the gap between its elbow lugs");
@@ -691,7 +763,8 @@ assert(g_d1 + lug_r <= build_volume[0] && 2 * (max(y_lug0, yd_lug0) + lug_t) <= 
 
 echo(str("PEC HAND reference prototype — ", side, " hand, quality=", quality));
 echo(str("Tendon travel required [index, middle, ring, little, thumb] mm: ", travel_req));
-echo(str(elbow ? "Elbow" : "Wrist", " travel available at ", drive_flex_max, " deg: ", wrist_travel(drive_flex_max),
+if (humeral) echo(str("Control cable stroke for full closure: ", travel_max, " mm; elbow shown at ", elbow_angle, " deg"));
+else echo(str(elbow ? "Elbow" : "Wrist", " travel available at ", drive_flex_max, " deg: ", wrist_travel(drive_flex_max),
          " mm; ", drive_name, " flexion needed for full closure: ", wrist_needed, " deg"));
 echo(str("Printed finger pins: digit size factor ", pin_fit_raw, ", applied ", pin_fit, snap && pin_fit != pin_fit_raw ? " (limited)" : "",
          "; pin diameter ", pin_d, " mm, barb ", snap_lip, " mm"));
@@ -1402,24 +1475,53 @@ module ramp_rib(y0, y1, r) {
 module gauntlet_solid() {
     sw = tendon_hole_d + 0.4;                              // tendon slot width
     g_loft(pad_t + shell_t, g_zcut, rim = -rim_round);
-    difference() {
+    // with an artificial elbow the tensioner is replaced by the carriage on the forearm part
+    if (!humeral) difference() {
         act_block_hull();
         multmatrix(M_deck) translate([act_len / 2, -200, -40]) cube([act_deck_offset, 400, 80]);
     }
     // front ramp: six ribs with five open slots between them. The tendons leave the block face
     // as before and stay free down to the shell when the wrist flexes.
-    for (j = [-2:1]) ramp_rib(j * act_pitch + sw / 2, (j + 1) * act_pitch - sw / 2, [1, 1]);
-    ramp_rib(2 * act_pitch + sw / 2, 200, [1, 0]);
-    ramp_rib(-200, -2 * act_pitch - sw / 2, [0, 1]);
+    if (!humeral) {
+        for (j = [-2:1]) ramp_rib(j * act_pitch + sw / 2, (j + 1) * act_pitch - sw / 2, [1, 1]);
+        ramp_rib(2 * act_pitch + sw / 2, 200, [1, 0]);
+        ramp_rib(-200, -2 * act_pitch - sw / 2, [0, 1]);
+    }
 }
 module gauntlet_make() {
     difference() {
         union() {
             gauntlet_solid();
+            // artificial elbow: guide for the control cable housing on the crown
+            if (humeral) hull() {
+                translate([-g_d0 - 30, 0, g_hz(g_d0 + 30) + cable_housing_d / 2 + 1]) rotate([0, 90, 0])
+                    cylinder(d = cable_housing_d + 5, h = 12, center = true);
+                intersection() {
+                    g_loft(pad_t + shell_t - 0.05, g_zcut, rim = -rim_round);
+                    translate([-g_d0 - 40, -9, 4]) cube([20, 18, 200]);
+                }
+            }
             // hinge arms: flat plates inside the palm lugs, blended into the shell sides
             for (sy = [-1, 1]) {
                 hull() for (x = [0, -g_d0 - 8])
                     translate([x, sy * (yd_arm0 + arm_t / 2), 0]) pill_disc(lug_r, arm_t, edge_r);
+                // shoulder variant: lugs at the proximal end, outside the cap's arms
+                if (shoulder) {
+                    hull() for (x = [-g_d1 - sh_off, -g_d1 + 8])
+                        translate([x, sy * (ys_lug0 + lug_t / 2), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);
+                    hull() {
+                        translate([-g_d1 + 8, sy * (ys_lug0 + lug_t / 2), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);
+                        intersection() {
+                            g_loft(pad_t + shell_t - 0.05, g_zcut, rim = -rim_round);
+                            translate([-g_d1, sy > 0 ? 18 : -118, g_zcut]) cube([arm_blend_len, 100, lug_r - g_zcut - 0.05]);
+                        }
+                    }
+                }
+                // artificial elbow: lock tab on the arm, above and proximal of the pivot
+                if (humeral) hull() {
+                    translate([0, sy * (yd_arm0 + arm_t / 2), 0]) y_cyl(2 * lug_r - 1, arm_t - 0.6);
+                    translate([-lock_r * cos(lock_phi), sy * (yd_arm0 + arm_t / 2), lock_r * sin(lock_phi)]) y_cyl(2 * lock_tab_r, arm_t - 0.6);
+                }
                 // root: the arm fades into the shell wall over arm_blend_len
                 hull() {
                     translate([-g_d0 - 8, sy * (yd_arm0 + arm_t / 2), 0]) pill_disc(lug_r, arm_t, edge_r);
@@ -1439,8 +1541,14 @@ module gauntlet_make() {
         for (sy = [-1, 1]) translate([0, sy * yd_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
         translate([-500, -500, g_zcut - 1000]) cube(1000);
         y_cyl(wrist_hole_d, 4 * yd_lug0);
+        if (shoulder) translate([-g_d1 - sh_off, 0, 0]) y_cyl(wrist_hole_d, 4 * ys_lug0);
+        if (humeral) {
+            translate([-lock_r * cos(lock_phi), 0, lock_r * sin(lock_phi)]) y_cyl(lock_hole_d, 4 * yd_lug0);
+            translate([-g_d0 - 30, 0, g_hz(g_d0 + 30) + cable_housing_d / 2 + 1]) rotate([0, 90, 0])
+                cylinder(d = cable_housing_d, h = 40, center = true, $fn = 24);
+        }
         // integrated tensioner: slider channels, tendon holes, adjuster holes, lid pocket
-        multmatrix(M_deck) { act_body_cut(); act_lid_cut(); }
+        if (!humeral) multmatrix(M_deck) { act_body_cut(); act_lid_cut(); }
         // strap slots through both side walls
         for (f = [0.2, 0.86]) translate([-lerp(g_d0, g_d1, f) - strap_w / 2, -500, g_zcut + 5])
             cube([strap_w, 1000, strap_t]);
@@ -1563,6 +1671,9 @@ module part_print(id) {
         if (id == "palm_pad") translate([-cover_x0, 0, 0]) palm_pad_make();
         if (id == "gauntlet") translate([0, 0, -g_zcut]) gauntlet_make();
         if (id == "forearm" && elbow) translate([0, 0, -z_cut]) forearm_make();
+        if (id == "tendon_carriage" && humeral) translate([0, 0, -trk_w0 - 0.2]) tendon_carriage_make();
+        if (id == "cable_hanger" && humeral) cable_hanger_make();
+        if (id == "shoulder_cap" && shoulder) translate([0, 0, ys_cut]) rotate([90, 0, 0]) shoulder_cap_make();
         if (id == "act_slider") act_slider_make();
         // the lid prints top face down, so the detent points up
         if (id == "act_cover") translate([0, 0, lid_t - lid_sink]) rotate([180, 0, 0]) act_cover_make();
@@ -1590,6 +1701,42 @@ module fa_loft(off, zmin, ext = 0) {
     n = 3 * NS;
     ds = concat(ext > 0 ? [fa_d1 + ext] : [], [for (k = [0:n]) lerp(fa_d1, fa_d0, k / n)], ext > 0 ? [fa_d0 - ext] : []);
     loft([for (d = ds) let (s = secS(forearm_sections, d)) ring(-d, s[0] / 2 + off, s[1] / 2 + off, s[1] / 2 + off, s[2], zmin = zmin)]);
+}
+// Track for the tendon carriage, in the track frame: dovetail channel, entry pocket, cable bore
+// and housing seat.
+module dove(u0, u1, hb, w0, w1, top_extra = 0) {
+    translate([u0, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = u1 - u0)
+        polygon(concat([[-hb, w0], [hb, w0], [hb - trk_in, w1]], top_extra > 0 ? [[hb - trk_in, w1 + top_extra], [-hb + trk_in, w1 + top_extra]] : [], [[-hb + trk_in, w1]]));
+}
+module track_cut() {
+    hb = car_w / 2 + slide_clear;
+    dove(trk_a0, trk_a2, hb, trk_w0, trk_top, 20);
+    translate([trk_a1, -hb, trk_w0]) cube([trk_a2 - trk_a1, 2 * hb, 40]);
+    translate([trk_a2 - 1, 0, cable_w]) rotate([0, 90, 0]) cylinder(d = cable_hole_d, h = trk_len, $fn = 16);
+    translate([trk_len - 5, 0, cable_w]) rotate([0, 90, 0]) cylinder(d = cable_housing_d, h = 20, $fn = 24);
+}
+// Tendon carriage, in the track frame with its distal face at X = 0. Printed on its wide face.
+module tendon_carriage_make() {
+    difference() {
+        dove(0, car_len, car_w / 2, trk_w0 + 0.2, trk_top, car_top - trk_top);
+        for (j = [-2:2]) translate([-1, j * fa_duct_pitch, 0.4]) rotate([0, 90, 0]) {
+            cylinder(d = tendon_hole_d, h = car_len + 2, $fn = 16);
+            translate([0, 0, car_len - 2]) cylinder(d = knot_d, h = 4, $fn = 20);   // knot pockets on the proximal face
+        }
+        // control cable: drop-in slot, with the seat for the cable end on the distal face
+        translate([-1, -cable_hole_d / 2, cable_w]) cube([car_len + 2, cable_hole_d, 20]);
+        translate([-1, 0, cable_w]) rotate([0, 90, 0]) cylinder(d = cable_hole_d, h = car_len + 2, $fn = 16);
+        hull() for (z = [cable_w, cable_w + 20]) translate([-1, 0, z]) rotate([0, 90, 0]) cylinder(d = cable_nipple_d, h = 5, $fn = 24);
+    }
+}
+// Hanger that joins the control cable to the harness strap.
+module cable_hanger_make() {
+    difference() {
+        hull() for (sx = [-1, 1], sy = [-1, 1]) translate([sx * 20, sy * 8, 0]) cylinder(r = 4, h = 4);
+        translate([-8, -strap_t / 2 - 4, -1]) cube([27, strap_t + 0.5, 6]);            // strap slot (25 mm webbing)
+        translate([-17, 0, -1]) cylinder(d = cable_nipple_d + 0.4, h = 6, $fn = 24);     // cable end, keyhole
+        translate([-17 - cable_hole_d / 2, 0, -1]) cube([cable_hole_d, 20, 6]);
+    }
 }
 module forearm_make() {
     off = pad_t + shell_t;
@@ -1621,6 +1768,27 @@ module forearm_make() {
                     wall_patch(-fa_d1, sy);
                 }
             }
+            if (humeral) {
+                // elbow lock: a sector on each lug with one hole per position
+                for (sy = [-1, 1]) hull() {
+                    translate([-elbow_dist, sy * (yd_lug0 + lug_t / 2), 0]) y_cyl(2 * lug_r - 1, lug_t - 0.6);
+                    for (k = [0:lock_n - 1]) translate([-elbow_dist - lock_r * cos(lock_phi - k * lock_step), sy * (yd_lug0 + lug_t / 2),
+                                                        lock_r * sin(lock_phi - k * lock_step)]) y_cyl(2 * lock_tab_r, lug_t - 0.6);
+                }
+                // carriage track block, sloping down to the shell
+                multmatrix(M_trk) {
+                    hb = car_w / 2 + slide_clear;
+                    hull() {
+                        translate([0, -(hb - trk_in + trk_wall), trk_top - 0.3]) cube([trk_len, 2 * (hb - trk_in + trk_wall), 0.3]);
+                        translate([0, -(hb + trk_wall), trk_w0]) cube([trk_len, 2 * (hb + trk_wall), 0.3]);
+                        translate([-3, -(hb + trk_wall + 4), -7]) cube([trk_len + 6, 2 * (hb + trk_wall + 4), 0.3]);
+                    }
+                    hull() {
+                        translate([trk_a2, -(cable_housing_d / 2 + 2.5), 0]) cube([trk_len - trk_a2, cable_housing_d + 5, cable_w + cable_housing_d / 2 + 1.5]);
+                        translate([trk_a2 - 3, -(cable_housing_d / 2 + 5), 0]) cube([trk_len - trk_a2 + 3, cable_housing_d + 10, 0.3]);
+                    }
+                }
+            }
             // covered tendon duct on the crown
             for (k = [0:fa_duct_n - 1]) hull() { duct_slab(fa_duct_s(k)); duct_slab(fa_duct_s(k + 1)); }
         }
@@ -1636,17 +1804,54 @@ module forearm_make() {
         // five tendon bores through the duct
         for (j = [-2:2]) channel(concat([[-fa_d0 + 4, j * fa_duct_pitch, fa_tz(fa_d0)]],
             [for (k = [0:fa_duct_n]) [-fa_duct_s(k), j * fa_duct_pitch, fa_tz(fa_duct_s(k))]],
-            [[-fa_guide_d - 6, j * fa_duct_pitch, fa_guide_z]]), fa_duct_d);
-        // strap slots through both side walls
-        for (f = [0.25, 0.8]) translate([-lerp(fa_d0, fa_d1, f) - strap_w / 2, -500, z_cut + 5])
+            [[-fa_duct_end - (humeral ? 2 : 6), j * fa_duct_pitch, fa_tz(fa_duct_end)]]), fa_duct_d);
+        if (humeral) {
+            for (sy = [-1, 1], k = [0:lock_n - 1])
+                translate([-elbow_dist - lock_r * cos(lock_phi - k * lock_step), sy * (yd_lug0 + lug_t / 2), lock_r * sin(lock_phi - k * lock_step)])
+                    y_cyl(lock_hole_d, lug_t + 2);
+            multmatrix(M_trk) track_cut();
+        }
+        // strap slots through both side walls (not with an artificial elbow: no limb in the forearm part)
+        if (!humeral) for (f = [0.25, 0.8]) translate([-lerp(fa_d0, fa_d1, f) - strap_w / 2, -500, z_cut + 5])
             cube([strap_w, 1000, strap_t]);
     }
 }
 
 // ===========================================================================
+//  SHOULDER CAP (shoulder variant only), in the shoulder hinge frame: the axis is the local Y axis,
+//  -X is proximal. A bowl closed at the proximal end and by an end wall towards the arm, open on
+//  the medial side (-Y) on a flat rim, which is the bed face. Two arms reach the hinge.
+// ===========================================================================
+module cap_loft(inset, x0, x1) {
+    n = 3 * NS;
+    rs = [for (k = [0:n]) let (x = lerp(x0, x1, k / n), f = sh_f(min(0.985, (-sh_off - x) / shoulder_cap_len)))
+        if (min(sh_Hy, sh_Hz) * f - inset > 2) ring(x, sh_Hy * f - inset, sh_Hz * f - inset, sh_Hz * f - inset, sh_exp)];
+    translate([0, -ys_cut / 2, 0]) loft([for (k = [len(rs) - 1:-1:0]) rs[k]]);   // loft() wants rings in increasing X
+}
+module shoulder_cap_make() {
+    difference() {
+        union() {
+            cap_loft(0, -sh_off, -sh_off - shoulder_cap_len);
+            for (sy = [-1, 1]) hull() for (x = [0, -sh_off - shell_t / 2])
+                translate([x, sy * (ys_arm0 + arm_t / 2), 0]) pill_disc(lug_r, arm_t, edge_r);
+        }
+        cap_loft(shell_t, -sh_off - shell_t, -sh_off - shoulder_cap_len);
+        // medial face: open, flat (bed plane)
+        translate([-500, -ys_cut - 1000, -500]) cube(1000);
+        // pivot holes, with barb counterbores on the inner faces of the arms
+        y_cyl(wrist_hole_d, 4 * ys_lug0);
+        for (sy = [-1, 1]) translate([0, sy * ys_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
+        // harness strap slots through the anterior and posterior walls, near the rim
+        for (f = [0.3, 0.65]) translate([-sh_off - f * shoulder_cap_len - strap_w / 2, -ys_cut + 6, -500])
+            cube([strap_w, strap_t, 1000]);
+    }
+}
+function M_cap() = Tm([-g_d1 - sh_off, 0, 0]) * Rym(shoulder_flex);   // in the upper-arm shell's frame
+
+// ===========================================================================
 //  ASSEMBLY, AIDS AND VIEWS
 // ===========================================================================
-function M_gauntlet(c) = Tm([elbow ? -elbow_dist : 0, 0, 0]) * Rym(-wrist_for(c * travel_max));
+function M_gauntlet(c) = Tm([elbow ? -elbow_dist : 0, 0, 0]) * Rym(-(humeral ? elbow_angle : wrist_for(c * travel_max)));
 
 // Half-space removed by the section view. The finger pads are also cut one by one as real
 // meshes (render): seen from the cut side, the preview does not subtract the half-space from
@@ -1667,9 +1872,11 @@ module hand_assembly(c = 0, e = 0) {
         }
     }
     if (elbow) color("CadetBlue") translate([-0.75 * e, 0, 0]) forearm_make();
+    if (humeral) color("Orange") translate([-0.75 * e, 0, e]) multmatrix(M_trk) translate([car_u(c), 0, 0]) tendon_carriage_make();
     translate([-1.5 * e, 0, 0]) multmatrix(M_gauntlet(c)) {
         color("SteelBlue") gauntlet_make();
-        translate([0, 0, e]) multmatrix(M_deck) {
+        if (shoulder) color("SlateBlue") translate([-0.75 * e, 0, 0]) multmatrix(M_cap()) shoulder_cap_make();
+        if (!humeral) translate([0, 0, e]) multmatrix(M_deck) {
             for (j = [-2:2]) color("Orange") translate([4, j * act_pitch, act_floor + 0.5 * e]) act_slider_make();
             color("LightSteelBlue") translate([0, 0, act_h + 1.6 * e]) act_cover_make();
         }
@@ -1688,8 +1895,9 @@ module aids(c = 0) {
             xf(Mf(i), [bore_end_x(Re, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
             xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
-            [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
-             xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
+            humeral ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
+                    : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
+                       xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
         color("RoyalBlue") channel([
             xf(Mf(i), [-(Re + joint_gap + 8), 0, Re - 1]), xf(Mf(i), [0, 0, Re - 1]),
             xf(Mp(i, c), [dL1[i], 0, Re - 1]), xf(Md(i, c), [elastic_x(i), 0, Re - 1])], elastic_d);
@@ -1724,16 +1932,19 @@ module interference(c) {
     if (elbow) {
         intersection() { palm_make(); forearm_make(); }
         intersection() { forearm_make(); multmatrix(M_gauntlet(c)) gauntlet_make(); }
+        if (shoulder) intersection() { gauntlet_make(); multmatrix(M_cap()) shoulder_cap_make(); }
     }
     intersection() { palm_make(); translate([0, 0, z_cut]) palm_cover_make(); }
     for (i = [0:4]) intersection() { translate([0, 0, z_cut - pad_t_tpu]) palm_pad_make(); union() { dp(i); dd(i); } }
+    // carriage in its track (lifted 0.05 mm off the floor)
+    if (humeral) intersection() { forearm_make(); multmatrix(M_trk) translate([car_u(c), 0, 0.05]) tendon_carriage_make(); }
     // sliders in their channels (lifted 0.05 mm off the floor), under the retaining lips
-    multmatrix(M_gauntlet(c)) intersection() {
+    if (!humeral) multmatrix(M_gauntlet(c)) intersection() {
         gauntlet_make();
         multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor + 0.05]) act_slider_make();
     }
     // lid in its pocket (lifted 0.05 mm off the pocket floor), against the block and the sliders
-    multmatrix(M_gauntlet(c)) intersection() {
+    if (!humeral) multmatrix(M_gauntlet(c)) intersection() {
         union() { gauntlet_make(); multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor + 0.05]) act_slider_make(); }
         multmatrix(M_deck) translate([0, 0, act_h + 0.05]) act_cover_make();
     }
@@ -1753,10 +1964,16 @@ module print_layout() {
     bx = build_volume[0] + 20;
     plate(1);
     translate([bx + g_d1 + 8, 52, 0]) part_print("gauntlet");
-    for (j = [0:4]) translate([bx + 130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) part_print("act_slider");
-    translate([bx + 190, 150, 0]) rotate(90) part_print("act_cover");
+    if (!humeral) {
+        for (j = [0:4]) translate([bx + 130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) part_print("act_slider");
+        translate([bx + 190, 150, 0]) rotate(90) part_print("act_cover");
+    } else {
+        translate([bx + 140, 130, 0]) part_print("tendon_carriage");
+        translate([bx + 150, 160, 0]) part_print("cable_hanger");
+    }
     translate([bx + 8, 190, 0]) part_print("coupon");
     translate([bx + 140, 190, 0]) part_print("coupon_lid");
+    if (shoulder) { plate(4); translate([4 * bx + sh_off + shoulder_cap_len + 8, 70, 0]) part_print("shoulder_cap"); }
     if (elbow) { plate(3); translate([3 * bx + elbow_dist + lug_r + 4, 62, 0]) part_print("forearm"); }
     plate(2);
     for (i = [0:4]) translate([2 * bx + 10, 15 + 22 * i, 0]) part_print(str(digit_names[i], "_pad"));

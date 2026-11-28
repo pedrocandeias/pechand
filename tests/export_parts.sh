@@ -9,11 +9,12 @@ OPENSCAD=${OPENSCAD:-"$ROOT/tools/bin/openscad"}
 OUT=${1:-"$ROOT/exports"}
 [ $# -gt 0 ] && shift
 SCAD="$ROOT/openscad/pechand.scad"
-PARTS="palm palm_cover palm_pad gauntlet act_slider act_cover coupon coupon_lid"
+# the tensioner parts are replaced by the tendon carriage and cable hanger in the variants with an artificial elbow
+ACT="act_slider act_cover"
+case "$*" in *humeral*) ACT="tendon_carriage cable_hanger forearm" ;; *shoulder*) ACT="tendon_carriage cable_hanger forearm shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; esac
+PARTS="palm palm_cover palm_pad gauntlet $ACT coupon coupon_lid"
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pin"; done
 PARTS="$PARTS thumb_base_pin knuckle_pin_r knuckle_pin_u wrist_pin"
-# the elbow-powered variant has one more part
-case "$*" in *elbow*) PARTS="$PARTS forearm" ;; esac
 mkdir -p "$OUT"
 for p in $PARTS; do
     "$OPENSCAD" --backend Manifold -o "$OUT/$p.stl" -D 'view="part"' -D "part=\"$p\"" \

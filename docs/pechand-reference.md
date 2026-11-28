@@ -2,7 +2,7 @@
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
 
-**Status: experimental bench prototype.** Nothing here has been printed, load-tested or
+**Status: experimental bench prototype.** Nothing here has been load-tested or
 fitted. No medical, ergonomic or strength claim is made. The design needs physical testing
 and assessment by qualified clinical and engineering professionals before any use on a person.
 
@@ -167,6 +167,10 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `elbow_width` | 84 | 60–110 | mm | Elbow variant: limb width at the elbow hinge (assumed) |
 | `elbow_flex_max` | 60 | 20–110 | deg | Elbow variant: elbow flexion available for actuation (assumed) |
 | `upper_sections` | [22,84,70,2.6], [70,90,84,2.5], [120,96,92,2.5] | ≥ 2 stations | mm | Elbow variant: upper-arm sections from the elbow axis (assumed) |
+| `elbow_angle` | 0 | 0, 30, 60, 90 | deg | Transhumeral and shoulder variants: angle of the artificial elbow in the assembly and interference views (the lock positions) |
+| `shoulder_cap_ap`, `shoulder_cap_depth` | 104, 124 | 80–180, 100–200 | mm | Shoulder variant: anterior-posterior size and medial-lateral depth of the cap (assumed; to be set from measurements) |
+| `shoulder_cap_len` | 90 | 60–140 | mm | Shoulder variant: length of the shoulder cap (assumed) |
+| `shoulder_flex` | 0 | 0–50 | deg | Shoulder variant: angle of the free shoulder hinge in the assembly and interference views |
 | `pad_t` | 3 | 0–6 | mm | liner allowance, radial |
 | `shell_t` | 3 | 2–5 | mm | ≥ 4 × nozzle |
 | `palm_dorsal_t` | 4.6 | 4–8 | mm | dorsal wall over the limb cavity; houses the closed tendon runs (1.2 mm roof, `run_roof`) |
@@ -213,6 +217,9 @@ and are echoed on every run.
 | `palm_pad` | 1 | Optional flexible grip pad for the palm cover, same honeycomb openings (print separately in TPU) |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
+| `tendon_carriage` | 1 (transhumeral and shoulder variants) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
+| `cable_hanger` | 1 (transhumeral and shoulder variants) | Plate that joins the control cable to the harness strap |
+| `shoulder_cap` | 1 (shoulder variant only) | Bowl over the shoulder with a flat open medial rim, end wall and two hinge arms; 8 `wrist_pin` in this variant |
 | `act_slider` | 5 | Tendon tension slider |
 | `act_cover` | 1 | Flat lid that slides into the dovetail pocket on top of the tensioner block, flush with it |
 | `<digit>_prox` | 1 each | Proximal phalanx; `<digit>` = index, middle, ring, little, thumb |
@@ -334,6 +341,33 @@ on its own.
 
 ---
 
+### Transhumeral and shoulder variants: carriage, control cable and harness
+
+Purchased for these variants, in addition to the hand's own items and instead of the five M3
+adjusters: one Bowden cable (inner cable up to 1.6 mm with a soldered or crimped end of about
+4 mm, housing of 5 mm outer diameter, about 600 mm), one M3 × 20 screw with nut or a 3 mm
+pin for the elbow, and 25 mm webbing with buckles for the harness.
+
+1. Thread the five tendons through the forearm duct. Drop `tendon_carriage` into the entry
+   pocket at the proximal end of the track, pass each tendon through its hole and knot it in
+   the pocket on the proximal face with the hand open and the carriage at the distal end of
+   the track.
+2. Pass the inner cable through the housing stop on the forearm part and drop it into the
+   slot of the carriage, with the cable end seated on the distal face.
+3. Seat the housing in the stop, lead it across the back of the elbow with enough slack for
+   90° of flexion, and through the guide on the upper-arm shell.
+4. Fix the free end of the inner cable in `cable_hanger` and the hanger on the control strap.
+5. Set the elbow with the M3 screw or pin through the hole for the wanted angle.
+
+The harness is not part of the model. The arrangement assumed is the usual one for
+body-powered arms: a strap loop around the opposite shoulder, crossing on the back, with a
+control strap from the cross to the `cable_hanger`, so that rounding the shoulders or
+reaching forward pulls the cable; for the shoulder variant a chest strap through the slots of
+the cap carries the arm. Which movement gives 16.5 mm of cable travel with acceptable force
+for a given person has to be found at fitting.
+
+---
+
 ## 7. Printing
 
 Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
@@ -345,6 +379,9 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 | `palm` | Palmar rim and knuckle block down (flat cut plane) | Cavity roof and lightening pocket roof; under the four hinge knuckles and the thumb base. All reachable from the open palmar side. | PETG | 4 perimeters, 5 top/bottom, 30–40 % gyroid |
 | `gauntlet` | Open rim down (two rim strips and arm undersides); use a brim | Inside the crown of the arch; reachable from both ends and below | PETG | 4 perimeters, 25–30 % |
 | `forearm` | Open rim down, as the gauntlet; use a brim; 209 mm long at the defaults, close to a 220 mm bed | Inside the crown of the arch | PETG | as gauntlet |
+| `tendon_carriage` | Wide face down | None | PETG | 100 % |
+| `cable_hanger` | Flat | None | PETG | 100 % |
+| `shoulder_cap` | Medial rim down (flat cut plane); 126 × 104 × 124 mm at the defaults | Whole inside of the bowl | PETG | as gauntlet |
 | `<digit>_prox`, `<digit>_dist` | Palmar flat down | None expected (3 mm horizontal pin holes; 2 mm bores) | PETG | 4 perimeters, 40 % or solid |
 | `act_slider` | Nut slot up | None | PETG | 100 % |
 | `act_cover` | Top face down (detent up) | None | PETG or PLA | 100 % (1.5 mm plate) |
@@ -448,7 +485,7 @@ testing and regulatory assessment. None of that is addressed here.
 
 **Known limitations**
 
-- Nothing has been printed; clearances are starting values for the coupon.
+- Clearances are starting values for the coupon.
 - No slicer was available, so support volume, bridging and thin-wall behaviour are unchecked.
 - Two segments per digit (the distal part stands for the middle and distal phalanges).
 - No differential between tendons; digits reach their stops at different wrist angles.
@@ -518,6 +555,41 @@ testing and regulatory assessment. None of that is addressed here.
   Nothing in this variant has been printed, fitted or loaded; the lever arm from the cuff to
   the hand is much longer than in the wrist-powered device and the printed lugs and pins are
   not assessed for it.
+- Transhumeral variant (0.32.0, `arm_style = "humeral"`): assumes a residual upper arm that can
+  carry the upper-arm shell as a socket, and no elbow. The forearm part is empty.
+  - Hand: the five tendons end in `tendon_carriage`, which slides in a dovetail track on the
+    crown of the forearm part and is pulled by a Bowden control cable. The cable housing stops
+    on the forearm part, so the hand does not depend on the elbow angle. Cable stroke for full
+    closure is the tendon travel (16.5 mm at the defaults) and the cable carries the sum of the
+    five tendon forces, with no mechanical advantage; that force has not been measured. There
+    are no per-tendon adjusters in this variant: each tendon is set by its knot.
+  - Elbow: the printed hinge, positioned by the other hand or by gravity and held by an M3
+    screw or 3 mm pin through one of four holes (0°, 30°, 60°, 90°) in a sector on each forearm
+    lug and a tab on each shell arm. This is a positioning lock, not an elbow lock that can be
+    worked with the prosthesis side; the load a 3 mm pin in printed holes can hold is not
+    assessed.
+  - The tensioner block is omitted from the upper-arm shell, which carries a guide for the
+    cable housing instead.
+  - Unchecked: the sliding fit of the carriage (0.25 mm per side) and the 28° dovetail walls,
+    the friction of the tendons at the end of the duct, the slack the cable housing needs to
+    cross the elbow, the cable seats (5.4 mm housing, 5 mm cable end).
+- Shoulder variant (0.32.0, `arm_style = "shoulder"`): as the transhumeral variant, with no limb
+  in the upper-arm shell and a `shoulder_cap` on a free hinge at its proximal end. The cap is a
+  bowl open on the medial side, sized by `shoulder_cap_ap`, `shoulder_cap_depth` and
+  `shoulder_cap_len` (104 × 124 × 90 mm, 107 cm³ at the defaults). These three sizes let it be
+  scaled to measurements, but the shape stays a superellipse bowl: it is not fitted to a body,
+  and a real fit needs a cast or a scan, which this model does not take. The hinge allows
+  flexion only, has no friction or lock, and is checked for overlap up to 55° (`shoulder_flex`
+  is limited to 50°). The upper-arm shell is an open shell with nothing inside it and carries
+  the bending load of the whole arm; this is not assessed. Weight is likely to be the dominant
+  problem.
+- Harness and control cable (0.32.0): not printed parts, described in section 6 as an
+  arrangement to be built and adjusted on the person by someone qualified. The model provides
+  the strap slots, the cable seats and the `cable_hanger`. Strap layout, strap tension, cable
+  length and the body movement used are not designed or tested here.
+- Both variants are geometry only: export, mesh and interference checks pass for the default
+  and left configurations and for elbow angles 0°, 30°, 60° and 90°; small and large
+  configurations were not run for them.
 - Renders (0.31.2): the images and animations in `assets/renders/` are Blender renders of the
   exported meshes, moved with the model's own joint matrices. They show printed parts, pins
   and tendons (drawn 1.5 times thicker than `tendon_d`; no elastics, straps or liner), right hand only, and are a kinematic
