@@ -111,7 +111,7 @@ All lengths are millimetres, angles degrees. The main groups:
 | 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
 | 10. Actuation module interface | Tensioner geometry | `act_pitch` and related |
 | 11. Printer | Build volume and resolution | `build_volume`, `fn_preview`, `fn_export` |
-| 12. Servo drive | Experimental motorised pod for the wrist variant | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size` |
+| 12. Servo drive | Experimental motorised pod for the wrist variant | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size`, `servo_input` |
 
 Limb sections are lists of `[distance, width, thickness, superellipse exponent]`. The default
 values are assumptions, not anthropometric recommendations; replace them with measurements.
@@ -186,14 +186,15 @@ grips (power, pinch, point, hook and others), and three alternative inputs (butt
 wrist-angle sensor, muscle sensor), all set at build time in
 `firmware/pechand_wrist/config.h`. The document has the wiring diagrams and the assembly
 steps. `drive = "servo"` in the model replaces the tensioner by a covered, rounded pod for one or two
-servos, the board and the battery, with a stepped drum per servo; the battery charges through
-the board's USB socket. No build for the board or run on
+servos, the board, a charger module and an 18650 cell, with a stepped drum per servo; the cell
+charges through the charger module's USB socket. `servo_input` selects the button, wrist-sensor
+or muscle-sensor build of the pod. No build for the board or run on
 hardware is recorded for the firmware, the pod is a first geometry for assumed
 component sizes, and the differential between fingers is not designed.
 
 | Open, before the cover | Closed |
 |---|---|
-| ![Servo pod, open](assets/electronics/assembly-step3.png) | ![Servo pod, closed](assets/electronics/assembly-step4.png) |
+| ![Servo pod, open](assets/electronics/assembly-step5a.png) | ![Servo pod, closed](assets/electronics/assembly-closed-a.png) |
 
 ## Contributing
 

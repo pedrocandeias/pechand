@@ -221,7 +221,7 @@ and are echoed on every run.
 | `palm_pad` | 1 | Optional flexible grip pad for the palm cover, same honeycomb openings (print separately in TPU) |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
-| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant) | Base and cover of the rounded pod for servos, board and battery on the gauntlet, and stepped tendon drum; replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
+| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant) | Base and cover of the rounded pod for servos, board, charger module and 18650 cell on the gauntlet, and stepped tendon drum; replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
 | `tendon_carriage` | 1 (transhumeral and shoulder variants) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
 | `cable_hanger` | 1 (transhumeral and shoulder variants) | Plate that joins the control cable to the harness strap |
 | `shoulder_cap` | 1 (shoulder variant only) | Saddle over the shoulder: closed lateral cap with a floor and two hinge arms, top band and two wings over the trunk, flat medial rim; 8 `wrist_pin` in this variant |

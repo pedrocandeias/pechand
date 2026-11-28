@@ -3,6 +3,26 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.37.0] - 2026-11-28
+
+### 2026-11-28
+#### Servo drive – 18650 cell and charger module
+- update: `battery_size` is now the length and diameter of one 18650 lithium-ion cell (70 x 18.6 mm by default); the cell lies along the pod in two saddles of `servo_tray`, with its axis on the split plane, and two ribs of `servo_cover` hold it down
+- new: `charger_size` (28 x 17.5 x 4.8 mm) is a single-cell charger module with USB-C that stands on edge beside the board; the USB opening at the proximal end serves both sockets
+- update: the pod is wider (104 x 80 x 27 mm; `servo_tray` 56.7 cm3, `servo_cover` 31.8 cm3) and centred on the gauntlet, with the servo line 5.7 mm off the centre line (`pod_yc`); the cover screws are on the pod's centre line
+- update: the model checks that the cell and the charger module fit under the cover, and the pod may overhang the gauntlet by up to 5 mm per side
+- update: the wiring diagrams show the 18650 cell and the charger module in front of the main switch
+#### Servo drive – Input variants
+- new: `servo_input` (`button`, `wrist`, `emg`) names the input variant of the pod; `servo_cover` has a seat for a 6 x 6 mm tactile switch under its roof in all variants, and the `wrist` and `emg` variants have a 4 mm cable exit at the distal or proximal end
+- new: `servo_cover` has a rib over each servo that keeps it on its seat
+#### Servo drive – Tendons on the drum
+- fix: finger tendons that share the large step of a drum are drawn, and routed, side by side instead of meeting in one point; the groove is `drum_nb` lines wide (`drum_gb`) and `servo_drum` has one knot hole per tendon
+#### Renders and documentation
+- new: the `assembly` mode of `tools/render/render.py` renders the pod alone from two sides, each step with its parts held off their places and an arrow per part (`assembly-step1a.png` to `assembly-step6b.png`, `assembly-closed-a.png`, `-b.png`); it replaces `assembly-step0.png` to `assembly-step4.png` and `assembly-exploded.png`
+- new: an `input` mode renders one view per input variant (`input-button.png`, `input-wrist.png`, `input-emg.png`), and `pod-wrist-closed-*.png` and `pod-emg-closed-*.png` show the cable exits; the scene export draws the board with its socket and pads, the charger module, the cell, the fasteners, the button and the sensor blocks
+- update: `docs/pechand-electronics.md` has sections on the battery, the input variants and what holds each part, and the assembly steps and the charging notes are rewritten for the 18650 cell
+- note: the sensor, magnet and electrode mounts are not designed; the cell, charger and servo sizes are assumptions to be measured; checks run: export, mesh and interference for `drive="servo"` with one and two servos, the three inputs and the left side, and the default hand, whose exports are unchanged
+
 ## [0.36.2] - 2026-11-28
 
 ### 2026-11-28
