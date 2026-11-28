@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+# Export the parts of openscad/pechand.scad for rendering: one STL per part in the frame it
+# moves with, plus frames.json with the joint matrices of a pose sweep (0 = open, 1 = closed).
+# Usage: tools/render/export_scene.sh <output_dir> [extra openscad args, e.g. -D 'arm_style="elbow"']
+# OPENSCAD selects the binary (default: tools/bin/openscad).
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+OPENSCAD=${OPENSCAD:-"$ROOT/tools/bin/openscad"}
+OUT=${1:?output directory}
+shift
+mkdir -p "$OUT"
+SCAD="$OUT/_scene.scad"
+cat "$ROOT/openscad/pechand.scad" "$ROOT/tools/render/scene_export.scad" >"$SCAD"
+PARTS="palm palm_cover palm_pad gauntlet act_sliders act_cover pins_palm"
+for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pinviz"; done
+case "$*" in *elbow*) PARTS="$PARTS forearm" ;; esac
+for p in $PARTS; do
+    "$OPENSCAD" --backend Manifold -o "$OUT/$p.stl" -D 'view="part"' -D 'part="none"' \
+        -D "scene_part=\"$p\"" -D 'quality="export"' "$@" "$SCAD" >"$OUT/$p.log" 2>&1 &
+done
+"$OPENSCAD" -o "$OUT/frames.echo" -D 'view="part"' -D 'part="none"' -D 'scene_part="frames"' "$@" "$SCAD" >"$OUT/frames.log" 2>&1
+wait
+for p in $PARTS; do [ -s "$OUT/$p.stl" ] || { echo "export failed: $p"; cat "$OUT/$p.log"; exit 1; }; done
+python3 - "$OUT" <<'PY'
+import json, sys
+out = sys.argv[1]
+line = next(l for l in open(out + "/frames.echo") if l.startswith("ECHO: SCENE = "))
+frames = json.loads(line[len("ECHO: SCENE = "):])
+json.dump([{"pose": f[0], "gauntlet": f[1], "prox": f[2], "dist": f[3], "tendons": f[4], "tendon_d": f[5]} for f in frames], open(out + "/frames.json", "w"))
+print(len(frames), "frames")
+PY
+rm -f "$OUT"/*.log "$OUT/frames.echo" "$SCAD"
