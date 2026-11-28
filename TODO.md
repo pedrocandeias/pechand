@@ -1,0 +1,283 @@
+# TODO — PEC HAND reference prototype
+
+This file holds the design brief for the standalone reference prototype
+(`openscad/pechand.scad`) and tracks progress against it.
+
+Status legend: `[x]` implemented and checked as described in
+`docs/pechand-reference.md`, `[~]` implemented but only partly checked or with a
+known limitation, `[ ]` not started.
+
+## Progress against the brief
+
+Last updated 2026-11-27. Details and the record of checks: `docs/pechand-reference.md`.
+
+### 1. Scope and mechanical architecture
+- [x] Reference architecture chosen and stated: wrist-powered, partial hand with mobile wrist
+- [x] Palm, four fingers, thumb, hinge axes, replaceable pins
+- [x] Tendon routing, anchors (knot pockets), per-tendon tension sliders
+- [x] Elastic return (dorsal cord; covered channel on the phalanges since 0.29.1, palm knot pockets still open)
+- [x] Physical extension and flexion stops on every joint
+- [x] Wrist hinge, forearm gauntlet, strap slots
+- [x] Tensioner cover removed (sliders held by channel lips); palm cover removed (closed dorsal tendon runs with access windows)
+- [x] Actuation module interface (deck, bolt pattern, tendon line)
+- [x] Load path explained; tendon travel estimated in the model with stated assumptions
+- [~] Assembly method: pin directions and threading sequence documented, not yet tried on printed parts
+- [~] Fingers have two segments each (distal part stands for middle + distal phalanx)
+- [~] Thumb opposition is configurable at design time only
+- [x] Cupped rest posture, knuckles level with the palm underside (near-flat palmar surface when open),
+      and a thumb that meets the index (pinch near pose 0.8)
+- [~] Grip is assessed by geometry only (apertures, clearances); no object or force test
+- [ ] Elbow-powered architecture (separate design, not started)
+- [ ] Differential / whippletree between tendons
+
+### 2. Organic geometry
+- [x] Superelliptical lofts for palm, digits and forearm shell; tapered digits; local hulls
+- [x] Flat faces integrated for printing (digit palmar flats, palm service facet, deck)
+- [~] Fingertips round down to the pad; the dorsal fairing that replaced the box-shaped module envelope was removed in 0.23.0, since 0.24.0 the tensioner block's sides, rear and front slope down to the shell, and since 0.25.0 it has a flush sliding lid
+- [x] Thumb base blends into the radial palm wall through a tapered mound
+- [~] Palm wrist lugs blend out of the side walls; since 0.27.0 they stand outside the gauntlet arms (4 mm thick since 0.27.1), and since 0.28.0 the palm flares at the wrist so they lie in the wall again; lug and hinge-arm rims rounded (1.2 mm)
+- [ ] Thumb base, palmar side: the relief cut for the thumb leaves a pointed corner at the bed plane
+- [ ] Edge audit of every skin-facing edge (gauntlet end rims are now rolled; strap slots, bed-face edges, the rear fins and the foot line of the tensioner block are still sharp)
+- [x] Palm top drops to finger height and is rounded above the knuckles; hinge knuckle roots sloped
+- [x] Softer edges: rounder palm section, rounded facet and fairing-roof edges, rolled proximal rim, rounded wrist lugs
+- [x] Palm underside at the knuckles is one face with a chamfer to the bed plane (no stepped chin blocks)
+- [~] Still angular by function (the dorsal facet of the palm is arched since 0.30.0): knuckle stop faces, bed faces; the tensioner block and its cover
+- [ ] Curved digit centre lines
+
+### 3. Parametric customisation
+- [x] All listed parameter groups present, with inputs separated from derived values
+- [x] Hardware, clearances and minimum sizes independent of hand size
+- [~] Ranges: default, small and large configurations exported and checked; not exhaustive
+- [ ] Per-finger joint limits (currently one MCP and one PIP limit for all four fingers)
+
+### 4. 3D printing
+- [x] Print orientation and flat bed face for every part; build-volume asserts and mesh check
+- [x] Independent, labelled clearances (diametral / per side)
+- [x] Calibration coupon (pin fits, tendon passage, cover interface)
+- [x] Flexible pads exported separately
+- [~] Printed snap pins (`pin_style = "snap"`, default) with counterbored seats; untested in print,
+      and the small hand needs rod pins
+- [~] Supports: locations identified by reasoning; not confirmed in a slicer
+- [ ] Slice every part and inspect walls, supports, passages and small features
+- [ ] Print the coupon, then the hand; tune clearances
+
+### 5. Future motorisation
+- [~] Mounting geometry, tendon connection points, stroke defined; no enclosure since the fairing was removed (0.23.0)
+- [ ] Motorised module design (actuator, spool, differential, enclosure, cable clips)
+- [ ] Myoelectric sensing and control (out of scope for the mechanical prototype)
+
+### 6. OpenSCAD implementation
+- [x] Standalone file, native features only
+- [x] Assembled, exploded, part, print-layout, section and interference views; open/closed pose
+- [x] Preview and export quality; every part individually exportable without visual aids
+- [~] Browser/WASM: written to be compatible, not tested
+
+### 7. Verification and deliverables
+- [x] `assert()` checks for ranges and dimensional relationships
+- [ ] Deviation from the brief: the tensioner body is integrated in the gauntlet (0.9.0), so the actuation module is no longer interchangeable without reprinting the gauntlet
+- [x] All 32 parts exported and mesh-checked (watertight, single body, fits build volume)
+- [x] Interference view checked at five poses (default, left, small, large); thumb/index
+      pair only to pose 0.5 because they meet by design
+- [x] Small hand passes with `wrist_flex_max=54`, rod pins, `pin_d_ref=3` and `anchor_d=4.8`
+- [ ] Deviation from the brief: the dorsal fairing is removed (0.23.0); the tensioner has a flush sliding lid (`act_cover`, 0.25.0) and there is no enclosure for a motorised module
+- [x] Deliverables 1–10 written in `docs/pechand-reference.md`
+- [ ] Slicer inspection (no slicer installed)
+- [ ] Limb-level variants (`docs/pechand-variants.md`): W wrist-powered built; E elbow-powered built as geometry (33 parts with `forearm`, 0.31.0), not printed; WL, H and S planned
+- [ ] Bench tests (section 9 of the reference notes)
+
+### Housekeeping
+- [ ] `tools/bin/openscad` points at `tools/squashfs-root`, which is missing on this machine
+- [ ] Decide what happens to the legacy multi-file sources, and update `SKILL.md`,
+      `ARCHITECTURE.md`, `AGENTS.md` and `README.md` to match
+
+---
+
+## Design brief
+
+Act as an industrial designer, mechanical engineer and OpenSCAD developer experienced in parametric design, tendon-driven mechanisms and design for additive manufacturing.
+
+Create a fully parametric upper-limb prosthesis prototype in OpenSCAD, inspired by the mechanical principles of e-NABLE devices. Design its components specifically for desktop FDM/FFF 3D printing, physical assembly, maintenance and bench testing.
+
+The initial version must be mechanically actuated and operate without electronics. Its architecture must allow future adaptation to motor-driven tendons and myoelectric control.
+
+Use an organic, anatomically inspired design language with curved surfaces, tapered sections and smooth transitions.
+
+## 1. Scope and mechanical architecture
+
+Develop one complete, mechanically coherent reference configuration before adding optional variants.
+
+State the assumed residual limb anatomy and explain the corresponding body-powered actuation method. Treat wrist-powered and elbow-powered configurations as separate architectures with their own attachment and actuation requirements.
+
+Include:
+
+- A palm structure.
+- Four fingers with articulated phalanges.
+- A thumb with configurable opposition.
+- Defined joint axes, hinge features and replaceable pins.
+- Tendon routing, anchoring and tension adjustment.
+- An elastic return mechanism.
+- Physical joint stops.
+- The appropriate wrist, forearm and attachment components for the selected architecture.
+- Removable covers where required for assembly and maintenance.
+- A defined interface for an interchangeable actuation module.
+
+Explain the mechanical path from the user's input movement to finger flexion. Estimate the required tendon travel from the proposed geometry and state any simplifying assumptions.
+
+Every moving component must have a physically achievable assembly method. Show pin insertion directions, fastener access and the sequence for threading and securing tendons.
+
+## 2. Organic geometry
+
+Create the principal shapes procedurally in OpenSCAD using suitable combinations of:
+
+- Variable elliptical or superelliptical cross-sections.
+- Tapered lofts.
+- Curved centre lines.
+- Local hull operations.
+- Rounded transitions.
+- Procedural polyhedra where useful.
+
+Give the palm a shaped three-dimensional volume, the fingers tapered profiles and the forearm shell a curved, variable cross-section.
+
+Preserve accurate joint alignment, mechanical interfaces and sufficient material around holes and tendon passages as the organic shape changes.
+
+Use flat or chamfered surfaces where they improve printing or assembly, integrating them into the overall design.
+
+Avoid imported STL or OBJ geometry and computationally expensive operations where simpler constructions achieve the same result.
+
+## 3. Parametric customisation
+
+Use millimetres and degrees. Centralise user-facing parameters and document their dependencies.
+
+Include parameters for:
+
+- Left or right hand.
+- Palm length, width, thickness and curvature.
+- Individual finger and phalanx lengths.
+- Finger width, thickness, taper and spacing.
+- Thumb position, length and opposition angle.
+- Joint travel limits.
+- Wrist and forearm dimensions.
+- Multiple cross-sections defining the forearm or attachment shell.
+- Padding allowance and interface clearance.
+- Shell thickness and local reinforcement.
+- Pin, screw and tendon dimensions.
+- Hole compensation, moving clearances and assembly gaps.
+- Printer build volume and rendering resolution.
+
+Customisation must use meaningful dimensional relationships rather than uniform scaling.
+
+Keep hardware sizes, manufacturing clearances and minimum structural dimensions independent of anthropometric scaling.
+
+Clearly identify which dimensions are user inputs and which are derived. Provide one illustrative default configuration and document its supported parameter ranges.
+
+## 4. Mandatory requirements for 3D printing
+
+Assume the following configurable starting conditions:
+
+- FDM/FFF printing.
+- A 0.4 mm nozzle.
+- A nominal 0.2 mm layer height.
+- A 220 × 220 × 250 mm build volume.
+- Separately printed components assembled with accessible commercial hardware.
+
+These are design assumptions, not validated manufacturing settings.
+
+For every printed component:
+
+- Define a suitable print orientation.
+- Ensure it fits within the configured build volume.
+- Provide a stable build-plate contact surface or explain the required adhesion strategy.
+- Consider layer direction relative to the expected loads.
+- Minimise supports and identify where they remain necessary.
+- Ensure all required supports can be physically removed.
+- Preserve printable walls and small features.
+- Reinforce hinge roots, pin holes, tendon anchors and other load-bearing areas.
+- Allow individual replacement after wear or damage.
+
+Use separately printed joints with replaceable pins for the reference design.
+
+Tendon passages must be accessible for threading, inspection and replacement. Use open grooves with removable covers or printable passages that can be cleared and inspected. Avoid enclosed channels requiring inaccessible internal supports.
+
+Include independent parameters for hole compensation, pin clearance, sliding clearance and cover fit. State whether each clearance is per side, radial or diametral.
+
+Provide a small calibration coupon containing representative pin-and-hole fits, a cover interface and a tendon passage so these features can be tested before printing the complete assembly.
+
+Keep CAD wall thickness separate from slicer settings such as perimeter count and infill. Explain how the proposed geometry and slicer settings should work together.
+
+Suggest materials for bench prototypes and explain the relevant trade-offs. Export any optional flexible pads separately from rigid components.
+
+## 5. Future electromechanical and myoelectric adaptation
+
+Provide a concrete mechanical interface through which a future actuator can pull the existing tendon system.
+
+Define:
+
+- The actuation module's mounting geometry.
+- Tendon connection points.
+- Required tendon stroke.
+- An adjustable actuator envelope.
+- Access for replacement and maintenance.
+- Optional cable routing and removable electronics enclosures.
+
+The mechanical configuration must remain complete and usable without those optional electronic components.
+
+Preserve the hand's tendon interfaces and mounting references wherever practical when replacing the body-powered module with a motorised module.
+
+Clearly distinguish mechanical provisions for future motorisation from the additional sensing, control and testing needed for a myoelectric system.
+
+## 6. OpenSCAD implementation and export
+
+Deliver a complete, executable, standalone `.scad` file organised into reusable modules, with no external library dependencies.
+
+Use native OpenSCAD features and target compatibility with browser-based OpenSCAD/WASM environments. State which execution environment, if any, was actually tested.
+
+Implement:
+
+- An assembled view.
+- An exploded view.
+- Individual component selection.
+- A print layout with components placed in their intended print orientations.
+- A cross-section view for inspecting internal features.
+- Simple open and closed hand poses.
+- Separate preview and export quality settings.
+
+Every physical component must be independently selectable for STL export.
+
+An individual export must contain only the intended printable component. Keep tendon illustrations, hardware reference models, movement guides and other visual aids out of printable exports.
+
+Use consistent coordinates, joint axes and part identifiers. Ensure the exported geometry represents closed, manifold solids without unintended disconnected fragments or zero-thickness features.
+
+## 7. Verification and deliverables
+
+Use `assert()` for parameter ranges and explicit dimensional relationships.
+
+Clearly distinguish these checks from mesh validation, interference inspection, mechanical testing and clinical assessment.
+
+If execution tools are available:
+
+- Perform a full render and export each unique printable component.
+- Inspect the exported geometry for errors.
+- Check the assembled model in representative open, intermediate and closed poses.
+- Inspect sliced parts if a slicer is available, paying particular attention to walls, supports, internal passages and small features.
+- Identify the software used and report the checks actually completed.
+
+If a check cannot be performed, state that clearly.
+
+Provide:
+
+1. A brief explanation of the reference architecture and assumptions.
+2. The complete standalone OpenSCAD code.
+3. A parameter table with units and illustrative defaults.
+4. A component list and individual STL export instructions.
+5. A bill of materials for printed and purchased parts.
+6. Assembly and tendon-threading instructions.
+7. A per-part printing table covering orientation, material, supports and proposed slicer settings.
+8. Instructions for using the calibration coupon.
+9. A concise bench-testing plan covering joint movement, tendon friction, return action, wear and repeated operation.
+10. The strategy for future motorisation and the remaining engineering limitations.
+
+Deliver actual implemented geometry. Do not leave essential modules as placeholders or substitute a conceptual description for executable code.
+
+Prioritise a complete, printable and assemblable reference prototype, then refine its organic appearance.
+
+Treat the result as an experimental prototype requiring physical testing and appropriate professional assessment before use on a person.

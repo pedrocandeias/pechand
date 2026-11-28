@@ -1,0 +1,563 @@
+# PEC HAND reference prototype — design notes
+
+Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
+
+**Status: experimental bench prototype.** Nothing here has been printed, load-tested or
+fitted. No medical, ergonomic or strength claim is made. The design needs physical testing
+and assessment by qualified clinical and engineering professionals before any use on a person.
+
+![Open pose](../assets/previews/pechand-open.png)
+
+Other previews in `assets/previews/`: `pechand-half.png`, `pechand-pinch.png`,
+`pechand-closed.png`, `pechand-tensioner.png`, `pechand-tensioner-rear.png`, `pechand-wrist-hinge.png`, `pechand-elastic-anchors.png`, `pechand-palm-arch.png`, `pechand-wrist-hinge-top.png`, `pechand-side-level.png`, `pechand-exploded.png`, `pechand-section.png`,
+`pechand-print-layout.png`.
+
+---
+
+## 1. Reference architecture and assumptions
+
+**Architecture: wrist-powered, body-powered, tendon-driven.**
+
+- **Assumed anatomy:** partial hand / transcarpal absence, with a mobile wrist and a residual
+  palm about `stump_len` (42 mm) long that sits inside the palm shell. The user must be able to
+  flex the wrist by about 39.6° for full closure with the default geometry.
+- **Default cover vs. assumed anatomy (0.20.0):** by request the default palm cover now closes the
+  whole palm (`palm_cover_start = 12`, cover 51.1 × 62.2 mm, crossbar 12–15 mm from the wrist
+  axis). This contradicts the assumed anatomy above: a residual palm in the shell would lie under
+  the cover and across the crossbar. For a limb with a residual palm set `palm_cover_start = 0`.
+- **User without a residual hand:** the intended user may have no residual palm at all. The model
+  then has two open points. (1) The cover: `palm_cover_start` lets the palm cover close the whole
+  palm, since no limb lies under it. (2) The actuation: the palm shell is driven by the residual
+  palm pushing it round the wrist axis, so with nothing inside the shell this wrist-powered
+  mechanism has no input and the hand does not close. `stump_len` cannot go below 20 mm and the
+  model does not provide another way to drive the palm. Whether a given limb can drive it has to
+  be assessed on the person; if not, see the next point.
+- **Not covered:** an elbow-powered device (for a limb with no usable wrist) is a different
+  architecture — rigid forearm socket, upper-arm cuff, elbow hinge, longer tendon path. It is
+  not modelled here and must not be derived by re-parameterising this file.
+
+**Load path, input to finger flexion**
+
+1. The forearm sits in the gauntlet; the residual palm sits in the palm shell. Both are
+   strapped. The two parts pivot on the wrist axis (two printed Ø6 mm snap pins).
+2. Five tendons are anchored to sliders in the actuation module on the gauntlet's dorsal deck.
+   Each runs forward over the wrist, enters a fairlead hole in the palm's proximal rim, follows
+   a closed straight run under the dorsal skin of the palm (there is no palm cover) to an access
+   window, dives through the knuckle block and passes on the
+   palmar side of each hinge pin to a tie bar in a pocket of the distal phalanx.
+3. The tendons cross the wrist about 26 mm dorsal of the hinge axis. Flexing the wrist
+   lengthens that span, which pulls the tendons and flexes both joints of every digit.
+4. A dorsal elastic cord per digit, anchored in the palm and the distal phalanx, extends the
+   digit when the wrist returns.
+
+**Tendon travel estimate** (echoed by the model on every run; default configuration):
+
+| Digit | Base joint travel | Middle joint travel | Tendon travel required |
+|---|---|---|---|
+| Index | 80° | 85° | 16.4 mm |
+| Middle | 80° | 85° | 16.5 mm |
+| Ring | 80° | 85° | 16.4 mm |
+| Little | 80° | 85° | 16.2 mm |
+| Thumb | 45° | 50° | 8.3 mm |
+
+Wrist travel available at 48° flexion: 19.3 mm. Wrist flexion needed for 16.5 mm: 39.6°.
+
+**Rest posture and grip** (geometric, from the model; not a measured grip):
+
+- The extension stops hold the hand slightly cupped: knuckles 12° flexed (`mcp_rest_flex`),
+  finger middle joints 18° (`pip_rest_flex`), thumb tip joint 15° (`thumb_ip_rest_flex`).
+  The joint travel above is added to these angles.
+- The knuckle axis sits 5 mm below the wrist axis, so the palmar flats of the open fingers lie
+  within about 1.5 mm of the palm's underside (one near-flat palmar surface, as on the Phoenix
+  Hand palm). The back of the hand keeps its height over the limb and then drops to the
+  knuckles over a 24 mm ramp (`knuckle_ramp_len`, `palm_back_z`). The cost: at full closure
+  the fingertips now stop 14–21 mm short of the palm underside (was 6–13 mm).
+- The thumb is set under the palm edge (`thumb_abduction` 30°, `thumb_pitch` 30°,
+  `thumb_opposition` 26°). Thumb pad to index pad distance is 64 mm open and 22 mm at half
+  closure; the pads meet at about pose 0.8, and the thumb and index bodies first touch between
+  pose 0.6 and 0.7. Beyond that the two digits overlap in the model: in use they stop on each
+  other or on the held object, so the thumb/index pair is excluded from the interference
+  check above pose 0.5.
+
+Simplifying assumptions: at each joint the tendon is a straight chord between the end of the
+closed bore in the proximal part and the start of the bore in the distal part; across the
+wrist it is a straight line from fairlead to module. Friction, stretch, knot settling, wrap
+around surfaces and elastic preload are ignored. All tendons are pulled by the same amount, so
+digits that need less travel (thumb, little) reach their stops first; there is no
+differential. The per-tendon sliders only set initial slack.
+
+**Joints and stops.** Each joint is a three-knuckle hinge: the proximal part carries one
+central knuckle, the distal part two ears. The ears have a square dorsal heel that meets the
+proximal shoulder (extension stop, 0°) and a palmar flat that meets a chin left on the proximal
+part by the swept clearance cut (flexion stop after `*_flex_max` of travel). Because every swept
+surface carries `joint_gap`, each stop engages about 3° beyond its nominal angle.
+
+**Thumb opposition** is a design-time setting: `thumb_abduction`, `thumb_pitch` and
+`thumb_opposition` orient the thumb base hinge, which is part of the palm print. It is not
+adjustable after printing.
+The hinge neck is blended into the radial palm wall by a tapered mound that runs back
+towards the wrist lug and passes above the palmar strap slot (derived `thenar_len`,
+`thenar_r0`, `thenar_z0`). This is a styling blend; whether it stiffens the thumb root has
+not been analysed or tested.
+
+**Coordinates.** Origin on the wrist axis; +X distal, +Y radial (thumb side of a right hand),
++Z dorsal. Every joint axis is the local Y axis of its joint frame; flexion is a positive
+rotation about +Y. A left hand is the mirror image (`side = "left"`).
+
+---
+
+## 2. Code
+
+`openscad/pechand.scad` — about 1050 lines, native OpenSCAD only (polyhedron lofts through
+superelliptical rings, 2D hinge profiles, local hulls). No `include`, `use`, `import`,
+`text()` or `minkowski()`.
+
+Views (`view`): `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`.
+`pose` runs from 0 (open) to 1 (all joints at their flexion stops, wrist at the angle that
+delivers the required travel). `quality` is `preview` or `export`. Tendons, elastics and pins
+are drawn only in the `assembled` view when `show_aids` is true.
+
+---
+
+## 3. Parameters
+
+All user-facing parameters are in Customizer sections 1–11 at the top of the file. Everything
+under "DERIVED DIMENSIONS" is a formula and must not be edited. Hardware, clearances and
+minimum structural sizes (sections 7–9) do not change with hand size.
+
+Ranges are the Customizer slider limits; `assert()` checks the relationships between values.
+Three configurations were exported and checked (see section 11): the default, a smaller hand
+(palm 78 × 68 mm) and a larger hand (palm 105 × 96 mm).
+
+| Parameter | Default | Range | Unit | Notes |
+|---|---|---|---|---|
+| `side` | right | right / left | – | mirror |
+| `palm_len` | 90 | 70–120 | mm | wrist axis to index/middle knuckle axis |
+| `palm_width` | 72 | 60–110 | mm | must exceed finger widths + gaps |
+| `palm_thick` | 16 | 12–40 | mm | at the knuckle block; with `mcp_axis_z` it sets how flush the finger flats are with the palm underside |
+| `palm_exp` | 3.0 | 2–5 | – | section squareness (curvature) |
+| `palm_arch_angle` | 3 | 0–15 | deg | roll of ring/little knuckle axis |
+| `knuckle_sweep_angle` | 4 | 0–15 | deg | sweep-back of ring/little axis |
+| `mcp_axis_z` | −5 | −12–16 | mm | knuckle axis above wrist axis |
+| `knuckle_ramp_len` | 24 | 10–40 | mm | dorsal ramp from the back of the hand down to the knuckles; must start distal of the dorsal tendon runs |
+| `palm_back_z` | 13 | 5–30 | mm | height of the back of the hand where the ramp starts |
+| `knuckle_round` | 2.5 | 0–3.5 | mm | round-over of the palm's top edge above the knuckles; shortens the extension stop face |
+| `stump_len` | 42 | 20–70 | mm | sets cavity depth with `pad_t` |
+| `palm_cover_start` | 12 | 0, or 10.5 … `stump_len + pad_t` | mm | proximal edge of the palm cover from the wrist axis; 12 = whole palm (default since 0.20.0, assumes no limb under the cover); 0 = automatic (end of the residual hand) |
+| `finger_prox_len` | 42, 46, 43, 34 | ≥ 2.6 × thickness/2 | mm | index, middle, ring, little |
+| `finger_dist_len` | 40, 44, 41, 32 | ≥ 3.4 × thickness/2 | mm | middle joint to tip |
+| `finger_width` | 17, 18, 17, 15 | ≥ 14 | mm | at the knuckle |
+| `finger_thick` | 14, 14.5, 14, 13 | ≥ 12.5 | mm | at the knuckle |
+| `finger_gap` | 1.5 | 0.8–4 | mm | spacing at the knuckles |
+| `finger_taper` | 0.72 | 0.5–1 | – | tip width / knuckle width |
+| `finger_tip_thick` | 0.55 | 0.3–1 | – | tip height ratio |
+| `thumb_prox_len`, `thumb_dist_len` | 36, 32 | 24–50, 20–45 | mm | |
+| `thumb_width`, `thumb_thick` | 19, 15 | 14–26, 12–20 | mm | |
+| `thumb_pos_x` | 60 | ≥ `stump_len + pad_t + 12` | mm | must sit on the solid block |
+| `thumb_pos_z`, `thumb_standoff` | −4, 9 | −12–12, 4–12 | mm | |
+| `thumb_abduction`, `thumb_pitch`, `thumb_opposition` | 30, 30, 26 | 10–70, −10–30, 0–90 | deg | |
+| `mcp_rest_flex`, `pip_rest_flex`, `thumb_ip_rest_flex` | 12, 18, 15 | 0–30, 0–35, 0–35 | deg | flexion at the extension stop |
+| `mcp_flex_max`, `pip_flex_max` | 80, 85 | 40–90 | deg | finger travel from rest |
+| `thumb_mcp_flex_max`, `thumb_ip_flex_max` | 45, 50 | 20–90 | deg | thumb travel from rest |
+| `wrist_flex_max` | 48 | 20–70 | deg | must deliver the required travel |
+| `wrist_width`, `wrist_thick` | 58, 40 | 40–80, 28–60 | mm | limb at the hinge |
+| `forearm_sections` | [12,58,40,2.8], [75,68,52,2.6], [135,80,64,2.5] | ≥ 2 stations | mm | [distance, width, thickness, exponent] |
+| `arm_style` | wrist | wrist, elbow | – | Limb-level variant, see `docs/pechand-variants.md` |
+| `elbow_dist` | 175 | 150–260 | mm | Elbow variant: wrist position of the hand to the elbow axis (assumed, to be measured) |
+| `elbow_width` | 84 | 60–110 | mm | Elbow variant: limb width at the elbow hinge (assumed) |
+| `elbow_flex_max` | 60 | 20–110 | deg | Elbow variant: elbow flexion available for actuation (assumed) |
+| `upper_sections` | [22,84,70,2.6], [70,90,84,2.5], [120,96,92,2.5] | ≥ 2 stations | mm | Elbow variant: upper-arm sections from the elbow axis (assumed) |
+| `pad_t` | 3 | 0–6 | mm | liner allowance, radial |
+| `shell_t` | 3 | 2–5 | mm | ≥ 4 × nozzle |
+| `palm_dorsal_t` | 4.6 | 4–8 | mm | dorsal wall over the limb cavity; houses the closed tendon runs (1.2 mm roof, `run_roof`) |
+| `palm_crown` | 4 | 0–`palm_facet_depth` | mm | rise of the arch across the back of the palm at its centre line; 0 = flat facet |
+| `edge_round` | 1.5 | 0–3 | mm | height over which the palm facet edges are rounded; the surface next to the edge sits up to a quarter of this below the facet plane |
+| `rim_round` | 1.5 | 0–2 | mm | roll-over of the palm's proximal rim; ≤ `shell_t` / 2 |
+| `lug_t_ref`, `lug_r_ref`, `arm_t` | 4, 8, 5.5 | – | mm | wrist hinge reinforcement; lug thickness and radius are given at the reference wrist (58 × 40 mm) and follow the wrist size |
+| `wrist_pin_d_ref`, `wrist_pin_lip_ref` | 6, 0.6 | 5–8, 0.4–1 | mm | printed wrist pin shank diameter and barb/head overhang **per side**, at the reference wrist |
+| `anchor_d` | 5 | 4.5–6 | mm | width of the fingertip anchor pocket = free span of the tie bar; must leave `min_wall` each side on the palmar flat |
+| `anchor_bar_w`, `anchor_bar_h` | 2.4, 2 | 2–4, 1.6–3 | mm | tie bar across the fingertip pocket: width along the finger and height; do not scale with hand size |
+| `wrist_fit_min`, `wrist_fit_max` | 0.85, 1.2 | 0.75–1, 1–1.4 | – | limits of the factor by which the wrist lugs and the wrist pin follow the wrist size |
+| `pin_d_ref` | 3.5 | 2–4 | mm | finger hinge pin diameter at the reference digit size (snap style), or the rod stock diameter (rod style) |
+| `pin_fit_min`, `pin_fit_max` | 0.97, 1.15 | 0.9–1, 1–1.3 | – | limits of the factor by which printed finger pins and their snap features follow the digit size |
+| `pin_style` | snap | snap, rod | – | printed snap pin in counterbores, or plain rod in a tight hole |
+| `snap_lip_ref`, `snap_head_ref`, `snap_barb_ref` | 0.4, 1.0, 1.2 | 0.3–0.8, 0.8–2, 0.8–2 | mm | head/barb overhang **per side**, and axial lengths |
+| `pin_flat_ratio` | 0.8 | 0.6–0.9 | – | printed pin thickness across its two flats ÷ `pin_d` |
+| `tendon_d`, `tendon_hole_d` | 0.8, 2.0 | – | mm | line and passage |
+| `tendon_axis_offset` | 3.8 | 3–6 | mm | tendon below pin axis |
+| `elastic_d`, `elastic_w` | 2.0, 2.8 | – | mm | cord and groove |
+| `hole_comp` | 0.2 | 0–0.5 | mm | **diametral**, every printed hole |
+| `pin_run_clear` | 0.25 | 0.05–0.6 | mm | **diametral**, rotating pin fit |
+| `pin_press_allow` | −0.05 | −0.2–0.2 | mm | **diametral**, retaining fit |
+| `joint_gap` | 0.35 | 0.2–0.8 | mm | **radial, per side**, swept hinge surfaces |
+| `side_gap` | 0.3 | 0.15–0.6 | mm | **per side**, knuckle to ear |
+| `slide_clear` | 0.25 | 0.1–0.5 | mm | **per side**, sliders |
+| `cover_fit` | 0.2 | 0.05–0.5 | mm | **per side**, covers |
+| `act_deck_offset`, `act_len`, `act_width`, `act_pitch` | 30, 42, 48.5, 9 | – | mm | integrated tensioner block (48.1 mm is the minimum width for five sliders) |
+| `build_volume` | 220 × 220 × 250 | – | mm | checked by `assert` and by the mesh check |
+| `fn_preview`, `fn_export` | 20, 56 | – | – | resolution sets |
+
+Dependencies worth knowing: the palm's wrist end follows `wrist_width`, `wrist_thick`, `pad_t`
+and the wall thicknesses; its knuckle end follows `palm_width`, `mcp_axis_z` and the largest
+finger thickness. Hinge radius is half the digit thickness. Pin lengths follow digit widths
+and are echoed on every run.
+
+---
+
+## 4. Components and export
+
+| Part ID | Qty | Description |
+|---|---|---|
+| `palm` | 1 | Palm shell, knuckle block, hinge knuckles, thumb base, wrist lugs |
+| `palm_cover` | 1 | Perforated (honeycomb) plate that closes the lightening pocket on the palmar side; snap fit, optional |
+| `palm_pad` | 1 | Optional flexible grip pad for the palm cover, same honeycomb openings (print separately in TPU) |
+| `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
+| `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
+| `act_slider` | 5 | Tendon tension slider |
+| `act_cover` | 1 | Flat lid that slides into the dovetail pocket on top of the tensioner block, flush with it |
+| `<digit>_prox` | 1 each | Proximal phalanx; `<digit>` = index, middle, ring, little, thumb |
+| `<digit>_dist` | 1 each | Distal phalanx |
+| `<digit>_pad` | 1 each | Optional flexible grip pad (print separately in TPU); follows the outline of the palmar flat of the distal phalanx up to the fingertip |
+| `<digit>_pin` | 1 each | Printed pin for the middle joint of that digit |
+| `thumb_base_pin` | 1 | Printed pin for the thumb base hinge |
+| `wrist_pin` | 2 | Printed Ø6 mm snap pin for each wrist pivot |
+| `knuckle_pin_r`, `knuckle_pin_u` | 1 each | Printed knuckle pins (index+middle, ring+little) |
+| `coupon`, `coupon_lid` | 1 each | Calibration coupon |
+
+Export one part, in print orientation with its bed face on Z = 0:
+
+```bash
+tools/bin/openscad --backend Manifold -o exports/palm.stl \
+  -D 'view="part"' -D 'part="palm"' -D 'quality="export"' openscad/pechand.scad
+```
+
+Export everything and run the checks (set `OPENSCAD=/path/to/openscad` if the pinned wrapper
+is not installed; add `-D 'side="left"'` after the output directory for a left hand):
+
+```bash
+tests/export_parts.sh exports
+```
+
+---
+
+## 5. Bill of materials
+
+Printed: the parts in section 4 (5 sliders; pads optional).
+
+Purchased (default configuration; lengths are echoed by the model):
+
+| Item | Qty | Use |
+|---|---|---|
+| *Only with `pin_style = "rod"` (set `pin_d_ref` to the stock, e.g. 3):* Ø3 mm stainless rod or dowel, about 36.5 mm and 33.5 mm | 1 each | Knuckle rods (index+middle, ring+little) |
+| *Rod style only:* Ø3 mm rod, about 14.6 / 15.4 / 14.6 / 12.8 / 16.2 mm | 1 each | Middle joints (index … thumb) |
+| *Rod style only:* Ø3 mm rod, 19 mm | 1 | Thumb base |
+| M3 × 30 screw + M3 hex nut | 5 | Tension adjusters |
+| Braided polyethylene line, about 0.8 mm | 5 × 400 mm | Tendons |
+| Round elastic cord, 2 mm | 5 × 150 mm | Return |
+| Hook-and-loop strap, 20 mm wide | 3 | Two on the gauntlet, one on the palm |
+| Closed-cell foam, 3 mm | as needed | Liner (`pad_t`) |
+| Flexible adhesive | – | Optional TPU pads |
+
+---
+
+## 6. Assembly and tendon threading
+
+Pin insertion directions and fastener access:
+
+With the default `pin_style = "snap"` all eight hinge pins are printed. Each has a head at one
+end and a split, barbed tip at the other; both sit in counterbores in the outer ear faces, so
+nothing stands proud. All pin holes are a running fit and the pin is held axially only. The
+idea follows the snap pins of the e-NABLE Phoenix Hand; the geometry is this project's own.
+
+- **Knuckle pins** push in along the knuckle axis from the outer side of the hand: the
+  index+middle pin from the radial side, the ring+little pin from the ulnar side, until the
+  barb clicks into the seat on the far finger.
+- **Middle-joint pins** push in from either side of the finger.
+- **Thumb base pin** goes in from the side of the thumb hinge that faces away from the palm
+  (the other side is blocked by the palm; checked in the model).
+- **Removal:** squeeze the two legs of the tip together and push the pin back. The knuckle
+  tips face each other across the 1.5 mm gap between middle and ring finger, and the thumb
+  tip faces the palm relief, so there the pin may have to be cut or drilled out. Print spares.
+- With `pin_style = "rod"` the pins are plain rod: a retaining fit in the central knuckle
+  and a running fit in the ears, pushed out with a punch.
+- **Wrist pins** go in from outside each palm lug, through the gauntlet arm that lies inside it,
+  until the barbs click into the counterbore on the inner face of the arm. To remove one, squeeze
+  the two barbed legs together from inside the gauntlet arm and push it out.
+- The **tensioner lid** has no fasteners: it slides in from the rear between the two guides on top of
+  the block until it meets the front stop and its detent drops behind the proximal wall. Push it
+  back out with a fingernail in the groove.
+
+Sequence:
+
+1. Print and use the calibration coupon (section 8); set the clearances; print the parts.
+2. Remove supports. Clear every tendon passage with a Ø1.8–2 mm drill or wire and check that
+   line runs freely.
+3. (No inserts: the design no longer uses heat-set inserts.)
+4. Join each distal phalanx to its proximal phalanx with a middle-joint pin. Check free travel
+   between the stops.
+5. Fit the fingers to the palm with the two knuckle rods, and the thumb with its pin.
+6. Elastic: knot one end and seat the knot in the palm's dorsal pocket behind the knuckle. Lay the
+   cord over the knuckle, pull it through the covered channel of the proximal phalanx with a wire
+   hook, lay it over the middle joint, thread it through the short tunnel in the distal phalanx
+   and knot it in the dorsal pocket beyond the tunnel with light preload. Repeat for each digit.
+7. Tendon, for each digit: feed the line into the fairlead hole at the palm's proximal rim and
+   push it along the closed straight run (about 45 mm) until it shows in the round access window
+   on the back of the hand. Pick it up there with tweezers, turn it down into the passage through
+   the knuckle block, out under the knuckle, through
+   the proximal phalanx bore, and through the distal phalanx bore into the palmar anchor pocket
+   (a slot 8.4 × 5 mm with a printed tie bar across its middle). Pull the end out through the
+   opening on the joint side of the bar, pass it back in through the opening on the tip side,
+   over the bar and out again, and tie it to the standing part (two half hitches or similar).
+   Trim the end and tuck the knot into the pocket; the turn under the bar lies in a 1.4 mm
+   recess, below the grip pad. Under each knuckle the
+   slot is only 1.4 mm wide at the palmar face; steer the line into the next bore through that
+   slot with a wire hook or a needle.
+8. (No palm cover to fit: the dorsal runs are closed and the access windows stay open.)
+9. Put the gauntlet arms inside the palm lugs and join them with the two printed wrist pins. Fit the palm cover after the tendons are
+   threaded and checked: put its distal edge in first, then press the sides past the lip until it
+   sits on the seat. To remove it, push it out from inside through the limb cavity.
+10. Pass each tendon through its hole in the distal wall of the tensioner and pull the end
+    back out through the lip-free window at the proximal end of its channel. Put an M3 nut in
+    each slider, drop the tendon into the slider slot and knot it in the slider pocket. Drop
+    the slider into the window and slide it forward under the lips. Fairlead and slider order from the radial side: index, thumb, middle, ring,
+    little.
+11. Fit the M3 × 30 adjusters through the proximal wall into the slider nuts.
+12. With the wrist straight, turn each adjuster until its tendon is just taut and the digit
+    stays against its extension stop. Adjustment range is 19.5 mm per slider.
+13. Slide the tensioner lid in from the rear until it stops. The adjuster heads stay exposed, so
+    the lid can stay on while they are turned.
+14. Bond the TPU pads to the palmar flats if used, and the palm pad to the palmar face of the palm cover. Fit straps and liner.
+
+Maintenance access: tendons are replaced through the dorsal access windows, with the tensioner lid slid out;
+elastics are fully exposed; every pin can be pushed out; each printed part can be reprinted
+on its own.
+
+---
+
+## 7. Printing
+
+Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
+220 × 220 × 250 mm build volume. All parts export in the orientation below.
+
+| Part | Orientation / bed contact | Supports | Material (bench) | Proposed slicer settings |
+|---|---|---|---|---|
+| `palm_cover` | Palmar face down, flat | None | PETG (same as palm) | 100 % (the plate is 2 mm of webs), 3 perimeters |
+| `palm` | Palmar rim and knuckle block down (flat cut plane) | Cavity roof and lightening pocket roof; under the four hinge knuckles and the thumb base. All reachable from the open palmar side. | PETG | 4 perimeters, 5 top/bottom, 30–40 % gyroid |
+| `gauntlet` | Open rim down (two rim strips and arm undersides); use a brim | Inside the crown of the arch; reachable from both ends and below | PETG | 4 perimeters, 25–30 % |
+| `forearm` | Open rim down, as the gauntlet; use a brim; 209 mm long at the defaults, close to a 220 mm bed | Inside the crown of the arch | PETG | as gauntlet |
+| `<digit>_prox`, `<digit>_dist` | Palmar flat down | None expected (3 mm horizontal pin holes; 2 mm bores) | PETG | 4 perimeters, 40 % or solid |
+| `act_slider` | Nut slot up | None | PETG | 100 % |
+| `act_cover` | Top face down (detent up) | None | PETG or PLA | 100 % (1.5 mm plate) |
+| `<digit>_pad`, `palm_pad` | Flat | None | TPU 95A | 100 %, slow |
+| `*_pin` (8 finger pins and 2 `wrist_pin`) | Lying on one of the two flats, axis along the bed, so layers run along the pin | None | PETG (tougher legs than PLA; untested) | 100 % (perimeters only at this size), slow, brim if they lift |
+| `coupon`, `coupon_lid` | As exported | None | Same as the parts it calibrates | Same as phalanges |
+
+Layer direction: in every load-bearing part the layers lie in the plane of the hinge ears and
+arms, so pin loads and finger bending act along the layers rather than peeling them apart.
+The gauntlet arms and palm lugs are printed flat for the same reason.
+
+CAD walls versus slicer settings: CAD thicknesses (`shell_t` 3 mm, ear thickness ≥ 1.2 mm,
+passage skins ≥ 0.8 mm) are geometry; perimeters and infill are chosen in the slicer. With a
+0.4 mm nozzle, 4 perimeters make walls up to 3.2 mm solid, so `shell_t` walls, hinge ears and
+knuckles print as solid plastic and the material around pin holes and tendon bores is
+perimeter loops rather than infill. Raise perimeters, not infill, if hinge roots look sparse
+in the slicer preview.
+
+Materials: PETG is the suggested starting point for bench parts (tougher and less brittle
+than PLA, tolerates snap loads at ears better; strings more and holes run tighter). PLA is
+acceptable for the coupon and first fit checks (accurate, stiff, but brittle and it softens
+in a hot car). Nylon or PA-CF would suit hinges but needs a dry, enclosed printer. TPU 95A is
+only for the grip pads. These are bench-prototype suggestions, not material qualifications.
+
+Wear parts: pins, tendons, elastics, sliders and each phalanx are individually replaceable.
+
+---
+
+## 8. Calibration coupon
+
+Print `coupon` and `coupon_lid` first, in the same material and settings as the hand.
+
+1. **Pin holes.** Five horizontal holes at the nominal pin size, marked by 1–5 notches, with diametral offsets
+   of −0.1, 0, +0.1, +0.2, +0.3 mm relative to `pin_d + hole_comp`. Try the pin (a printed `little_pin`, or the rod stock) in each. Snap pins only need the running fit.
+   - The hole that holds the pin firmly by hand is the retaining fit: set `pin_press_allow` to
+     its offset.
+   - The smallest hole in which the pin spins freely is the running fit: set `pin_run_clear`
+     to its offset.
+   - If no hole is right, shift `hole_comp` and reprint.
+2. **Tendon passage.** A level bore with a 45°-class rise to an open groove, at
+   `tendon_hole_d`. Thread the line; it should pass without snagging and slide under light
+   tension. Increase `tendon_hole_d` if not.
+3. **Cover interface.** Hook the lid's bevelled edge under the lip and lower it. It should
+   seat flush without force and without rattle; adjust `cover_fit`. Drive a cover screw into
+   the pilot hole; adjust `screw_pilot_d` if it strips or binds.
+
+---
+
+## 9. Bench-testing plan
+
+No test below has been run. Do them on the bench, off-body.
+
+1. **Joint movement.** Each joint, unloaded, should swing freely between its stops. Measure
+   both stop angles; record side play. Recheck after 24 h (moisture, creep).
+2. **Tendon friction.** With elastics removed, hang weights on each tendon at the module
+   end and record the force needed to start closing each digit; then with elastics fitted.
+   Compare against the force the wrist span can deliver.
+3. **Travel.** Measure tendon pull for full closure per digit and compare with the estimate
+   in section 1. Measure wrist angle at full closure.
+4. **Return action.** Release from full closure; every digit should return to its extension
+   stop without help. Record elastic preload and length.
+5. **Stops and anchors under load.** Pull each tendon to a stated load against the flexion
+   stop; inspect ears, knuckle roots, tendon tie bars, knot pockets and the fairlead rim for whitening or
+   cracks.
+6. **Wear and repeated operation.** Cycle open–close (by hand or with a simple rig) in blocks
+   of 1000 cycles. After each block inspect tendon fray at the fairlead and bore mouths, pin
+   hole ovalisation, slider and nut movement, and elastic set. Record the cycle count at first
+   visible damage.
+7. **Grip.** Hold reference objects (cylinder, card, small sphere) and note which digits
+   contact first; adjust slider tensions.
+
+---
+
+## 10. Motorisation strategy and limitations
+
+**Mechanical provisions that exist now**
+
+- **Mounting (changed in 0.9.0):** the tensioner body is now part of the gauntlet, sunk 1.5 mm
+  into the shell wall, so there is no longer a bolt-on module interface. This departs from the
+  brief's interchangeable actuation module: a motorised version needs a different gauntlet
+  print (same hinge, same tendon line).
+- **Tendon connection:** five tendons arrive at the distal edge of the deck on a 9 mm pitch,
+  4.7 mm above the underside of the tensioner block, in the order index, thumb, middle, ring, little from the radial side.
+- **Stroke:** at least 16.5 mm per tendon for the default hand (echoed per configuration),
+  plus slack take-up.
+- **Envelope and enclosure:** since 0.23.0 there is no dorsal fairing and therefore no enclosure
+  or free bay for a motor, wiring or electronics; the tensioner has only a flush lid
+  (`act_cover`). A motorised module would need a new enclosure that follows the limb; none is
+  designed.
+- The body-powered device does not depend on a cover: the sliders are held by the channel lips.
+
+**Not designed yet (motorised module):** actuator selection and force sizing, a spool or lead
+screw, a differential or per-digit drive, end stops and overload protection, the enclosure
+and cable clips, and the wrist behaviour (a motorised version would normally lock or decouple
+the wrist-to-tendon span).
+
+**Additional work a myoelectric system would need beyond mechanics:** electrode or sensor
+placement and socket integration, signal conditioning and control software, battery and
+electrical safety, fail-safe and release behaviour, user training, and the corresponding
+testing and regulatory assessment. None of that is addressed here.
+
+**Known limitations**
+
+- Nothing has been printed; clearances are starting values for the coupon.
+- No slicer was available, so support volume, bridging and thin-wall behaviour are unchecked.
+- Two segments per digit (the distal part stands for the middle and distal phalanges).
+- No differential between tendons; digits reach their stops at different wrist angles.
+- Thumb opposition is fixed at print time.
+- Grip is described by geometry only (apertures and clearances in section 1). Whether the
+  hand holds a given object depends on friction, tendon force and compliance, none of which
+  is modelled or tested. The fist closes to within 14–21 mm of the palm, so thin objects are
+  held by the thumb/index pinch, not by the fist.
+- The tensioner block with its cover stands about 9 mm above the shell crown and remains a
+  visible step on the forearm; only its front comes down on a ramp. The adjuster screw heads and
+  their grooves behind the block are exposed and can catch on clothing.
+- The palm tendon passages have one bend each (two straight segments); friction there is
+  unmeasured. The thumb passage is the longest and steepest.
+- The fairlead mouths and bore mouths are flared but are still printed plastic edges; tendon
+  wear there is expected and is a bench-test item.
+- The tendon stands slightly proud of the palmar surface at the joints when flexed
+  (bowstringing across the hinge slot).
+- The palm cavity is a generic superelliptical shell sized from wrist dimensions and
+  `stump_len`; it is not a fitted socket. Skin contact, pressure and suspension are not
+  designed.
+- Wrist pins (0.11.0): the wrist pivots are printed Ø6 mm snap pins (legs 2.3 mm wide, barbs 0.6 mm) instead of M4 screws. They carry the whole reaction of the tendon pull in shear across the 0.5 mm gap between arm and lug, and nothing clamps the arm to the lug any more, so the arms can spread sideways until the head or the barbs stop them. Shear strength, wear of the running fit and barb retention are untested; this is the most loaded joint in the device. The barbs sit recessed 0.2 mm in counterbores on the inner lug faces, next to the limb; the heads stand 1.5 mm proud of the gauntlet arms. A metal pivot is no longer modelled; if bench tests show the printed pin is not enough, the wrist needs a metal pin or screw again.
+- The interference check covers listed neighbouring pairs at fixed poses with all joints
+  moving in proportion; it is not a tolerance or collision analysis. The thumb/index pair is
+  only checked up to pose 0.5 because those digits meet by design. Other thumb contacts
+  (for example thumb against middle finger) are not in the pair list.
+- Printed snap pins are untested: leg strength at insertion, wear, and creep of the barbs are unknown. The legs are 1.25 mm wide by default.
+- The small test hand (14 mm little finger) leaves too little ear for the snap-pin counterbore and needs `pin_style = "rod"`.
+- The knuckle flexion stop is the palm's distal palmar face; its lowest 3–4 mm is chamfered back to the bed plane, so the stop bears on the upper part of that face only. Not load-tested.
+- With the lowered knuckles the tendon passages bend more sharply inside the knuckle block (they climb about 25 mm to the dorsal grooves); the effect on tendon friction is untested.
+- Edge rounding is partial: lug and hinge-arm rims, the palm's proximal rim and the dorsal facet edges are rounded, but strap-slot edges, the cavity rim and every edge on a print bed face are still sharp and must be deburred by hand. No edge has been assessed for skin safety.
+- The extension stop face above each knuckle is now about 4.5 mm high (was about 7 mm) because the palm's top edge is rounded, and the hinge knuckle roots are slimmer. Neither has been load-tested.
+- The dorsal tendon runs are closed bores about 45 mm long and Ø2.2 mm, printed as near-horizontal holes with a 1.2 mm roof. Whether they print clear, and whether a tendon can be pushed through and fished out at the access window, is untested. They can only be inspected from the two ends.
+- The tendon exits are drawn towards the centre line (they were placed to fit the former cover), so the index and little finger tendons bend sideways by roughly 9 mm inside the knuckle block, on top of the climb to the dorsal runs; friction is untested.
+- The palm height at the wrist end is set by the limb (`wrist_thick` / 2 + `pad_t` + `palm_dorsal_t`), so it cannot be lowered without a thinner liner or wall. The dorsal wall is 4.6 mm with a Ø2.2 mm bore in it, leaving about 1.2 mm above and below each tendon run; untested.
+- Gauntlet: both end rims are rolled over (`rim_round`), and the hinge arms fade into the shell wall over 48 mm (`arm_blend_len`); the distal strap slot now passes through that thicker blend. The long underside rims (bed face), the strap slot edges and the fairing mouth are still square edges.
+- Fairing (0.8.0): the tensioner stack was thinned (floor 1.6 to 1.2 mm, cover 2 to 1.4 mm, air gap under the roof 1.5 to 0.8 mm) so the roof sits 13 mm above the deck instead of 16. The section is an arch standing on the shell and clamped at the roof; roof and width come down in one S-curve to a tail rounded in plan. The tensioner is still 50 mm wide (slider pitch cannot go below 8.9 mm), so the hood is still a wide saddle over the forearm. A slim forearm needs `fairing_exp` 3. The thinner floor and cover, the 0.8 mm roof gap, and the two internal screw bosses (printed as 45° teardrops with the fairing standing on its mouth, now 101 mm tall) are untested. The fairing screws now sit in wells about 3 mm deep; the seat is still 2 mm above the mount pad, so the M3 × 8 screws are unchanged. On a slim forearm the hood skirt is wider than the shell and is cut off flat just above the hinge arms.
+- Actuation deck (0.8.1): the deck is tilted about 7° to follow the forearm taper, so it stands `deck_raise` (3.7 mm, set by the 5.5 mm heat-set inserts in a 3 mm shell) above the shell crown along its length instead of 9 mm at its distal end. The deck is flat and 50 mm wide on a curved shell, so its side edges still stand higher. The deck is not an electronics volume; electronics space is the bay behind the module. The lower tendon line gives less travel per degree of wrist flexion: 43.4° is now needed for full closure (limit 45°), and the small test hand needs `wrist_flex_max` 50. The fairing mount pad is still level.
+- Integrated tensioner (0.9.0): the slider channels are cut into a block that is part of the gauntlet; 2.7 mm of material remain between the channel floors and the limb cavity at the crown. The tensioner top is about 5 mm lower than in 0.8.1. Costs: no interchangeable module; a worn channel or stripped cover pilot means reprinting the gauntlet; the cover is held by self-tapping screws in printed pilots (untested); the adjuster screw heads run in shallow channels cut about 0.4 mm into the shell crown behind the block. The lower tendon line needs 45.5° of wrist flexion for full closure (`wrist_flex_max` raised to 48; the small test hand needs 51.4°). Whether a user can produce that flexion is not assessed.
+- Tensioner without a cover (0.9.1): each slider channel has a 45° retaining lip along both top edges (1.2 mm wide, 0.4 mm land) and the sliders have matching top chamfers, with 0.3 mm of lift play. The lips stop 13 mm short of the proximal end: a slider (with its nut already in) drops in through that window and slides forward. A slider at the proximal end of its adjustment is therefore not held by the lips, only by its screw; 6.5 mm of the 19.5 mm adjustment range is fully under the lips. The tendon now enters through a closed Ø2.2 mm hole in the distal wall. The lips print as overhangs on top of the gauntlet; lip strength, fit and wear are untested. The fairing roof is 11.5 mm above the tensioner underside.
+- Tensioner block size (0.9.2): 42 × 48.5 mm. The end walls are 5 mm (they held the cover screws at 7 mm), the outer side walls 2.2 mm, the top edge is rolled over 1.2 mm and the foot spreads 1.5 mm on the shell. The proximal 5 mm wall takes the adjuster screw reaction; untested. The width is set by five 7.6 mm sliders on a 9 mm pitch and cannot shrink further without thinner sliders.
+- Fitted fairing (0.9.4, widened in 0.10.0): the hood is 4.3 mm wider than the tensioner block on each side (`fair_side`: foot, clearance, snap rail and 2 mm wall), 57.1 mm overall, with 0.4 mm of air over the block (`fair_gap`) and a squarer section (`fairing_exp` 3.2) so its walls run close to the block's sides. Its rim follows the shell with the 0.2 mm fit clearance all round (measured on the exported meshes). These clearances are tight for FDM and untested: if the hood binds, raise `fair_side` or `fair_gap`. The free bay behind the tensioner is correspondingly small.
+- Snap-fit fairing (0.10.0): the mount pad, the two heat-set inserts and the two screws are gone. Each side of the tensioner block carries a 30 mm rail (0.9 mm proud, 45° underside); each hood wall carries a bead that overlaps the rail by 0.5 mm with 0.25 mm of play. Fitting or removing the hood spreads each wall by 0.5 mm. Retention force, wall fatigue after repeated removals, and whether the 2 mm PETG walls spring enough are untested; tune `hood_engage`. The hood is 75 mm long and held only over the 30 mm of the rails: its tail rests on the shell but is not latched. The hood tail no longer tapers low, because the adjuster screws (M3 × 30, up to about 19 mm behind the block) sit under it.
+- Pins follow the digits (0.12.0): with `pin_style = "snap"` the finger pin diameter, head, barb and tip slot are multiplied by a factor equal to the smallest ratio of any digit's width or thickness to the reference digits (widths 17/18/17/15/19, thicknesses 14/14.5/14/13/15 mm), limited to 0.97–1.15: Ø3.4 to Ø4.0 mm for the default Ø3.5. The lower limit is where the pin legs reach three extrusion widths, so printed pins can shrink by only 3 %; a hand with slimmer digits is limited at 0.97 and then stopped by the ear-thickness assert, and needs rod pins. The tendon line moves out with the pin radius to keep the wall between them, so a larger pin needs more tendon travel: the thick-fingered test hand (factor 1.10) needs 52° of wrist flexion. Clearances, rod pins, the tensioner lips and the fairing snap do not scale: they sit in features whose size does not depend on the hand. Scaling exported STL files in a slicer is not covered by any of this and changes every clearance.
+- Wrist follows the limb (0.13.0): the wrist lug radius and thickness and the wrist pin (diameter, head, barbs) are multiplied by the smaller ratio of `wrist_width` or `wrist_thick` to the reference wrist (58 × 40 mm), limited to 0.85–1.2: pin Ø5.1 to Ø7.2 mm, lug radius 6.8 to 9.6 mm. The arm thickness `arm_t`, the 0.5 mm arm gap and the hole clearances do not scale. Larger lugs need the first forearm section further from the wrist axis (the assert states the distance; 22 mm for the thick test hand). Whether a Ø5.1 mm printed pin is enough for a small wrist is untested, like the default.
+- Fixed in 0.13.0: `thumb_prox` left zero-thickness slivers at `thumb_thick` 17.5 (two steps of the swept shoulder cut met on a shared edge). The swept joint cuts are now closed by a 0.02 mm grow-and-shrink; the same class of defect (coincident rims or tangent planes) was removed from the palm lug band and the gauntlet arm blend.
+- Tensioner cover and front ramp (0.23.0): the dorsal fairing is removed. `act_cover` is a flat lid (54.1 × 42 mm, 1.6 mm roof and skirts, 4.6 cm³ against 12.4 cm³ for the fairing) that reuses the block's side rails: 0.5 mm bead overlap per side, 0.25 mm play, held lengthwise by four stops that butt against the rail ends. It keeps fingers and clothing out of the slider channels but is open at both ends and is not sealed; snap retention is untested. The front of the tensioner block now comes down on a diagonal to the distal rim of the gauntlet (about 22 mm from the wrist axis); five open slots through the ramp leave each tendon free from the block face down to the shell, so the tendon exit point used in the travel calculation is unchanged. The ramp ribs between the slots are 6.6 mm wide. Whether the palm's dorsal rim or the tendons touch the ramp in use is checked only by the interference view at five poses.
+- No tensioner cover (0.23.1): `act_cover` is removed again, pending a return of the fairing. The slider channels, sliders, nuts and tendon knots are open on the dorsal side, as they were in 0.9.1; fingers, clothing and dirt can reach them.
+- Sloped tensioner block (0.24.0): the block is one convex hull from its rounded top down to a foot on the shell that is 8 mm wider on each side (`act_flare`) and 14 mm longer at the rear (`act_tail`), so the sides and the rear come down on a slope instead of vertical walls. Where the shell is narrower than the foot (small hands) the foot is clipped by the shell and the sides stay steeper. The adjuster grooves are now open upwards and cut through the rear slope, leaving 2.5 mm fins between the screw heads (`act_pitch` − `adj_head_d`, asserted ≥ 2 mm); the heads still bear on the block's proximal wall. The top edges of the six front ramp ribs are rounded (`rib_round` 1.5 mm, approximated with three facets), leaving a 3.6 mm flat on each 6.6 mm rib. The side snap rails are removed, so a future fairing needs a new attachment. The gauntlet grows from 61.8 to 66.7 cm³. Fin strength, and whether the fins hinder a screwdriver or catch on clothing, are untested.
+- Flush tensioner lid (0.25.0): the block is 1.6 mm taller (`lid_t`) and its top carries a dovetail pocket with two 45° guides, open at the rear and closed 2.5 mm short of the front edge. `act_cover` is a flat lid (38.8 × 44.2 mm, 1.5 mm thick, 2.5 cm³) that slides in from the rear over the adjuster fins, rests on the channel lips and sits 0.1 mm below the block top. Clearance to the guides is 0.25 mm horizontal per side (about 0.18 mm normal to the 45° faces). A 0.35 mm detent under the lid drops into the middle channel behind the proximal wall; the lid has to bow by that amount to pass, and the detent stays 0.05 mm above a fully retracted slider. A nail groove on top helps to push it back out. The guides are 2 mm wide at the top and leave a 1.6 mm wall outside the pocket floor. The lid covers the channels only: the front slots, the tendon exits and the adjuster heads stay open. Sliding fit, detent retention, guide strength and whether the lid rattles are untested. The gauntlet is now 68.3 cm³.
+- Level underside (0.26.0): the gauntlet's open rim is no longer set by `gauntlet_wrap` (removed; it was 6 mm below the wrist axis). It now lies in the palm's bed plane (`g_zcut = z_cut`, 12.75 mm below the axis for the default hand), so with the wrist straight the underside of the gauntlet and the palmar face of the palm are level. The side walls are 6.75 mm deeper, so they wrap further round the forearm and the opening underneath is narrower than the widest part of the forearm sections; whether the forearm can still be laid in from below, or has to be slid in from the end, is untested. The strap slots move down with the rim. The gauntlet grows from 68.3 to 75.5 cm³ and is 53.6 mm tall on the bed.
+- Gauntlet arms inside the palm lugs (0.27.0): the wrist hinge stack is reversed. Each gauntlet arm now lies against the limb padding (inner face at `wrist_width`/2 + `pad_t`), in line with the gauntlet shell wall, and the palm lug sits outside it with the same 0.5 mm gap. The palm is cut away between the lug faces over the envelope of an arm from the straight wrist to `wrist_flex_max` + 2° (`arm_swing_r` = lug radius + 1 mm), and each lug is a wedge that leaves the palm side wall and stands 8.5 mm outside it at the pivot. The wrist pins are unchanged in design but go in from outside each palm lug, and their barbs now seat in a counterbore on the inner face of the gauntlet arm; `arm_t` is raised from 4.5 to 5.5 mm so that 3 mm of arm is left behind the counterbore (asserted), which makes the pin 1 mm longer and the hinge 2 mm wider overall (88 mm for the default hand). The pin barbs and the inner faces of the arms face the limb padding. Lug stiffness now that the lug stands off the wall, arm bending, and rubbing of the arms on the liner are untested.
+- Thinner palm lugs (0.27.1): `lug_t_ref` is reduced from 6 to 4 mm (3.4 mm for the smallest wrist factor, asserted ≥ 3 mm), since the barb counterbore is no longer in the lug. The lug now stands 6.5 mm outside the palm wall at the pivot, the wrist pin is 2 mm shorter and the hinge is 84 mm wide overall for the default hand. The lug carries the pin over 4 mm of bearing length instead of 6; lug and pin strength are untested.
+- Palm flared at the wrist (0.28.0): the palm half-width (`hyp()`) gains a local flare at the wrist end that reaches the outer faces of the lugs and fades out over 40 mm (`wrist_flare_len`), so the lugs lie in the side walls instead of standing off them on wedges. For the default hand the palm is 84 mm wide at the wrist rim against 72 mm at the knuckles. The cavity follows the wall, so beyond the arm pockets there is up to about 7 mm of empty space per side between the limb padding and the palm wall at the wrist; the palm side walls no longer bear on the padding there. The palm drops from 68.5 to 64.3 cm³. Whether the wider wrist end catches on sleeves, and how the limb is located sideways in the palm, are untested.
+- Gauntlet closer to the palm (0.28.1): the default first forearm section, where the gauntlet shell starts, moves from 20 to 12 mm proximal of the wrist axis, so the gap between the gauntlet rim and the palm rim with the wrist straight is 19 mm instead of 27. This is possible because the palm lugs now swing outside the gauntlet arms; the check on the first section is now: at least `arm_swing_r` + 2 mm (11 mm) from the axis, and the old lug-swing limit (18.1 mm) only if the shell there is not at least 1 mm narrower than the gap between the lugs. The section dimensions are unchanged, so the model assumes the limb has the same 58 × 40 mm section 12 mm behind the wrist axis; this must be measured on the actual limb. The front ramp of the tensioner block is 8 mm longer. The dorsal rim of the shell is closer to the wrist crease: pressure on the limb in wrist extension is not modelled (the model only flexes) and is untested.
+- Gauntlet flared to the arms (0.28.2): the outer skin of the gauntlet widens sideways at its distal end (`g_wide()`, 2.8 mm per side for the default hand, fading out over `arm_blend_len`) to 0.3 mm outside the outer faces of the hinge arms, so seen from above the arms run straight out of the shell wall. The cavity is unchanged, so the side walls are up to 5.8 mm thick at the distal rim; the crown height and the tensioner deck do not move. The palm lugs pass 0.2 mm outside the widest point of the rim in the model (more where they actually swing, lower on the section); this is covered only by the interference view at five poses. A ridge remains on each side where the flat arm meets the curved wall. The gauntlet is 76.7 cm³.
+- Covered elastic channel on the digits (0.29.0, revised in 0.29.1): the elastic groove and knot pockets were open at the top and held the cord and knots only by tension. On each proximal phalanx the groove is now a closed tunnel (2.8 mm wide, 2.3 mm high, under a 1.2 mm skin) along the body between the two joints, about 24 mm long on the index; the groove floor ramps down 0.9 mm into it at both ends and the groove stays open only over the joints. On each distal phalanx a 3 mm long bridge of the same section closes the groove next to the knot pocket, measured from the back of the finger, so the distal knot cannot lift out when the cord is slack; that pocket is about 1 mm deeper than before. The palm is unchanged: its knot pockets behind the knuckles are still open at the top (a proud hoop tried in 0.29.0 was removed), so the palm-end knot is still held only by cord tension, with the cord now captive in the proximal phalanx 9 mm beyond the knuckle axis. The covers span 2.8 mm and print without support. Threading a 2 mm cord through the long tunnels (a wire puller is assumed), cord friction in them, cover strength, and whether the palm knot stays seated are untested.
+- Arched back of the palm (0.30.0): the flat dorsal facet is replaced by an arch with the same superelliptical section as the palm sides, as on the gauntlet. `palm_crown` (default 4 mm, at most `palm_facet_depth`) is the rise at the centre line above the old facet plane; 0 restores the flat facet. The arch fades out over the knuckle ramp, so the knuckle block and the elastic pockets are unchanged. The tendon runs, fairleads and the cavity roof stay in the old flat plane, so the dorsal wall is up to 8.6 mm thick at the centre line and the access windows are up to 4 mm deeper. The palm grows from 64.4 to 74.4 cm³ (about 15 %) and is 3.6 mm taller on the bed; its crown at the wrist is 31.6 mm above the wrist axis against 26 mm for the gauntlet. Arching the cavity roof to recover the weight would cut into the tendon runs and was not done.
+- Elbow-powered variant (0.31.0, `arm_style = "elbow"`, see `docs/pechand-variants.md`): assumes a
+  residual forearm, an elbow with active flexion and no wrist. All limb dimensions are assumed
+  defaults, not measurements. At the defaults the digits are fully closed at 24.2° of elbow
+  flexion; there is no compliant element, so the elbow cannot flex further without overloading
+  the tendons, and the hand cannot stay open with the elbow flexed. The ratio is set by the
+  height of the tendon guide above the elbow axis, which cannot go below the limb. The model
+  assumes that the dorsal side of the hand faces the posterior side of the elbow (no forearm
+  rotation) and that the elbow is a single fixed axis. The wrist is rigid at 0°. The palm keeps
+  its unused limb cavity. Interference is checked only up to the elbow angle of full closure.
+  Nothing in this variant has been printed, fitted or loaded; the lever arm from the cuff to
+  the hand is much longer than in the wrist-powered device and the printed lugs and pins are
+  not assessed for it.
+- Renders (0.31.2): the images and animations in `assets/renders/` are Blender renders of the
+  exported meshes, moved with the model's own joint matrices. They show printed parts, pins
+  and tendons (drawn 1.5 times thicker than `tendon_d`; no elastics, straps or liner), right hand only, and are a kinematic
+  illustration, not a simulation or evidence of function.
+- Covered tendon duct on the forearm part (0.31.1): the five tendons run in separate 2.4 mm
+  bores under a 1.2 mm cover along the crown, at the palm fairlead pitch, from the distal rim to
+  the proximal end. The idea of an enclosed guide along the forearm follows the UnLimbited Arm
+  v2.1 (see `docs/third-party.md`); no geometry is copied. The duct adds 11.7 cm³ to the part
+  (90.3 cm³). The bores are about 119 mm long and printed horizontally: whether they print
+  open and whether a tendon can be threaded through them is untested. The span across the
+  elbow, from the end of the duct to the tensioner, and the short span between palm and
+  forearm part remain exposed.
+- Tendon anchor tie bar (0.22.0, replaces the plug of 0.21.0): the tendon is tied round a bar printed in one piece with the distal phalanx (2.4 mm along the finger × 2 mm high, 5 mm span, underside 1.4 mm above the palmar flat, pocket 5.2 mm deep). In print orientation the bar is a 5 mm bridge 1.4 mm above the bed with layers running along it; bridge quality, the bar's strength under tendon load and wear of the tendon on its chamfered edges are untested. The knot is no longer limited by a bore or slot, but it and the trimmed end must fit in the 3 mm openings under the pad. The pocket is longer than before, so each grip pad starts 5.7 mm (was 4 mm) behind the pocket centre; on narrow digits the pocket may need a smaller `anchor_d` (the small test hand uses 4.8).
+- Section view (0.21.0): the finger pads are cut individually as rendered meshes because the F5 preview did not subtract the section half-space from these thin plates; F6 and exports were never affected.
+- Grip pads (0.14.0): each pad now follows the outline of the distal phalanx's palmar flat, 0.4 mm inside it, from 4 mm behind the knot pocket to the fingertip (index: 21.2 × 7.4 mm, about 142 mm², was 103 mm²). It is still a flat 1.6 mm TPU plate held only by adhesive, it covers the tendon knot pocket, and it does not wrap the tip or the sides. The pads are not part of the interference view; grip friction and bond strength are untested.
+- Tendon guard (0.15.0): under each knuckle the tendon slot is narrowed at the palmar face to a 1.4 mm mouth (`tendon_mouth_w`, tendon 0.8 mm) by two 0.8 mm lips (the Ø4 mm access holes of 0.15.0 were removed in 0.15.2), and the closed bore runs 1.2–3.6 mm further into the knuckle (`bore_end_x()`). Since 0.15.3 the slot has a half-tube roof (an arch of the slot width) instead of a flat one, so it prints without a flat bridge. The slot cannot be closed: the neighbouring phalanx swings through that space and the tendon moves to the palmar side as the joint flexes, so the tendon is still visible through the mouth and exposed in the crease of a flexed joint. Moving the bore end forward shortens the estimated tendon travel (16.5 mm instead of 18.6 mm; 39.6° of wrist flexion instead of 45.7°), which also means a shorter average lever arm at the joints, so more tendon tension for the same joint torque. The 1.4 mm mouth lies on the bed face and may close with first-layer squish (clear it with a blade); lip strength, tendon wear on the lip edges and threading through the 1.4 mm slot are untested.
+- Palm lightening pocket (0.16.0): the block between the limb cavity and the knuckle block is hollowed from the palmar (bed) side with the cavity's own section, leaving the dorsal skin (`palm_dorsal_t`) and side walls (`shell_t`). Kept solid: the knuckle block back to 2 mm behind the level tendon runs, a cylinder of radius thumb hinge radius + 10 mm around the thumb base axis, and a 6 mm rib from each rising tendon passage up to the dorsal skin. Model volume of the default palm drops from 97.0 to 65.4 cm³; the printed mass saving is smaller because the block was infill, not solid (rough estimate about 10 g at 4 perimeters and 35 % infill, not weighed). The palm is now a shell in that region: the knuckle and thumb loads reach the wrist lugs through the dorsal skin, the side walls and the ribs only; stiffness and strength are not analysed or tested. The pocket roof needs support like the cavity roof, and the rib undersides are overhangs of roughly 45°.
+- Palm cover (0.17.0): a 2 mm plate with 6 mm honeycomb openings and 1.6 mm webs (default 20.8 × 62.2 mm, 1.4 cm³) closes the lightening pocket. The palm side walls are too thin at the palmar face for a rebate, so material is added inside the mouth instead: a 1 mm wide 45° seat on the three walled edges takes loads that push the cover in, and a 0.5 × 0.5 mm lip along the side walls and the distal edge holds it (0.3 mm engagement after the 0.2 mm fit). Since 0.19.0 a crossbar (3 mm wide, 3.2 mm high, on the bed face from side wall to side wall) carries the seat and lip of the wrist-side edge, so all four edges are seated; the default cover is 18.1 × 62.2 mm. The crossbar sits just distal of the limb cavity end (or at `palm_cover_start`) and closes the palmar opening into a ring there. The diagonal edge beside the thumb base has a seat but no lip. The cover must be printed in a rigid material: in TPU the plate would bow off the 1 mm seat. Grip friction comes from the separate `palm_pad` (1.6 mm TPU sheet bonded to the cover's palmar face, standing 1.6 mm proud of the palm; since 0.20.1 it has the same honeycomb openings as the cover, so the pocket stays open to dirt and water and the pad bonds on the webs and border only); the bond is untested. Retention, the force needed to snap it in, and how much the plate bows under a gripped object are untested. The seat and lip are small overhangs inside the pocket (the pocket needs supports anyway); the lip sits on the bed face and may need cleaning. The honeycomb leaves the pocket open to dirt and water. Since 0.18.0 `palm_cover_start` moves the proximal edge towards the wrist (whole palm: 53.8 × 62.2 mm, 3.1 cm³ at 12 mm). The model assumes the residual hand fills the limb cavity down to 8 mm below the cover plane, so a cover that reaches back over the cavity is only for a limb that does not lie there; the model only echoes a note and cannot check the limb. Then the seat stands 1 mm into the cavity along both side walls, the palmar strap runs above the cover, and the crossbar lies across the palm near the wrist.
+- Strength, fatigue and creep are not analysed.
+
+---
+
+## 11. Verification actually performed
+
+Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh 4.12.2 (Python).
+
+| Check | Result |
+|---|---|
+| `assert()` parameter and dimensional-relationship checks | Pass for default, left and large. The small hand needed `fairing_h=18` and `wrist_flex_max=48`; with the defaults the asserts stop it (fairing clearance, then wrist travel 17.4 mm against 17.5 mm required) |
+| Full render and STL export of all 32 unique parts (23 + 9 printed pins), export quality | Done (`exports/`) |
+| Mesh check per part: watertight, consistent winding, positive volume, single body, fits build volume, bed face at Z = 0 | Pass, 32/32, for default, left, large, default with rod pins, and small (adjusted as above, rod pins) |
+| Modelled overlap between neighbouring parts at pose 0, 0.25, 0.5, 0.75, 1 (thumb/index pair to 0.5 only) | 0 mm³ for all four configurations |
+| Thumb/index overlap with the pair included | 0 mm³ at pose 0.6; 275 mm³ at 0.7 (intended contact) |
+| Visual inspection of assembled (open, half, closed), exploded, section and print-layout renders | Done |
+| Tendon passage clearances inside the palm (waypoint distances) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
+
+Not performed: slicing (no slicer installed); browser/WASM execution (the file uses only
+native features, but this was not run); the legacy CGAL backend; any physical print, fit,
+mechanical or clinical test.
+
+`assert()` checks validate parameters and stated dimensional relationships only. They are
+separate from the mesh check, the interference check, mechanical testing and clinical
+assessment, and passing them implies none of those.
