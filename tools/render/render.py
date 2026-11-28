@@ -204,11 +204,14 @@ if mode == "input":
     bpy.context.object.data.materials.append(MAT["arrow"])
     bpy.ops.mesh.primitive_cone_add(radius1=0.035, depth=0.09, location=start + d * 0.9, rotation=rot)
     bpy.context.object.data.materials.append(MAT["arrow"])
-    gb = [objs["gauntlet"].matrix_world @ Vector(c) for c in objs["gauntlet"].bound_box] + tb
+    gb = [objs[n].matrix_world @ Vector(c) for n in ("gauntlet", "palm") for c in objs[n].bound_box] + tb
     gc = sum(gb, Vector()) / len(gb)
     gd = max((p - gc).length for p in gb) * 2
     view = Vector((0.35, -1.0, 0.7)) if "aid_sensor" in objs else Vector((0.45, -0.7, 1.0))
-    cam.location = gc + view.normalized() * 4.6 * gd
+    zoom = 4.6
+    if "aid_magnet" in objs:                                    # wrist sensor: a close view of the wrist, from its side
+        gc, view, zoom = tc, Vector((0.25, -1.0, 0.45)), 1.9
+    cam.location = gc + view.normalized() * zoom * gd
     cam.rotation_euler = (gc - cam.location).to_track_quat("-Z", "Y").to_euler()
     render(os.path.join(out_dir, name + ".png"), (1400, 900), 96)
 
@@ -294,7 +297,7 @@ if mode == "assembly":
                 bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
                 c = sum(bb, Vector()) / 8
                 h = max(abs((p - c).dot(d)) for p in bb)
-                off = 2 * h + GAP + (0.25 if part == "aid_coverscrew" else 0) if arrows else last
+                off = 2 * h + GAP + {"servo_cover": 0.35, "aid_coverscrew": 1.0}.get(part, 0) if arrows else last
                 last = off
                 home = o.matrix_world.copy()
                 o.matrix_world = Matrix.Translation(d * off) @ home
@@ -302,11 +305,13 @@ if mode == "assembly":
                 if arrows: temp += arrow(c + d * (off - h - 0.03), c + d * (h + 0.03))
         if step == 4:
             for o in stubs: o.hide_render = False
-        shoot("step%d" % step, {"a": VIEWS["a"], "b": Vector((0.5, -0.7, -0.6))} if step == 1 else VIEWS)
+        if "only-step" in sys.argv and step != int(sys.argv[sys.argv.index("only-step") + 1]): pass
+        elif step == 6: shoot("step6", {"a": Vector((0.55, -0.9, 0.3)), "b": Vector((-0.6, 0.85, 0.3))}, dist=5.6, look=Vector((0, 0, 0.5)))
+        else: shoot("step%d" % step, {"a": VIEWS["a"], "b": Vector((0.5, -0.7, -0.6))} if step == 1 else VIEWS)
         for o in temp: bpy.data.objects.remove(o, do_unlink=True)
         for o, home in moved: o.matrix_world = home
     if only_closed:
         for n, o in objs.items():
             if n.startswith(("servo_", "aid_")) and n not in ("aid_sensor", "aid_magnet", "aid_electrode"): o.hide_render = False
         for o in stubs: o.hide_render = False
-    shoot("closed-", dist=3.6)
+    if "only-step" not in sys.argv: shoot("closed-", dist=3.6)

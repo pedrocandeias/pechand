@@ -3,6 +3,15 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.37.1] - 2026-11-28
+
+### 2026-11-28
+#### Renders – Servo pod images
+- fix: `assembly-step6a.png` and `assembly-step6b.png` are taken from lower down with the cover and its screws held further off, so that the screws and their arrows are in view
+- fix: `input-wrist.png` is a close side view of the wrist, and the sensor block of the scene export stands clear of the gauntlet surface instead of being half buried in it
+- fix: `input-button.png` frames the whole hand
+- new: the `assembly` mode of `tools/render/render.py` takes `only-step <n>` to render one step
+
 ## [0.37.0] - 2026-11-28
 
 ### 2026-11-28

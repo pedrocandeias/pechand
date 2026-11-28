@@ -69,10 +69,10 @@ module scene_inputs(id) {
     hz = g_hz(g_d0 + 10);
     ze = g_hz(g_d1) - pad_t - shell_t;
     if (servo_on && servo_input == "wrist") {
-        if (id == "aid_sensor") translate([-(g_d0 + 15), -hw - 2.2, 0]) cube([10, 2.4, 8]);
+        if (id == "aid_sensor") translate([-(g_d0 + 17), -hw - 6, -1]) cube([12, 3, 10]);
         if (id == "aid_magnet") translate([-2, -(y_arm0 + lug_t + arm_gap + arm_t + 1), 5]) y_cyl(5, 2);
         if (id == "aid_cable") channel([xf(M_tray, [tr_len / 2 + tr_nose - 4, sens_y, tr_zax]), xf(M_tray, [tr_len / 2 + tr_nose + 3, sens_y, tr_zax - 3]),
-                                        [-(g_d0 + 10), -0.8 * hw, 0.74 * hz + 2], [-(g_d0 + 10), -hw - 1.5, 8]], 2.6);
+                                        [-(g_d0 + 10), -0.8 * hw, 0.74 * hz + 2], [-(g_d0 + 11), -hw - 4.5, 9]], 2.6);
     }
     if (servo_on && servo_input == "emg") {
         if (id == "aid_sensor") translate([-(g_d1 + 46), -17, ze + 2]) cube([36, 34, 4]);
