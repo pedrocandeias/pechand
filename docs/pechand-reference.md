@@ -173,7 +173,7 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `shoulder_cap_reach` | 45 | 20–80 | mm | Shoulder variant: how far the top band and the wings reach over the trunk (assumed) |
 | `shoulder_slope` | 15 | 0–30 | deg | Shoulder variant: rise of the top of the shoulder towards the neck (assumed) |
 | `shoulder_wing_drop` | 40 | 0–80 | mm | Shoulder variant: how far the anterior and posterior wings hang below the floor of the cap (assumed) |
-| `drive` | `body` | `body`, `servo` | – | Wrist variant: body-powered tensioner, or the experimental servo tray (section 12 of the Customizer; parameters in `docs/pechand-electronics.md`) |
+| `drive` | `body` | `body`, `servo` | – | Wrist variant: body-powered tensioner, or the experimental covered servo pod (section 12 of the Customizer; parameters in `docs/pechand-electronics.md`) |
 | `shoulder_flex` | 0 | 0–50 | deg | Shoulder variant: angle of the free shoulder hinge in the assembly and interference views |
 | `pad_t` | 3 | 0–6 | mm | liner allowance, radial |
 | `shell_t` | 3 | 2–5 | mm | ≥ 4 × nozzle |
@@ -221,7 +221,7 @@ and are echoed on every run.
 | `palm_pad` | 1 | Optional flexible grip pad for the palm cover, same honeycomb openings (print separately in TPU) |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
-| `servo_tray`, `servo_drum` | 1, and 1 per servo (`drive = "servo"`, wrist variant) | Tray for servos, board and battery on the gauntlet, and stepped tendon drum; replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
+| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant) | Base and cover of the rounded pod for servos, board and battery on the gauntlet, and stepped tendon drum; replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
 | `tendon_carriage` | 1 (transhumeral and shoulder variants) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
 | `cable_hanger` | 1 (transhumeral and shoulder variants) | Plate that joins the control cable to the harness strap |
 | `shoulder_cap` | 1 (shoulder variant only) | Saddle over the shoulder: closed lateral cap with a floor and two hinge arms, top band and two wings over the trunk, flat medial rim; 8 `wrist_pin` in this variant |
@@ -384,7 +384,8 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 | `palm` | Palmar rim and knuckle block down (flat cut plane) | Cavity roof and lightening pocket roof; under the four hinge knuckles and the thumb base. All reachable from the open palmar side. | PETG | 4 perimeters, 5 top/bottom, 30–40 % gyroid |
 | `gauntlet` | Open rim down (two rim strips and arm undersides); use a brim | Inside the crown of the arch; reachable from both ends and below | PETG | 4 perimeters, 25–30 % |
 | `forearm` | Open rim down, as the gauntlet; use a brim; 209 mm long at the defaults, close to a 220 mm bed | Inside the crown of the arch | PETG | as gauntlet |
-| `servo_tray` | Proximal end face down | None intended; bridges across the pockets | PETG | as gauntlet |
+| `servo_tray` | Upside down on the split plane | Inside the cavity | PETG | as gauntlet |
+| `servo_cover` | Split plane down | Inside the cavity | PETG | as gauntlet |
 | `servo_drum` | Horn face down | None | PETG | 100 % |
 | `tendon_carriage` | Wide face down | None | PETG | 100 % |
 | `cable_hanger` | Flat | None | PETG | 100 % |

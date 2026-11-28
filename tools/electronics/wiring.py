@@ -41,7 +41,7 @@ def diagram(variant):
     s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" font-family="Helvetica, Arial, sans-serif" font-size="13">',
          '<rect width="900" height="540" fill="#ffffff"/>',
          f'<text x="30" y="36" font-size="19" font-weight="bold">PEC HAND, servo drive: {title}</text>',
-         note(30, 58, "Connections only, not to scale. Two servos shown (default tray). Untested: see docs/pechand-electronics.md.", 12)]
+         note(30, 58, "Connections only, not to scale. Two servos shown (default pod). Untested: see docs/pechand-electronics.md.", 12)]
     # controller
     s.append(box(380, 105, 520, 320, "XIAO ESP32", "S3 or C3", "#e3f2e6", ty=132))
     for y, n in [(170, "3V3"), (200, "A0"), (230, "GND"), (260, "D1")]:
@@ -69,18 +69,20 @@ def diagram(variant):
     s.append(box(50, 395, 160, 495, "1S LiPo", "protected", "#fdecea"))
     s.append(pin(160, 420, "+", "r"))
     s.append(pin(160, 480, "-", "r"))
-    s.append(box(195, 402, 265, 438, "Switch", fill="#f5f5f5"))
+    s.append(box(190, 402, 270, 438, "Main sw.", fill="#f5f5f5"))
     s.append(box(290, 402, 350, 438, "Fuse", fill="#f5f5f5"))
-    s.append(wire([(160, 420), (195, 420)], RED))
-    s.append(wire([(265, 420), (290, 420)], RED))
-    s.append(wire([(350, 420), (540, 420)], RED, [(420, 420)]))
+    s.append(wire([(160, 420), (190, 420)], RED))
+    s.append(wire([(270, 420), (290, 420)], RED))
+    s.append(wire([(350, 420), (495, 420)], RED, [(420, 420)]))
+    s.append(box(495, 402, 568, 438, "Servo sw.", fill="#f5f5f5"))
+    s.append(wire([(568, 420), (580, 420)], RED))
     s.append(wire([(420, 320), (420, 420)], RED))
-    s.append(box(540, 398, 630, 442, "5 V boost", "if needed", "#f5f5f5"))
-    s.append(wire([(630, 420), (660, 420)], RED))
+    s.append(box(580, 398, 650, 442, "5 V boost", "if needed", "#f5f5f5"))
+    s.append(wire([(650, 420), (660, 420)], RED))
     s.append(wire([(160, 480), (680, 480)], BLACK, [(480, 480)]))
     s.append(wire([(480, 320), (480, 480)], BLACK))
     s.append(note(430, 506, "Boost converter only for servos rated 4.8-6 V; otherwise wire the battery line straight through."))
-    s.append(note(50, 524, "Never power the servos from the XIAO 3V3 or 5V pins. All grounds are joined."))
+    s.append(note(50, 524, "Never power the servos from the XIAO 3V3 or 5V pins. All grounds are joined. Charge by USB with the servo switch off."))
     # button (all variants)
     blabel = "operate + select grip" if variant == "button" else "select grip, calibrate"
     s.append(box(150, 245, 230, 275, "Button", fill="#f5f5f5"))

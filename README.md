@@ -78,7 +78,7 @@ firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (untest
 tests/                    Part export, mesh check and interference check
 tools/render/             Export to Blender, stills and animation
 tools/electronics/        Generator for the wiring diagrams
-assets/electronics/       Wiring diagrams
+assets/electronics/       Wiring diagrams and assembly images
 assets/previews/          OpenSCAD previews of details
 assets/renders/           Blender renders and animations
 exports/                  Generated STL files
@@ -111,7 +111,7 @@ All lengths are millimetres, angles degrees. The main groups:
 | 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
 | 10. Actuation module interface | Tensioner geometry | `act_pitch` and related |
 | 11. Printer | Build volume and resolution | `build_volume`, `fn_preview`, `fn_export` |
-| 12. Servo drive | Experimental motorised tray for the wrist variant | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size` |
+| 12. Servo drive | Experimental motorised pod for the wrist variant | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size` |
 
 Limb sections are lists of `[distance, width, thickness, superellipse exponent]`. The default
 values are assumptions, not anthropometric recommendations; replace them with measurements.
@@ -185,12 +185,15 @@ servos (thumb, index, and middle+ring+little; one, two or five are options), a t
 grips (power, pinch, point, hook and others), and three alternative inputs (button,
 wrist-angle sensor, muscle sensor), all set at build time in
 `firmware/pechand_wrist/config.h`. The document has the wiring diagrams and the assembly
-steps. `drive = "servo"` in the model replaces the tensioner by a printed tray for one or two
-servos, the board and the battery, with a stepped drum per servo. The firmware has not been
-compiled for the board or run on hardware, the tray is a first geometry for assumed
-component sizes, and a cover and the differential between fingers are not designed.
+steps. `drive = "servo"` in the model replaces the tensioner by a covered, rounded pod for one or two
+servos, the board and the battery, with a stepped drum per servo; the battery charges through
+the board's USB socket. The firmware has not been
+compiled for the board or run on hardware, the pod is a first geometry for assumed
+component sizes, and the differential between fingers is not designed.
 
-![Servo tray on the gauntlet](assets/previews/pechand-servo-drive.png)
+| Open, before the cover | Closed |
+|---|---|
+| ![Servo pod, open](assets/electronics/assembly-step3.png) | ![Servo pod, closed](assets/electronics/assembly-step4.png) |
 
 ## Contributing
 

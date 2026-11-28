@@ -3,6 +3,18 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.36.0] - 2026-11-28
+
+### 2026-11-28
+#### Electronics – Covered pod, assembly images
+- update: the servo mount is a rounded pod that runs out into the gauntlet at both ends, split on a flat plane into `servo_tray` (base, floor following the gauntlet) and the new part `servo_cover`; it replaces the open block of 0.35.0
+- update: the two servos sit in tandem on the centre line with their drums on opposite sides; the battery and the board stand on edge beside them; the pod screws are under the servo seats and the cover has two screws, tendon slots and a USB opening
+- new: the assembled and exploded views draw the servos, the board and the battery as blocks of the assumed sizes (visual aids, never exported), and `servo_step` selects the assembly step shown
+- new: `assets/electronics/assembly-step0.png` to `assembly-step4.png`, `assembly-exploded.png` and `servo-drive-hand.png`; `docs/pechand-electronics.md` has the illustrated assembly steps and a section on charging through the board's USB socket
+- update: `battery_size` defaults to 35 x 20 x 6 mm and `board_size` has a thickness; the model checks that the drums, the battery and the board fit under the cover
+- update: the wiring diagrams have a main switch and a separate servo switch in front of the boost converter, so that the battery can be charged through the board with the servo supply off
+- note: the pod is not sealed, the cover screws cut their thread in printed holes, and nothing has been printed or wired
+
 ## [0.35.0] - 2026-11-28
 
 ### 2026-11-28

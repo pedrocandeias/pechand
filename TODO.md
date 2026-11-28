@@ -65,7 +65,7 @@ Last updated 2026-11-27. Details and the record of checks: `docs/pechand-referen
 - [~] Mounting geometry, tendon connection points, stroke defined; no enclosure since the fairing was removed (0.23.0)
 - [ ] Motorised module design (actuator, spool, differential, enclosure, cable clips)
 - [ ] Myoelectric sensing and control (out of scope for the mechanical prototype)
-- [ ] Electronics for the wrist variant started (0.33.0): design notes in `docs/pechand-electronics.md` and an untested sketch in `firmware/pechand_wrist/` with one, two, three or five servos, programmed grips and button, wrist-sensor and EMG inputs; wiring diagrams, assembly steps and a first printed tray for one or two servos (`drive = "servo"`, 0.35.0); no hardware built
+- [ ] Electronics for the wrist variant started (0.33.0): design notes in `docs/pechand-electronics.md` and an untested sketch in `firmware/pechand_wrist/` with one, two, three or five servos, programmed grips and button, wrist-sensor and EMG inputs; wiring diagrams, assembly steps and a first covered pod for one or two servos (`drive = "servo"`, 0.35.0; rounded pod with cover and assembly images, 0.36.0); no hardware built
 
 ### 6. OpenSCAD implementation
 - [x] Standalone file, native features only

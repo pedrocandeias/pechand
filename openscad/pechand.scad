@@ -27,7 +27,7 @@
 //
 // Part identifiers (variable `part`): palm, gauntlet, forearm (not in the wrist variant),
 //   tendon_carriage, cable_hanger, shoulder_cap (humeral / shoulder variants),
-//   servo_tray, servo_drum (drive = "servo", wrist variant),
+//   servo_tray, servo_cover, servo_drum (drive = "servo", wrist variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
 //   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin,
 //   palm_cover, palm_pad, coupon, coupon_lid   with <digit> = index | middle | ring | little | thumb
@@ -45,7 +45,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = as humeral plus a shoulder cap on a free hinge; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
+part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -286,7 +286,7 @@ fn_preview = 20;
 fn_export = 56;
 
 /* [12. Servo drive (wrist variant, experimental)] */
-// body = body-powered tensioner on the gauntlet; servo = tray for servos, board and battery instead (docs/pechand-electronics.md)
+// body = body-powered tensioner on the gauntlet; servo = covered pod for servos, board and battery instead (docs/pechand-electronics.md)
 drive = "body"; // [body, servo]
 // Servos on the tray: 1 = all digits; 2 = thumb+index and middle+ring+little
 servo_count = 2; // [1:1:2]
@@ -300,12 +300,14 @@ servo_shaft_x = 6; // [4:0.1:10]
 servo_tab_holes = 27.7; // [24:0.1:32]
 // Servo rotation used for the full tendon stroke
 servo_sweep = 120; // [60:5:180]
-// Controller board outline: length, width (Seeed XIAO)
-board_size = [21, 17.8];
+// Controller board: length, width, thickness with its components (Seeed XIAO)
+board_size = [21, 17.8, 4.5];
 // Battery: length, width, thickness (assumed 1S LiPo of about 500 mAh; measure the one used)
-battery_size = [32, 21, 8];
-// Distance from the wrist axis to the distal end of the tray
-servo_tray_offset = 30; // [22:1:60]
+battery_size = [35, 20, 6];
+// Distance from the wrist axis to the distal end of the pod's cavity
+servo_tray_offset = 30; // [28:1:60]
+// Assembly step shown in the assembled view: 0 = base, 1 = + servos, 2 = + drums and tendons, 3 = + board and battery, 4 = + cover
+servo_step = 4; // [0:1:4]
 // Clearance per side around the servo, board and battery
 servo_fit = 0.2; // [0.1:0.05:0.5]
 
@@ -634,9 +636,12 @@ function digit_travel(i, c = 1) = joint_travel(dRe[i], 0, c * dFlex1[i], dFlex1[
     + joint_travel(dRe[i], dRest2[i], dRest2[i] + c * dFlex2[i], dRest2[i] + dFlex2[i]);
 travel_req = [for (i = [0:4]) digit_travel(i)];
 travel_max = max(travel_req);
-// Servo drive (wrist variant): a tray on the crown of the gauntlet, in place of the tensioner block,
-// holds one or two servos on their sides, the board and the battery. Each servo carries a
-// stepped drum: the large step takes finger tendons, the small step the thumb tendon.
+
+// Servo drive (wrist variant): a covered pod on the crown of the gauntlet, in place of the
+// tensioner block, holds one or two servos on their sides, the board and the battery. The pod is
+// a superelliptical loft with rounded ends, split on a flat plane through the servo shafts into
+// `servo_tray` (base) and `servo_cover`. Each servo carries a stepped drum: the large step takes
+// finger tendons, the small step the thumb tendon.
 servo_on = drive == "servo";
 noact = humeral || servo_on;                             // gauntlet without the tensioner block
 drum_rf = max([for (i = [0:3]) travel_req[i]]) / (servo_sweep * PI / 180);   // large step: finger stroke over servo_sweep
@@ -645,26 +650,36 @@ drum_gw = 2.4;                                           // groove width
 drum_ft = 1;                                             // flange thickness
 drum_rim = 2;                                            // flange height above the groove
 drum_w = 3 * drum_ft + 2 * drum_gw;
-tr_wall = 2.4;
-tr_cell = servo_tab[0] + 2 * servo_fit;                  // pocket length of one row
-tr_len = 2 * tr_cell + 3 * tr_wall;                      // two rows: servo + battery, servo + board
-tr_ytop = drum_w + 0.3 + 1;                              // top face of a servo from the centre line (drum lane + 1 mm)
-tr_yout = tr_ytop + servo_body[2] + servo_fit;           // bottom face of a servo
-tr_w = 2 * (tr_yout + tr_wall);
-tr_skirt = 14;                                           // how far the sides of the tray reach below the crown
-tr_zf = max(2.4, drum_rf + drum_rim + 1.5 - servo_body[1] / 2);   // servo pocket floor above the crown
-tr_zax = tr_zf + servo_body[1] / 2;                      // servo shaft axis
-tr_zb = 1.5;                                             // floor of the board and battery pockets
+tr_wall = 2;                                             // pod wall
+tr_floor = 1.6;                                          // pod floor over the gauntlet
+tr_nose = 16;                                            // length of each rounded end
+tr_cell = servo_tab[0] + 2 * servo_fit;                  // length of one servo row
+tr_len = 2 * tr_cell + 3 * tr_wall;                      // cavity: two rows in tandem
+tr_hb = servo_body[2] / 2;                               // servos are centred on the centre line, shafts sideways
+tr_ytab = -tr_hb + servo_tab[2];                         // underside of the tabs (for the servo whose drum is on +Y)
+tr_zf = max(4, drum_rf + drum_rim + 1.5 - servo_body[1] / 2);   // servo seat above the crown
+tr_zax = tr_zf + servo_body[1] / 2;                      // servo shaft axis = split plane between base and cover
+tr_yd = tr_hb + 1 + drum_w;                              // outer face of a drum
+tr_zd = tr_zax + drum_rf + drum_rim + 0.8;               // top of a drum, with clearance
+pod_drop = 6;                                            // the pod's widest level, below the crown
+pod_n = 4;
+pod_hy = tr_yd + 8.5;                                    // inner half-width
+pod_zt = tr_zd + 2.5;                                    // inner top above the crown
+function pod_f(x, nose) = sh_f(min(0.985, max(0, (abs(x) - tr_len / 2) / nose)));
+function pod_z(y) = (pod_zt + pod_drop) * pow(1 - pow(y / pod_hy, pod_n), 1 / pod_n) - pod_drop;   // inner surface in the cavity
+tr_yb = tr_hb + servo_fit + 1.6;                         // side face of a servo cradle
+bat_y0 = tr_yb + 2.6;                                    // battery stands on edge beside the distal servo, past a tendon lane
+brd_y0 = tr_yb + 1;                                      // board stands on edge beside the proximal servo
 tr_x1 = (tr_cell + tr_wall) / 2;                         // centre of the distal row
 tr_xs = servo_body[0] / 2 - servo_shaft_x;               // shaft axis from the centre of a row (distal)
-tr_scr = tr_len / 2 - 5;                                 // the two M3 screws on the centre line
+tr_cov = tr_len / 2 + 5;                                 // the two cover screws, in the ends
 tr_ang = atan((g_top(servo_tray_offset + tr_len) - g_top(servo_tray_offset)) / tr_len);
 tr_zc = g_top(servo_tray_offset + tr_len / 2);
 M_tray = Tm([-(servo_tray_offset + tr_len / 2), 0, tr_zc]) * Rym(tr_ang);
 M_tray_inv = Rym(-tr_ang) * Tm([servo_tray_offset + tr_len / 2, 0, -tr_zc]);
-// groove centre (Y, in the tray frame) and drum radius for each digit's tendon
-function drum_y(i) = i == 4 ? tr_ytop - 1 - 2 * drum_ft - 1.5 * drum_gw
-                   : (i == 0 || servo_count == 1 ? 1 : -1) * (tr_ytop - 1 - drum_ft - drum_gw / 2);
+// groove centre (Y, in the pod frame) and row (X) for each digit's tendon
+function drum_y(i) = i == 4 ? tr_hb + 1 + 2 * drum_ft + 1.5 * drum_gw
+                   : (i == 0 || servo_count == 1 ? 1 : -1) * (tr_hb + 1 + drum_ft + drum_gw / 2);
 function drum_x(i) = (i == 4 || i == 0 || servo_count == 1 ? tr_x1 : -tr_x1) + tr_xs;
 // Driving joint: straight span from the last fixed tendon guide P to the module entry G, both
 // relative to the joint axis. P is the palm fairlead mouth (wrist) or the guide at the proximal
@@ -807,11 +822,14 @@ assert(drive == "body" || (drive == "servo" && arm_style == "wrist"), "drive mus
 assert(!servo_on || ((servo_count == 1 || servo_count == 2) && drum_rt >= 3 && servo_sweep >= 60 && servo_sweep <= 180
                      && servo_tab[0] > servo_body[0] && servo_tab[2] + servo_tab[1] < servo_body[2] && servo_tab_holes < servo_tab[0] - 3),
        "servo drive: servo_count must be 1 or 2, the thumb step of the drum must be at least 3 mm in radius, and the servo sizes must be consistent");
-assert(!servo_on || (servo_tray_offset >= g_d0 + 4 && servo_tray_offset + tr_len <= g_d1 - 4
-                     && tr_w / 2 <= fsec(servo_tray_offset + tr_len / 2)[0] / 2 + pad_t + shell_t
-                     && battery_size[0] + 2 * servo_fit <= tr_cell && battery_size[1] + 2 * servo_fit <= servo_body[2]
-                     && board_size[0] + 2 * servo_fit <= tr_cell && board_size[1] + 2 * servo_fit <= servo_body[2]),
-       "servo tray does not fit on the gauntlet, or the board or battery does not fit beside a servo");
+assert(!servo_on || (servo_tray_offset >= g_d0 + tr_nose && servo_tray_offset + tr_len + tr_nose <= g_d1
+                     && pod_hy + tr_wall <= fsec(servo_tray_offset)[0] / 2 + pad_t + shell_t),
+       "servo pod does not fit on the gauntlet: change servo_tray_offset or use a longer or wider gauntlet");
+assert(!servo_on || (pod_z(tr_yd) >= tr_zd && battery_size[0] + 2 * servo_fit <= tr_len / 2 + tr_x1 - tr_xs - drum_rf - drum_rim - 1
+                     && pod_z(bat_y0 + battery_size[2] + 2 * servo_fit) >= battery_size[1] + 1
+                     && board_size[0] + 2 * servo_fit <= tr_cell && pod_z(brd_y0 + board_size[2] + 2 * servo_fit) >= board_size[1] + 2
+                     && servo_step >= 0 && servo_step <= 4),
+       "servo pod: the drum, the battery or the board does not fit under the cover");
 assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
        "arm_style must be wrist, elbow, humeral or shoulder");
 assert(!shoulder || (g_d1 + sh_off + lug_r <= build_volume[0] && 2 * (ys_lug0 + lug_t) <= build_volume[1]
@@ -844,7 +862,7 @@ assert(g_d1 + lug_r <= build_volume[0] && 2 * (max(y_lug0, yd_lug0) + lug_t) <= 
 
 echo(str("PEC HAND reference prototype — ", side, " hand, quality=", quality));
 echo(str("Tendon travel required [index, middle, ring, little, thumb] mm: ", travel_req));
-if (servo_on) echo(str("Servo drum radii for ", servo_sweep, " deg: fingers ", drum_rf, " mm, thumb ", drum_rt, " mm; tray ", tr_len, " x ", tr_w, " mm"));
+if (servo_on) echo(str("Servo drum radii for ", servo_sweep, " deg: fingers ", drum_rf, " mm, thumb ", drum_rt, " mm; pod ", tr_len + 2 * tr_nose, " x ", 2 * (pod_hy + tr_wall), " x ", pod_zt + tr_wall, " mm"));
 if (humeral) echo(str("Control cable stroke for full closure: ", travel_max, " mm; elbow shown at ", elbow_angle, " deg"));
 else echo(str(elbow ? "Elbow" : "Wrist", " travel available at ", drive_flex_max, " deg: ", wrist_travel(drive_flex_max),
          " mm; ", drive_name, " flexion needed for full closure: ", wrist_needed, " deg"));
@@ -1631,8 +1649,8 @@ module gauntlet_make() {
         }
         // integrated tensioner: slider channels, tendon holes, adjuster holes, lid pocket
         if (!noact) multmatrix(M_deck) { act_body_cut(); act_lid_cut(); }
-        // servo drive: two M3 holes for the tray screws
-        if (servo_on) multmatrix(M_tray) for (sx = [-1, 1]) translate([sx * tr_scr, 0, -20]) cylinder(d = 3.4, h = 40, $fn = 24);
+        // servo drive: two M3 holes for the screws that hold the pod, under the servo seats
+        if (servo_on) multmatrix(M_tray) for (sx = [-1, 1]) translate([sx * tr_x1, 0, -20]) cylinder(d = 3.4, h = 40, $fn = 24);
         // strap slots through both side walls
         for (f = [0.2, 0.86]) translate([-lerp(g_d0, g_d1, f) - strap_w / 2, -500, g_zcut + 5])
             cube([strap_w, 1000, strap_t]);
@@ -1755,7 +1773,8 @@ module part_print(id) {
         if (id == "palm_pad") translate([-cover_x0, 0, 0]) palm_pad_make();
         if (id == "gauntlet") translate([0, 0, -g_zcut]) gauntlet_make();
         if (id == "forearm" && elbow) translate([0, 0, -z_cut]) forearm_make();
-        if (id == "servo_tray" && servo_on) translate([0, 0, tr_len / 2]) rotate([0, -90, 0]) multmatrix(M_tray_inv) servo_tray_make();
+        if (id == "servo_tray" && servo_on) translate([0, 0, tr_zax]) rotate([180, 0, 0]) multmatrix(M_tray_inv) servo_tray_make();
+        if (id == "servo_cover" && servo_on) translate([0, 0, -tr_zax]) multmatrix(M_tray_inv) servo_cover_make();
         if (id == "servo_drum" && servo_on) servo_drum_make();
         if (id == "tendon_carriage" && humeral) translate([0, 0, -trk_w0 - 0.2]) tendon_carriage_make();
         if (id == "cable_hanger" && humeral) cable_hanger_make();
@@ -1958,40 +1977,77 @@ function M_cap() = Tm([-g_d1 - sh_off, 0, 0]) * Rym(shoulder_flex);   // in the 
 // ===========================================================================
 //  SERVO DRIVE (wrist variant, drive = "servo")
 // ===========================================================================
-// Tray, in the gauntlet frame. Its underside follows the crown of the gauntlet; the proximal end
-// face is the bed face. Servos lie on their sides with the shafts towards the centre line.
+// Pod solid in its own frame (X along the gauntlet, Z = 0 on the crown), shrunk by `inset`.
+module pod_loft(inset) {
+    n = 6 * NS;
+    xe = tr_len / 2 + tr_nose - inset;
+    rs = [for (k = [0:n]) let (x = lerp(-xe, xe, k / n), f = pod_f(x, tr_nose - inset),
+                               hy = (pod_hy + tr_wall) * f - inset, zt = (pod_zt + pod_drop + tr_wall) * f - inset)
+        if (min(hy, zt) > 2) ring(x, hy, zt, 10, pod_n, -pod_drop)];
+    loft(rs);
+}
+module pod_half(upper) { translate([-200, -200, upper ? tr_zax : tr_zax - 100]) cube([400, 400, 100]); }
+// the two servos: k = 0 distal (drum on +Y), k = 1 proximal (drum on -Y); children are drawn for the first
+module servo_rows() { for (k = [0:servo_count - 1]) translate([k == 0 ? tr_x1 : -tr_x1, 0, 0]) mirror([0, k, 0]) children(); }
+// opening for the USB plug through the proximal end
+module usb_cut() { translate([-tr_len / 2 - tr_nose - 5, brd_y0 - 2, 2]) cube([tr_nose + 6, board_size[2] + 6, 15]); }
+// Base of the pod, in the gauntlet frame; printed upside down on the split plane.
 module servo_tray_make() {
     bl = servo_body[0] + 2 * servo_fit;
     difference() {
-        multmatrix(M_tray) difference() {
-            union() {
-                translate([-tr_len / 2, -tr_w / 2, -tr_skirt]) cube([tr_len, tr_w, tr_skirt + tr_zf]);
-                // walls around the servo pockets
-                for (k = [0:servo_count - 1]) let (sy = k == 0 ? 1 : -1, xc = sy * tr_x1)
-                    translate([xc - tr_cell / 2 - tr_wall, sy > 0 ? tr_ytop + servo_body[2] - servo_tab[2] - servo_tab[1] - servo_fit : -tr_w / 2, tr_zf - 1])
-                        cube([tr_cell + 2 * tr_wall, tr_yout + tr_wall - (tr_ytop + servo_body[2] - servo_tab[2] - servo_tab[1] - servo_fit), servo_body[1] + 1]);
+        union() {
+            difference() {
+                multmatrix(M_tray) intersection() { pod_loft(0); pod_half(false); }
+                difference() {
+                    multmatrix(M_tray) intersection() { pod_loft(tr_wall); translate([-tr_len / 2, -200, -100]) cube([tr_len, 400, 200]); }
+                    g_loft(pad_t + shell_t + 0.15 + tr_floor, g_zcut);
+                }
             }
-            for (k = [0:servo_count - 1]) let (sy = k == 0 ? 1 : -1, xc = sy * tr_x1) mirror([0, sy > 0 ? 0 : 1, 0]) {
-                // servo body, and the tabs with room for a screwdriver from the centre side
-                translate([xc - bl / 2, tr_ytop - 20, tr_zf]) cube([bl, tr_yout - tr_ytop + 20, 40]);
-                translate([xc - tr_cell / 2, tr_ytop - 20, tr_zf]) cube([tr_cell, servo_body[2] - servo_tab[2] + servo_fit + 20, 40]);
-                // pilot holes for the servo's own screws
-                for (sx = [-1, 1]) translate([xc + sx * servo_tab_holes / 2, tr_ytop + servo_body[2] - servo_tab[2] + 4, tr_zax])
-                    y_cyl(1.6, 10, $fn = 12);
-                // window under the drum
-                translate([xc + tr_xs, tr_ytop - 1 - drum_w / 2, tr_zax]) y_cyl(2 * (drum_rf + drum_rim + 1.5), drum_w + 1.6);
-            }
-            // battery beside the distal servo, board beside the proximal one (USB towards the proximal end)
-            translate([tr_x1 - battery_size[0] / 2 - servo_fit, -tr_ytop - battery_size[1] - 2 * servo_fit, tr_zb])
-                cube([battery_size[0] + 2 * servo_fit, battery_size[1] + 2 * servo_fit, 40]);
-            translate([-tr_len / 2 - 1, tr_ytop, tr_zb]) cube([board_size[0] + servo_fit + 1, board_size[1] + 2 * servo_fit, 40]);
-            // M3 screws from inside the gauntlet into nuts trapped in the tray
-            for (sx = [-1, 1]) translate([sx * tr_scr, 0, 0]) {
-                translate([0, 0, -tr_skirt - 1]) cylinder(d = 3.4, h = 60, $fn = 24);
-                translate([0, 0, tr_zf - 2.6]) cylinder(d = 5.7 / cos(30), h = 40, $fn = 6);
+            multmatrix(M_tray) intersection() {
+                pod_loft(tr_wall / 2);
+                pod_half(false);
+                union() {
+                    // seats under both rows (they hold the nuts), cradles behind the tabs of each servo
+                    for (sx = [-1, 1]) translate([sx * tr_x1 - tr_cell / 2 - 1, -tr_yb, -40]) cube([tr_cell + 2, 2 * tr_yb, 40 + tr_zf]);
+                    servo_rows() translate([-tr_cell / 2 - 1, -tr_yb, -40]) cube([tr_cell + 2, tr_yb + tr_ytab - servo_fit, 140]);
+                    // low fences for the battery and the board
+                    for (y = [bat_y0 - 1.2, bat_y0 + battery_size[2] + 2 * servo_fit]) translate([tr_x1 - 10, -y - 1.2, -40]) cube([20, 1.2, 44]);
+                    for (y = [brd_y0 - 1.2, brd_y0 + board_size[2] + 2 * servo_fit]) translate([-tr_len / 2 + 3, y, -40]) cube([14, 1.2, 44]);
+                }
             }
         }
+        multmatrix(M_tray) {
+            servo_rows() {
+                translate([-bl / 2, -tr_hb - servo_fit, tr_zf]) cube([bl, 60, 40]);                    // servo body
+                for (sx = [-1, 1]) translate([sx * servo_tab_holes / 2, tr_ytab - 4, tr_zax]) y_cyl(1.6, 10, $fn = 12);   // its own screws
+                translate([tr_xs, tr_hb + 0.5 + drum_w / 2, tr_zax]) y_cyl(2 * (drum_rf + drum_rim + 1), drum_w + 1);   // room for the drum beside the seat
+            }
+            // M3 nuts under the servo seats, screws from inside the gauntlet
+            for (sx = [-1, 1]) translate([sx * tr_x1, 0, 0]) {
+                translate([0, 0, -40]) cylinder(d = 3.4, h = 80, $fn = 24);
+                translate([0, 0, tr_zf - 2.6]) cylinder(d = 5.7 / cos(30), h = 40, $fn = 6);
+            }
+            // pilot holes for the cover screws
+            for (sx = [-1, 1]) translate([sx * tr_cov, 0, tr_zax - 8]) cylinder(d = 2.7, h = 20, $fn = 16);
+            usb_cut();
+        }
         g_loft(pad_t + shell_t + 0.15, g_zcut);
+    }
+}
+// Cover of the pod, in the gauntlet frame; printed on the split plane.
+module servo_cover_make() {
+    multmatrix(M_tray) difference() {
+        intersection() { pod_loft(0); pod_half(true); }
+        intersection() { pod_loft(tr_wall); translate([-tr_len / 2, -200, tr_zax - 1]) cube([tr_len, 400, 200]); }
+        // tendon exits through the distal end
+        for (sy = servo_count == 2 ? [-1, 1] : [1]) translate([tr_len / 2 - 1, sy > 0 ? tr_hb + 1.3 : -tr_yd + 0.3, tr_zax - 1])
+            cube([tr_nose + 6, drum_w - 0.6, drum_rf + 2.6]);
+        // screws into the base, heads sunk in the ends
+        for (sx = [-1, 1]) translate([sx * tr_cov, 0, 0]) {
+            translate([0, 0, tr_zax - 1]) cylinder(d = 3.4, h = 60, $fn = 24);
+            translate([0, 0, tr_zax + 3]) cylinder(d = 6.4, h = 60, $fn = 32);
+        }
+        usb_cut();
     }
 }
 // Stepped drum, printed on the face that meets the servo horn (Z = 0): large step for the finger
@@ -2014,8 +2070,28 @@ module servo_drum_make() {
     }
 }
 module servo_drums_place() {
-    multmatrix(M_tray) for (k = [0:servo_count - 1]) let (sy = k == 0 ? 1 : -1)
-        translate([sy * tr_x1 + tr_xs, sy * (tr_ytop - 1), tr_zax]) rotate([sy * 90, 0, 0]) servo_drum_make();
+    multmatrix(M_tray) servo_rows() translate([tr_xs, tr_hb + 1, tr_zax]) rotate([-90, 0, 0]) servo_drum_make();
+}
+// Visual aids only: the purchased servos, board and battery (never exported).
+module servo_parts_aid(step) {
+    multmatrix(M_tray) {
+        if (step >= 1) servo_rows() {
+            color("RoyalBlue") {
+                translate([-servo_body[0] / 2, -tr_hb, tr_zf]) cube(servo_body + [0, servo_body[2] - servo_body[1], servo_body[1] - servo_body[2]]);
+                translate([-servo_tab[0] / 2, tr_ytab, tr_zf]) cube([servo_tab[0], servo_tab[1], servo_body[1]]);
+            }
+            color("Gainsboro") translate([tr_xs, tr_hb, tr_zax]) rotate([-90, 0, 0]) cylinder(d = 4.8, h = 2.2, $fn = 20);
+        }
+        if (step >= 3) {
+            color("SeaGreen") translate([-tr_len / 2 + 0.3, brd_y0 + servo_fit, 0.6]) cube([board_size[0], 1.6, board_size[1]]);
+            color("Silver") {
+                translate([-tr_len / 2 - 0.9, brd_y0 + servo_fit + 1.6, 0.6 + board_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
+                translate([-tr_len / 2 + 8.5, brd_y0 + servo_fit + 1.6, 0.6 + 3]) cube([11.5, 2.4, 11.5]);
+            }
+            color("LightSlateGray") translate([tr_len / 2 - battery_size[0] - 0.3, -bat_y0 - servo_fit - battery_size[2], -1.2])
+                cube([battery_size[0], battery_size[2], battery_size[1]]);
+        }
+    }
 }
 function M_gauntlet(c) = Tm([elbow ? -elbow_dist : 0, 0, 0]) * Rym(-(humeral ? elbow_angle : wrist_for(c * travel_max)));
 
@@ -2042,7 +2118,12 @@ module hand_assembly(c = 0, e = 0) {
     translate([-1.5 * e, 0, 0]) multmatrix(M_gauntlet(c)) {
         color("SteelBlue") gauntlet_make();
         if (shoulder) color("SlateBlue") translate([-0.75 * e, 0, 0]) multmatrix(M_cap()) shoulder_cap_make();
-        if (servo_on) translate([0, 0, e]) { color("LightSteelBlue") servo_tray_make(); color("Orange") translate([0, 0, e]) servo_drums_place(); }
+        if (servo_on) translate([0, 0, e]) {
+            color("SteelBlue") servo_tray_make();
+            servo_parts_aid(servo_step);
+            if (servo_step >= 2) color("Orange") translate([0, 0, e]) servo_drums_place();
+            if (servo_step >= 4) color("LightSteelBlue") translate([0, 0, 2 * e]) servo_cover_make();
+        }
         if (!noact) translate([0, 0, e]) multmatrix(M_deck) {
             for (j = [-2:2]) color("Orange") translate([4, j * act_pitch, act_floor + 0.5 * e]) act_slider_make();
             color("LightSteelBlue") translate([0, 0, act_h + 1.6 * e]) act_cover_make();
@@ -2062,8 +2143,8 @@ module aids(c = 0) {
             xf(Mf(i), [bore_end_x(Re, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
             xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
-            servo_on ? let (r = i == 4 ? drum_rt : drum_rf)
-                       [xf(MG * M_tray, [tr_len / 2 + 6, drum_y(i), tr_zax + r]), xf(MG * M_tray, [drum_x(i), drum_y(i), tr_zax + r])] :
+            servo_on ? let (r = i == 4 ? drum_rt : drum_rf) (servo_step < 2 ? [] :
+                       [xf(MG * M_tray, [tr_len / 2 + tr_nose - 2, drum_y(i), tr_zax + r]), xf(MG * M_tray, [drum_x(i), drum_y(i), tr_zax + r])]) :
             humeral ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
                     : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
                        xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
@@ -2110,7 +2191,9 @@ module interference(c) {
     // sliders in their channels (lifted 0.05 mm off the floor), under the retaining lips
     if (servo_on) multmatrix(M_gauntlet(c)) {
         intersection() { gauntlet_make(); servo_tray_make(); }
-        intersection() { servo_tray_make(); servo_drums_place(); }
+        intersection() { union() { servo_tray_make(); servo_cover_make(); } servo_drums_place(); }
+        intersection() { servo_tray_make(); translate(xf(M_tray, [0, 0, 0.05]) - xf(M_tray, [0, 0, 0])) servo_cover_make(); }
+        intersection() { gauntlet_make(); servo_cover_make(); }
     }
     if (!noact) multmatrix(M_gauntlet(c)) intersection() {
         gauntlet_make();
@@ -2138,7 +2221,8 @@ module print_layout() {
     plate(1);
     translate([bx + g_d1 + 8, 52, 0]) part_print("gauntlet");
     if (servo_on) {
-        translate([bx + 150, 120, 0]) part_print("servo_tray");
+        translate([bx + 150, 130, 0]) rotate(90) part_print("servo_tray");
+        translate([bx + 80, 130, 0]) rotate(90) part_print("servo_cover");
         for (k = [0:servo_count - 1]) translate([bx + 150 + 26 * k, 196, 0]) part_print("servo_drum");
     } else if (!humeral) {
         for (j = [0:4]) translate([bx + 130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) part_print("act_slider");
