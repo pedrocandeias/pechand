@@ -1,12 +1,13 @@
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
-    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all|assembly]
+    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all|assembly|input]
 
 Writes <out_dir>/<name>-open.png, <name>-closed.png and, for anim, PNG frames in
 <out_dir>/<name>-frames/ (turn them into a GIF with ffmpeg, see README). For a scene exported
-with drive="servo", `assembly` writes <name>-step0.png .. <name>-step4.png and
-<name>-exploded.png: close views of the servo pod as it is assembled.
+with drive="servo", `assembly` writes <name>-step1a.png .. <name>-step6b.png and
+<name>-closed-a.png / -b.png: the servo pod alone, from two sides, with the parts added in each
+step held off their places and an arrow showing how each goes in.
 Colours, lighting and the drawn tendon thickness are presentation choices only; they say nothing
 about materials.
 """
@@ -44,13 +45,19 @@ MAT = {
     "pod": material("pod", (104, 142, 166), 0.45),
     "servo": material("servo", (44, 84, 170), 0.5),
     "board": material("board", (30, 112, 72), 0.5),
-    "battery": material("battery", (126, 130, 140), 0.35, 0.6),
+    "battery": material("battery", (150, 154, 162), 0.3, 0.8),
+    "tape": material("tape", (214, 160, 40), 0.4),
+    "charger": material("charger", (36, 70, 150), 0.4),
+    "arrow": material("arrow", (226, 64, 28), 0.5),
 }
 
 def mat_for(part):
-    if part.startswith("aid_"): return MAT.get(part[4:], MAT["steel"])
+    if part in ("aid_button", "aid_cable"): return MAT["rubber"]
+    if part == "aid_sensor": return MAT["board"]
+    if part == "aid_electrode": return MAT["floor"]
+    if part.startswith("aid_"): return MAT.get({"pads": "tape", "leadp": "tendon", "leadn": "rubber"}.get(part[4:], part[4:]), MAT["steel"])
     if part == "servo_cover": return MAT["pod"]
-    if part == "servo_drums": return MAT["accent"]
+    if part.startswith("servo_drum"): return MAT["accent"]
     if "pin" in part: return MAT["steel"]
     if part.endswith("_pad"): return MAT["rubber"]
     if part in ("gauntlet", "forearm", "servo_tray"): return MAT["shell"]
@@ -64,6 +71,7 @@ def frame_of(part):
     for i, d in enumerate(DIGITS):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
+    if part == "aid_magnet": return ("palm", 0)
     if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap") or part.startswith(("servo_", "aid_")): return ("gauntlet", 0)
     if part == "tendon_carriage": return ("carriage", 0)
     return ("palm", 0)
@@ -127,6 +135,7 @@ centre, diag = (lo + hi) / 2, (hi - lo).length
 
 bpy.ops.mesh.primitive_plane_add(size=200, location=(centre.x, centre.y, lo.z - 0.002))
 bpy.context.object.data.materials.append(MAT["floor"])
+floor = bpy.context.object
 
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 scene.collection.objects.link(cam)
@@ -178,28 +187,126 @@ if mode in ("anim", "all"):
         set_pose(frames[round(c * n)])
         render(os.path.join(out_dir, name + "-frames", "%03d.png" % k), (800, 500), 32)
 
-if mode == "assembly":
-    # Close views of the servo pod, one per assembly step, then an exploded view. The shell that
-    # carries the pod is held still, so the pod's parts are lifted along the scene's Z axis.
-    STEPS = [[], ["aid_servo", "aid_metal"], ["servo_drums"], ["aid_board", "aid_battery"], ["servo_cover"]]
-    LIFT = {"servo_cover": 1.0, "servo_drums": 0.55, "aid_servo": 0.3, "aid_metal": 0.3, "aid_board": 0.3, "aid_battery": 0.3}
+if mode == "input":
+    # One view of the gauntlet with the closed pod and the input device of this variant, with an
+    # arrow at the device: the button in the cover, the wrist sensor, or the muscle sensor.
     set_pose(frames[0])
     bpy.context.view_layer.update()
-    pod = [objs["servo_tray"].matrix_world @ Vector(c) for c in objs["servo_tray"].bound_box]
-    pc = sum(pod, Vector()) / 8
-    pd = max((p - pc).length for p in pod) * 2
-    cam.location = pc + Vector((0.5, -0.85, 0.75)).normalized() * 6.2 * pd
-    cam.rotation_euler = (pc + Vector((0, 0, 0.1 * pd)) - cam.location).to_track_quat("-Z", "Y").to_euler()
-    tendon_objs = [o for o in bpy.data.objects if o.name.startswith("tendon_")]
-    def show(step):
-        for k, names in enumerate(STEPS):
-            for n in names: objs[n].hide_render = k > step
-        for o in tendon_objs: o.hide_render = step < 2
-    for step in ([] if "exploded-only" in sys.argv else range(5)):
-        show(step)
-        render(os.path.join(out_dir, "%s-step%d.png" % (name, step)), (1600, 1000), 128)
-    show(4)
-    for o in tendon_objs: o.hide_render = True
-    for n, dz in LIFT.items(): objs[n].matrix_world = Matrix.Translation((0, 0, dz)) @ objs[n].matrix_world
-    cam.location = pc + Vector((0, 0, 0.45)) + Vector((0.5, -0.85, 0.75)).normalized() * 9.5 * pd
-    render(os.path.join(out_dir, name + "-exploded.png"), (1600, 1000), 128)
+    target = objs.get("aid_sensor") or objs["aid_button"]
+    tb = [target.matrix_world @ Vector(c) for c in target.bound_box]
+    tc = sum(tb, Vector()) / 8
+    top = max(p.z for p in tb)
+    a = bpy.context.object
+    d = Vector((0, 0, -0.45))
+    start = Vector((tc.x, tc.y, top + 0.5))
+    rot = d.to_track_quat("Z", "Y").to_euler()
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.013, depth=0.36, location=start + d * 0.4, rotation=rot)
+    bpy.context.object.data.materials.append(MAT["arrow"])
+    bpy.ops.mesh.primitive_cone_add(radius1=0.035, depth=0.09, location=start + d * 0.9, rotation=rot)
+    bpy.context.object.data.materials.append(MAT["arrow"])
+    gb = [objs["gauntlet"].matrix_world @ Vector(c) for c in objs["gauntlet"].bound_box] + tb
+    gc = sum(gb, Vector()) / len(gb)
+    gd = max((p - gc).length for p in gb) * 2
+    view = Vector((0.35, -1.0, 0.7)) if "aid_sensor" in objs else Vector((0.45, -0.7, 1.0))
+    cam.location = gc + view.normalized() * 4.6 * gd
+    cam.rotation_euler = (gc - cam.location).to_track_quat("-Z", "Y").to_euler()
+    render(os.path.join(out_dir, name + ".png"), (1400, 900), 96)
+
+if mode == "assembly":
+    # The servo pod alone, step by step and from two sides. The parts added in a step are held
+    # off their places along the direction they go in, with an arrow from each to its place.
+    f0 = frames[0]
+    set_pose(f0)
+    P = Matrix.Scale(SCALE, 4) @ Matrix(f0["pod"])              # pod frame to scene (the shell is held still)
+    X, Y, Z = (P.to_3x3() @ Vector(v) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    X, Y, Z = X.normalized(), Y.normalized(), Z.normalized()
+    for n, o in objs.items(): o.hide_render = True
+    for o in bpy.data.objects:
+        if o.name.startswith("tendon_"): o.hide_render = True
+    floor.hide_render = True
+    world_.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.91, 0.93, 1)   # no floor: a light, even backdrop
+    world_.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+
+    # short ends of the tendons: from each drum out through the cover slot
+    T = Matrix.Scale(SCALE, 4) @ Matrix(f0["gauntlet"]).inverted()
+    stubs = []
+    for i, pts in enumerate(f0["tendons"]):
+        a, b = T @ Vector(pts[-1]), T @ Vector(pts[-2])
+        cu = bpy.data.curves.new("stub_%d" % i, "CURVE")
+        cu.dimensions, cu.bevel_depth, cu.use_fill_caps = "3D", 0.75 * f0["tendon_d"] * SCALE, True
+        sp = cu.splines.new("POLY"); sp.points.add(2)
+        for q, p in zip(sp.points, (a, b, b + (b - a).normalized() * 0.25)): q.co = (*p, 1)
+        cu.materials.append(MAT["tendon"])
+        o = bpy.data.objects.new("stub_%d" % i, cu); scene.collection.objects.link(o); stubs.append(o)
+        o.hide_render = True
+
+    def pieces(name):
+        """The connected pieces of a part, as separate objects (one arrow each)."""
+        o = objs[name]
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.mesh.separate(type="LOOSE")
+        return list(bpy.context.selected_objects)
+
+    def arrow(a, b):
+        d = b - a
+        rot = d.to_track_quat("Z", "Y").to_euler()
+        head = min(0.07, 0.4 * d.length)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.011, depth=d.length - head, location=a + d * (0.5 - 0.5 * head / d.length), rotation=rot)
+        sh = bpy.context.object
+        bpy.ops.mesh.primitive_cone_add(radius1=0.03, depth=head, location=b - d.normalized() * head / 2, rotation=rot)
+        hd = bpy.context.object
+        for o in (sh, hd): o.data.materials.append(MAT["arrow"])
+        return [sh, hd]
+
+    # step: [(part, direction it comes from, draw arrows)], follower parts move with the previous entry
+    D = [n for n in ("servo_drum0", "servo_drum1") if n in objs]
+    SS = [n for n in ("aid_sscrew0", "aid_sscrew1") if n in objs]
+    STEPS = [
+        [("aid_nut", Z, True), ("aid_podscrew", -Z, True)],
+        [("aid_servo", Z, True), ("aid_shaft", Z, False)],
+        [(n, Y if n.endswith("0") else -Y, True) for n in SS],
+        [(n, Y if n.endswith("0") else -Y, True) for n in D],
+        [("aid_board", Z, True), ("aid_metal", Z, False), ("aid_pads", Z, False), ("aid_charger", Z, True),
+         ("aid_battery", Z, True), ("aid_tape", Z, False), ("aid_leadp", Z, False), ("aid_leadn", Z, False)],
+        [("servo_cover", Z, True), ("aid_button", Z, False), ("aid_coverscrew", Z, True)],
+    ]
+    GAP = 0.2
+    bpy.context.view_layer.update()
+    tray = [objs["servo_tray"].matrix_world @ Vector(c) for c in objs["servo_tray"].bound_box]
+    pc = sum(tray, Vector()) / 8
+    pd = max((p - pc).length for p in tray) * 2
+    VIEWS = {"a": Vector((0.45, -0.7, 1.0)), "b": Vector((-0.55, 0.75, 0.6))}
+
+    def shoot(tag, views=VIEWS, dist=4.3, look=Vector((0, 0, 0.12))):
+        for k, v in views.items():
+            cam.location = pc + look + v.normalized() * dist * pd
+            cam.rotation_euler = (pc + look - cam.location).to_track_quat("-Z", "Y").to_euler()
+            render(os.path.join(out_dir, "%s-%s%s.png" % (name, tag, k)), (1400, 900), 96)
+
+    objs["servo_tray"].hide_render = False
+    only_closed = "closed-only" in sys.argv
+    for step, entries in enumerate([] if only_closed else STEPS, 1):
+        temp, moved, last = [], [], 0.0
+        for part, d, arrows in entries:
+            for o in pieces(part):
+                o.hide_render = False
+                bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+                c = sum(bb, Vector()) / 8
+                h = max(abs((p - c).dot(d)) for p in bb)
+                off = 2 * h + GAP + (0.25 if part == "aid_coverscrew" else 0) if arrows else last
+                last = off
+                home = o.matrix_world.copy()
+                o.matrix_world = Matrix.Translation(d * off) @ home
+                moved.append((o, home))
+                if arrows: temp += arrow(c + d * (off - h - 0.03), c + d * (h + 0.03))
+        if step == 4:
+            for o in stubs: o.hide_render = False
+        shoot("step%d" % step, {"a": VIEWS["a"], "b": Vector((0.5, -0.7, -0.6))} if step == 1 else VIEWS)
+        for o in temp: bpy.data.objects.remove(o, do_unlink=True)
+        for o, home in moved: o.matrix_world = home
+    if only_closed:
+        for n, o in objs.items():
+            if n.startswith(("servo_", "aid_")) and n not in ("aid_sensor", "aid_magnet", "aid_electrode"): o.hide_render = False
+        for o in stubs: o.hide_render = False
+    shoot("closed-", dist=3.6)
