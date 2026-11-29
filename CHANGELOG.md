@@ -3,6 +3,12 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.40.1] - 2026-11-29
+
+### 2026-11-29
+#### Project page
+- update: the text of the "Assembly guide" button on `index.html` is white (`.button.handfab-button` in `assets/site/site.css`)
+
 ## [0.40.0] - 2026-11-29
 
 ### 2026-11-29
