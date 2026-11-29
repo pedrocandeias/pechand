@@ -3,6 +3,14 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.43.1] - 2026-11-29
+
+### 2026-11-29
+#### Release files
+- new: the FreeCAD document, a zip with one STEP file per part and `pechand.scad` of the default hand are attached to the GitHub release `v0.43.1`; `README.md` and `index.html` link to the latest release
+- note: all 32 STEP files were read back in FreeCAD 27.1 (one valid solid each, volume equal to the document's); the document was reopened in the same build; neither was opened in the stable FreeCAD release
+- update: `__pycache__/` is ignored by git
+
 ## [0.43.0] - 2026-11-29
 
 ### 2026-11-29

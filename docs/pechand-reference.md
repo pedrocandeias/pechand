@@ -307,7 +307,9 @@ The solids are the triangle meshes sewn into shells with coplanar triangles merg
 faceted (the palm has about 16 000 faces), not true curved surfaces, and carry no parameters:
 the parametric source stays `pechand.scad`. Run for the default hand with the FreeCAD 27.1
 development build (snap, `freecad.cmd`): 32 of 32 parts valid, each volume within 0.1 % of
-its mesh, document 15.7 MB. The STEP option was run for one part (`index_prox`, 3 MB). Opening the document in the stable FreeCAD release was not checked.
+its mesh, document 15.7 MB. With `PECHAND_STEP=1` all 32 STEP files were written and read back in FreeCAD: one valid
+solid each, volume equal to the solid in the document. The files of the default hand are
+attached to the GitHub release. Opening the document in the stable FreeCAD release was not checked.
 
 ## 5. Bill of materials
 

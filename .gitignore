@@ -9,3 +9,4 @@ ARCHITECTURE.md
 SKILL.md
 .claude/
 .mcp.json
+__pycache__/

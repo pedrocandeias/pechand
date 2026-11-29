@@ -169,7 +169,10 @@ PECHAND_STEP=1 PECHAND_IN=exports PECHAND_OUT=exports/freecad freecadcmd tools/f
 ```
 
 These solids come from the meshes: they are faceted and carry no parameters, so sizes are
-still changed in `openscad/pechand.scad`. The generated files are not kept in the repository.
+still changed in `openscad/pechand.scad`. The generated files are not kept in the repository;
+those of the default hand (right, wrist variant) are attached to the
+[latest release](https://github.com/pedrocandeias/pechand/releases/latest): the FreeCAD document, a zip with one STEP file per part,
+and `pechand.scad` itself.
 A parametric FreeCAD version of the model, with its measurements as variables, is planned and
 not started. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
 
