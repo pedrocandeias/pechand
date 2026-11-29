@@ -1,3 +1,4 @@
+# pechand-version: 0.46.0 (2026-11-29)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:

@@ -1,3 +1,4 @@
+<!-- pechand-version: 0.48.0 (2026-11-29) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -214,6 +215,41 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
 The mannequin in `assets/renders/pechand-shoulder-body-*.png` is a set of ellipsoids sized from
 the device (stature = shoulder-to-fingertip length / 0.44). It shows scale and placement only;
 it is not a body model and says nothing about fit.
+
+### On a generated person
+
+| | | |
+|---|---|---|
+| ![Shoulder variant on a generated person, front three-quarter](../assets/renders/pechand-shoulder-person-front.png) | ![Back three-quarter](../assets/renders/pechand-shoulder-person-back.png) | ![Elbow at 90°](../assets/renders/pechand-shoulder-person-elbow.png) |
+
+Render: a generated 3D model of a person (MakeHuman/MPFB, default macros, 1700 mm, right arm
+removed at the shoulder joint) wearing the PEC HAND shoulder device, for illustration. Not a
+fitting; the device has not been assessed on a person. In these three images the cap is set for
+this body with `-D shoulder_cap_ap=160 -D shoulder_cap_reach=25` (other values default);
+`tests/export_parts.sh` passes with these values. The device is placed as the model exports it,
+and the body is placed against it: the trunk side (`sh_yw`) at the body's most lateral point,
+the top band 3 mm (`pad_t`) above the skin, and the wings balanced front to back. The clothes,
+the strap and its path are drawn for illustration; the harness is not designed. Made with
+`tools/render/person.py` (needs the MPFB extension in Blender).
+
+With the arm hanging, the prosthetic fingertips end 105 mm above the natural left fingertips
+(126 mm with the default cap): the arm segments are short for an adult of average height,
+because the forearm and upper-arm parts must fit a 220 mm print bed.
+
+Fit, as the signed distance from the cap's inner face to the skin of this one body:
+
+- **Default cap** ([fit map](../assets/renders/pechand-shoulder-person-fit.png)): both wings
+  reach 20.3 mm inside the body at the medial rim (15 % of the anterior and 49 % of the
+  posterior wing area). The cap's inner front-to-back span there is about 114 mm; this body is
+  about 155 mm deep at that place. Top band gap: minimum 3.0, median 24, maximum 39 mm.
+  Lateral part (no limb): median 64 mm, maximum 129 mm.
+- **Adjusted cap** ([fit map](../assets/renders/pechand-shoulder-person-fit-adjusted.png)): no
+  penetration. Wing clearance: minimum 3.2 mm, median 29 mm (anterior) and 14 mm (posterior).
+  Top band: minimum 2.9, median 16 mm. Lateral part: median 72 mm.
+
+These are geometric comparisons with one generated body, not evidence of comfort or load
+transfer. They suggest that the default `shoulder_cap_ap` (120 mm) is small for an adult of
+average size, and that the cap stands far out laterally where no limb is; both are open points.
 
 ## 9. Build order
 

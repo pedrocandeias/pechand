@@ -1,3 +1,4 @@
+<!-- pechand-version: 0.47.0 (2026-11-29) -->
 # PEC HAND — visual assembly guide
 
 Step-by-step images of how the printed parts go together, for the four variants selected by

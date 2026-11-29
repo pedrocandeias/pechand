@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+# pechand-version: 0.46.0 (2026-11-29)
 # Export the parts of openscad/pechand.scad for rendering: one STL per part in the frame it
 # moves with, plus frames.json with the joint matrices of a pose sweep (0 = open, 1 = closed).
 # Usage: tools/render/export_scene.sh <output_dir> [extra openscad args, e.g. -D 'arm_style="elbow"']

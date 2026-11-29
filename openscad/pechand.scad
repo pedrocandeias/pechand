@@ -1,3 +1,4 @@
+// pechand-version: 0.48.0 (2026-11-29)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -338,6 +339,8 @@ servo_step = 4; // [0:1:4]
 servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
+// version of this file: the newest changelog version that changed it (tools/version.py)
+pechand_version = "0.48.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -1057,7 +1060,7 @@ assert(lug_r + palm_len + 2 <= build_volume[0] && palm_width + 2 * thumb_standof
 assert(g_d1 + lug_r <= build_volume[0] && 2 * (max(y_lug0, yd_lug0) + lug_t) <= build_volume[1]
        && deck_z(act_off + act_len) - g_zcut <= build_volume[2], "gauntlet does not fit the build volume");
 
-echo(str("PEC HAND reference prototype — ", side, " hand, quality=", quality));
+echo(str("PEC HAND reference prototype ", pechand_version, " — ", side, " hand, quality=", quality));
 echo(str("Tendon travel required [index, middle, ring, little, thumb] mm: ", travel_req));
 if (servo_on) echo(str("Servo drum radii for ", servo_sweep, " deg: fingers ", drum_rf, " mm, thumb ", drum_rt, " mm; pod ", tr_len + 2 * tr_nose, " x ", 2 * (pod_hy + tr_wall), " x ", pod_zt + tr_wall, " mm"));
 if (shoulder) echo(str("Shoulder variant: elbow shown at ", elbow_angle, " deg, shoulder at ", shoulder_flex, " deg; servo drum radii for ", servo_sweep,

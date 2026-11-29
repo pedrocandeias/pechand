@@ -3,6 +3,31 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.48.0] - 2026-11-29
+
+### 2026-11-29
+#### Version control of the files
+- new: every source file carries a version stamp near its top, "pechand-version: X.Y.Z (date)", in a comment of its own language (OpenSCAD, Python, shell, firmware, CSS, HTML, Markdown): the newest changelog version that changed that file
+- new: `tools/version.py` writes the stamps (`init` from git once, then `stamp` for the changed files before each commit, using the newest heading of `CHANGELOG.md`), checks them (`check`) and lists them (`list`)
+- new: the model has `pechand_version` and prints it in its first echo; the firmware has `PECHAND_VERSION` in `config.h` and prints it over USB at start-up
+- new: the KiCad schematics carry the version as the revision and date of their title block; `tools/electronics/kicad.py` keeps the revision of a schematic whose content did not change
+- new: `tests/export_parts.sh` writes `VERSION.txt` beside the exported parts (model version, git commit, options) and fails if a file has no version stamp; `tools/freecad/stl_to_fcstd.py` puts that text in the FreeCAD document's comment
+- update: `tools/site/files_table.py` reads the version and date of each file from its stamp
+
+#### Tools – Parametric FreeCAD port
+- new: the palm, palm cover and palm pad are in the parametric document (31 of the 32 parts of the wrist variant), built from the same law as the OpenSCAD palm, with the cover, its seat and the pad driven by one outline; the document carries `pechand_version` in `Params` and in its comment
+- note: at the default values the palm is within the limits (volume −0.68 %, symmetric difference 1.19 %), the pin holes and the cover fit are as in the scad, and the phalanges do not overlap it; 11 of 25 palm cases and 9 of 36 sweep steps fail (booleans drop members near coincident faces, offsets fail), the thumb mound and lug gussets deviate up to 4.4 mm, and a full build takes about 15 minutes; the gauntlet is not ported
+
+#### Renders – Shoulder variant on a generated person
+- new: `tools/render/person.py` builds a generated person (MakeHuman/MPFB extension for Blender, default macros, 1700 mm, right arm removed at the shoulder joint, clothes and an illustrative strap) around the shoulder device as the model exports it, and renders three photorealistic images and fit maps (`assets/renders/pechand-shoulder-person-*.png`)
+- note: with the default cap both wings reach 20.3 mm inside this body; the photorealistic images use `-D shoulder_cap_ap=160 -D shoulder_cap_reach=25`, with which `tests/export_parts.sh` passes and the wing clearance is at least 3.2 mm; the prosthetic fingertips end 105 mm above the natural ones
+- note: `docs/pechand-variants.md` section 8 shows the images with the caption that they are renders and not a fitting, and lists the fit numbers
+- update: `index.html` shows the three images under the variants, with the same caption (`.person-figure` in `assets/site/site.css`)
+
+#### Downloads – STL files
+- new: one zip of STL files per configuration (wrist, wrist with servo pod, elbow, humeral, shoulder), default sizes, right hand, each with its `VERSION.txt`, attached to the release `v0.48.0`; the "Files" table on `index.html` lists them
+- note: each configuration passed `tests/export_parts.sh` (export, mesh, interference) before packing
+
 ## [0.47.1] - 2026-11-29
 
 ### 2026-11-29

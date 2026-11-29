@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# pechand-version: 0.46.0 (2026-11-29)
 """Draw the wiring diagrams of docs/pechand-electronics.md as SVG files.
 
 Usage: python3 tools/electronics/wiring.py assets/electronics

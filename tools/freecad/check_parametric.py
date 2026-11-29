@@ -1,3 +1,4 @@
+# pechand-version: 0.44.0 (2026-11-29)
 """Check the parametric FreeCAD port against openscad/pechand.scad, part by part, case by case.
 
 Run from the repository root with the system Python (needs trimesh and manifold3d), after

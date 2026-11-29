@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# pechand-version: 0.31.1 (2026-11-28)
 """Report overlap volume in STL files exported from view="interference".
 
 Coplanar contacts export as zero-volume slivers and are ignored (< 0.5 mm3).

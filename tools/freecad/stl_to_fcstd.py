@@ -1,3 +1,4 @@
+# pechand-version: 0.48.0 (2026-11-29)
 """Convert the exported PEC HAND parts (STL) to solids in one FreeCAD document, and optionally STEP.
 
 Run with FreeCAD's command-line interpreter, after tests/export_parts.sh:
@@ -19,6 +20,8 @@ src = os.path.abspath(os.environ.get("PECHAND_IN", "exports"))
 out = os.path.abspath(os.environ.get("PECHAND_OUT", os.path.join(src, "freecad")))
 os.makedirs(out, exist_ok=True)
 doc = FreeCAD.newDocument("pechand")
+vfile = os.path.join(src, "VERSION.txt")       # written by tests/export_parts.sh
+doc.Comment = "PEC HAND " + (open(vfile).read().replace("\n", "; ").strip("; ") if os.path.exists(vfile) else "version unknown")
 x = y = row = 0.0
 bad = []
 for f in sorted(os.listdir(src)):

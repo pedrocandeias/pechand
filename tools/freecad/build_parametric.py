@@ -1,3 +1,4 @@
+# pechand-version: 0.48.0 (2026-11-29)
 """Build a natively parametric FreeCAD document for PEC HAND parts.
 
 Run with FreeCAD's command-line interpreter from the repository root:
@@ -578,6 +579,11 @@ def put(alias, value, note):
 
 
 heading("PEC HAND parametric port - user parameters (names of openscad/pechand.scad; mm and degrees)")
+# the model version, read from openscad/pechand.scad at build time (a text cell)
+_scad = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "openscad", "pechand.scad"), encoding="utf-8").read()
+VERSION = re.search(r'^pechand_version\s*=\s*"([^"]+)"', _scad, re.M).group(1)
+put("pechand_version", "'" + VERSION, "version of openscad/pechand.scad this document was built from (text)")
+doc.Comment = "PEC HAND %s, parametric port" % VERSION
 for a, v, n in USER:
     put(a, v, n)
 heading("Derived dimensions (formulas - do not edit)")

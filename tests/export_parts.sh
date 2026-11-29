@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+# pechand-version: 0.48.0 (2026-11-29)
 # Export every printable part of openscad/pechand.scad as STL (export quality,
 # print orientation), then run the mesh checks and the pose interference check.
 # Usage: tests/export_parts.sh [output_dir] [extra openscad args, e.g. -D 'side="left"']
@@ -17,6 +18,10 @@ PARTS="palm palm_cover palm_pad gauntlet $ACT coupon coupon_lid"
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pin"; done
 PARTS="$PARTS thumb_base_pin knuckle_pin_r knuckle_pin_u wrist_pin"
 mkdir -p "$OUT"
+# which model the parts come from: its version, the git commit, and the -D overrides used
+{ grep -o 'pechand_version = "[^"]*"' "$SCAD" | head -1
+  echo "commit $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)$(git -C "$ROOT" diff --quiet -- openscad/pechand.scad 2>/dev/null || echo ' (with uncommitted changes)')"
+  echo "options: $*"; } >"$OUT/VERSION.txt"
 for p in $PARTS; do
     "$OPENSCAD" --backend Manifold -o "$OUT/$p.stl" -D 'view="part"' -D "part=\"$p\"" \
         -D 'quality="export"' "$@" "$SCAD" >"$OUT/$p.log" 2>&1 &
@@ -39,3 +44,5 @@ for c in 0 0.25 0.5 0.75 1; do
 done
 python3 "$ROOT/tests/check_interference.py" "$OUT"/_interference_*.stl
 rm -f "$OUT"/_interference_*.stl "$OUT"/_interference_*.log "$OUT"/*.log
+# every source file must carry a version stamp (tools/version.py)
+(cd "$ROOT" && python3 tools/version.py check)

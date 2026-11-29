@@ -1,3 +1,4 @@
+<!-- pechand-version: 0.48.0 (2026-11-29) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -332,7 +333,21 @@ python3 tools/freecad/check_parametric.py         # compares every part with a f
 Ported so far, 28 of the 32 parts of the wrist variant: the proximal and distal phalanges,
 the fingertip pads, the nine printed snap pins, the tensioner slider (one object; five are
 printed) and lid, and the calibration coupon with its lid, laid out in rows with the bed face
-on Z = 0. The palm, palm cover, palm pad and gauntlet are not ported yet. `pechand.scad` remains the reference until every part is ported.
+on Z = 0, and the palm, palm cover and palm pad. The gauntlet is not ported yet.
+
+The palm, palm cover and palm pad (0.48.0) match OpenSCAD at the default values: palm volume
+−0.68 %, bounding box 0.007 mm, symmetric difference 1.19 %; cover and pad −0.015 % and
+0.05 %. The pin holes have the scad diameters on the frame axes, the cover sits in its seat
+with the `cover_fit` gap all round, and the five proximal phalanges do not overlap the palm at
+rest or at full flexion. **The palm is not robust yet:** of 25 palm cases (palm length, width,
+thickness, exponent, crown and facet, knuckle axis and ramp, wrist, thumb, walls, cover start)
+14 pass, and 11 fail with booleans that drop a member, offsets that fail or a palm in several
+solids (FreeCAD's booleans work with a small tolerance and lose near-coincident faces); 9 of
+36 sweep steps fail the same way. `palm_cover_start = 0` does not work for the pad. The thumb
+mound and the wrist-lug gussets, which OpenSCAD builds with `hull()`, are approximated: up to
+4.4 mm surface deviation on the radial flank. A full build takes about 15 minutes and the first
+recompute after opening about 60–80 s. The earlier digit, pin and tensioner cases were not run
+again against this document. `pechand.scad` remains the reference until every part is ported.
 
 The check sets cells in the saved file reopened in a fresh FreeCAD process, exports the same
 values from OpenSCAD and compares the two solids. Limits: bounding box 0.05 mm, volume 1 %,

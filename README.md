@@ -1,3 +1,4 @@
+<!-- pechand-version: 0.48.0 (2026-11-29) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -129,6 +130,15 @@ stop the build with an `assert()` message that names what to change.
 
 ## Producing the parts
 
+Ready-made STL files for the default sizes (right hand), one zip per configuration, are
+attached to the [releases](https://github.com/pedrocandeias/pechand/releases) and listed on the
+[project page](https://pedrocandeias.github.io/pechand/#files); each zip has a `VERSION.txt`
+with the model version it was exported from. For other sizes, export them yourself:
+
+Every source file carries a version stamp (`pechand-version: X.Y.Z (date)`) near its top, the
+version of its last change; `python3 tools/version.py list` shows them and
+`python3 tools/version.py stamp` updates the changed files before a commit.
+
 ```bash
 # look at the model
 openscad openscad/pechand.scad
@@ -177,7 +187,8 @@ those of the default hand (right, wrist variant) are attached to the
 [latest release](https://github.com/pedrocandeias/pechand/releases/latest): the FreeCAD document, a zip with one STEP file per part,
 and `pechand.scad` itself.
 A parametric FreeCAD version of the model, with its measurements as variables in a spreadsheet,
-is in progress (`tools/freecad/build_parametric.py`): 28 of the 32 parts so far, each compared
+is in progress (`tools/freecad/build_parametric.py`): 31 of the 32 parts so far (the palm only at its default
+values and some variations; the gauntlet is still to do), each compared
 with the OpenSCAD export. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
 
 ## What the checks do and do not show

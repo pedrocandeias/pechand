@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# pechand-version: 0.31.1 (2026-11-28)
 """Mesh checks for exported PEC HAND parts (requires trimesh).
 
 Usage: check_mesh.py [--build X Y Z] part.stl [...]

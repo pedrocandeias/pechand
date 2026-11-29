@@ -1,3 +1,4 @@
+<!-- pechand-version: 0.47.0 (2026-11-29) -->
 # TODO — PEC HAND reference prototype
 
 This file holds the design brief for the standalone reference prototype

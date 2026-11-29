@@ -1,3 +1,4 @@
+// pechand-version: 0.48.0 (2026-11-29)
 // PEC HAND - wrist variant, motorised module.
 // A Seeed XIAO ESP32 (S3 or C3) drives one, three or five servos that pull the tendons, plays
 // a set of programmed grips, and reads one of three inputs: a button, a wrist-angle sensor or a
@@ -166,6 +167,7 @@ static void blinkTask(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);
+  Serial.printf("PEC HAND firmware %s\n", PECHAND_VERSION);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
   if (PIN_LED >= 0) pinMode(PIN_LED, OUTPUT);
   analogReadResolution(12);

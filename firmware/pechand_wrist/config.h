@@ -1,6 +1,10 @@
+// pechand-version: 0.48.0 (2026-11-29)
 // PEC HAND - wrist variant, motorised module: build configuration.
 // Experimental. No build for the board or hardware run is recorded yet (docs/pechand-electronics.md).
 #pragma once
+
+// version of this firmware: the newest changelog version that changed it (tools/version.py)
+#define PECHAND_VERSION "0.48.0"
 
 // ---- Input variant: choose exactly one -------------------------------------------------
 #define INPUT_BUTTON 1   // push button

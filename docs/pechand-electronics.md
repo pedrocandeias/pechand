@@ -1,3 +1,4 @@
+<!-- pechand-version: 0.47.0 (2026-11-29) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos

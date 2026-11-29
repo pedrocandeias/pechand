@@ -1,3 +1,4 @@
+<!-- pechand-version: 0.31.1 (2026-11-28) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
