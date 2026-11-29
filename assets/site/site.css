@@ -1,3 +1,4 @@
+/* pechand-version: 0.48.0 (2026-11-29) */
 /* Identidade visual partilhada. Referência: HandFab, index.html e theme.css.
    Os valores de cor e geometria seguem a aplicação; o texto usa DM Sans e DM Mono, como o HandFab. */
 :root {
@@ -99,6 +100,22 @@ dd { margin: 0; font-weight: 500; }
 .tool-list { background: white; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
 .tool-row { display: grid; grid-template-columns: 30px 220px 1fr 180px; gap: 18px; align-items: baseline; padding: 24px; }
 .tool-row + .tool-row { border-top: 1px solid var(--line); }
+.person-figure { margin: 36px 0 0; background: white; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
+.person-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--line); }
+.person-grid img { display: block; width: 100%; height: auto; aspect-ratio: 0.8; object-fit: cover; }
+.person-figure figcaption { font-size: 14px; line-height: 1.55; color: var(--muted); padding: 16px 20px; border-top: 1px solid var(--line); }
+.person-figure code { font: 0.9em var(--font-mono); background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--ink); }
+@media (max-width: 700px) { .person-grid { grid-template-columns: 1fr; } }
+.files-wrap { background: white; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow-x: auto; }
+.files-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.files-table th, .files-table td { text-align: left; padding: 14px 20px; vertical-align: baseline; }
+.files-table thead th { font-size: 13px; letter-spacing: .6px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+.files-table tbody td { border-top: 1px solid var(--line); color: var(--muted); }
+.files-table tbody td:first-child { color: var(--ink); white-space: nowrap; }
+.files-table tbody td:nth-child(3), .files-table tbody td:nth-child(4) { white-space: nowrap; font-family: var(--font-mono); font-size: 14px; }
+.files-table .files-group th { background: var(--soft); font-size: 14px; color: var(--ink); border-top: 1px solid var(--line); }
+.files-table a { font-weight: 500; color: var(--interactive-accent); white-space: nowrap; }
+.files-table code { font: 0.9em var(--font-mono); background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--ink); }
 .tool-number { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tool-row h4 { font-size: 16px; font-weight: 600; margin: 0; }
 .tool-row p { font-size: 16px; color: var(--muted); margin: 0; }

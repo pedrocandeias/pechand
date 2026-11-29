@@ -3,6 +3,14 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.47.1] - 2026-11-29
+
+### 2026-11-29
+#### Project page – Files
+- new: `index.html` has a "Files" section (and navigation link) with a table of the files to download: the model, the export script, the FreeCAD and STEP files of the release, the FreeCAD scripts, the KiCad schematics and the firmware, each with its version, the date of its last change and a download link, plus links to the changelog, the repository and the releases
+- new: `tools/site/files_table.py` writes that table from git: the version comes from the subject of the last commit that changed each file (the commit subjects are changelog headings) and the date from that commit; run it after committing and commit `index.html` again
+- update: `.files-table` styles in `assets/site/site.css`
+
 ## [0.47.0] - 2026-11-29
 
 ### 2026-11-29
