@@ -3,6 +3,18 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.44.0] - 2026-11-29
+
+### 2026-11-29
+#### Tools – Parametric FreeCAD port
+- new: `tools/freecad/build_parametric.py` builds a FreeCAD document whose measurements are spreadsheet variables named as in `pechand.scad`, using built-in features only; it holds the proximal and distal phalanges, the fingertip pads, the nine printed snap pins, the tensioner slider and lid and the calibration coupon with its lid (28 of the 32 parts of the wrist variant), laid out in rows; palm, palm cover, palm pad and gauntlet are not ported yet
+- new: `tools/freecad/check_parametric.py` changes cells in the saved document, exports the same values from OpenSCAD and compares the solids (bounding box, volume, symmetric difference)
+- update: `README.md`, `index.html` and the reference describe the port as in progress
+- note: 34 cases, 350 part comparisons, all within 0.05 mm, 1 % and 2 %; worst volume difference 0.51 %, worst bounding-box difference 0.048 mm, worst symmetric difference 0.59 %; 16 further cases for the slider, lid and coupon parts (26 comparisons, worst volume difference 0.07 %); 17 single-parameter sweeps without errors
+- note: a changed cell recomputes only the parts that read it (0.06 s for a tensioner value, 1.7 s for one digit, 7.6 s for `finger_exp`); the first recompute after opening takes about 9.4 s
+- note: right hand, snap pins and `auto_fit = false` only; no equivalent of the asserts; not opened in the graphical interface or in the stable FreeCAD release
+- note: with `pip_rest_flex` 10 or 35 the OpenSCAD export of a proximal phalanx has four edges shared by four faces, where the joint cut meets the widest line of the body; the default export is not affected
+
 ## [0.43.3] - 2026-11-29
 
 ### 2026-11-29
