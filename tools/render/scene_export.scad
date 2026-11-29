@@ -1,7 +1,7 @@
 // Scene export for rendering (tools/render/export_scene.sh appends this file to a temporary
 // copy of openscad/pechand.scad; the model itself never includes it).
 // It emits one part in the frame it moves with, or the frame matrices for a pose sweep.
-// Pins are shown as plain cylinders and tendons as polylines through the same points as the
+// Pins are the printed pins of the model and tendons are polylines through the same points as the
 // model's visual aids; elastics are not exported.
 scene_part = "none";
 scene_steps = 40;
@@ -23,22 +23,29 @@ module scene_part_make(id) {
     for (w = ["servo", "shaft", "board", "metal", "pads", "charger", "battery", "tape", "leadp", "leadn"]) if (id == str("aid_", w) && servo_on) servo_parts_aid(4, w);
     if (id == "act_sliders") multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor]) act_slider_make();
     if (id == "act_cover") multmatrix(M_deck) translate([0, 0, act_h]) act_cover_make();
+    // the printed pins themselves (snap pins, or plain rod with pin_style = "rod"), in their places
     if (id == "pins_knuckle") {
-        multmatrix(M_thumb) y_cyl(pin_d, dW[4]);
-        multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_d, grp_len[0]);
-        multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_d, grp_len[1]);
+        multmatrix(M_thumb) scene_pin(dW[4], thumb_pin_side);
+        multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) scene_pin(knuckle_span[0], 1);
+        multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) scene_pin(knuckle_span[1], -1);
     }
-    if (id == "pins_wrist") for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0])
-        translate([x, sy * (y_arm0 + (lug_t + arm_gap + arm_t) / 2), 0]) y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
-    if (id == "pins_elbow" && elbow) for (sy = [-1, 1]) translate([-elbow_dist, sy * (yd_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
-        y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
+    if (id == "pins_wrist") for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0]) translate([x, 0, 0]) scene_wrist_pin(sy, y_arm0);
+    if (id == "pins_elbow" && elbow) for (sy = [-1, 1]) translate([-elbow_dist, 0, 0]) scene_wrist_pin(sy, yd_arm0);
     for (i = [0:4]) {
         if (id == str(digit_names[i], "_prox")) digit_prox_make(i);
         if (id == str(digit_names[i], "_dist")) digit_dist_make(i);
         if (id == str(digit_names[i], "_pad")) translate([0, 0, -dZb[i] - pad_t_tpu]) digit_pad_make(i);
-        if (id == str(digit_names[i], "_pinviz")) translate([dL1[i], 0, 0]) y_cyl(pin_d, dWp[i]);
+        if (id == str(digit_names[i], "_pinviz")) translate([dL1[i], 0, 0]) scene_pin(dWp[i], 1);
     }
 }
+// A hinge pin across a joint of width w, centred on the joint axis (local Y), head on side s.
+module scene_pin(w, s) { rotate([0, 0, -s * 90]) translate([-pin_len(w) / 2, 0, -pin_t / 2]) pin_make(w); }
+// A wrist-type pin: head outside the lug, shank through lug and arm, barbs in the arm's counterbore.
+module scene_wrist_pin(sy, y0) {
+    translate([0, sy * (y0 + arm_t + arm_gap + lug_t), 0]) rotate([0, 0, -sy * 90]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) wrist_pin_make();
+}
+// the thumb pin goes in from the side of the thumb hinge that faces away from the palm
+thumb_pin_side = [M_thumb[0][1], M_thumb[1][1], M_thumb[2][1]] * (xf(M_thumb, [0, 0, 0]) - [palm_len / 2, 0, 0]) > 0 ? 1 : -1;
 module scene_row(k) { translate([k == 0 ? tr_x1 : -tr_x1, 0, 0]) mirror([0, k, 0]) children(); }
 // Fasteners of the servo pod as plain cylinders (illustration only).
 module scene_fasteners(id) {

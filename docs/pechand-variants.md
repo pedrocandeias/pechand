@@ -149,6 +149,12 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   weight is the dominant constraint. A motor is the likely actuation and is out of scope of
   the body-powered brief.
 
+![Shoulder variant on a schematic mannequin, front](../assets/renders/pechand-shoulder-body-front.png)
+
+The mannequin in `assets/renders/pechand-shoulder-body-*.png` is a set of ellipsoids sized from
+the device (stature = shoulder-to-fingertip length / 0.44). It shows scale and placement only;
+it is not a body model and says nothing about fit.
+
 ## 9. Build order
 
 1. E — forearm part, upper-arm cuff, elbow hinge, elbow travel check.

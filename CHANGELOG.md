@@ -3,6 +3,28 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.41.0] - 2026-11-29
+
+### 2026-11-29
+#### Model – Automatic fit
+- new: `auto_fit` makes `finger_width` and `thumb_width` fill `palm_width`, scales `palm_thick` with the thickest digit and `thumb_pos_x` with `palm_len`, moves `forearm_sections`, `upper_sections`, `act_deck_offset` and `servo_tray_offset` proximally when the wrist lugs grow, and scales `shoulder_cap_ap` and `shoulder_cap_depth` with the upper arm
+- update: the phalanx length check is per digit instead of using the largest hinge radius of the hand, and its message states the minimum lengths
+- update: the knuckle block assert states the largest `stump_len` for the palm length; the knuckle row assert states the row width
+- note: with `auto_fit = false` (default) the exports are byte-identical to those of 0.40.0
+- note: palm 68 × 78 mm with `auto_fit` passes the assertions but its `palm` export fails the mesh check (three bodies); 70 × 78, 72 × 82 and 68 × 90 pass; the cause is open
+- note: limits that remain (palm width from 68 mm, phalanges from about 25 mm, thin wrists, servo pod width, one-piece forearm against the bed length) are listed in `docs/pechand-reference.md`
+
+#### Model – Views
+- new: `view = "none"` draws nothing and still runs the assertions and echoes
+- new: `layout_plate` shows one plate of the print layout alone at the origin
+- update: the parts in the print layout carry the colours of the assembled view
+
+#### Renders and documents
+- fix: the assembly images show the printed snap pins instead of plain rods (`scene_pin`, `scene_wrist_pin` in `tools/render/scene_export.scad`)
+- fix: in the tensioner lid step the lid slides in its own plane instead of passing through the block (`tools/render/render.py`)
+- new: `body` mode in `tools/render/render.py` and three images of the shoulder variant on a schematic mannequin (`assets/renders/pechand-shoulder-body-*.png`)
+- update: "not a photograph" removed from the captions in `index.html` and `README.md`
+
 ## [0.40.1] - 2026-11-29
 
 ### 2026-11-29

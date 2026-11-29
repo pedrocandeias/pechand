@@ -1,7 +1,7 @@
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
-    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all|assembly|input|build [step ...]]
+    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all|assembly|input|body|build [step ...]]
 
 Writes <out_dir>/<name>-open.png, <name>-closed.png and, for anim, PNG frames in
 <out_dir>/<name>-frames/ (turn them into a GIF with ffmpeg, see README). For a scene exported
@@ -51,6 +51,7 @@ MAT = {
     "tape": material("tape", (214, 160, 40), 0.4),
     "charger": material("charger", (36, 70, 150), 0.4),
     "arrow": material("arrow", (226, 64, 28), 0.5),
+    "mannequin": material("mannequin", (168, 171, 180), 0.85),
     "wirep": material("wirep", (124, 58, 237), 0.5),      # positive wires: violet, because the tendons are red
 }
 
@@ -193,6 +194,57 @@ if mode in ("anim", "all"):
         set_pose(frames[round(c * n)])
         render(os.path.join(out_dir, name + "-frames", "%03d.png" % k), (800, 500), 32)
 
+if mode == "body":
+    # The shoulder variant on a schematic mannequin, for scale and placement only. The mannequin is
+    # a set of ellipsoids sized from the device itself (stature = shoulder-to-fingertip length / 0.44,
+    # a common anthropometric ratio); it is not a body model and says nothing about fit.
+    # Scene axes with the arm hanging: -X up, +Y lateral (right arm), -Z forward.
+    set_pose(frames[0])
+    bpy.context.view_layer.update()
+    floor.hide_render = True
+    world_.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.91, 0.93, 1)
+    world_.node_tree.nodes["Background"].inputs[1].default_value = 0.6
+    cap = [objs["shoulder_cap"].matrix_world @ Vector(c) for c in objs["shoulder_cap"].bound_box]
+    allp = [o.matrix_world @ Vector(c) for o in objs.values() for c in o.bound_box]
+    top = min(p.x for p in cap) / SCALE                      # top of the cap, mm
+    H = (max(p.x for p in allp) / SCALE - top) / 0.44        # stature that goes with this arm length
+    k = H / 1420                                             # the ellipsoids below are written for 1420 mm
+    side = -36                                               # side of the trunk (sh_yw at the defaults)
+    y0 = side - 125 * k                                      # midline
+    def ell(c, r):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, location=Vector(c) * SCALE)
+        o = bpy.context.object
+        o.scale = Vector(r) * SCALE
+        bpy.ops.object.shade_smooth()
+        o.data.materials.append(MAT["mannequin"])
+        return o
+    x0 = top + 8                                             # skin under the top band of the cap
+    body = [
+        ell((x0 + 42 * k, y0, 0), (42 * k, 125 * k, 78 * k)),               # shoulder girdle
+        ell((x0 + 150 * k, y0, 0), (175 * k, 118 * k, 92 * k)),             # chest
+        ell((x0 + 330 * k, y0, 0), (190 * k, 105 * k, 84 * k)),             # abdomen
+        ell((x0 + 500 * k, y0, 0), (95 * k, 122 * k, 94 * k)),              # pelvis
+        ell((x0 - 28 * k, y0, 0), (55 * k, 38 * k, 40 * k)),                # neck
+        ell((x0 - 135 * k, y0, -8 * k), (94 * k, 72 * k, 86 * k)),          # head
+        ell((x0 + 175 * k, y0 - 152 * k, 0), (165 * k, 36 * k, 40 * k)),    # left upper arm
+        ell((x0 + 440 * k, y0 - 158 * k, -10 * k), (150 * k, 29 * k, 31 * k)),   # left forearm
+        ell((x0 + 615 * k, y0 - 158 * k, -14 * k), (62 * k, 20 * k, 36 * k)),    # left hand
+        ell((x0 + 700 * k, y0 + 62 * k, 0), (235 * k, 62 * k, 68 * k)),     # thighs
+        ell((x0 + 700 * k, y0 - 62 * k, 0), (235 * k, 62 * k, 68 * k)),
+    ]
+    area((-0.4, 0.5, -1.5), 22 * diag * diag, 1.4 * diag)   # front light
+    lo_x, hi_x = (x0 - 240 * k) * SCALE, (x0 + 800 * k) * SCALE
+    target = Vector(((lo_x + hi_x) / 2, (y0 + 20) * SCALE, 0))
+    for tag, view, dist in (("front", Vector((-0.12, 0.45, -1.0)), 2.5), ("side", Vector((-0.1, 1.0, -0.55)), 2.5),
+                            ("detail", Vector((-0.25, 0.75, -1.0)), 1.25)):
+        t = Vector((top * SCALE + 1.6, -0.2, 0)) if tag == "detail" else target
+        f = -view.normalized()
+        up = Vector((-1, 0, 0))
+        right = f.cross(up).normalized()
+        up = right.cross(f)
+        cam.matrix_world = Matrix.Translation(t - f * dist * (hi_x - lo_x)) @ Matrix((right, up, -f)).transposed().to_4x4()
+        render(os.path.join(out_dir, "%s-%s.png" % (name, tag)), (1100, 1400), 128)
+
 if mode == "build":
     # The whole device, step by step. Each step shows what is already assembled, with the parts
     # it adds held off their places along the direction they go in and an arrow for each.
@@ -262,6 +314,12 @@ if mode == "build":
     finger = lambda d: part(d + "_prox", d + "_dist", d + "_pinviz")
     side = lambda o: PY if (centre_of(o) - pc).dot(PY) > 0 else -PY
 
+    # the lid slides in its own plane (the tensioner deck is tilted against the shell axis)
+    lid_dir = -WX
+    if "act_cover" in objs:
+        v = np.array([home[objs["act_cover"]] @ p.co for p in objs["act_cover"].data.vertices])
+        nrm = Vector(np.linalg.eigh(np.cov(v.T))[1][:, 0]).normalized()
+        lid_dir = (-WX - nrm * (-WX).dot(nrm)).normalized()
     # step: (name, view, [(objects, direction, offset in mm, arrows: "each" | "one" | None)], show tendons)
     STEPS = [
         ("finger", Vector((0.5, 0.75, 0.6)), [(part("index_prox"), PX, 0, None),  # offset 0 = stays, None = its own length plus a gap
@@ -275,7 +333,7 @@ if mode == "build":
         ("tendons", Vector((0.25, 0.5, 1.0)), [], True),
         ("cover", Vector((0.4, 0.7, -0.75)), [(part("palm_cover"), -PZ, 30, "one")], True),
         ("sliders", Vector((-0.6, 0.6, 0.8)), [([o], WZ, 22, "each") for o in part("act_sliders")], True),
-        ("lid", Vector((-0.6, 0.6, 0.8)), [(part("act_cover"), -WX, 40, "one")], True),
+        ("lid", Vector((-0.6, 0.6, 0.8)), [(part("act_cover"), lid_dir, 40, "one")], True),
         ("carriage", Vector((-0.5, 0.7, 0.8)), [(part("tendon_carriage"), PZ, 30, "one")], True),
         ("cap", Vector((-0.5, 0.8, 0.6)), [(part("shoulder_cap"), -WX, 60, "one")], True),
         ("pads", Vector((0.4, 0.7, -0.75)), [(part("palm_pad"), -PZ, 18, "one")]
