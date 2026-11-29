@@ -3,6 +3,12 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.43.2] - 2026-11-29
+
+### 2026-11-29
+#### Project page
+- update: `index.html` says under the introduction, in the project facts and in the footer that PEC HAND is an experimental project created by Pedro Candeias (link to pedrocandeias.net) and that it is the hand model used in HandFab (link to handfab.pedrocandeias.net); `.byline` in `assets/site/site.css`
+
 ## [0.43.1] - 2026-11-29
 
 ### 2026-11-29
