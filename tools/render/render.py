@@ -21,6 +21,11 @@ mode = (sys.argv[sys.argv.index("--") + 1:] + ["all"])[3]
 SCALE = 0.01  # model millimetres to scene units
 DIGITS = ["index", "middle", "ring", "little", "thumb"]
 frames = json.load(open(os.path.join(scene_dir, "frames.json")))
+# Shoulder variant: its elbow and shoulder axes are the model's Z axis, so on the mannequin the
+# scene is turned about the arm (model Z -> scene +Y, lateral; model Y -> scene -Z, forward). Its
+# servo parts sit in the forearm housing and move with the palm.
+SH = os.path.exists(os.path.join(scene_dir, "forearm_cover.stl"))
+ROOT = Matrix.Rotation(math.radians(-90), 4, "X") if SH and mode == "body" else Matrix.Identity(4)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -47,6 +52,7 @@ MAT = {
     "pod": material("pod", (104, 142, 166), 0.45),
     "servo": material("servo", (44, 84, 170), 0.5),
     "board": material("board", (30, 112, 72), 0.5),
+    "pcb": material("pcb", (24, 70, 46), 0.45),           # the electronics board, darker than the controller module
     "battery": material("battery", (150, 154, 162), 0.3, 0.8),
     "tape": material("tape", (214, 160, 40), 0.4),
     "charger": material("charger", (36, 70, 150), 0.4),
@@ -59,11 +65,12 @@ def mat_for(part):
     if part in ("aid_button", "aid_cable", "aid_switch", "aid_wiren", "aid_wirel"): return MAT["rubber"]
     if part == "aid_wirep": return MAT["wirep"]
     if part == "aid_wires": return MAT["accent"]
-    if part == "aid_power": return MAT["board"]
+    if part == "aid_pcb": return MAT["pcb"]
+    if part == "aid_connectors": return MAT["rubber"]
     if part == "aid_sensor": return MAT["board"]
     if part == "aid_electrode": return MAT["floor"]
     if part.startswith("aid_"): return MAT.get({"pads": "tape", "leadp": "tendon", "leadn": "rubber"}.get(part[4:], part[4:]), MAT["steel"])
-    if part == "servo_cover": return MAT["pod"]
+    if part in ("servo_cover", "forearm_cover"): return MAT["pod"]
     if part.startswith("servo_drum"): return MAT["accent"]
     if "pin" in part: return MAT["steel"]
     if part.endswith("_pad"): return MAT["rubber"]
@@ -79,7 +86,7 @@ def frame_of(part):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
     if part == "aid_magnet": return ("palm", 0)
-    if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap") or part.startswith(("servo_", "aid_")): return ("gauntlet", 0)
+    if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap", "pins_shoulder") or (part.startswith(("servo_", "aid_")) and not SH): return ("gauntlet", 0)
     if part == "tendon_carriage": return ("carriage", 0)
     return ("palm", 0)
 
@@ -88,7 +95,7 @@ def world(part, f):
     kind, i = frame_of(part)
     G = Matrix(f["gauntlet"])
     M = {"palm": Matrix.Identity(4), "gauntlet": G, "carriage": Matrix(f["carriage"])}.get(kind) or Matrix(f[kind][i])
-    return Matrix.Scale(SCALE, 4) @ G.inverted() @ M
+    return Matrix.Scale(SCALE, 4) @ ROOT @ G.inverted() @ M
 
 objs = {}
 for fn in sorted(os.listdir(scene_dir)):
@@ -122,7 +129,7 @@ for i, pts in enumerate(frames[0]["tendons"]):
     tendons.append(cu)
 
 def set_pose(f, key=None):
-    T = Matrix.Scale(SCALE, 4) @ Matrix(f["gauntlet"]).inverted()
+    T = Matrix.Scale(SCALE, 4) @ ROOT @ Matrix(f["gauntlet"]).inverted()
     for cu, pts in zip(tendons, f["tendons"]):
         for q, p in zip(cu.splines[0].points, pts): q.co = (*(T @ Vector(p)), 1)
     for part, o in objs.items():
@@ -209,7 +216,7 @@ if mode == "body":
     top = min(p.x for p in cap) / SCALE                      # top of the cap, mm
     H = (max(p.x for p in allp) / SCALE - top) / 0.44        # stature that goes with this arm length
     k = H / 1420                                             # the ellipsoids below are written for 1420 mm
-    side = -36                                               # side of the trunk (sh_yw at the defaults)
+    side = frames[0].get("trunk", -36) if SH else -36        # side of the trunk, as assumed by the cap
     y0 = side - 125 * k                                      # midline
     def ell(c, r):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, location=Vector(c) * SCALE)
@@ -302,7 +309,7 @@ if mode == "build":
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
 
     P = {n: [objs[n]] for n in objs}
-    for n in ("pins_knuckle", "pins_wrist", "pins_elbow", "act_sliders"): P[n] = split(n)
+    for n in ("pins_knuckle", "pins_wrist", "pins_elbow", "pins_shoulder", "act_sliders"): P[n] = split(n)
     home = {o: o.matrix_world.copy() for l in P.values() for o in l}
     part = lambda *names: [o for n in names for o in P.get(n, [])]
     palm = objs["palm"]
@@ -313,6 +320,12 @@ if mode == "build":
     wristp = [o for o in part("pins_wrist")]
     finger = lambda d: part(d + "_prox", d + "_dist", d + "_pinviz")
     side = lambda o: PY if (centre_of(o) - pc).dot(PY) > 0 else -PY
+    # shoulder variant: the forearm shell comes down onto its tray from the lateral side, the elbow pin
+    # goes in from the lateral face, and a shoulder pin from outside each lug
+    gc = centre_of(objs["gauntlet"])
+    zside = lambda o: PZ if (centre_of(o) - gc).dot(PZ) > 0 else -PZ
+    TRAY = [("aid_servo", "aid_shaft"), ("servo_drum0", "servo_drum1"), ("aid_pcb", "aid_board", "aid_metal", "aid_pads", "aid_charger", "aid_connectors"),
+            ("aid_battery", "aid_tape", "aid_leadp", "aid_leadn"), ("aid_button", "aid_switch")]
 
     # the lid slides in its own plane (the tensioner deck is tilted against the shell axis)
     lid_dir = -WX
@@ -327,15 +340,16 @@ if mode == "build":
         ("digits", Vector((0.7, 0.6, 0.7)), [(part("palm"), PX, 0, None)]
             + [(finger(d), PX, 32, "one") for d in DIGITS[:4]] + [(finger("thumb"), axis_of(objs["thumb_prox"], 0), 32, "one")]
             + [([o], outward(o, pc), None, "each") for o in part("pins_knuckle")], False),
-        ("forearm", Vector((-0.3, 0.9, 0.6)), [(part("forearm"), -PX, 45, "one")] + [([o], side(o), None, "each") for o in (wristp if variant else [])], False),
+        ("tray", Vector((-0.4, 0.6, 0.9)), [(part("forearm_cover"), PX, 0, None)] + [(part(*g), PZ, 40, "one") for g in TRAY] if SH else [], False),
+        ("forearm", Vector((-0.3, 0.9, 0.6)), [(part("forearm"), PZ if SH else -PX, 60 if SH else 45, "one")] + [([o], side(o), None, "each") for o in (wristp if variant else [])], False),
         ("shell", Vector((-0.3, 0.9, 0.6)), [(part("gauntlet"), -WX, 45, "one")]
-            + [([o], side(o), None, "each") for o in (part("pins_elbow") if variant else wristp)], False),
+            + [([o], PZ if SH else side(o), None, "each") for o in (part("pins_elbow") if variant else wristp)], False),
         ("tendons", Vector((0.25, 0.5, 1.0)), [], True),
         ("cover", Vector((0.4, 0.7, -0.75)), [(part("palm_cover"), -PZ, 30, "one")], True),
         ("sliders", Vector((-0.6, 0.6, 0.8)), [([o], WZ, 22, "each") for o in part("act_sliders")], True),
         ("lid", Vector((-0.6, 0.6, 0.8)), [(part("act_cover"), lid_dir, 40, "one")], True),
         ("carriage", Vector((-0.5, 0.7, 0.8)), [(part("tendon_carriage"), PZ, 30, "one")], True),
-        ("cap", Vector((-0.5, 0.8, 0.6)), [(part("shoulder_cap"), -WX, 60, "one")], True),
+        ("cap", Vector((-0.5, 0.8, 0.6)), [(part("shoulder_cap"), -WX, 60, "one")] + [([o], zside(o), None, "each") for o in part("pins_shoulder")], True),
         ("pads", Vector((0.4, 0.7, -0.75)), [(part("palm_pad"), -PZ, 18, "one")]
             + [(part(d + "_pad"), -axis_of(objs[d + "_dist"], 2), 14, "one") for d in DIGITS], True),
         ("done", Vector((0.75, 0.85, 0.62)), [], True),
@@ -458,7 +472,7 @@ if mode == "assembly":
         [("aid_servo", Z, True), ("aid_shaft", Z, False)],
         [(n, Y if n.endswith("0") else -Y, True) for n in SS],
         [(n, Y if n.endswith("0") else -Y, True) for n in D],
-        [("aid_board", Z, True), ("aid_metal", Z, False), ("aid_pads", Z, False), ("aid_charger", Z, True), ("aid_power", Z, True),
+        [("aid_pcb", Z, True), ("aid_board", Z, False), ("aid_metal", Z, False), ("aid_pads", Z, False), ("aid_charger", Z, False), ("aid_connectors", Z, False),
          ("aid_battery", Z, True), ("aid_tape", Z, False), ("aid_leadp", Z, False), ("aid_leadn", Z, False)],
         [("servo_cover", Z, True), ("aid_button", Z, False), ("aid_switch", Z, False), ("aid_coverscrew", Z, True)],
     ]

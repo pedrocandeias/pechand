@@ -12,15 +12,20 @@ module scene_part_make(id) {
     if (id == "forearm" && elbow) forearm_make();
     if (id == "gauntlet") gauntlet_make();
     if (id == "shoulder_cap" && shoulder) multmatrix(M_cap()) shoulder_cap_make();
-    if (id == "tendon_carriage" && humeral) tendon_carriage_make();
+    if (id == "tendon_carriage" && carriage) tendon_carriage_make();
+    if (id == "forearm_cover" && shoulder) forearm_cover_make();
     if (id == "servo_tray" && servo_on) servo_tray_make();
     if (id == "servo_cover" && servo_on) servo_cover_make();
     for (k = [0:servo_count - 1]) if (id == str("servo_drum", k) && servo_on)
         multmatrix(M_tray) scene_row(k) translate([tr_xs, tr_hb + 1, tr_zax]) rotate([-90, 0, 0]) servo_drum_make();
+    for (k = [0:servo_count - 1]) if (id == str("servo_drum", k) && shoulder) translate([sf_dx(k), sf_sy(k), sf_zd0]) servo_drum_make();
     scene_fasteners(id);
     scene_inputs(id);
     // purchased components as blocks of the assumed sizes (illustration only)
-    for (w = ["servo", "shaft", "board", "metal", "pads", "charger", "battery", "tape", "leadp", "leadn"]) if (id == str("aid_", w) && servo_on) servo_parts_aid(4, w);
+    for (w = ["servo", "shaft", "pcb", "board", "metal", "pads", "charger", "connectors", "battery", "tape", "leadp", "leadn"]) if (id == str("aid_", w) && servo_on) servo_parts_aid(4, w);
+    // shoulder variant: the same parts in the forearm housing (palm frame), with the button and the main switch
+    for (w = ["servo", "shaft", "pcb", "board", "metal", "pads", "charger", "connectors", "battery", "tape", "leadp", "leadn", "button", "switch"])
+        if (id == str("aid_", w) && shoulder) sf_parts_aid(4, w);
     if (id == "act_sliders") multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor]) act_slider_make();
     if (id == "act_cover") multmatrix(M_deck) translate([0, 0, act_h]) act_cover_make();
     // the printed pins themselves (snap pins, or plain rod with pin_style = "rod"), in their places
@@ -30,7 +35,11 @@ module scene_part_make(id) {
         multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) scene_pin(knuckle_span[1], -1);
     }
     if (id == "pins_wrist") for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0]) translate([x, 0, 0]) scene_wrist_pin(sy, y_arm0);
-    if (id == "pins_elbow" && elbow) for (sy = [-1, 1]) translate([-elbow_dist, 0, 0]) scene_wrist_pin(sy, yd_arm0);
+    if (id == "pins_elbow" && elbow && !shoulder) for (sy = [-1, 1]) translate([-elbow_dist, 0, 0]) scene_wrist_pin(sy, yd_arm0);
+    // shoulder variant: the elbow pin goes in from the lateral face; one wrist pin from outside each shoulder lug
+    if (id == "pins_elbow" && shoulder) translate([-elbow_dist, 0, su_zt]) rotate([0, 90, 0]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) elbow_pin_make();
+    if (id == "pins_shoulder" && shoulder) for (sz = [-1, 1]) translate([-g_d1 - sh_off, 0, sz > 0 ? su_ztop : g_zcut])
+        rotate([0, sz * 90, 0]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) wrist_pin_make();
     for (i = [0:4]) {
         if (id == str(digit_names[i], "_prox")) digit_prox_make(i);
         if (id == str(digit_names[i], "_dist")) digit_dist_make(i);
@@ -49,6 +58,12 @@ thumb_pin_side = [M_thumb[0][1], M_thumb[1][1], M_thumb[2][1]] * (xf(M_thumb, [0
 module scene_row(k) { translate([k == 0 ? tr_x1 : -tr_x1, 0, 0]) mirror([0, k, 0]) children(); }
 // Fasteners of the servo pod as plain cylinders (illustration only).
 module scene_fasteners(id) {
+    w = tr_zf + servo_body[1] + 0.3 + spine_h / 2;
+    ys = spine_y + spine_w / 2;
+    xe = -tr_len / 2 + 2.5;
+    // each lead runs over the board's upper edge and ends at the upper end of its plug
+    function over(x) = [[x, pcb_y0 - 1, w + 0.6], [x, brd_y0 + plug_size[1] / 2, pcb_zt + 1.6], [x, brd_y0 + plug_size[1] / 2, conn_top]];
+    function lower(k) = conn_x(k + 2) + 1.2;                     // cell, switch, button, sensor
     if (servo_on) multmatrix(M_tray) {
         if (id == "aid_nut") for (sx = [-1, 1]) translate([sx * tr_x1, 0, tr_zf - 2.6]) cylinder(d = 5.5 / cos(30), h = 2.4, $fn = 6);
         if (id == "aid_podscrew") for (sx = [-1, 1]) translate([sx * tr_x1, 0, -pad_t - shell_t - 3]) {
@@ -61,30 +76,24 @@ module scene_fasteners(id) {
                 translate([0, 0.6, 0]) y_cyl(3.8, 1.2, $fn = 16);
             }
         if (id == "aid_button") { translate([-3, -3, pod_zt - 3.5]) cube([6, 6, 3.5]); translate([0, 0, pod_zt]) cylinder(d = 3.4, h = tr_wall + 2.5, $fn = 16); }
-        if (id == "aid_power") translate([tr_x1 - power_size[0] / 2, pwr_y0 + servo_fit, pwr_z0]) cube([power_size[0], power_size[2], power_size[1]]);
         if (id == "aid_switch") { translate([sw_x - switch_size[0] / 2, -switch_size[1] / 2, pod_zt - switch_size[2]]) cube(switch_size); translate([sw_x - 2.8, -1, pod_zt]) cube([2.4, 2, tr_wall + 2]); }
-        // wires, as drawn for the routing image: w = centre height of the channel over the servos
-        w = tr_zf + servo_body[1] + 0.3 + spine_h / 2;
-        ys = spine_y + spine_w / 2;
-        xe = -tr_len / 2 + 2.5;
-        if (id == "aid_wirep") {      // battery positive: cell - charger - switch - power board, and to the board's BAT+ pad
-            channel([[-battery_size[0] / 2 + 1, -cell_y + 4, cell_z + 6], [xe, -cell_y + 8, w + 1], [xe, chg_y0 - 3, w + 1], [xe + 3, chg_y0 + 2, 16]], 1.4);
-            channel([[xe + 8, chg_y0 + 2, 16], [xe + 8, ys + 1, w], [sw_x - 3, ys + 1, w], [sw_x - 3, 0, pod_zt - switch_size[2] - 0.5]], 1.4);
-            channel([[sw_x + 3, 0, pod_zt - switch_size[2] - 0.5], [sw_x + 3, ys + 1, w], [5, ys + 1, w], [5, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 1.4);
-            channel([[xe + 12, ys + 1, w], [xe + 12, brd_y0 + 2, 17]], 1.4);
+        // wires, as drawn for the routing image: w = centre height of the channel over the servos.
+        // Every lead runs to a connector on the outer face of the electronics board: over the board's
+        // upper edge, then down outside the connectors (provisional connector places, as in servo_parts_aid).
+        if (id == "aid_wirep") {      // battery positive to the board; the main switch to the board
+            channel(concat([[-battery_size[0] / 2 + 1, -cell_y + 4, cell_z + 6], [xe, -cell_y + 8, w + 1], [xe, ys + 1, w + 1], [lower(0), ys + 1, w + 1]], over(lower(0))), 1.4);
+            for (d = [-1.2, 1.2]) channel(concat([[sw_x + d, 0, pod_zt - switch_size[2] - 0.5], [sw_x + d, ys + 1 + d, w], [lower(1) + d / 2, ys + 1 + d, w]], over(lower(1) + d / 2)), 1.2);
         }
-        if (id == "aid_wiren") {      // ground: cell - charger - power board, and to the board
-            channel([[-battery_size[0] / 2 + 1, -cell_y - 2, cell_z + 6], [xe + 1.6, -cell_y + 6, w - 0.6], [xe + 1.6, chg_y0 - 4, w - 0.6], [xe + 5, chg_y0 + 2, 14]], 1.4);
-            channel([[xe + 10, chg_y0 + 2, 14], [xe + 10, ys - 0.6, w], [7, ys - 0.6, w], [7, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 1.4);
-            channel([[xe + 14, ys - 0.6, w], [xe + 14, brd_y0 + 2, 17]], 1.4);
+        if (id == "aid_wiren") {      // battery negative and the button's ground to the board
+            channel(concat([[-battery_size[0] / 2 + 1, -cell_y - 2, cell_z + 6], [xe + 1.6, -cell_y + 6, w - 0.6], [xe + 1.6, ys - 0.6, w - 0.6], [lower(0) + 2.4, ys - 0.6, w - 0.6]], over(lower(0) + 2.4)), 1.4);
+            channel(concat([[1.2, 0, pod_zt - btn_h - 0.5], [1.2, ys - 1.2, w], [lower(2) + 2.4, ys - 1.2, w]], over(lower(2) + 2.4)), 1.2);
         }
-        if (id == "aid_wires") {      // signals: two servo signals from the board to the power board, the button to the board
-            for (k = [0, 1]) channel([[xe + 16 + 2 * k, brd_y0 + 2, 17], [xe + 16 + 2 * k, ys - 0.2 + 1.2 * k, w + 1.2], [9 + 2 * k, ys - 0.2 + 1.2 * k, w + 1.2], [9 + 2 * k, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 1.2);
-            channel([[0, 0, pod_zt - btn_h - 0.5], [0, ys, w + 1.2], [xe + 20, ys, w + 1.2], [xe + 20, brd_y0 + 2, 17]], 1.2);
+        if (id == "aid_wires") {      // the button's signal to the board
+            channel(concat([[0, 0, pod_zt - btn_h - 0.5], [0, ys, w + 1.2], [lower(2), ys, w + 1.2]], over(lower(2))), 1.2);
         }
-        if (id == "aid_wirel") {      // the servos' own three-wire leads, to the headers on the power board
-            for (k = [0:servo_count - 1]) let (x0 = (k == 0 ? tr_x1 : -tr_x1) - 6)
-                channel([[x0, (k == 0 ? -1 : 1) * (tr_hb - 2), w - 0.8], [x0, ys + 2.6, w - 0.8], [3, ys + 2.6, w - 0.8], [3 + 0.01, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 2.4);
+        if (id == "aid_wirel") {      // the servos' own three-wire leads, plugged into the upper row
+            for (k = [0:servo_count - 1]) let (x0 = (k == 0 ? tr_x1 : -tr_x1) - 6, xc = conn_x(k) + conn_w(k) / 2)
+                channel(concat([[x0, (k == 0 ? -1 : 1) * (tr_hb - 2), w - 0.8], [x0, ys + 2.6, w - 0.8], [xc, ys + 2.6, w - 0.8]], over(xc)), 2.4);
         }
         if (id == "aid_coverscrew") for (sx = [-1, 1]) translate([sx * tr_cov, pod_yc, tr_zax - 5]) {
             cylinder(d = 3, h = 8, $fn = 16);
@@ -120,13 +129,16 @@ function scene_tendon(i, c) = let (Re = dRe[i], p = p2uv(i), y_fl = fl_slot[i] *
     xf(Mp(i, c), [dL1[i] + bore_end_x(Re, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx, 0, -rt]),
     xf(Mf(i), [bore_end_x(Re, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
     xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
+    shoulder ? [[-sf_d0 + 2, y_fl, sf_bore_z], [-(sf_d0 + sf_wall) - 2, y_fl, sf_bore_z], sf_tan(i)] :
     elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
+    shoulder ? [] :
     servo_on ? let (r = i == 4 ? drum_rt : drum_rf)
                [xf(MG * M_tray, [tr_len / 2 + tr_nose - 2, drum_y(i), tr_zax + r]), xf(MG * M_tray, [drum_x(i), drum_y(i), tr_zax + r])] :
-    humeral ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
+    carriage ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
             : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
                xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]);
 if (scene_part == "frames")
     echo(SCENE = [for (k = [0:scene_steps]) let (c = k / scene_steps)
-        [c, M_gauntlet(c), [for (i = [0:4]) Mp(i, c)], [for (i = [0:4]) Md(i, c)], [for (i = [0:4]) scene_tendon(i, c)], tendon_d, M_trk * Tm([car_u(c), 0, 0]), servo_on ? M_tray : Tm([0, 0, 0])]]);
+        [c, M_gauntlet(c), [for (i = [0:4]) Mp(i, c)], [for (i = [0:4]) Md(i, c)], [for (i = [0:4]) scene_tendon(i, c)], tendon_d, M_trk * Tm([car_u(c), 0, 0]), servo_on ? M_tray : Tm([0, 0, 0]),
+         shoulder ? sh_zc - sh_yw : 0]]);
 else if (scene_part != "none") scene_part_make(scene_part);   // right hand only: frames are not mirrored

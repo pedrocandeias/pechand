@@ -37,6 +37,8 @@ SYMBOLS = {
     "Servo_Header": ("J", 3, [("1", "SIG"), ("2", "V+"), ("3", "GND")], []),
     "Push_Button": ("SW", 2, [("1", "1")], [("2", "2")]),
     "Sensor_3pin": ("U", 4, [], [("1", "VCC"), ("2", "OUT"), ("3", "GND")]),
+    "Resistor": ("R", 2, [("1", "1")], [("2", "2")]),
+    "LED": ("D", 2, [("1", "A")], [("2", "K")]),
 }
 
 
@@ -51,7 +53,11 @@ def parts(variant):
          ("U1", "XIAO_ESP32", "XIAO ESP32-S3/C3", 54, 24),
          ("J1", "Servo_Header", "Servo 1", 86, 18),
          ("J2", "Servo_Header", "Servo 2", 86, 30),
-         ("SW2", "Push_Button", "Button", 26, 32)]
+         ("SW2", "Push_Button", "Button", 26, 32),
+         ("R1", "Resistor", "LED resistor", 26, 40),
+         ("D1", "LED", "Status LED", 26, 46),
+         ("R2", "Resistor", "100k", 44, 40),
+         ("R3", "Resistor", "100k", 44, 46)]
     if variant == "wrist":
         p.append(("U4", "Sensor_3pin", "Hall sensor", 22, 18))
     if variant == "emg":
@@ -62,11 +68,12 @@ def parts(variant):
 def nets(variant):
     n = {"CELL+": ["BT1.1", "U2.1"], "CELL-": ["BT1.2", "U2.2"],
          "CHG_OUT": ["U2.3", "SW1.2"], "SW_OUT": ["SW1.1", "F1.1"],
-         "VBAT": ["F1.2", "U1.BAT+", "U3.1"],
+         "VBAT": ["F1.2", "U1.BAT+", "U3.1", "R2.1"],
          "VSERVO": ["U3.3", "C1.1", "J1.2", "J2.2"],
-         "GND": ["U2.4", "U1.BAT-", "U1.13", "U3.2", "U3.4", "C1.2", "J1.3", "J2.3", "SW2.2"],
+         "GND": ["U2.4", "U1.BAT-", "U1.13", "U3.2", "U3.4", "C1.2", "J1.3", "J2.3", "SW2.2", "D1.2", "R3.2"],
          "SERVO1": ["U1.3", "J1.1"], "SERVO2": ["U1.4", "J2.1"],
-         "BUTTON": ["U1.2", "SW2.1"]}
+         "BUTTON": ["U1.8", "SW2.1"], "BAT_SENSE": ["U1.2", "R2.2", "R3.1"],
+         "LED": ["U1.11", "R1.1"], "LED_A": ["R1.2", "D1.1"]}
     if variant != "button":
         n["SENSOR"] = ["U1.1", "U4.2"]
         n["3V3"] = ["U1.12", "U4.1"]
@@ -82,6 +89,8 @@ NOTES = {
 COMMON_NOTES = [
     "U2: single-cell charger module with protection, about 1 A. SW1: SS12D00 type. F1: fuse or resettable fuse sized for the servos.",
     "J1: thumb + index. J2: middle + ring + little. U3: 2 A or more. U4 (sensor variants): 3.3 V supply.",
+    "R2/R3: 1:2 battery divider on A1 (optional, BATTERY_SENSE). Button on D7.",
+    "D1 on D10: status LED (grip number, accepted press, steady while the button is locked); R1 sets its current.",
     "Connections only: no footprints, wire gauges or connectors are specified. Two servos shown (default pod).",
     "Never power the servos from the XIAO 3V3 or 5V pins. All grounds are joined.",
     "U3 only for servos rated 4.8-6 V; otherwise join VBAT and VSERVO and leave U3 out.",

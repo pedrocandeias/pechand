@@ -44,7 +44,7 @@ def diagram(variant):
          note(30, 58, "Connections only, not to scale. Two servos shown (default pod). Checks recorded: see docs/pechand-electronics.md.", 12)]
     # controller
     s.append(box(380, 105, 520, 320, "XIAO ESP32", "S3 or C3", "#e3f2e6", ty=132))
-    for y, n in [(170, "3V3"), (200, "A0"), (230, "GND"), (260, "D1")]:
+    for y, n in [(170, "3V3"), (200, "A0"), (230, "GND"), (260, "D7")]:
         s.append(pin(380, y, n, "l"))
     for y, n in [(170, "D2"), (200, "D3")]:
         s.append(pin(520, y, n, "r"))

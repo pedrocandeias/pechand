@@ -12,8 +12,10 @@ mkdir -p "$OUT"
 SCAD="$OUT/_scene.scad"
 cat "$ROOT/openscad/pechand.scad" "$ROOT/tools/render/scene_export.scad" >"$SCAD"
 ACT="act_sliders act_cover"
-SERVO="servo_tray servo_cover servo_drum0 aid_servo aid_shaft aid_board aid_metal aid_pads aid_charger aid_battery aid_tape aid_leadp aid_leadn aid_nut aid_podscrew aid_sscrew0 aid_coverscrew aid_button aid_power aid_switch aid_wirep aid_wiren aid_wires aid_wirel"
-case "$*" in *humeral*) ACT="tendon_carriage forearm pins_elbow" ;; *shoulder*) ACT="tendon_carriage forearm shoulder_cap pins_elbow" ;; *elbow*) ACT="$ACT forearm pins_elbow" ;; *servo_count=1*) ACT="$SERVO" ;; *servo*) ACT="$SERVO servo_drum1 aid_sscrew1" ;; esac
+SERVO="servo_tray servo_cover servo_drum0 aid_servo aid_shaft aid_pcb aid_board aid_metal aid_pads aid_charger aid_connectors aid_battery aid_tape aid_leadp aid_leadn aid_nut aid_podscrew aid_sscrew0 aid_coverscrew aid_button aid_switch aid_wirep aid_wiren aid_wires aid_wirel"
+SHOULDER="forearm forearm_cover shoulder_cap pins_elbow pins_shoulder servo_drum0 aid_servo aid_shaft aid_pcb aid_board aid_metal aid_pads aid_charger aid_connectors aid_battery aid_tape aid_leadp aid_leadn aid_button aid_switch"
+case "$*" in *servo_count=1*) ;; *) SHOULDER="$SHOULDER servo_drum1" ;; esac
+case "$*" in *humeral*) ACT="tendon_carriage forearm pins_elbow" ;; *shoulder*) ACT="$SHOULDER" ;; *elbow*) ACT="$ACT forearm pins_elbow" ;; *servo_count=1*) ACT="$SERVO" ;; *servo*) ACT="$SERVO servo_drum1 aid_sscrew1" ;; esac
 PARTS="palm palm_cover palm_pad gauntlet $ACT pins_knuckle pins_wrist"
 case "$*" in *'servo_input="wrist"'*) PARTS="$PARTS aid_sensor aid_magnet aid_cable" ;; *'servo_input="emg"'*) PARTS="$PARTS aid_sensor aid_electrode aid_cable" ;; esac
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pinviz"; done
@@ -29,7 +31,7 @@ import json, sys
 out = sys.argv[1]
 line = next(l for l in open(out + "/frames.echo") if l.startswith("ECHO: SCENE = "))
 frames = json.loads(line[len("ECHO: SCENE = "):])
-json.dump([{"pose": f[0], "gauntlet": f[1], "prox": f[2], "dist": f[3], "tendons": f[4], "tendon_d": f[5], "carriage": f[6], "pod": f[7]} for f in frames], open(out + "/frames.json", "w"))
+json.dump([{"pose": f[0], "gauntlet": f[1], "prox": f[2], "dist": f[3], "tendons": f[4], "tendon_d": f[5], "carriage": f[6], "pod": f[7], "trunk": f[8]} for f in frames], open(out + "/frames.json", "w"))
 print(len(frames), "frames")
 PY
 rm -f "$OUT"/*.log "$OUT/frames.echo" "$SCAD"

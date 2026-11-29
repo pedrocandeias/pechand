@@ -6,7 +6,7 @@
 <text x="388" y="174" text-anchor="start" font-size="12">3V3</text>
 <text x="388" y="204" text-anchor="start" font-size="12">A0</text>
 <text x="388" y="234" text-anchor="start" font-size="12">GND</text>
-<text x="388" y="264" text-anchor="start" font-size="12">D1</text>
+<text x="388" y="264" text-anchor="start" font-size="12">D7</text>
 <text x="512" y="174" text-anchor="end" font-size="12">D2</text>
 <text x="512" y="204" text-anchor="end" font-size="12">D3</text>
 <text x="420" y="312" text-anchor="middle" font-size="12">BAT+</text><text x="480" y="312" text-anchor="middle" font-size="12">BAT-</text>

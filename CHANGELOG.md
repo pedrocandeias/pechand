@@ -3,6 +3,27 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.46.0] - 2026-11-29
+
+### 2026-11-29
+#### Servo pod – Electronics board
+- new: one single-sided electronics board (`pcb_size` 74 × 19 × 1.6 mm, `pcb_side_h`) stands on edge along the thumb side of the pod, outside the distal drum, its ends in grooves in the end walls of `servo_tray` and `servo_cover` (`pcb_groove_cut`); the XIAO sits on its outer (copper) face and the TP4056-type charger module on its inner face, both USB-C sockets in the proximal opening
+- update: the separate fences for the controller and the charger module and the power board (`power_size`) are removed; the boost converter, fuse, capacitor and connectors move onto the board
+- new: the servos keep their own 2.54 mm plugs: one row of right-angle 2.54 mm headers on the board's outer face (servo 1, servo 2, cell, main switch, button, sensor; `conn_n`, `conn_x`) takes the plugs lying flat and pointing up (`plug_size`, assumed); the assert checks that the row fits and that the leads have room under the roof
+- update: the pod is 0.4 mm wider on the thumb side so that the parts on the board's outer face clear the curved wall; a new assert checks the board's ends, its clearance from the distal drum and the proximal servo, and its fit under the roof and inside the wall
+- note: the board is not laid out; it is meant to be millable on FR-1/FR-2 (one copper layer, no vias) as well as orderable; it has connectors for two servos, as the pod holds
+- note: the default hand exports are unchanged; the pod passes the export, mesh and interference checks with two servos, with the wrist input on the left side and with the EMG input and one servo
+
+#### Firmware and electronics – Pins and servo count
+- fix: the battery reading moves from `A2` (the same pad as `D2`, the first servo) to `A1`, and the button from `D1` to `D7`; `config.h`, the wiring diagrams, the KiCad schematics (now with the battery divider) and the pin table follow
+- update: two servos (`{0, 0, 1, 1, 1}`) are the firmware default, matching the printed pod and the diagrams; with one or two servos every servo uses the finger stroke, since the drum's small step gives the thumb its shorter stroke
+- update: `docs/pechand-electronics.md` now states two servos as the default throughout (it said three while the pod and the diagrams had two)
+- note: firmware rechecked on a PC against stub headers and with the simulated button sequences; no build with the ESP32 board package and no run on hardware
+
+#### Renders and documents
+- update: the pod assembly, wiring, input and closed-pod images are rendered again with the electronics board and the guard ring; `render.py` and `scene_export.scad` draw the board, its modules and connectors, and route every lead to it
+- update: `README.md`, `index.html`, `TODO.md` and section 8 of `docs/pechand-electronics.md` (parts, the electronics board, what holds each part, wire routes and leads, assembly step 4) describe the board
+
 ## [0.45.0] - 2026-11-29
 
 ### 2026-11-29

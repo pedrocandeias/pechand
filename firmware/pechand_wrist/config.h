@@ -12,19 +12,26 @@
 // Digits are numbered thumb = 0, index = 1, middle = 2, ring = 3, little = 4.
 // NUM_SERVOS and DIGIT_SERVO say which servo pulls which digit:
 //   1 servo : all digits together (lightest; grips cannot differ)        {0, 0, 0, 0, 0}
-//   2 servos: thumb+index, and middle+ring+little together               {0, 0, 1, 1, 1}
-//   3 servos: thumb, index, and middle+ring+little together (default)    {0, 1, 2, 2, 2}
+//   2 servos: thumb+index, and middle+ring+little together (default)     {0, 0, 1, 1, 1}
+//   3 servos: thumb, index, and middle+ring+little together              {0, 1, 2, 2, 2}
 //   5 servos: one per digit                                              {0, 1, 2, 3, 4}
-#define NUM_SERVOS 3
-static const uint8_t DIGIT_SERVO[5] = {0, 1, 2, 2, 2};
+// The default matches the printed pod (servo_count = 2) and the wiring diagrams.
+#define NUM_SERVOS 2
+static const uint8_t DIGIT_SERVO[5] = {0, 0, 1, 1, 1};
 
 // Pins (Seeed XIAO ESP32-S3 or ESP32-C3), one per servo, 3.3 V logic.
 static const uint8_t SERVO_PIN[5] = {D2, D3, D4, D5, D6};
 // Pulse width of each servo at the open and at the closed end of its tendon stroke. Start with
 // a narrow range and widen it on the bench until the digit just opens and just closes: a servo
-// must never be driven against a finger stop. The thumb needs about half the stroke of a finger.
+// must never be driven against a finger stop. The thumb needs about half the stroke of a finger:
+// with one or two servos the small step of the pod's drum gives it that, so every servo uses
+// the finger stroke; with three or five the thumb has its own servo and a shorter range.
 static const uint16_t SERVO_OPEN_US[5]   = {1100, 1100, 1100, 1100, 1100};
+#if NUM_SERVOS <= 2
+static const uint16_t SERVO_CLOSED_US[5] = {1700, 1700, 1700, 1700, 1700};
+#else
 static const uint16_t SERVO_CLOSED_US[5] = {1400, 1700, 1700, 1700, 1700};
+#endif
 #define SERVO_HZ          50
 #define SERVO_SPEED       1.2f   // full strokes per second (slew limit, per servo)
 
@@ -47,15 +54,29 @@ static const Grip GRIPS[] = {
 
 // ---- Other pins ---------------------------------------------------------------------------
 #define PIN_SENSOR  A0   // wrist sensor or EMG envelope, 0..3.3 V
-#define PIN_BUTTON  D1   // button to GND (internal pull-up)
-#define PIN_BATTERY A2   // optional: battery through a 1:2 divider; set BATTERY_SENSE to 1
-#define PIN_LED     -1   // optional LED that blinks the grip number; -1 = none
+#define PIN_BUTTON  D7   // button to GND (internal pull-up)
+#define PIN_BATTERY A1   // optional: battery through a 1:2 divider; set BATTERY_SENSE to 1
+// A0..A2 are the analog inputs that work on both boards with Wi-Fi on (ADC1). D7 is used as a
+// plain input, which assumes that Serial runs over the USB port (USB CDC on boot), not over the
+// UART on D6/D7. D8 and D9 are avoided because they are boot (strapping) pins on the ESP32-C3.
+#define PIN_LED     D10  // optional LED to GND through a resistor; -1 = none (see "Button" below)
 
 // ---- Button -------------------------------------------------------------------------------
-// In every variant a long press selects the next grip (only while the hand is at rest).
-// In the button variant a short press also operates the hand.
-#define BUTTON_TOGGLE     1      // 1: each short press toggles rest/closed; 0: closed while held
+// Against accidental presses, a press only counts once it has lasted PRESS_MIN_MS: a brief knock
+// does nothing on its own. The times are starting values to be tuned on the bench.
+//   tap    shorter than PRESS_MIN_MS        nothing, unless a second tap follows
+//   two taps, the second starting within DOUBLE_TAP_MS of the first ending
+//                                           lock or unlock the button
+//   press  PRESS_MIN_MS .. LONG_PRESS_MS    button variant: operate the hand
+//   long   LONG_PRESS_MS or more            select the next grip (only with the hand at rest)
+// While the button is locked, only two taps are acted on. In the sensor variants the sensor
+// still operates the hand; the lock stops grip changes.
+// LED (PIN_LED): blinks the grip number; one blink when a press operates the hand; steady on
+// while the button is locked; three blinks for a press or long press made while locked.
+#define BUTTON_TOGGLE     1      // 1: each press toggles rest/closed; 0: closed while held
 #define DEBOUNCE_MS       30
+#define PRESS_MIN_MS      250
+#define DOUBLE_TAP_MS     400
 #define LONG_PRESS_MS     700
 
 // ---- Wrist and EMG variants ------------------------------------------------------------
