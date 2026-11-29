@@ -125,9 +125,10 @@ Power:
   to run from 3.7–4.2 V can be fed from the cell directly, which saves the converter.
 - Put a capacitor of a few hundred µF across the servo supply, close to the servo, and expect
   the board to reset (brown-out) if the supply sags when the servo stalls.
-- Use a battery with its own protection circuit, a main switch and a fuse or resettable fuse
-  sized for the servos in the positive lead, and a second switch in the servo branch (see
-  Charging in section 8).
+- Use a battery with protection, and put a main switch and a fuse or resettable fuse sized
+  for the servos in the positive lead, behind the charger module. The switch then cuts the
+  board and the servo supply together, and the cell charges with the switch off (see Charging
+  and System integration in section 8).
 
 ## 5. Bill of materials
 
@@ -143,7 +144,8 @@ Masses are approximate catalogue figures, to be replaced by weighed values.
 | Push button | 1 | <1 g | Used by all variants (grip selection, control or calibration) |
 | Linear Hall sensor and 5 mm magnet | 1 | 1 g | Wrist variant |
 | EMG module with electrodes | 1 | 8–15 g | EMG variant |
-| Capacitor 470 µF, two switches, fuse, wire | – | 6 g | |
+| Slide switch (SS12D00 type), fuse, capacitor 470 µF | 1 each | 3 g | |
+| Stripboard about 30 × 15 mm, two 3-pin headers, silicone wire 0.14–0.25 mm² | – | 5 g | Power board and harness (System integration in section 8) |
 
 ## 6. Sizing the servo
 
@@ -197,14 +199,14 @@ drawn for illustration and are never exported.
 
 | Part | Qty | What it is |
 |---|---|---|
-| `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, low fences for the board and the charger module, two nut traps under the servo seats |
-| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; one opening for the two USB plugs at the proximal end; a rib over each servo and two over the cell; a seat for the button under the roof |
+| `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, low fences for the board, the charger module and the power board, two nut traps under the servo seats |
+| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; one opening for the two USB plugs at the proximal end; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof |
 | `servo_drum` | 1 per servo | Stepped drum on the servo horn: the large step takes finger tendons, the small step the thumb tendon. The radii are computed from the tendon strokes and `servo_sweep` (7.9 mm and 4.0 mm for 120° at the defaults) |
 | `gauntlet` | 1 | Without the tensioner block, with two 3.4 mm holes for the pod screws |
 
-The pod is 104 × 80 mm and rises 27 mm above the crown at the defaults (base 57 cm³, cover
+The pod is 104 × 81 mm and rises 27 mm above the crown at the defaults (base 57 cm³, cover
 32 cm³). It is centred on the gauntlet and, at its distal end, about 4 mm wider than the
-gauntlet on each side. The two servos sit in tandem, 5.7 mm off the centre line towards the
+gauntlet on each side (6 mm with one servo, whose drum is wider). The two servos sit in tandem, 5.7 mm off the centre line towards the
 thumb side, with their drums on opposite sides, so the two groups of tendons run forward on
 either side without crossing. The cell lies along the pod on the side away from the thumb,
 past the proximal drum; the board and the charger module stand on edge, side by side, beside
@@ -251,7 +253,7 @@ wiring of each variant is in section 4.
 
 Parameters (Customizer section 12): `servo_input`, `servo_count` (1 or 2), `servo_body`,
 `servo_tab`, `servo_shaft_x`, `servo_tab_holes`, `servo_sweep`, `board_size`, `battery_size`,
-`charger_size`, `servo_tray_offset`, `servo_fit`, and `servo_step` (which assembly step the
+`charger_size`, `power_size`, `switch_size`, `servo_tray_offset`, `servo_fit`, and `servo_step` (which assembly step the
 assembled view shows). The servo, cell and charger sizes are assumptions: **measure the parts
 you have and set these before printing.** The model stops with a message if the pod does not
 fit the gauntlet or a component does not fit under the cover.
@@ -287,8 +289,65 @@ and single-arm horn supplied with each servo, thin double-sided foam tape.
 | Tendon | A knot behind its hole in the drum flange; the groove and the slot in the cover guide it |
 | Cell | Two saddles in the base, the end walls of the cavity, and two ribs of the cover |
 | Board, charger module | Two fences each and foam tape; the roof of the cover is 2–3 mm above them |
+| Power board | A fence on the drum side, the pod wall on the other, and foam tape |
+| Main switch | Its seat under the roof of the cover, lever through a slot; glue behind it (no clip is modelled) |
+| Wires | The notch in each servo rib of the cover, over the servo bodies |
 | Button | Its seat under the roof of the cover; glue or foam behind it (no clip is modelled) |
 | Cover | Two M3 screws into the ends of the base |
+
+### System integration: where the wires run
+
+The aim is a short harness with one route. Everything the user touches is in two places:
+the two USB sockets at the proximal end, and the button and the main switch on top.
+
+![Wire routes, from above](../assets/electronics/assembly-wiring-a.png)
+
+![Wire routes, oblique view](../assets/electronics/assembly-wiring-b.png)
+
+In these images positive wires are violet (the tendons are red), ground black, signals
+yellow, and the servos' own leads are the thick black lines. The wires are drawn by `tools/render/scene_export.scad` for
+illustration; lengths and gauges below are estimates to be cut to fit.
+
+**Three places for the electronics, one channel between them.**
+
+| Place | What is there |
+|---|---|
+| Proximal end, thumb side | Board and charger module, on edge, USB sockets in the opening |
+| Distal end, thumb side, outside the drum | Power board, on edge: boost converter, capacitor, fuse and one 3-pin header per servo on a piece of stripboard |
+| Side away from the thumb | The cell, with both leads brought out at its proximal end |
+| Over the servos | The wire channel: a 4 × 3.5 mm notch in each servo rib of the cover (`spine_y`, `spine_w`, `spine_h`), which holds the bundle down on the servo bodies when the cover is closed |
+
+The tendons of the proximal drum run forward along the cell side of the pod, so **no wire
+crosses that side forward of the proximal drum**. The cell leads cross to the charger along
+the proximal end wall, behind the proximal servo, where there is no tendon.
+
+**The harness.** Seven connections, all soldered except the servo plugs:
+
+| # | From | To | Wires | Route |
+|---|---|---|---|---|
+| 1 | Cell, proximal end | Charger module `B+`, `B−` | 2 | Along the proximal end wall |
+| 2 | Charger module `OUT+` | Main switch | 1 | Up into the channel, to the switch in the cover |
+| 3 | Main switch | Power board (fuse, then boost converter in) | 1 | Channel, then down beside the distal drum on its proximal side |
+| 4 | Charger module `OUT−` | Power board ground | 1 | Channel |
+| 5 | Power board (after the fuse), ground | Board `BAT+`, `BAT−` | 2 | Channel |
+| 6 | Board `D2`, `D3` | Power board, signal pins of the servo headers | 2 | Channel |
+| 7 | Button | Board `D1`, `GND` | 2 | From the cover into the channel |
+| – | Each servo | Its header on the power board | own lead | Over the servo body into the channel; fold the spare length beside the power board |
+
+The button and the switch are in the cover, so three wires and the button pair tie the
+cover to the base. Leave them about 60 mm long, so that the cover can be laid beside the pod
+while it is open, or fit a small connector in each. A sensor cable (wrist or muscle variant)
+enters through its exit on the split plane and joins the channel to the board's `3V3`,
+`A0` and `GND`.
+
+Because the main switch is behind the charger module, it cuts the board and the servo
+supply together and the cell charges with the switch off. The separate servo switch of the
+earlier wiring is no longer needed.
+
+Not designed: clips for the switch and the button, a connector between cover and base, a
+strain relief for the sensor cable, and any seat for a boost converter that is not on the
+power board. The power board is an assumed size (`power_size`, 30 × 15 × 8 mm): build it and
+measure it before printing.
 
 ### Assembly
 
@@ -299,7 +358,9 @@ let each servo go to its open position before fitting a drum.
 The images show the pod alone, without the gauntlet, from two sides. The parts added in a
 step are held off their places, and an arrow shows how each goes in.
 
-**Step 1 — base.** Press the two M3 nuts into the traps in the servo seats. Fix the base to
+**Step 1 — base.** Use the `gauntlet` exported with `drive="servo"`: only that one has the
+two 3.4 mm holes for the pod screws and no tensioner block (the holes are plain, without a
+counterbore; the screw heads lie under the liner). Press the two M3 nuts into the traps in the servo seats. Fix the base to
 the gauntlet with the two M3 × 10 screws from inside the gauntlet, heads under the liner.
 
 | | |
@@ -325,17 +386,19 @@ adjuster in this drive: tension is set by the knot and by `SERVO_OPEN_US`.
 |---|---|
 | ![Step 3, drums, thumb side](../assets/electronics/assembly-step4a.png) | ![Step 3, drums, other side](../assets/electronics/assembly-step4b.png) |
 
-**Step 4 — board, charger module and cell.** Stand the board and the charger module between
-their fences beside the proximal servo, USB sockets towards the elbow, and hold them with
-foam tape. Lay the cell in its two saddles. Route the wires over the servo bodies, clear of
-the drums and the tendons. The switches, fuse, capacitor and boost converter have no seats:
-tie them into the wiring inside the pod or leave the switches outside.
+**Step 4 — board, charger module, power board and cell.** Stand the board and the charger
+module between their fences beside the proximal servo, USB sockets towards the elbow, and
+the power board outside the distal drum; hold them with foam tape. Lay the cell in its two
+saddles, leads at the proximal end. Plug the servos into the power board and lay the wires
+as in System integration above: one bundle over the servo bodies, nothing across the tendons.
 
 | | |
 |---|---|
 | ![Step 4, electronics, thumb side](../assets/electronics/assembly-step5a.png) | ![Step 4, electronics, other side](../assets/electronics/assembly-step5b.png) |
 
-**Step 5 — cover.** Fix the button in its seat under the roof of the cover and connect it.
+**Step 5 — cover.** Fix the button and the main switch in their seats under the roof of the
+cover (switch pins bent flat) and connect them. Press the wire bundle into line with the
+notches of the two servo ribs.
 Lay the tendons in the two slots at the distal end, close the cover and fix it with the two
 M3 × 8 screws. With the hand unloaded, raise `SERVO_CLOSED_US` in small steps until each
 digit just closes. Stop if a servo hums against a stop.
@@ -351,11 +414,10 @@ digit just closes. Stop if a servo hums against a stop.
 The cell is charged in place through the USB-C socket of the charger module; the pod has
 one opening at its proximal end for that plug and for the board's own USB plug (programming).
 
-- The servo supply (the boost converter, where one is used) hangs on the same battery line.
-  A load on the cell while it charges takes part of the charge current and can keep the
-  charger from ever finishing. The wiring of section 4 therefore has two switches: the main
-  switch and a servo switch in front of the boost converter, which must be off while
-  charging so that the converter and the servos draw nothing.
+- A load on the cell while it charges takes part of the charge current and can keep the
+  charger from ever finishing. The main switch is therefore behind the charger module:
+  charge with the main switch off, so that the board, the converter and the servos draw
+  nothing.
 - The board's battery pads stay on the battery line, behind the main switch. With the main
   switch on and a USB cable in the board, the board's own small charger also feeds the cell.
   To keep that out, switch the main switch off while the board is connected to a computer.
@@ -373,8 +435,8 @@ Still not designed:
 - the differential between middle, ring and little, and any screw adjustment of tendon length;
 - the tendon path past the wrist axis: the wrist still pulls the tendons as in the
   body-powered device, so wrist movement and the servos act on the same lines;
-- pods for three or five servos, and seats for the switch, fuse, capacitor and boost converter;
-- the mounts of the Hall sensor, the magnet and the electrodes, and a clip for the button.
+- pods for three or five servos;
+- the mounts of the Hall sensor, the magnet and the electrodes, and clips for the button and the switch.
 
 Known weak points of this geometry: each servo is held by two small screws in printed pilot
 holes, the drum relies on the fit of an assumed horn shape, three tendons share one groove,

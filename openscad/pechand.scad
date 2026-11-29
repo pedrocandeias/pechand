@@ -308,6 +308,10 @@ board_size = [21, 17.8, 4.5];
 battery_size = [70, 18.6];
 // Charger module for the cell: length, width, thickness with its USB-C socket (assumed TP4056-type module with protection)
 charger_size = [28, 17.5, 4.8];
+// Power board: length, height, thickness with its components (assumed: stripboard with the boost converter, the capacitor, the fuse and a 3-pin header per servo)
+power_size = [30, 15, 8];
+// Main switch: length, depth and height of the body of a slide switch (assumed SS12D00 type)
+switch_size = [8.6, 4.4, 4.7];
 // Distance from the wrist axis to the distal end of the pod's cavity
 servo_tray_offset = 30; // [28:1:60]
 // Assembly step shown in the assembled view: 0 = base, 1 = + servos, 2 = + drums and tendons, 3 = + board, charger module and cell, 4 = + cover
@@ -677,17 +681,24 @@ cell_r = battery_size[1] / 2 + servo_fit;                // radius of the cell's
 cell_y = tr_yd + 1.2 + cell_r;                           // the cell lies along the pod on -Y, past the proximal drum
 cell_z = tr_zax;                                         // its axis is on the split plane: it drops into the base
 cell_sx = battery_size[0] / 2 - 10;                      // its two saddles
-pod_yp = chg_y0 + charger_size[2] + 2 * servo_fit + 7;   // inner width on +Y (board and charger)
+pwr_y0 = tr_yd + 1.8;                                    // power board stands on edge outside the distal drum
+pwr_z0 = -3;                                             // its lower edge, below the crown (the floor falls away there)
+pod_yp = max(chg_y0 + charger_size[2] + 2 * servo_fit + 7.6, pwr_y0 + power_size[2] + 2 * servo_fit + 1.7);   // inner width on +Y (board and charger; power board)
 pod_ym = cell_y + cell_r + 2.5;                          // inner width on -Y (cell)
 pod_hy = (pod_yp + pod_ym) / 2;                          // inner half-width
 pod_yc = (pod_yp - pod_ym) / 2;                          // centre of the pod from the servo line; the pod is centred on the gauntlet
 sens_y = pod_yc - 7.5;                                   // sensor cable exit
+spine_y = 3.5;                                           // wire channel over the servos: notch in each cover rib
+spine_w = 4;
+spine_h = 3.5;
+function pod_w(z) = pod_hy * pow(1 - pow((z + pod_drop) / (pod_zt + pod_drop), pod_n), 1 / pod_n);   // inner half-width at height z
 pod_zt = tr_zd + 2.5;                                    // inner top above the crown
 function pod_f(x, nose) = sh_f(min(0.985, max(0, (abs(x) - tr_len / 2) / nose)));
 function pod_z(y) = (pod_zt + pod_drop) * pow(1 - pow(abs(y - pod_yc) / pod_hy, pod_n), 1 / pod_n) - pod_drop;   // inner surface in the cavity
 tr_x1 = (tr_cell + tr_wall) / 2;                         // centre of the distal row
 tr_xs = servo_body[0] / 2 - servo_shaft_x;               // shaft axis from the centre of a row (distal)
 tr_cov = tr_len / 2 + 5;                                 // the two cover screws, in the ends
+sw_x = -tr_x1 + 1.2 + 1.6 + switch_size[0] / 2 + 0.5;    // main switch under the roof, beside the rib of the proximal servo
 tr_ang = atan((g_top(servo_tray_offset + tr_len) - g_top(servo_tray_offset)) / tr_len);
 tr_zc = g_top(servo_tray_offset + tr_len / 2);
 M_tray = Tm([-(servo_tray_offset + tr_len / 2), -pod_yc, tr_zc]) * Rym(tr_ang);
@@ -840,15 +851,17 @@ assert(!servo_on || ((servo_count == 1 || servo_count == 2) && drum_rt >= 3 && s
                      && servo_tab[0] > servo_body[0] && servo_tab[2] + servo_tab[1] < servo_body[2] && servo_tab_holes < servo_tab[0] - 3),
        "servo drive: servo_count must be 1 or 2, the thumb step of the drum must be at least 3 mm in radius, and the servo sizes must be consistent");
 assert(!servo_on || (servo_tray_offset >= g_d0 + tr_nose && servo_tray_offset + tr_len + tr_nose <= g_d1
-                     && pod_hy + tr_wall <= fsec(servo_tray_offset)[0] / 2 + pad_t + shell_t + 5),
+                     && pod_hy + tr_wall <= fsec(servo_tray_offset)[0] / 2 + pad_t + shell_t + 6),
        "servo pod does not fit on the gauntlet: change servo_tray_offset or use a longer or wider gauntlet");
 assert(!servo_on || (pod_z(tr_yd) >= tr_zd && battery_size[0] + 2 * servo_fit <= tr_len
                      && min([for (a = [0:15:90]) pod_z(-cell_y - cell_r * sin(a)) - cell_z - cell_r * cos(a)]) >= 0.3
                      && charger_size[0] + 2 * servo_fit <= tr_cell && pod_z(chg_y0 + charger_size[2] + 2 * servo_fit) >= charger_size[1] + 2
                      && board_size[0] + 2 * servo_fit <= tr_cell && pod_z(brd_y0 + board_size[2] + 2 * servo_fit) >= board_size[1] + 2
                      && servo_step >= 0 && servo_step <= 4 && pod_zt - btn_h >= tr_zf + servo_body[1] + 1
-                     && (servo_input == "button" || servo_input == "wrist" || servo_input == "emg")),
-       "servo pod: the drum, the cell, the charger module or the board does not fit under the cover");
+                     && (servo_input == "button" || servo_input == "wrist" || servo_input == "emg")
+                     && power_size[0] + 2 * servo_fit <= tr_cell && pwr_y0 + power_size[2] + 2 * servo_fit <= pod_yc + pod_w(pwr_z0 + power_size[1])
+                     && pod_zt - switch_size[2] - 1.5 >= tr_zf + servo_body[1] && spine_y + spine_w + 1.5 <= tr_hb - 2),
+       "servo pod: the drum, the cell, the charger module, the power board, the switch or the board does not fit under the cover");
 assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
        "arm_style must be wrist, elbow, humeral or shoulder");
 assert(!shoulder || (g_d1 + sh_off + lug_r <= build_volume[0] && 2 * (ys_lug0 + lug_t) <= build_volume[1]
@@ -2042,6 +2055,8 @@ module servo_tray_make() {
                     // two saddles for the cell; low fences for the board and the charger module
                     for (x = [-cell_sx, cell_sx]) translate([x - 1.5, -cell_y - cell_r - 3, -40]) cube([3, 2 * cell_r + 3.6, 40 + cell_z]);
                     for (y = [brd_y0 - 1.2, chg_y0 - 1.2, chg_y0 + charger_size[2] + 2 * servo_fit]) translate([-tr_len / 2 + 3, y, -40]) cube([14, 1.2, 44]);
+                    // fence between the distal drum and the power board
+                    translate([tr_x1 - 9, pwr_y0 - 1.2, -40]) cube([18, 1.2, 44]);
                 }
             }
         }
@@ -2082,6 +2097,8 @@ module servo_cover_make() {
             intersection() { pod_loft(tr_wall / 2); for (x = [-cell_sx, cell_sx]) translate([x - 1.2, -cell_y - cell_r, cell_z + 2]) cube([2.4, 2 * cell_r, 60]); }
             // seat for the button
             intersection() { pod_loft(tr_wall / 2); translate([-btn_w / 2 - 1.6, -btn_w / 2 - 1.6, pod_zt - btn_h]) cube([btn_w + 3.2, btn_w + 3.2, 60]); }
+            // seat for the main switch
+            intersection() { pod_loft(tr_wall / 2); translate([sw_x - switch_size[0] / 2 - 1.75, -switch_size[1] / 2 - 1.75, pod_zt - switch_size[2]]) cube([switch_size[0] + 3.5, switch_size[1] + 3.5, 60]); }
         }
         // tendon exits through the distal end
         for (sy = servo_count == 2 ? [-1, 1] : [1]) translate([tr_len / 2 - 1, sy > 0 ? tr_hb + 1.3 : -tr_yd + 0.3, tr_zax - 1])
@@ -2096,6 +2113,11 @@ module servo_cover_make() {
         sensor_cut();
         translate([-btn_w / 2, -btn_w / 2, pod_zt - btn_h - 1]) cube([btn_w, btn_w, btn_h + 1]);
         translate([0, 0, pod_zt - 1]) cylinder(d = 3.8, h = 20, $fn = 20);
+        // main switch: body under the roof, lever through a slot
+        translate([sw_x - switch_size[0] / 2 - 0.15, -switch_size[1] / 2 - 0.15, pod_zt - switch_size[2] - 1]) cube([switch_size[0] + 0.3, switch_size[1] + 0.3, switch_size[2] + 1]);
+        translate([sw_x - 3.4, -1.3, pod_zt - 1]) cube([6.8, 2.6, 20]);
+        // wire channel over the servos: a notch in each servo rib
+        for (sx = [-1, 1]) translate([sx * tr_x1 - 2, spine_y, tr_zf + servo_body[1]]) cube([4, spine_w, 0.3 + spine_h]);
     }
 }
 // Stepped drum, printed on the face that meets the servo horn (Z = 0): large step for the finger
