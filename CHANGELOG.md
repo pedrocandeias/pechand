@@ -3,6 +3,15 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.42.0] - 2026-11-29
+
+### 2026-11-29
+#### Electronics – KiCad schematics
+- new: `tools/electronics/kicad.py` writes one KiCad schematic and project per input variant to `electronics/kicad/` (`pechand-button`, `pechand-wrist`, `pechand-emg`), with embedded symbols and labelled nets, for two servos
+- update: `README.md` and `index.html` (electronics section and document list) link to the KiCad schematics
+- note: the files were checked by re-reading them with a separate parser (nets rebuilt from pins, wire stubs and labels; symbol and label overlap); opening them in KiCad and its electrical rules check were not run in this session
+- note: `PIN_BATTERY A2` and the first servo pin `D2` are the same pad on the XIAO boards; the optional battery divider is therefore left out of the schematics until one of them moves
+
 ## [0.41.0] - 2026-11-29
 
 ### 2026-11-29

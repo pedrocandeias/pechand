@@ -9,7 +9,7 @@ known limitation, `[ ]` not started.
 
 ## Progress against the brief
 
-Last updated 2026-11-27. Details and the record of checks: `docs/pechand-reference.md`.
+Last updated 2026-11-29. Details and the record of checks: `docs/pechand-reference.md`.
 
 ### 1. Scope and mechanical architecture
 - [x] Reference architecture chosen and stated: wrist-powered, partial hand with mobile wrist
@@ -48,6 +48,9 @@ Last updated 2026-11-27. Details and the record of checks: `docs/pechand-referen
 - [x] All listed parameter groups present, with inputs separated from derived values
 - [x] Hardware, clearances and minimum sizes independent of hand size
 - [~] Ranges: default, small and large configurations exported and checked; not exhaustive
+- [~] Automatic fit (`auto_fit`): digit widths, palm thickness, thumb position, limb sections and shoulder cap follow the
+      measured palm and wrist; size limits listed in `docs/pechand-reference.md`; the rules are geometric assumptions;
+      palm 68 × 78 mm fails the mesh check without an assert catching it
 - [ ] Per-finger joint limits (currently one MCP and one PIP limit for all four fingers)
 
 ### 4. 3D printing
@@ -66,7 +69,7 @@ Last updated 2026-11-27. Details and the record of checks: `docs/pechand-referen
 - [ ] Motorised module design (actuator, spool, differential, enclosure, cable clips)
 - [ ] Myoelectric sensing and control (out of scope for the mechanical prototype)
 - [x] Visual step-by-step assembly guide for the four variants (0.38.0): `docs/pechand-assembly.md`, images in `assets/assembly/` from the `build` mode of `tools/render/render.py`
-- [ ] Electronics for the wrist variant started (0.33.0): design notes in `docs/pechand-electronics.md` and a sketch in `firmware/pechand_wrist/` (checked on a PC only) with one, two, three or five servos, programmed grips and button, wrist-sensor and EMG inputs; wiring diagrams, assembly steps and a first covered pod for one or two servos (`drive = "servo"`, 0.35.0; rounded pod with cover and assembly images, 0.36.0; pod for an 18650 cell and a charger module, `servo_input` for the three input variants, button seat and sensor cable exits, pod-only assembly images with arrows, 0.37.0; system integration: power board fence, main switch seat, wire channel in the cover ribs, single-switch wiring and wire-route images, 0.39.0); no hardware test recorded
+- [ ] Electronics for the wrist variant started (0.33.0): design notes in `docs/pechand-electronics.md` and a sketch in `firmware/pechand_wrist/` (checked on a PC only) with one, two, three or five servos, programmed grips and button, wrist-sensor and EMG inputs; wiring diagrams, assembly steps and a first covered pod for one or two servos (`drive = "servo"`, 0.35.0; rounded pod with cover and assembly images, 0.36.0; pod for an 18650 cell and a charger module, `servo_input` for the three input variants, button seat and sensor cable exits, pod-only assembly images with arrows, 0.37.0; system integration: power board fence, main switch seat, wire channel in the cover ribs, single-switch wiring and wire-route images, 0.39.0; KiCad schematics per input variant in `electronics/kicad/`, 0.42.0); no hardware test recorded
 
 ### 6. OpenSCAD implementation
 - [x] Standalone file, native features only
