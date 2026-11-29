@@ -3,6 +3,15 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.43.0] - 2026-11-29
+
+### 2026-11-29
+#### Tools – FreeCAD
+- new: `tools/freecad/stl_to_fcstd.py` converts the exported parts to solids in one FreeCAD document, and to STEP files with `PECHAND_STEP=1`; it checks each solid for validity and against the mesh volume
+- update: `README.md` ("FreeCAD and STEP") and `index.html` (document list) describe the conversion and link to it
+- note: the solids are faceted and carry no parameters; `openscad/pechand.scad` stays the parametric source
+- note: run for the default hand with the FreeCAD 27.1 development build: 32 of 32 parts valid; opening the document in the stable release was not checked
+
 ## [0.42.0] - 2026-11-29
 
 ### 2026-11-29

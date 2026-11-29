@@ -112,7 +112,10 @@ rotation about +Y. A left hand is the mirror image (`side = "left"`).
 superelliptical rings, 2D hinge profiles, local hulls). No `include`, `use`, `import`,
 `text()` or `minkowski()`.
 
-Views (`view`): `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`.
+Views (`view`): `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`, `none`
+(nothing is drawn; the assertions and echoes still run). `layout_plate` shows one plate of the print
+layout alone at the origin (0 hand, 1 arm shell and drive, 2 pads and pins, 3 forearm part,
+4 shoulder cap); the parts in the print layout carry the colours of the assembled view.
 `pose` runs from 0 (open) to 1 (all joints at their flexion stops, wrist at the angle that
 delivers the required travel). `quality` is `preview` or `export`. Tendons, elastics and pins
 are drawn only in the `assembled` view when `show_aids` is true.
@@ -212,6 +215,43 @@ and are echoed on every run.
 
 ---
 
+### Automatic fit and size limits
+
+With `auto_fit = false` (default) every value is used as given and the exports are unchanged.
+With `auto_fit = true` the values that are not measurements follow the measured ones. The
+scaling rules are geometric assumptions, not anthropometric data.
+
+| What | Rule with `auto_fit = true` |
+|---|---|
+| `finger_width`, `thumb_width` | Taken as proportions: the four fingers fill `palm_width` less the gaps; a finger that would fall below 14 mm stays at 14 mm |
+| `palm_thick` | Multiplied by (thickest digit / 15), never reduced |
+| `thumb_pos_x` | Multiplied by `palm_len` / 90 and kept on the knuckle block (between the cavity end + 12 and `palm_len` − 20) |
+| `forearm_sections`, `upper_sections`, `act_deck_offset`, `servo_tray_offset` | Moved proximally by 1.5 × the growth of the wrist lug radius over `lug_r_ref` |
+| `shoulder_cap_ap`, `shoulder_cap_depth` | Multiplied by (thickness of the last upper-arm section / 92), never reduced; the depth is limited to the build height |
+
+`stump_len` is a measurement and is never changed; the assert now states the largest value
+the palm length allows. The phalanx length check is per digit (proximal ≥ 2.6 × and distal
+≥ 3.4 × the digit's own hinge radius), so a short little finger no longer limits the others.
+
+Limits found by running the assertions (`view = "none"`), other values at their defaults:
+
+- Palm width: the assertions pass from 68 mm with `auto_fit`; below that the tendon anchor
+  pocket no longer fits the palmar flat of the little finger (`anchor_d`). Passing the
+  assertions is not enough: palm 68 × 78 mm (`stump_len = 30`) passes them but its `palm`
+  export fails the mesh check (three bodies, not watertight), while 70 × 78, 72 × 82 and
+  68 × 90 pass. The cause is not yet found; run `tests/export_parts.sh` for every new size.
+- Phalanx length: about 24.5 mm (proximal) and 25.3 mm (distal) at the minimum digit thickness
+  of 12.5 mm. The hinge, tendon passage and elastic channel set this; the model does not reach
+  child-sized hands.
+- Thin wrist: below 48 mm wide the dorsal tendon runs leave the flat facet; below about 34 mm
+  thick the wrist gives less tendon travel than the fingers need at `wrist_flex_max = 48`
+  (raise `wrist_flex_max` only if the user has that flexion).
+- Wide wrist: above about 64 mm wide the first forearm section must move away from the hinge
+  (`auto_fit` does it); checked up to 80 mm.
+- Servo pod: needs a wrist of about 56 mm wide or more with the default `forearm_sections`.
+- Elbow variant: the `forearm` part is one piece, so `elbow_dist` plus the hinge lugs must fit
+  `build_volume[0]`; with a 220 mm bed that is about 185 mm. A split forearm part is an open decision.
+
 ## 4. Components and export
 
 | Part ID | Qty | Description |
@@ -251,6 +291,23 @@ tests/export_parts.sh exports
 ```
 
 ---
+
+### FreeCAD
+
+`tools/freecad/stl_to_fcstd.py` turns the exported STL files into solids in one FreeCAD
+document (`pechand.FCStd`, one object per part ID, print orientation, laid out in rows), and
+into one STEP file per part with `PECHAND_STEP=1`:
+
+```bash
+tests/export_parts.sh exports
+PECHAND_IN=exports PECHAND_OUT=exports/freecad freecadcmd tools/freecad/stl_to_fcstd.py
+```
+
+The solids are the triangle meshes sewn into shells with coplanar triangles merged. They are
+faceted (the palm has about 16 000 faces), not true curved surfaces, and carry no parameters:
+the parametric source stays `pechand.scad`. Run for the default hand with the FreeCAD 27.1
+development build (snap, `freecad.cmd`): 32 of 32 parts valid, each volume within 0.1 % of
+its mesh, document 15.7 MB. The STEP option was run for one part (`index_prox`, 3 MB). Opening the document in the stable FreeCAD release was not checked.
 
 ## 5. Bill of materials
 
@@ -644,6 +701,8 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | Mesh check per part: watertight, consistent winding, positive volume, single body, fits build volume, bed face at Z = 0 | Pass, 32/32, for default, left, large, default with rod pins, and small (adjusted as above, rod pins) |
 | Modelled overlap between neighbouring parts at pose 0, 0.25, 0.5, 0.75, 1 (thumb/index pair to 0.5 only) | 0 mm³ for all four configurations |
 | Thumb/index overlap with the pair included | 0 mm³ at pose 0.6; 275 mm³ at 0.7 (intended contact) |
+| `auto_fit = true`: full export, mesh and interference checks | Pass for palm 70 × 78 (`stump_len = 30`), 72 × 82 (34) and 68 × 90; **fail for palm 68 × 78** (`palm` in three bodies, not watertight); pass for palm 100 × 112 with wrist 72 × 50; palm 84 × 100 with thicker digits, wrist 64 × 44, left; servo pod on wrist 72 × 50; elbow variant with wrist 72 × 50; shoulder variant with a larger upper arm. Default exports are byte-identical to those before the change |
+| Per-digit phalanx check: little finger 28 + 27 mm, others default | Pass (export, mesh, interference) |
 | Visual inspection of assembled (open, half, closed), exploded, section and print-layout renders | Done |
 | Tendon passage clearances inside the palm (waypoint distances) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
 
