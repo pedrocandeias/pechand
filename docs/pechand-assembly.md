@@ -13,7 +13,8 @@ How to read the images:
 - The images are Blender renders of the model's own parts, made by
   `tools/render/render.py` in `build` mode. Hinge pins are drawn as plain rods and tendons
   as red lines. The elastic return cords, the straps, the liner, the M3 adjusters, the
-  control cable and the harness are **not drawn**.
+  control cable, the harness, and the wires and screws of the shoulder device are **not
+  drawn**. Its servos, board, cell, button and switch are simple shapes of the assumed sizes.
 - Colours are presentation choices and say nothing about materials.
 - The images show a right hand. A left hand is the mirror image.
 
@@ -117,19 +118,59 @@ Palm cover and pads follow as in steps 5 and 8 above.
 
 ## 4. Shoulder device (`arm_style = "shoulder"`)
 
-Build the transhumeral device first. Then:
+The shoulder device has no tensioner and no control cable: two servos in the forearm part
+close the hand, and a button on the forearm operates them. With the arm hanging, the palm
+faces the body and the thumb points forward, so in these images the hand lies on its palm
+side as in the other variants while the arm shells lie on their open (medial) side.
 
-**Shoulder cap.** Bring the two arms of the cap to the two lugs at the proximal end of the
-upper-arm shell and join them with a pin on each side (pins not drawn): this is the free
+Steps 1 and 2 are those of the wrist-powered hand. Then:
+
+**Step 3 — tray.** On the `forearm_cover` tray: stand the two servos on it with their tabs on
+the posts and screw them with their own screws; push a drum onto each horn with the servo at
+the open end of its stroke; put the electronics board in its groove and slot with the modules
+at the proximal end; lay the cell in its saddles; plug the servos, the cell, the main switch
+and the button into the board (wires not drawn). The button and the switch are shown on
+their posts; they go into their seats in the forearm part in the next step.
+
+![Step 3: servos, drums, board and cell on the tray](../assets/assembly/pechand-shoulder-03-tray.png)
+
+**Step 4 — forearm part.** Put the button and the main switch into their seats on the front
+wall of the forearm part. Bring the forearm part down onto the palm from the back of the
+hand, its arms sliding inside the palm lugs, and fix it with the wrist pin and the lock pin on
+each side. Thread the tendons (step 6) before the tray is closed; then close the tray onto
+the open side of the forearm part and fix it with four countersunk M3 screws (not drawn).
+
+![Step 4: forearm part, wrist pins and tray](../assets/assembly/pechand-shoulder-04-forearm.png)
+
+**Step 5 — upper-arm shell.** Slide the fork of the upper-arm shell over the tongue at the
+proximal end of the forearm part, push the elbow pin in from the lateral face, and set the
+elbow with an M3 screw or 3 mm rod through the lock holes for the wanted angle (not drawn).
+
+![Step 5: upper-arm shell and elbow pin](../assets/assembly/pechand-shoulder-05-shell.png)
+
+**Step 6 — tendons.** Thread one tendon per digit as in the wrist-powered hand, then on from
+the palm fairlead through its bore in the distal end wall of the forearm part and tie it to
+its drum: index and thumb on the distal drum, middle, ring and little on the proximal drum.
+In practice this is done in step 4, with the tray still open.
+
+![Step 6: tendons](../assets/assembly/pechand-shoulder-06-tendons.png)
+
+**Step 7 — palm cover**, as in step 5 of the wrist-powered hand.
+
+**Step 8 — shoulder cap.** Bring the two arms of the cap to the two lugs at the proximal end of
+the upper-arm shell and join them with a wrist pin from outside each lug: this is the free
 flexion hinge of the shoulder. The chest strap through the slots of the cap carries the arm
 (straps and harness not drawn).
 
-![Shoulder cap](../assets/assembly/pechand-shoulder-08-cap.png)
+![Step 8: shoulder cap and its pins](../assets/assembly/pechand-shoulder-08-cap.png)
+
+Pads follow as in step 8 of the wrist-powered hand.
 
 ![Assembled](../assets/assembly/pechand-shoulder-10-done.png)
 
-The assumptions behind the cap and what is not designed are in section 8 of
-[`pechand-variants.md`](pechand-variants.md).
+The assumptions behind the cap, the forearm housing and the turned axes, and what is not
+designed, are in section 8 of [`pechand-variants.md`](pechand-variants.md); the electronics
+are those of [`pechand-electronics.md`](pechand-electronics.md).
 
 ## Regenerating the images
 

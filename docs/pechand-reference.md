@@ -114,8 +114,8 @@ superelliptical rings, 2D hinge profiles, local hulls). No `include`, `use`, `im
 
 Views (`view`): `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`, `none`
 (nothing is drawn; the assertions and echoes still run). `layout_plate` shows one plate of the print
-layout alone at the origin (0 hand, 1 arm shell and drive, 2 pads and pins, 3 forearm part,
-4 shoulder cap); the parts in the print layout carry the colours of the assembled view.
+layout alone at the origin (0 hand, 1 arm shell and drive, 2 pads and pins, 3 forearm part and,
+in the shoulder variant, its tray, 4 shoulder cap); the parts in the print layout carry the colours of the assembled view.
 `pose` runs from 0 (open) to 1 (all joints at their flexion stops, wrist at the angle that
 delivers the required travel). `quality` is `preview` or `export`. Tendons, elastics and pins
 are drawn only in the `assembled` view when `show_aids` is true.
@@ -171,13 +171,14 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `elbow_flex_max` | 60 | 20–110 | deg | Elbow variant: elbow flexion available for actuation (assumed) |
 | `upper_sections` | [22,84,70,2.6], [70,90,84,2.5], [120,96,92,2.5] | ≥ 2 stations | mm | Elbow variant: upper-arm sections from the elbow axis (assumed) |
 | `elbow_angle` | 0 | 0, 30, 60, 90 | deg | Transhumeral and shoulder variants: angle of the artificial elbow in the assembly and interference views (the lock positions) |
-| `shoulder_cap_ap`, `shoulder_cap_depth` | 120, 190 | 80–180, 150–240 | mm | Shoulder variant: anterior-posterior size of the cap, and its depth from the medial rim to the lateral wall (assumed; to be set from measurements) |
+| `shoulder_cap_ap`, `shoulder_cap_depth` | 120, 175 | 80–180, 120–240 | mm | Shoulder variant: anterior-posterior size of the cap, and its depth from the medial rim to the lateral wall (assumed; to be set from measurements) |
 | `shoulder_cap_len` | 90 | 60–140 | mm | Shoulder variant: height of the cap above its floor, at the side of the trunk (assumed) |
 | `shoulder_cap_reach` | 45 | 20–80 | mm | Shoulder variant: how far the top band and the wings reach over the trunk (assumed) |
 | `shoulder_slope` | 15 | 0–30 | deg | Shoulder variant: rise of the top of the shoulder towards the neck (assumed) |
 | `shoulder_wing_drop` | 40 | 0–80 | mm | Shoulder variant: how far the anterior and posterior wings hang below the floor of the cap (assumed) |
 | `drive` | `body` | `body`, `servo` | – | Wrist variant: body-powered tensioner, or the experimental covered servo pod (section 12 of the Customizer; parameters in `docs/pechand-electronics.md`) |
-| `shoulder_flex` | 0 | 0–50 | deg | Shoulder variant: angle of the free shoulder hinge in the assembly and interference views |
+| Servo drive parameters (`servo_count`, `servo_body`, `servo_tab`, `battery_size`, `pcb_size`, button and switch sizes) | see `docs/pechand-electronics.md` | | | Also used by the shoulder variant, whose forearm housing always carries the servo drive (`drive` is ignored there); `servo_input` must be `button` in that variant |
+| `shoulder_flex` | 0 | 0–50 | deg | Shoulder variant: angle of the free shoulder hinge in the assembly and interference views; positive swings the arm forward (since 0.47.0; it swung it backward before) |
 | `pad_t` | 3 | 0–6 | mm | liner allowance, radial |
 | `shell_t` | 3 | 2–5 | mm | ≥ 4 × nozzle |
 | `palm_dorsal_t` | 4.6 | 4–8 | mm | dorsal wall over the limb cavity; houses the closed tendon runs (1.2 mm roof, `run_roof`) |
@@ -261,10 +262,13 @@ Limits found by running the assertions (`view = "none"`), other values at their 
 | `palm_pad` | 1 | Optional flexible grip pad for the palm cover, same honeycomb openings (print separately in TPU) |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
-| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant) | Base and cover of the rounded pod for servos, board, charger module and 18650 cell on the gauntlet, and stepped tendon drum; replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
-| `tendon_carriage` | 1 (transhumeral and shoulder variants) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
-| `cable_hanger` | 1 (transhumeral and shoulder variants) | Plate that joins the control cable to the harness strap |
-| `shoulder_cap` | 1 (shoulder variant only) | Saddle over the shoulder: closed lateral cap with a floor and two hinge arms, top band and two wings over the trunk, flat medial rim; 8 `wrist_pin` in this variant |
+| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant; `servo_drum` also in the shoulder variant) | Base and cover of the rounded pod for servos, board, charger module and 18650 cell on the gauntlet, and stepped tendon drum; replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
+| `tendon_carriage` | 1 (transhumeral variant) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
+| `cable_hanger` | 1 (transhumeral variant) | Plate that joins the control cable to the harness strap |
+| `shoulder_cap` | 1 (shoulder variant only) | Saddle over the shoulder: closed lateral cap with a floor and two hinge arms, top band and two wings over the trunk, flat medial rim; 6 `wrist_pin` in this variant |
+| `forearm` (shoulder variant) | 1 | Closed housing for the servo drive through `forearm_sections`, open on the medial side; wrist arms and pins as in the elbow variant; elbow tongue with the pivot and one lock hole; tendon bores, seats for the button and the main switch, USB opening (`docs/pechand-variants.md`, section 8) |
+| `forearm_cover` | 1 (shoulder variant only) | Tray that closes the medial side of the forearm housing and carries the two servos, their drums, the electronics board, the cell and posts for the button and switch; four countersunk M3 screws |
+| `elbow_pin` | 1 (shoulder variant only) | Printed Ø6 mm snap pin through the upper-arm shell's elbow fork and the forearm's tongue |
 | `act_slider` | 5 | Tendon tension slider |
 | `act_cover` | 1 | Flat lid that slides into the dovetail pocket on top of the tensioner block, flush with it |
 | `<digit>_prox` | 1 each | Proximal phalanx; `<digit>` = index, middle, ring, little, thumb |
@@ -310,6 +314,50 @@ development build (snap, `freecad.cmd`): 32 of 32 parts valid, each volume withi
 its mesh, document 15.7 MB. With `PECHAND_STEP=1` all 32 STEP files were written and read back in FreeCAD: one valid
 solid each, volume equal to the solid in the document. The files of the default hand are
 attached to the GitHub release. Opening the document in the stable FreeCAD release was not checked.
+
+#### Parametric FreeCAD port (in progress)
+
+`tools/freecad/build_parametric.py` builds `pechand-parametric.FCStd`: a FreeCAD document in
+which the measurements are variables. A spreadsheet (`Params`) holds the parameters under the
+names used in `pechand.scad` (vectors as `<name>_<digit>`, digits 0 to 4) and the derived
+values as formulas; sketches, lofts, extrusions and booleans read them through expressions.
+Only built-in FreeCAD features are used, so the file needs no macro or add-on: change a cell,
+recompute, and the solids follow.
+
+```bash
+freecad.cmd tools/freecad/build_parametric.py     # writes exports/freecad/pechand-parametric.FCStd
+python3 tools/freecad/check_parametric.py         # compares every part with a fresh OpenSCAD export
+```
+
+Ported so far, 28 of the 32 parts of the wrist variant: the proximal and distal phalanges,
+the fingertip pads, the nine printed snap pins, the tensioner slider (one object; five are
+printed) and lid, and the calibration coupon with its lid, laid out in rows with the bed face
+on Z = 0. The palm, palm cover, palm pad and gauntlet are not ported yet. `pechand.scad` remains the reference until every part is ported.
+
+The check sets cells in the saved file reopened in a fresh FreeCAD process, exports the same
+values from OpenSCAD and compares the two solids. Limits: bounding box 0.05 mm, volume 1 %,
+symmetric difference 2 % of the volume. Result for 34 cases (lengths, widths, thicknesses,
+section exponent, taper, tip thickness, joint limits and rest angles, gaps, pin, snap and anchor
+sizes, wrist size), 350 part comparisons: all within the limits; worst volume difference
+0.51 %, worst bounding-box difference 0.048 mm (thumb distal phalanx at `finger_exp` 3.2, close
+to the limit), worst symmetric difference 0.59 %. The phalanges come out 0.25 to 0.51 % smaller
+because each superelliptical section is four cubic Bezier quadrants; the largest surface
+deviation, 0.24 mm, is local to the edge of the palmar flat at the fingertip. The pins are
+about 0.1 % larger because they are true solids of revolution. Ten sweeps of single parameters
+(rest and limit angles, tip thickness, taper, exponent, anchor sizes) left no object in error
+and no part without a solid. The slider, lid and coupon parts were checked in 16 further cases
+(26 comparisons): worst volume difference 0.07 %, bounding box equal. A default pass over all
+28 parts is within the limits.
+
+Only the parts that read a changed cell are recomputed: about 0.06 s for a tensioner value,
+1.7 s for one digit's length, 7.6 s for `finger_exp` (15 parts). The first recompute after
+opening the file takes about 9.4 s.
+
+Known differences from `pechand.scad`: right hand only, `pin_style = "snap"` only, no
+`auto_fit`, and no equivalent of the `assert()` checks, so the spreadsheet accepts values that
+the OpenSCAD file rejects. The joint cuts are closed-form profiles instead of the stepped
+sweeps. The document was written and checked with a FreeCAD 27.1 development build from the
+command line; opening it in the graphical interface and in the stable release was not checked.
 
 ## 5. Bill of materials
 
@@ -408,9 +456,9 @@ on its own.
 
 ---
 
-### Transhumeral and shoulder variants: carriage, control cable and harness
+### Transhumeral variant: carriage, control cable and harness
 
-Purchased for these variants, in addition to the hand's own items and instead of the five M3
+Purchased for this variant, in addition to the hand's own items and instead of the five M3
 adjusters: one Bowden cable (inner cable up to 1.6 mm with a soldered or crimped end of about
 4 mm, housing of 5 mm outer diameter, about 600 mm), one M3 × 20 screw with nut or a 3 mm
 pin for the elbow, and 25 mm webbing with buckles for the harness.
@@ -429,9 +477,42 @@ pin for the elbow, and 25 mm webbing with buckles for the harness.
 The harness is not part of the model. The arrangement assumed is the usual one for
 body-powered arms: a strap loop around the opposite shoulder, crossing on the back, with a
 control strap from the cross to the `cable_hanger`, so that rounding the shoulders or
-reaching forward pulls the cable; for the shoulder variant a chest strap through the slots of
-the cap carries the arm. Which movement gives 16.5 mm of cable travel with acceptable force
+reaching forward pulls the cable. Which movement gives 16.5 mm of cable travel with acceptable force
 for a given person has to be found at fitting.
+
+### Shoulder variant: forearm housing, servos, elbow and cap
+
+Purchased for this variant, in addition to the hand's own items: the servo drive of the wrist
+variant (two micro servos, the electronics board with the XIAO, the charger module and the
+connectors, one 18650 cell, a 6 × 6 mm tactile switch, a slide switch;
+`docs/pechand-electronics.md`, section 5), four countersunk M3 × 10 screws for the tray, one
+M3 × 70 screw with nut or a 3 mm rod for the elbow lock, and 25 mm webbing with buckles for
+the chest strap through the cap. No M3 adjusters, Bowden cable or cable hanger.
+
+1. Fix the forearm part to the palm with the two wrist pins and the two lock pins, as in the
+   elbow variant.
+2. On the tray: stand the two servos on it, tabs on their posts, and screw them with their own
+   screws; fit the drums on the horns with the servos at the open end of their stroke; put the
+   electronics board in its groove and slot, with the modules at the proximal end; lay the
+   cell in its saddles; plug the servos, the cell, the switch and the button into the board.
+3. Put the main switch and the button into their seats on the front wall of the forearm part,
+   lever and actuator through the wall.
+4. Thread each tendon from the palm fairlead through its bore in the distal end wall of the
+   forearm part and tie it to its drum (index and thumb on the distal drum, front side; middle,
+   ring and little on the proximal drum, back side), each just taut with the hand open.
+5. Close the tray onto the open side of the forearm part, the board's end going into the
+   groove of the end wall and the posts under the button and switch, and fix it with four
+   screws. The USB sockets of the board and of the charger module are then in the opening of
+   the proximal end wall, in front of the elbow tongue.
+6. Slide the fork of the upper-arm shell over the tongue, push the elbow pin in from the
+   lateral face, and set the elbow with the M3 screw through the lock holes for 0°, 30°, 60° or
+   90°.
+7. Join the cap's arms to the shoulder lugs with a wrist pin from outside each lug.
+
+The directions in which the two servos close the hand are opposite (their drums wind on
+opposite sides); the open and closed pulse widths in `firmware/pechand_wrist/config.h` are set
+on the bench as for the pod. Charge with the elbow at 0° or 30°: at 90° the upper-arm shell
+lies in front of the USB opening.
 
 ---
 
@@ -445,13 +526,16 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 | `palm_cover` | Palmar face down, flat | None | PETG (same as palm) | 100 % (the plate is 2 mm of webs), 3 perimeters |
 | `palm` | Palmar rim and knuckle block down (flat cut plane) | Cavity roof and lightening pocket roof; under the four hinge knuckles and the thumb base. All reachable from the open palmar side. | PETG | 4 perimeters, 5 top/bottom, 30–40 % gyroid |
 | `gauntlet` | Open rim down (two rim strips and arm undersides); use a brim | Inside the crown of the arch; reachable from both ends and below | PETG | 4 perimeters, 25–30 % |
-| `forearm` | Open rim down, as the gauntlet; use a brim; 209 mm long at the defaults, close to a 220 mm bed | Inside the crown of the arch | PETG | as gauntlet |
+| `forearm` | Open rim down, as the gauntlet; use a brim; 209 mm long at the defaults (shoulder variant: 211 mm), close to a 220 mm bed | Inside the crown of the arch; shoulder variant: also the roofs of the button and switch seats | PETG | as gauntlet |
+| `forearm_cover` | Outer (medial) face down, flat | None | PETG | as gauntlet |
+| `elbow_pin` | Lying on one of its two flats, as the other pins | None | PETG | as the pins |
+| `gauntlet` (shoulder variant: upper-arm shell) | Bed face down: the medial elbow plate, the medial shoulder lug and the two rim strips | Under the lateral elbow plate and the lateral shoulder lug, and inside the crown | PETG | as gauntlet |
 | `servo_tray` | Upside down on the split plane | Inside the cavity | PETG | as gauntlet |
 | `servo_cover` | Split plane down | Inside the cavity | PETG | as gauntlet |
 | `servo_drum` | Horn face down | None | PETG | 100 % |
 | `tendon_carriage` | Wide face down | None | PETG | 100 % |
 | `cable_hanger` | Flat | None | PETG | 100 % |
-| `shoulder_cap` | Medial rim down (flat C-shaped rim); 142 × 120 × 190 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
+| `shoulder_cap` | Medial rim down (flat C-shaped rim); 142 × 120 × 175 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
 | `<digit>_prox`, `<digit>_dist` | Palmar flat down | None expected (3 mm horizontal pin holes; 2 mm bores) | PETG | 4 perimeters, 40 % or solid |
 | `act_slider` | Nut slot up | None | PETG | 100 % |
 | `act_cover` | Top face down (detent up) | None | PETG or PLA | 100 % (1.5 mm plate) |
@@ -643,33 +727,51 @@ testing and regulatory assessment. None of that is addressed here.
   - Unchecked: the sliding fit of the carriage (0.25 mm per side) and the 28° dovetail walls,
     the friction of the tendons at the end of the duct, the slack the cable housing needs to
     cross the elbow, the cable seats (5.4 mm housing, 5 mm cable end).
-- Shoulder variant (0.32.0, `arm_style = "shoulder"`): as the transhumeral variant, with no limb
-  in the upper-arm shell and a `shoulder_cap` on a free hinge at its proximal end.
+- Shoulder variant (0.32.0, `arm_style = "shoulder"`; turned and motorised in 0.47.0): no
+  residual arm; a `shoulder_cap` on a free hinge, an upper-arm shell, an elbow pinned at an
+  angle, and a forearm part that houses the servo drive of the wrist variant. With the arm
+  hanging the palm faces the body and the thumb points forward: the elbow and shoulder axes
+  are the palm frame's Z axis. Details in `docs/pechand-variants.md`, section 8.
   - Since 0.34.0 the cap is a saddle over an assumed shoulder. Lateral of the assumed side of
     the trunk it is a closed cap with a floor that carries the two hinge arms. Medial of it, a
     top band (rising towards the neck by `shoulder_slope`) and an anterior and a posterior wing
     lie over the trunk for `shoulder_cap_reach`, and the wings hang `shoulder_wing_drop` below
     the floor. The trunk passes through the open underside. Strap slots are in both wings.
-  - The side of the trunk is placed 3 mm medial of the upper-arm shell's medial lug, so the
-    lug no longer reaches past the cap's body side as it did in 0.32.0.
+  - Since 0.47.0 the side of the trunk is placed 3 mm medial of the fingertips of the open
+    hand, the most medial point of the hanging arm, so the hand clears the hip; the arm then
+    hangs about 34 mm off the chest. The carrying angle of a real elbow is not modelled.
   - Assumed anatomy: a shoulder with a rounded end, a top that slopes up to the neck, and the
     same shape front and back. Sections are superellipses; the front and the back of a real
     trunk differ (chest, scapula, clavicle) and none of that is modelled. All six sizes are
     assumptions to be replaced by measurements, and a real fit still needs a cast or a scan.
-  - 142 × 120 × 190 mm and 183 cm³ at the defaults (the 0.32.0 bowl was 107 cm³). Where it
-    bears on the body, whether the wings hold the arm, and the pressure under the top band
-    are not assessed. The hinge allows
-  flexion only, has no friction or lock, and is checked for overlap at 0°, 30° and 50° (`shoulder_flex`
-  is limited to 50°; the 0.32.0 cap met the shell between 55° and 60°). The upper-arm shell is an open shell with nothing inside it and carries
-  the bending load of the whole arm; this is not assessed. Weight is likely to be the dominant
-  problem.
+  - 142 × 120 × 175 mm and 172 cm³ at the defaults. Where it bears on the body, whether the
+    wings hold the arm, and the pressure under the top band are not assessed. The hinge allows
+    flexion only, has no friction or lock, and is checked for overlap at 0°, 20°, 30° and 50°
+    (`shoulder_flex` is limited to 50°; the cap meets the upper-arm shell between 52° and 54°).
+  - Elbow: a solid tongue on the forearm part between a fork of two plates on the upper-arm
+    shell, one plate on its bed and one at its crown; a printed `elbow_pin` through all three
+    and an M3 screw or 3 mm rod through one of four lock holes (0°, 30°, 60°, 90°). The tongue
+    stays behind a line 8 mm in front of the elbow axis and the forearm housing ends 56 mm from
+    it, so that the upper arm folds in front of them up to 90°. The load the lock holds and the
+    stiffness of the plates are not assessed; the lateral plates need support in print.
+  - Hand: two servos in the forearm housing wind the tendons on stepped drums, as in the wrist
+    variant's pod; the board, the charger module, the 18650 cell, the button and the main switch
+    are those of `docs/pechand-electronics.md`. The parts are held by posts, saddles and a groove
+    on the tray; their sizes are the assumed ones of the pod and must be measured. Purchased
+    parts drawn at these sizes do not intersect the printed parts. Wire routing inside the
+    housing is not modelled.
+  - Model volumes at the defaults: `forearm` 214.5 cm³ (much of it the solid elbow tongue),
+    `forearm_cover` 24.6 cm³, upper-arm shell 83.6 cm³. With the servos and the cell this mass
+    hangs from the cap; it has not been estimated and is likely to be the dominant problem.
 - Harness and control cable (0.32.0): not printed parts, described in section 6 as an
   arrangement to be built and adjusted on the person by someone qualified. The model provides
   the strap slots, the cable seats and the `cable_hanger`. Strap layout, strap tension, cable
   length and the body movement used are not designed or tested here.
 - Both variants are geometry only: export, mesh and interference checks pass for the default
   and left configurations and for elbow angles 0°, 30°, 60° and 90°; small and large
-  configurations were not run for them.
+  configurations were not run for them. For the shoulder variant as built in 0.47.0 the same
+  checks pass for the right and left arm at elbow 0°, 30°, 60° and 90° with the shoulder at 0°,
+  20°, 30° and 50°, and with one servo.
 - Renders (0.31.2): the images and animations in `assets/renders/` are Blender renders of the
   exported meshes, moved with the model's own joint matrices. They show printed parts, pins
   and tendons (drawn 1.5 times thicker than `tendon_d`; no elastics, straps or liner), right hand only, and are a kinematic
@@ -703,7 +805,7 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | Mesh check per part: watertight, consistent winding, positive volume, single body, fits build volume, bed face at Z = 0 | Pass, 32/32, for default, left, large, default with rod pins, and small (adjusted as above, rod pins) |
 | Modelled overlap between neighbouring parts at pose 0, 0.25, 0.5, 0.75, 1 (thumb/index pair to 0.5 only) | 0 mm³ for all four configurations |
 | Thumb/index overlap with the pair included | 0 mm³ at pose 0.6; 275 mm³ at 0.7 (intended contact) |
-| `auto_fit = true`: full export, mesh and interference checks | Pass for palm 70 × 78 (`stump_len = 30`), 72 × 82 (34) and 68 × 90; **fail for palm 68 × 78** (`palm` in three bodies, not watertight); pass for palm 100 × 112 with wrist 72 × 50; palm 84 × 100 with thicker digits, wrist 64 × 44, left; servo pod on wrist 72 × 50; elbow variant with wrist 72 × 50; shoulder variant with a larger upper arm. Default exports are byte-identical to those before the change |
+| `auto_fit = true`: full export, mesh and interference checks | Pass for palm 70 × 78 (`stump_len = 30`), 72 × 82 (34) and 68 × 90; **fail for palm 68 × 78** (`palm` in three bodies, not watertight); pass for palm 100 × 112 with wrist 72 × 50; palm 84 × 100 with thicker digits, wrist 64 × 44, left; servo pod on wrist 72 × 50; elbow variant with wrist 72 × 50; shoulder variant with a larger upper arm (before 0.47.0; since then a 106 mm wide upper arm makes the forearm housing too short and the assert stops it). Default exports are byte-identical to those before the change |
 | Per-digit phalanx check: little finger 28 + 27 mm, others default | Pass (export, mesh, interference) |
 | Visual inspection of assembled (open, half, closed), exploded, section and print-layout renders | Done |
 | Tendon passage clearances inside the palm (waypoint distances) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |

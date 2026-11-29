@@ -9,9 +9,10 @@ OPENSCAD=${OPENSCAD:-"$ROOT/tools/bin/openscad"}
 OUT=${1:-"$ROOT/exports"}
 [ $# -gt 0 ] && shift
 SCAD="$ROOT/openscad/pechand.scad"
-# the tensioner parts are replaced by the tendon carriage and cable hanger in the variants with an artificial elbow
+# the tensioner parts are replaced by the tendon carriage and cable hanger in the transhumeral variant,
+# and by the forearm housing with its tray, servo drum and elbow pin in the shoulder variant
 ACT="act_slider act_cover"
-case "$*" in *humeral*) ACT="tendon_carriage cable_hanger forearm" ;; *shoulder*) ACT="tendon_carriage cable_hanger forearm shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; *servo*) ACT="servo_tray servo_cover servo_drum" ;; esac
+case "$*" in *humeral*) ACT="tendon_carriage cable_hanger forearm" ;; *shoulder*) ACT="forearm forearm_cover servo_drum elbow_pin shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; *servo*) ACT="servo_tray servo_cover servo_drum" ;; esac
 PARTS="palm palm_cover palm_pad gauntlet $ACT coupon coupon_lid"
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pin"; done
 PARTS="$PARTS thumb_base_pin knuckle_pin_r knuckle_pin_u wrist_pin"

@@ -32,7 +32,7 @@ The level of the residual limb decides how the device is suspended and what driv
 | `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion | Geometry complete, checks pass |
 | `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Geometry complete, checks pass |
 | `"humeral"` | Residual upper arm, no elbow | A harness control cable pulls a tendon carriage on the forearm; the printed elbow is set by hand and pinned | Geometry complete, checks pass; harness described, not designed |
-| `"shoulder"` | No residual arm | As `"humeral"`, with a shoulder cap on a free hinge | Geometry complete, checks pass; the cap follows an assumed shoulder, not a real one |
+| `"shoulder"` | No residual arm | Servos in the forearm part, operated by a button; the elbow is set by hand and pinned, the shoulder cap sits on a free hinge; with the arm hanging the palm faces the body | Geometry complete, checks pass; the cap follows an assumed shoulder, not a real one; harness not designed |
 
 | Wrist-powered | Elbow-powered |
 |---|---|
@@ -55,7 +55,10 @@ they are). Elastics, straps and liner are not shown. Colours are for presentatio
 - **Tendons:** one cord per digit, tied in the fingertip, running through closed bores on the
   palmar side of the joints and across the back of the palm.
 - **Tensioner:** five sliders with M3 adjusting screws under a flush sliding lid. It sits on
-  the forearm gauntlet (wrist variant) or on the upper-arm cuff (elbow variant).
+  the forearm gauntlet (wrist variant) or on the upper-arm cuff (elbow variant). The shoulder
+  variant has no tensioner: two servos in its forearm part wind the tendons on drums
+  (`docs/pechand-variants.md`, section 8), and the wrist variant can carry the same servos in a
+  pod (`drive = "servo"`).
 - **Actuation:** flexing the driving joint lengthens the tendon path and closes the digits.
   The model computes the travel needed and the travel available and refuses to build if the
   second is smaller.
@@ -74,7 +77,7 @@ openscad/pechand.scad     The model: all parameters, parts and views in one file
 docs/pechand-reference.md Design notes, parameter table, BOM, assembly, printing, test plan, limitations
 docs/pechand-variants.md  Limb-level variants and their assumptions
 docs/pechand-assembly.md  Visual step-by-step assembly of the four variants
-docs/pechand-electronics.md Motorised control for the wrist variant: servo, XIAO ESP32, three inputs
+docs/pechand-electronics.md Motorised control (wrist variant pod, also used in the shoulder variant's forearm): servo, XIAO ESP32, three inputs
 docs/third-party.md       Attribution and licences of reference material
 firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (checked on a PC only)
 tests/                    Part export, mesh check and interference check
@@ -116,7 +119,7 @@ All lengths are millimetres, angles degrees. The main groups:
 | 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
 | 10. Actuation module interface | Tensioner geometry | `act_pitch` and related |
 | 11. Printer | Build volume and resolution | `build_volume`, `fn_preview`, `fn_export` |
-| 12. Servo drive | Experimental motorised pod for the wrist variant | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size`, `servo_input` |
+| 12. Servo drive | Experimental motorised pod for the wrist variant; the same servos, board and cell in the shoulder variant's forearm | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size`, `servo_input` |
 
 Limb sections are lists of `[distance, width, thickness, superellipse exponent]`. The default
 values are assumptions, not anthropometric recommendations; replace them with measurements.
@@ -146,7 +149,7 @@ OPENSCAD=/path/to/openscad tests/export_parts.sh exports-shoulder -D 'arm_style=
 Views: `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`, `none`.
 
 The wrist variant has 32 printed parts, the elbow and transhumeral variants 33, the shoulder
-variant 34. Every part has one flat bed
+variant 35. Every part has one flat bed
 face and is exported lying on it. Purchased items at the defaults: five M3 × 30 screws and
 nuts, about 0.8 mm braided line, 2 mm elastic cord, 20 mm hook-and-loop strap and 3 mm foam
 liner; metal rods only with `pin_style = "rod"`.
@@ -173,8 +176,9 @@ still changed in `openscad/pechand.scad`. The generated files are not kept in th
 those of the default hand (right, wrist variant) are attached to the
 [latest release](https://github.com/pedrocandeias/pechand/releases/latest): the FreeCAD document, a zip with one STEP file per part,
 and `pechand.scad` itself.
-A parametric FreeCAD version of the model, with its measurements as variables, is planned and
-not started. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
+A parametric FreeCAD version of the model, with its measurements as variables in a spreadsheet,
+is in progress (`tools/freecad/build_parametric.py`): 28 of the 32 parts so far, each compared
+with the OpenSCAD export. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
 
 ## What the checks do and do not show
 
@@ -205,15 +209,20 @@ joint matrices the model uses; it is a kinematic illustration, not a simulation.
 ## Electronics (early work)
 
 A first motorised control for the wrist variant is described in
-[`docs/pechand-electronics.md`](docs/pechand-electronics.md): a Seeed XIAO ESP32 driving three
-servos (thumb, index, and middle+ring+little; one, two or five are options), a table of programmed
+[`docs/pechand-electronics.md`](docs/pechand-electronics.md): a Seeed XIAO ESP32 driving two
+servos (thumb+index and middle+ring+little; one, three or five are firmware options), a table of programmed
 grips (power, pinch, point, hook and others), and three alternative inputs (button,
 wrist-angle sensor, muscle sensor), all set at build time in
 `firmware/pechand_wrist/config.h`. The document has the wiring diagrams and the assembly
 steps; the same connections are available as KiCad schematics, one per input variant, in
-[`electronics/kicad/`](electronics/kicad/) (generated by `tools/electronics/kicad.py`, connections only, no circuit board). `drive = "servo"` in the model replaces the tensioner by a covered, rounded pod for one or two
-servos, the board, a charger module and an 18650 cell, with a stepped drum per servo; the cell
-charges through the charger module's USB socket. `servo_input` selects the button, wrist-sensor
+[`electronics/kicad/`](electronics/kicad/) (generated by `tools/electronics/kicad.py`). `drive = "servo"` in the model replaces the tensioner by a covered, rounded pod for one or two
+servos, an 18650 cell and one electronics board, with a stepped drum per servo. The board
+carries the XIAO and a TP4056-type charger module, and every lead (servos, cell, button,
+switch, sensor) plugs into it. It is single-sided, so that it can be milled on FR-1/FR-2 in a
+makerspace or ordered from a PCB maker; the model fixes its outline (74 × 19 mm) and place,
+and its layout is not done yet. The cell charges through the charger module's USB socket.
+The button sits in a guard ring, and the firmware ignores short knocks and has a double-tap
+lock against accidental presses. `servo_input` selects the button, wrist-sensor
 or muscle-sensor build of the pod. No build for the board or run on
 hardware is recorded for the firmware, the pod is a first geometry for assumed
 component sizes, and the differential between fingers is not designed.

@@ -1,7 +1,7 @@
 # PEC HAND — electronics for the wrist variant
 
-This document describes a first motorised control for the wrist-powered variant: one, two,
-three or five servos that pull the tendons, a Seeed XIAO ESP32 board, a set of programmed grips, and
+This document describes a first motorised control for the wrist-powered variant: two servos
+by default (one, three or five are build options) that pull the tendons, a Seeed XIAO ESP32 board, a set of programmed grips, and
 three alternative inputs. It is a
 bench design. The checks recorded for it are listed in sections 7 and 8; no build for the
 board, hardware run, wiring test, slicing or print is recorded here yet, and the printed pod
@@ -13,7 +13,9 @@ comfort.
 - **Variant:** `arm_style = "wrist"`. The user has a wrist; the hand, palm and tendons are
   unchanged.
 - **Goal:** move digits separately, so that the hand can take different grips, with as few
-  servos as that allows. Three servos is the default; one, two and five are build options.
+  servos as that allows. Two servos is the default: it is what the printed pod (section 8),
+  the wiring diagrams, the KiCad schematics and `config.h` are set up for. One, three and five
+  servos are firmware options; the pod is modelled for one or two servos only.
 - **Tendon stroke:** 16.2–16.5 mm for the fingers and 8.3 mm for the thumb in the default
   hand (echoed by the model as the tendon travel required).
 - **Tendon force:** not measured. It decides the servo size and must be measured on a printed
@@ -34,8 +36,8 @@ Servo layouts (`NUM_SERVOS` and `DIGIT_SERVO` in `config.h`):
 | Servos | Digits per servo | What it allows | Cost |
 |---|---|---|---|
 | 1 | all five | Open and close only; all grips are the same | Lightest |
-| 2 | thumb+index / middle+ring+little | Power grip, pinch, pinch with the other fingers tucked. No point and no hook: both need the index and the thumb to move differently | About twice the servo mass of one; the thumb+index servo needs two horn radii, because the thumb needs half the stroke |
-| 3 (default) | thumb / index / middle+ring+little | Power grip, pinch, pinch with the other fingers tucked, point, hook | About three times the servo mass and peak current of one |
+| 2 (default) | thumb+index / middle+ring+little | Power grip, pinch, pinch with the other fingers tucked. No point and no hook: both need the index and the thumb to move differently | About twice the servo mass of one; the thumb+index servo needs two horn radii, because the thumb needs half the stroke |
+| 3 | thumb / index / middle+ring+little | Power grip, pinch, pinch with the other fingers tucked, point, hook | About three times the servo mass and peak current of one |
 | 5 | one each | The above plus grips in which the middle finger differs from ring and little (tripod) | Heaviest; five servos have to fit on the gauntlet |
 
 - With three servos, the servo for middle, ring and little should pull its three tendons
@@ -63,7 +65,17 @@ Each grip is a row of the `GRIPS` table in `config.h`: the closure of each digit
 
 - A **long press** of the button selects the next grip, and only while the hand is at rest.
   Grips that need more servos than are fitted are skipped. An optional LED blinks the grip
-  number. Selecting a grip whose rest pose tucks some fingers moves those fingers at once.
+  number.
+- **Against accidental presses** (all times in `config.h`, starting values for the bench):
+  - a press only counts once it has lasted `PRESS_MIN_MS` (250 ms); a shorter tap does nothing
+    on its own, so a brief knock does not operate the hand;
+  - two taps in a row (the second starting within `DOUBLE_TAP_MS`, 400 ms) **lock** the button,
+    and two more unlock it. While locked, presses and long presses do nothing; the LED stays on
+    and blinks three times when the button is pressed. In the sensor variants the sensor still
+    operates the hand and the lock only stops grip changes;
+  - the cover has a guard ring round the button whose rim stands `button_recess` (1.5 mm)
+    above the actuator, so a flat surface (table, door, leg) cannot press it; a fingertip can
+    (section 8). Selecting a grip whose rest pose tucks some fingers moves those fingers at once.
 - The closures (0.8 for the pinches, 1.0 elsewhere) are starting values. Where the thumb and
   index actually meet has to be found on the bench; the model only shows that they meet
   between pose 0.5 and 1.
@@ -80,7 +92,7 @@ All three are selected at build time with `INPUT_MODE` in `firmware/pechand_wris
 |---|---|---|---|
 | `INPUT_MODE` | `INPUT_BUTTON` | `INPUT_WRIST` | `INPUT_EMG` |
 | Sensor | Momentary push button to ground (the same button that selects the grip) | Linear Hall sensor on a gauntlet arm with a magnet in the palm lug, or a potentiometer on the wrist axis | Surface EMG module with an envelope output (MyoWare 2.0 type) |
-| Behaviour | Each short press toggles the current grip between rest and closed, or closed while held (`BUTTON_TOGGLE`) | Proportional: the current grip follows the wrist angle between two calibrated ends, with a dead band at the open end | The current grip closes while the muscle is contracted above a threshold and opens when it relaxes, or each contraction toggles it (`EMG_LATCH`) |
+| Behaviour | Each press of at least `PRESS_MIN_MS` toggles the current grip between rest and closed, or closed while held (`BUTTON_TOGGLE`); two taps lock the button | Proportional: the current grip follows the wrist angle between two calibrated ends, with a dead band at the open end | The current grip closes while the muscle is contracted above a threshold and opens when it relaxes, or each contraction toggles it (`EMG_LATCH`) |
 | Calibration | None | Hold the button at power-up, move the wrist through its range for 6 s | Hold the button at power-up, relax and contract firmly a few times for 6 s |
 | Extra mass | Lowest | Low | Highest (module, electrodes, cable) |
 | Main unknowns | Where the button sits and what presses it | Sensor placement and magnet distance; whether the wrist range gives a usable signal | Electrode site, skin contact, signal drift and crosstalk; needs the most testing |
@@ -98,10 +110,11 @@ Notes:
 
 | XIAO pin | Connects to | Notes |
 |---|---|---|
-| `D2`, `D3`, `D4` (`D5`, `D6`) | Servo signals, in servo order: thumb, index, middle+ring+little by default (two servos use `D2`, `D3`; five use all) | 3.3 V logic; most hobby servos accept it, check the one used |
+| `D2`, `D3` (`D4`, `D5`, `D6`) | Servo signals, in servo order: thumb+index and middle+ring+little by default (three servos use `D2`–`D4`; five use all) | 3.3 V logic; most hobby servos accept it, check the one used |
 | `A0` | Wrist sensor or EMG envelope output | 0–3.3 V only |
-| `D1` | Button to GND | Internal pull-up; long press selects the grip; held at power-up it starts calibration in the sensor variants |
-| `A2` | Battery through a 1:2 divider (two equal resistors, 100 kΩ or more) | Optional, `BATTERY_SENSE` |
+| `D7` | Button to GND | Internal pull-up; long press selects the grip; held at power-up it starts calibration in the sensor variants |
+| `A1` | Battery through a 1:2 divider (two equal resistors, 100 kΩ or more) | Optional, `BATTERY_SENSE` |
+| `D10` | Status LED to GND through a resistor (`PIN_LED`) | Optional: grip number, accepted press, steady while the button is locked |
 | `3V3`, `GND` | Sensor supply | Sensors only |
 | `BAT+`, `BAT−` pads | Battery line, behind the charger module, main switch and fuse | Supply of the board (see Charging in section 8) |
 
@@ -118,14 +131,22 @@ KiCad schematics of the same connections, one project per input variant, are in
 KiCad 7 file format, readable by newer versions, each with a minimal `.kicad_pro`). They are
 generated by `tools/electronics/kicad.py`; change the script, not the files. The symbols are
 simple blocks embedded in each schematic, nets are joined by labels, and no footprints are
-assigned: there is no circuit board, the parts are modules joined by the harness of section 8.
+assigned yet: they are the starting point for the electronics board of section 8, which still
+has to be laid out. They include the status LED on `D10` and the battery divider on `A1`.
 Checked by re-reading the files with a separate parser (nets, overlaps); opening them in KiCad
-and its electrical rules check were not run. The optional battery divider is not drawn:
-`A2` and `D2` are the same pad on the XIAO boards, so it cannot share the board with the
-first servo signal as the table above has it.
+and its electrical rules check were not run.
 
-The diagrams show two servos, as in the printed pod. The optional battery-sense divider is
-not drawn. They show connections only: wire gauge, connectors and layout are not specified.
+Pin choice: `A0`, `A1` and `A2` are the analog inputs that work on both the S3 and the C3 with
+Wi-Fi on. The battery reading was on `A2` before 0.46.0, which is the same pad as `D2`, the
+first servo; it is now on `A1`, and the button moved from `D1` to `D7`. `D7` (and `D6`, a servo)
+are the UART pins: using them assumes that `Serial` runs over the USB port (USB CDC on boot).
+`D8` and `D9` are avoided because they are boot pins on the ESP32-C3. On the C3, `A0` (GPIO2)
+is also a boot pin: a sensor that holds it low at power-up could stop the board from starting,
+which the board layout has to prevent (to be checked on the bench).
+
+The diagrams show two servos, as in the printed pod. The optional battery divider and the
+status LED are not drawn in them (they are in the KiCad schematics). They show connections
+only: wire gauge, connectors and layout are not specified.
 
 Power:
 
@@ -148,15 +169,21 @@ Masses are approximate catalogue figures, to be replaced by weighed values.
 | Item | Qty | Approx. mass | Notes |
 |---|---|---|---|
 | Seeed XIAO ESP32-S3 or ESP32-C3 | 1 | 3 g | |
-| Servo | 1, 2, 3 or 5 | 9–20 g each for one or two tendons; 13–60 g for a servo pulling three or five | Size depends on the measured tendon force (section 6) |
+| Servo | 2 (1, 3 or 5) | 9–20 g each for one or two tendons; 13–60 g for a servo pulling three or five | Size depends on the measured tendon force (section 6) |
 | 18650 lithium-ion cell with tags or leads | 1 | 45–50 g | Capacity and current rating to be set from measured current |
-| Single-cell lithium charger module, USB-C, about 1 A, with protection | 1 | 2 g | Charge current to suit the cell |
-| 5 V boost converter, 2 A or more | 0–1 | 2–4 g | Only if the servo needs 5 V |
-| Push button | 1 | <1 g | Used by all variants (grip selection, control or calibration) |
+| Single-cell lithium charger module, TP4056 type, USB-C, about 1 A, with protection | 1 | 2 g | Charge current to suit the cell; soldered onto the electronics board |
+| 5 V boost converter, 2 A or more | 0–1 | 2–4 g | Only if the servo needs 5 V; module or SMD on the electronics board |
+| Push button, 6 × 6 mm tactile switch, about 7 mm total height (`button_height`) | 1 | <1 g | Used by all variants (grip selection, control or calibration) |
+| LED and series resistor (about 1 kΩ) | 1 each | <1 g | Status LED on `D10`, on the electronics board |
+| Resistors 100 kΩ | 2 | <1 g | Optional battery divider on `A1`, on the electronics board |
 | Linear Hall sensor and 5 mm magnet | 1 | 1 g | Wrist variant |
 | EMG module with electrodes | 1 | 8–15 g | EMG variant |
-| Slide switch (SS12D00 type), fuse, capacitor 470 µF | 1 each | 3 g | |
-| Stripboard about 30 × 15 mm, two 3-pin headers, silicone wire 0.14–0.25 mm² | – | 5 g | Power board and harness (System integration in section 8) |
+| Slide switch (SS12D00 type) | 1 | 1 g | In the cover, connected to the board by a lead |
+| Resettable fuse and capacitor 470 µF, SMD | 1 each | 1 g | On the electronics board |
+| Electronics board: single-sided PCB, 74 × 19 × 1.6 mm (`pcb_size`) | 1 | 4 g | Not laid out yet: millable on FR-1/FR-2 or made by a PCB maker (section 8) |
+| Right-angle 2.54 mm pin headers, SMD: two 3-pin (servos), three 2-pin (cell, switch, button), one 3-pin (sensor) | 1 set | 1 g | The servos keep their own plugs |
+| 2.54 mm crimp housings and contacts: three 2-pin, one 3-pin | 1 set | 1 g | For the cell, switch, button and sensor leads |
+| Silicone wire 0.14–0.25 mm² | – | 2 g | Leads from cell, switch, button and sensor to the board |
 
 ## 6. Sizing the servo
 
@@ -192,36 +219,81 @@ the stroke of a finger, so its horn can be about half as long.
 - The sensor is low-pass filtered; calibration extremes are stored in flash.
 - Optional low-battery behaviour: the hand opens and stays open.
 - The state is printed over USB five times a second for tuning.
+- Button: minimum press time, lock by two taps and LED feedback, as described in section 2.
 
 Checked so far: the source passes a syntax check for the three input modes and for one,
 two, three and five servos against stub headers on a PC, and a simulated run on the PC (fake
 clock and button) gave the expected pulse widths for grip selection, toggling and the
-`power`, `pinch` and `point` grips with three servos. No build with the ESP32 board package and no run on hardware is recorded here.
+`power`, `pinch` and `point` grips with three servos. The button handling (minimum press,
+double-tap lock, LED) was checked the same way: the sketch compiles against stub headers for
+the three input modes, for one, three and five servos and with `BUTTON_TOGGLE` 0 and 1, and a
+simulated run of 17 button sequences (single taps, contact bounce, presses, locking and
+unlocking, presses and long presses while locked, taps too far apart, a tap followed by a
+press, a long press with the hand closed) gave the expected states. No build with the ESP32 board package and no run on hardware is recorded here.
 
 ## 8. Printed pod and assembly
 
 `drive = "servo"` in `openscad/pechand.scad` (wrist variant only) replaces the tensioner block
 of the gauntlet by a covered pod. This is a first geometry: it passes the export, mesh and
-interference checks; no other check is recorded. The servos, the board, the charger module,
-the cell and the fasteners in the images are simple shapes of the assumed sizes; they are
-drawn for illustration and are never exported.
+interference checks; no other check is recorded. The servos, the electronics board with its
+modules and connectors, the cell and the fasteners in the images are simple shapes of the
+assumed sizes; they are drawn for illustration and are never exported.
+
+The shoulder variant (`arm_style = "shoulder"`, since 0.47.0) uses the same servos, drums,
+electronics board, cell, button and main switch, with the button input and the same firmware,
+but inside its forearm part instead of a pod: the servos stand on a tray that closes the
+medial side of the forearm, the board stands in front of them and the cell lies behind them
+(`docs/pechand-variants.md`, section 8). Its sizes and checks are those of this section.
 
 ![Servo pod, closed](../assets/electronics/assembly-closed-a.png)
 
 | Part | Qty | What it is |
 |---|---|---|
-| `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, low fences for the board, the charger module and the power board, two nut traps under the servo seats |
-| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; one opening for the two USB plugs at the proximal end; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof |
+| `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, grooves in both end walls for the electronics board, two nut traps under the servo seats |
+| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; one opening for the two USB plugs at the proximal end; the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof, the button inside a guard ring |
 | `servo_drum` | 1 per servo | Stepped drum on the servo horn: the large step takes finger tendons, the small step the thumb tendon. The radii are computed from the tendon strokes and `servo_sweep` (7.9 mm and 4.0 mm for 120° at the defaults) |
 | `gauntlet` | 1 | Without the tensioner block, with two 3.4 mm holes for the pod screws |
 
 The pod is 104 × 81 mm and rises 27 mm above the crown at the defaults (base 57 cm³, cover
-32 cm³). It is centred on the gauntlet and, at its distal end, about 4 mm wider than the
+34 cm³). It is centred on the gauntlet and, at its distal end, about 5 mm wider than the
 gauntlet on each side (6 mm with one servo, whose drum is wider). The two servos sit in tandem, 5.7 mm off the centre line towards the
 thumb side, with their drums on opposite sides, so the two groups of tendons run forward on
 either side without crossing. The cell lies along the pod on the side away from the thumb,
-past the proximal drum; the board and the charger module stand on edge, side by side, beside
-the proximal servo.
+past the proximal drum; the electronics board stands on edge along the thumb side, outside
+the distal drum, over the whole length of the cavity.
+
+### The electronics board
+
+One board carries all the electronics, so that the servos, the cell, the button, the main
+switch and a sensor plug into it and nothing is soldered between modules. It is not laid out
+yet; the model fixes its outline, its place and the room for its parts, and the KiCad
+schematics (section 4) give its connections.
+
+- **Outline:** a rectangle of `pcb_size` = 74 × 19 × 1.6 mm, standing on edge in the pod. Its
+  two ends sit in grooves in the end walls of the base and the cover; no screws.
+- **Single-sided**, so that it can be milled on a CNC from FR-1 or FR-2 in a makerspace as
+  well as ordered from a PCB maker: one copper layer, no vias, at most a few zero-ohm
+  links. Only parts that can be milled for and soldered by hand: modules on 2.54 mm pitch,
+  SMD resistors and capacitors in 1206 or 0805, ICs no finer than SOT-23 or SOIC.
+- **Outer face** (copper side, towards the pod wall): the XIAO at the proximal end, soldered
+  flat by its castellated pads, its USB-C socket in the opening of the pod; distal of it the
+  connectors and the SMD parts (fuse, capacitor, battery divider, LED, the boost converter if
+  fitted). Parts on this face may stand up to `pcb_side_h[0]` = 5.5 mm.
+- **Inner face** (towards the servos): the TP4056-type charger module (USB-C version) at the
+  proximal end, beside the proximal servo, soldered through its pad holes, its USB-C socket in
+  the same opening. Up to `pcb_side_h[1]` = 5 mm. Distal of it the inner face passes the
+  distal drum with 1.5 mm clearance, so nothing stands on it there.
+- **Connectors:** the servo leads keep their own plugs (2.54 mm pitch, three contacts). On
+  the outer face, distal of the XIAO, one row of right-angle 2.54 mm pin headers (SMD, on the
+  copper face) near the lower edge takes, in this order: servo 1, servo 2, cell, main switch,
+  button, sensor. The plugs lie flat on the board, pointing up, so they stand about 3 mm off
+  it (`plug_size`, assumed 8.1 × 3.2 × 14 mm) and their leads leave over the upper edge, where
+  the channel brings them. The cell, switch, button and sensor leads get 2.54 mm crimp
+  housings of the same kind. The row is 46 mm long and fits with about 2.5 mm to spare; the
+  model checks that the row fits and that 3 mm stay for the leads under the roof. There is
+  room for two servo connectors only, which is what the pod holds.
+- **Pins:** as in section 4 (servos `D2`–`D6`, sensor `A0`, battery `A1`, button `D7`, LED
+  `D10`).
 
 ### Battery
 
@@ -249,7 +321,7 @@ same.
 
 | `servo_input` | In the pod | Outside the pod |
 |---|---|---|
-| `button` (default) | A 6 × 6 mm tactile switch under the roof of the cover, between the servos, its actuator through a 3.8 mm hole | – |
+| `button` (default) | A 6 × 6 mm tactile switch under the roof of the cover, between the servos, its actuator through a 3.8 mm hole inside a guard ring (`button_guard_d`, rim `button_recess` above the actuator; the switch height `button_height`, 7 mm, is assumed) | – |
 | `wrist` | The same button (grip selection, calibration) and a 4 mm cable exit at the distal end, on the split plane | Linear Hall sensor on the gauntlet near the wrist, magnet on the palm |
 | `emg` | The same button and a 4 mm cable exit at the proximal end | Muscle sensor module and electrodes on the limb, proximal of the gauntlet |
 
@@ -264,10 +336,12 @@ wiring of each variant is in section 4.
 
 Parameters (Customizer section 12): `servo_input`, `servo_count` (1 or 2), `servo_body`,
 `servo_tab`, `servo_shaft_x`, `servo_tab_holes`, `servo_sweep`, `board_size`, `battery_size`,
-`charger_size`, `power_size`, `switch_size`, `servo_tray_offset`, `servo_fit`, and `servo_step` (which assembly step the
+`charger_size`, `pcb_size`, `pcb_side_h`, `switch_size`, `button_height`, `button_recess`,
+`button_guard_d`, `servo_tray_offset`, `servo_fit`, and `servo_step` (which assembly step the
 assembled view shows). The servo, cell and charger sizes are assumptions: **measure the parts
 you have and set these before printing.** The model stops with a message if the pod does not
-fit the gauntlet or a component does not fit under the cover.
+fit the gauntlet, a component does not fit under the cover, or the electronics board or the
+parts on it do not fit the pod.
 
 Tendon assignment: with two servos, thumb and index go to the distal servo (small and large
 step) and middle, ring and little share the large step of the proximal servo. With one servo,
@@ -299,8 +373,7 @@ and single-arm horn supplied with each servo, thin double-sided foam tape.
 | Drum | The servo's horn in the recess of the drum and the horn screw through the drum |
 | Tendon | A knot behind its hole in the drum flange; the groove and the slot in the cover guide it |
 | Cell | Two saddles in the base, the end walls of the cavity, and two ribs of the cover |
-| Board, charger module | Two fences each and foam tape; the roof of the cover is 2–3 mm above them |
-| Power board | A fence on the drum side, the pod wall on the other, and foam tape |
+| Electronics board | Its two ends in grooves in the end walls of the base and the cover; the roof of the cover is about 3 mm above its upper edge |
 | Main switch | Its seat under the roof of the cover, lever through a slot; glue behind it (no clip is modelled) |
 | Wires | The notch in each servo rib of the cover, over the servo bodies |
 | Button | Its seat under the roof of the cover; glue or foam behind it (no clip is modelled) |
@@ -308,8 +381,8 @@ and single-arm horn supplied with each servo, thin double-sided foam tape.
 
 ### System integration: where the wires run
 
-The aim is a short harness with one route. Everything the user touches is in two places:
-the two USB sockets at the proximal end, and the button and the main switch on top.
+Every lead ends in a connector on the electronics board. Everything the user touches is in two
+places: the two USB sockets at the proximal end, and the button and the main switch on top.
 
 ![Wire routes, from above](../assets/electronics/assembly-wiring-a.png)
 
@@ -319,46 +392,39 @@ In these images positive wires are violet (the tendons are red), ground black, s
 yellow, and the servos' own leads are the thick black lines. The wires are drawn by `tools/render/scene_export.scad` for
 illustration; lengths and gauges below are estimates to be cut to fit.
 
-**Three places for the electronics, one channel between them.**
-
 | Place | What is there |
 |---|---|
-| Proximal end, thumb side | Board and charger module, on edge, USB sockets in the opening |
-| Distal end, thumb side, outside the drum | Power board, on edge: boost converter, capacitor, fuse and one 3-pin header per servo on a piece of stripboard |
+| Thumb side, on edge, over the whole cavity | The electronics board: XIAO and connectors on its outer face, charger module on its inner face; USB sockets in the opening at the proximal end |
 | Side away from the thumb | The cell, with both leads brought out at its proximal end |
 | Over the servos | The wire channel: a 4 × 3.5 mm notch in each servo rib of the cover (`spine_y`, `spine_w`, `spine_h`), which holds the bundle down on the servo bodies when the cover is closed |
 
 The tendons of the proximal drum run forward along the cell side of the pod, so **no wire
-crosses that side forward of the proximal drum**. The cell leads cross to the charger along
-the proximal end wall, behind the proximal servo, where there is no tendon.
+crosses that side forward of the proximal drum**. The cell leads cross along the proximal end
+wall, behind the proximal servo, where there is no tendon. Every lead then runs along the
+channel, over the upper edge of the board and down its outer face to its connector.
 
-**The harness.** Seven connections, all soldered except the servo plugs:
+**The leads.** Each has a plug at the board end:
 
-| # | From | To | Wires | Route |
+| # | From | To (connector on the board) | Wires | Route |
 |---|---|---|---|---|
-| 1 | Cell, proximal end | Charger module `B+`, `B−` | 2 | Along the proximal end wall |
-| 2 | Charger module `OUT+` | Main switch | 1 | Up into the channel, to the switch in the cover |
-| 3 | Main switch | Power board (fuse, then boost converter in) | 1 | Channel, then down beside the distal drum on its proximal side |
-| 4 | Charger module `OUT−` | Power board ground | 1 | Channel |
-| 5 | Power board (after the fuse), ground | Board `BAT+`, `BAT−` | 2 | Channel |
-| 6 | Board `D2`, `D3` | Power board, signal pins of the servo headers | 2 | Channel |
-| 7 | Button | Board `D1`, `GND` | 2 | From the cover into the channel |
-| – | Each servo | Its header on the power board | own lead | Over the servo body into the channel; fold the spare length beside the power board |
+| 1 | Cell, proximal end | Battery (2-pin) | 2 | Along the proximal end wall, then the channel |
+| 2 | Main switch, in the cover | Switch (2-pin) | 2 | From the cover into the channel |
+| 3 | Button, in the cover | Button (2-pin) | 2 | From the cover into the channel |
+| 4 | Each servo | Its servo connector (3-pin), its own plug | own lead | Over the servo body into the channel |
+| 5 | Sensor cable (wrist or muscle variant) | Sensor (3-pin) | 3 | From its exit on the split plane into the channel |
 
-The button and the switch are in the cover, so three wires and the button pair tie the
-cover to the base. Leave them about 60 mm long, so that the cover can be laid beside the pod
-while it is open, or fit a small connector in each. A sensor cable (wrist or muscle variant)
-enters through its exit on the split plane and joins the channel to the board's `3V3`,
-`A0` and `GND`.
+Inside the board, the cell goes to the charger module's `B+`/`B−`; the module's `OUT+` goes
+out to the main switch and back, then through the fuse to the XIAO's battery pads and to the
+servo supply (directly or through the boost converter). The main switch is therefore still
+behind the charger module: it cuts the board and the servo supply together and the cell
+charges with the switch off.
 
-Because the main switch is behind the charger module, it cuts the board and the servo
-supply together and the cell charges with the switch off. The separate servo switch of the
-earlier wiring is no longer needed.
+The button and the switch are in the cover, so two leads tie the cover to the base. Leave
+them about 60 mm long, so that the cover can be laid beside the pod while it is open; the
+connectors on the board let the cover come off completely.
 
-Not designed: clips for the switch and the button, a connector between cover and base, a
-strain relief for the sensor cable, and any seat for a boost converter that is not on the
-power board. The power board is an assumed size (`power_size`, 30 × 15 × 8 mm): build it and
-measure it before printing.
+Not designed: the board layout itself, clips for the switch and the button, and a strain
+relief for the sensor cable.
 
 ### Assembly
 
@@ -397,18 +463,18 @@ adjuster in this drive: tension is set by the knot and by `SERVO_OPEN_US`.
 |---|---|
 | ![Step 3, drums, thumb side](../assets/electronics/assembly-step4a.png) | ![Step 3, drums, other side](../assets/electronics/assembly-step4b.png) |
 
-**Step 4 — board, charger module, power board and cell.** Stand the board and the charger
-module between their fences beside the proximal servo, USB sockets towards the elbow, and
-the power board outside the distal drum; hold them with foam tape. Lay the cell in its two
-saddles, leads at the proximal end. Plug the servos into the power board and lay the wires
-as in System integration above: one bundle over the servo bodies, nothing across the tendons.
+**Step 4 — electronics board and cell.** Slide the electronics board, with the XIAO and the
+charger module already soldered on, down into the grooves in the two end walls, XIAO
+outwards and USB sockets towards the elbow. Lay the cell in its two saddles, leads at the
+proximal end. Plug the servos and the cell into the board and lay the leads as in System
+integration above: one bundle over the servo bodies, nothing across the tendons.
 
 | | |
 |---|---|
 | ![Step 4, electronics, thumb side](../assets/electronics/assembly-step5a.png) | ![Step 4, electronics, other side](../assets/electronics/assembly-step5b.png) |
 
 **Step 5 — cover.** Fix the button and the main switch in their seats under the roof of the
-cover (switch pins bent flat) and connect them. Press the wire bundle into line with the
+cover (switch pins bent flat) and plug their leads into the board. Press the wire bundle into line with the
 notches of the two servo ribs.
 Lay the tendons in the two slots at the distal end, close the cover and fix it with the two
 M3 × 8 screws. With the hand unloaded, raise `SERVO_CLOSED_US` in small steps until each
@@ -429,10 +495,10 @@ one opening at its proximal end for that plug and for the board's own USB plug (
   charger from ever finishing. The main switch is therefore behind the charger module:
   charge with the main switch off, so that the board, the converter and the servos draw
   nothing.
-- The board's battery pads stay on the battery line, behind the main switch. With the main
+- The XIAO's battery pads stay on the battery line, behind the main switch. With the main
   switch on and a USB cable in the board, the board's own small charger also feeds the cell.
   To keep that out, switch the main switch off while the board is connected to a computer.
-- Never connect the output of the boost converter to the board's 5V pin: with the USB cable
+- Never connect the output of the boost converter to the XIAO's 5V pin: with the USB cable
   plugged in, two 5 V sources would feed each other.
 - The charge current is set by the charger module (often by one resistor). Check it against
   the cell's datasheet.
@@ -446,13 +512,16 @@ Still not designed:
 - the differential between middle, ring and little, and any screw adjustment of tendon length;
 - the tendon path past the wrist axis: the wrist still pulls the tendons as in the
   body-powered device, so wrist movement and the servos act on the same lines;
-- pods for three or five servos;
+- the layout of the electronics board;
+- pods for three or five servos (the board has connectors for two);
 - the mounts of the Hall sensor, the magnet and the electrodes, and clips for the button and the switch.
 
 Known weak points of this geometry: each servo is held by two small screws in printed pilot
 holes, the drum relies on the fit of an assumed horn shape, three tendons share one groove,
 the pod adds about 89 cm³ of plastic and a cell of about 45–50 g to the gauntlet and overhangs it at the distal end, the wires share the cavity with moving
-drums and tendons, and the cover screws cut their own thread in printed holes.
+drums and tendons, and the cover screws cut their own thread in printed holes. Inside the
+base and the cover, the servo seats and ribs are faces over open space in print orientation
+and will need supports or a change of shape (not checked by the export).
 
 ## 9. Limitations and safety
 
@@ -462,8 +531,10 @@ drums and tendons, and the cover screws cut their own thread in printed holes.
 - There is no mechanical release. If the electronics stop with the hand closed, the hand
   stays closed until the tendons are slackened by hand. A release has to be designed before
   any use on a person.
-- A toggling input (button toggle, EMG latch) can close the hand on an accidental trigger, and
-  a grip change moves fingers when the new grip's rest pose differs.
+- A toggling input (button toggle, EMG latch) can close or open the hand on an accidental
+  trigger, and a grip change moves fingers when the new grip's rest pose differs. The guard
+  ring, the minimum press time and the lock reduce accidental button presses; they do not
+  stop a deliberate-looking press by an object or a finger, and their values are untuned.
 - EMG signals vary with skin, sweat, electrode position and fatigue. Thresholds found on the
   bench are not valid for a user.
 - Lithium cells can burn if shorted, crushed or overcharged. The battery needs protection,

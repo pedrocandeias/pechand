@@ -3,6 +3,32 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.47.0] - 2026-11-29
+
+### 2026-11-29
+#### Shoulder variant – Orientation
+- update: in the shoulder variant the elbow and shoulder axes are the palm frame's Z axis instead of its Y axis (`M_gauntlet`, `M_cap`), so with the arm hanging the palm faces the body, the thumb points forward and the elbow still flexes forward; the palm, the digits and the wrist connection are unchanged
+- update: the upper-arm shell (`gauntlet`, `upper_sh_make`) is a C-shell through `upper_sections` open towards the body, its bed (`g_zcut`) 4.5 mm medial of the forearm's; the elbow is a fork of two plates parallel to its bed (one on the bed, one at the crown) with the pivot and the four lock holes, and the shoulder lugs are plates at the bed and at the crown
+- update: `shoulder_cap` keeps its shape and is turned with the hinge (`sh_zc`, `ys_lug0`, `ys_arm0`); its assumed side of the trunk (`sh_yw`) is 3 mm medial of the fingertips of the open hand (`sh_med`), so the hanging hand clears the hip and the arm hangs about 34 mm off the chest
+- update: the default `shoulder_cap_depth` is 175 mm (was 190, range now 120–240) so that the cap still ends about 26 mm lateral of the arm
+- fix: `shoulder_flex` now swings the arm forward; before it swung it backward; the cap meets the shell between 52° and 54° (the assert message says so)
+
+#### Shoulder variant – Motorised hand in the forearm
+- new: the `forearm` part of the shoulder variant (`forearm_sh_make`) is a closed housing through `forearm_sections` from 12 mm to `sf_d1` (119 mm, `elbow_dist` minus the upper arm's widest half, so the upper arm clears it at 90°), cut on the palm bed plane and open there towards the body, with the wrist arms of the elbow variant, a solid elbow tongue that tapers to the pivot and one lock hole behind the line `sf_ty`, five tendon bores through the distal end wall (`sf_bore_z`), seats for the main switch and the button (with a guard ring) on the front wall, a USB opening in the proximal end wall in front of the tongue and two screw bosses
+- new: part `forearm_cover` (`forearm_cover_make`), a 2.4 mm tray (`sf_tray_t`) that closes the medial side and carries two servos standing on posts under their tabs, the drums on the horns just under the crown, the electronics board in a groove and a slot post, the 18650 cell in two saddles, and posts under the button and the switch; four countersunk M3 screws, two of them into the tongue
+- new: part `elbow_pin`, a printed Ø6 mm snap pin (56.6 mm shank) through the fork and the tongue; the elbow lock is an M3 × 70 screw or a 3 mm rod through the holes at 0°, 30°, 60° and 90°
+- update: the servo drive's sizes and the drum (`servo_drum`) are reused; the layout (`sf_y0`, `sf_sy`, `sf_sx`, `sf_tan`) puts the proximal servo 4 mm further back so its tendons pass the distal drum; new asserts check the drums under the crown, the board and cell inside the walls, room for the plugs, the USB plugs clear of the tongue, the elbow fork and the housing length; `servo_input` must be `button` in this variant
+- update: `tendon_carriage` and `cable_hanger` are built in the transhumeral variant only (flag `carriage`); the shoulder variant has 35 parts
+- update: `servo_parts_aid` draws the board and the cell through the new `pcb_parts_aid` and `cell_aid`, which `sf_parts_aid` reuses in the forearm; the wrist variant's pod exports are unchanged
+
+#### Checks, renders and documents
+- note: `tests/export_parts.sh` lists the shoulder parts; export, mesh and interference pass for the shoulder variant right and left, at elbow 0°, 30°, 60° and 90° with the shoulder at 0°, 20°, 30° and 50° and with one servo; the purchased parts drawn at their assumed sizes do not intersect the printed parts
+- note: the wrist (body and servo drive, right and left), elbow and transhumeral variants export byte-identical parts
+- update: `tools/render/export_scene.sh`, `scene_export.scad` and `render.py` export and place the shoulder parts (the mannequin scene is turned about the arm, the trunk side comes from the model); new body renders `assets/renders/pechand-shoulder-body-*.png`, stills and animation, and shoulder build images in `assets/assembly/`
+- update: `docs/pechand-variants.md` (section 8), `docs/pechand-assembly.md` (section 4), `docs/pechand-reference.md` (parameters, parts, assembly, printing, limitations), `docs/pechand-electronics.md`, `README.md` and `TODO.md` describe the turned, motorised shoulder variant
+- note: the housing length follows `elbow_dist` minus the upper arm's widest half: with `auto_fit` and an upper arm 106 mm wide the housing is 5 mm too short and the assert stops the build (the board meets the button seat); a longer `elbow_dist` then exceeds a 220 mm bed
+- note: not designed: the harness, wire routing in the housing, a motorised elbow; USB charging needs the elbow at 0° or 30°; the plates at the crown of the upper-arm shell need support in print
+
 ## [0.46.0] - 2026-11-29
 
 ### 2026-11-29
