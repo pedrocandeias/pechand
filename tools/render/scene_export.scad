@@ -23,15 +23,15 @@ module scene_part_make(id) {
     for (w = ["servo", "shaft", "board", "metal", "pads", "charger", "battery", "tape", "leadp", "leadn"]) if (id == str("aid_", w) && servo_on) servo_parts_aid(4, w);
     if (id == "act_sliders") multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor]) act_slider_make();
     if (id == "act_cover") multmatrix(M_deck) translate([0, 0, act_h]) act_cover_make();
-    if (id == "pins_palm") {
+    if (id == "pins_knuckle") {
         multmatrix(M_thumb) y_cyl(pin_d, dW[4]);
         multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_d, grp_len[0]);
         multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_d, grp_len[1]);
-        for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0])
-            translate([x, sy * (y_arm0 + (lug_t + arm_gap + arm_t) / 2), 0]) y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
-        if (elbow) for (sy = [-1, 1]) translate([-elbow_dist, sy * (yd_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
-            y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
     }
+    if (id == "pins_wrist") for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0])
+        translate([x, sy * (y_arm0 + (lug_t + arm_gap + arm_t) / 2), 0]) y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
+    if (id == "pins_elbow" && elbow) for (sy = [-1, 1]) translate([-elbow_dist, sy * (yd_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
+        y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
     for (i = [0:4]) {
         if (id == str(digit_names[i], "_prox")) digit_prox_make(i);
         if (id == str(digit_names[i], "_dist")) digit_dist_make(i);
@@ -54,6 +54,31 @@ module scene_fasteners(id) {
                 translate([0, 0.6, 0]) y_cyl(3.8, 1.2, $fn = 16);
             }
         if (id == "aid_button") { translate([-3, -3, pod_zt - 3.5]) cube([6, 6, 3.5]); translate([0, 0, pod_zt]) cylinder(d = 3.4, h = tr_wall + 2.5, $fn = 16); }
+        if (id == "aid_power") translate([tr_x1 - power_size[0] / 2, pwr_y0 + servo_fit, pwr_z0]) cube([power_size[0], power_size[2], power_size[1]]);
+        if (id == "aid_switch") { translate([sw_x - switch_size[0] / 2, -switch_size[1] / 2, pod_zt - switch_size[2]]) cube(switch_size); translate([sw_x - 2.8, -1, pod_zt]) cube([2.4, 2, tr_wall + 2]); }
+        // wires, as drawn for the routing image: w = centre height of the channel over the servos
+        w = tr_zf + servo_body[1] + 0.3 + spine_h / 2;
+        ys = spine_y + spine_w / 2;
+        xe = -tr_len / 2 + 2.5;
+        if (id == "aid_wirep") {      // battery positive: cell - charger - switch - power board, and to the board's BAT+ pad
+            channel([[-battery_size[0] / 2 + 1, -cell_y + 4, cell_z + 6], [xe, -cell_y + 8, w + 1], [xe, chg_y0 - 3, w + 1], [xe + 3, chg_y0 + 2, 16]], 1.4);
+            channel([[xe + 8, chg_y0 + 2, 16], [xe + 8, ys + 1, w], [sw_x - 3, ys + 1, w], [sw_x - 3, 0, pod_zt - switch_size[2] - 0.5]], 1.4);
+            channel([[sw_x + 3, 0, pod_zt - switch_size[2] - 0.5], [sw_x + 3, ys + 1, w], [5, ys + 1, w], [5, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 1.4);
+            channel([[xe + 12, ys + 1, w], [xe + 12, brd_y0 + 2, 17]], 1.4);
+        }
+        if (id == "aid_wiren") {      // ground: cell - charger - power board, and to the board
+            channel([[-battery_size[0] / 2 + 1, -cell_y - 2, cell_z + 6], [xe + 1.6, -cell_y + 6, w - 0.6], [xe + 1.6, chg_y0 - 4, w - 0.6], [xe + 5, chg_y0 + 2, 14]], 1.4);
+            channel([[xe + 10, chg_y0 + 2, 14], [xe + 10, ys - 0.6, w], [7, ys - 0.6, w], [7, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 1.4);
+            channel([[xe + 14, ys - 0.6, w], [xe + 14, brd_y0 + 2, 17]], 1.4);
+        }
+        if (id == "aid_wires") {      // signals: two servo signals from the board to the power board, the button to the board
+            for (k = [0, 1]) channel([[xe + 16 + 2 * k, brd_y0 + 2, 17], [xe + 16 + 2 * k, ys - 0.2 + 1.2 * k, w + 1.2], [9 + 2 * k, ys - 0.2 + 1.2 * k, w + 1.2], [9 + 2 * k, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 1.2);
+            channel([[0, 0, pod_zt - btn_h - 0.5], [0, ys, w + 1.2], [xe + 20, ys, w + 1.2], [xe + 20, brd_y0 + 2, 17]], 1.2);
+        }
+        if (id == "aid_wirel") {      // the servos' own three-wire leads, to the headers on the power board
+            for (k = [0:servo_count - 1]) let (x0 = (k == 0 ? tr_x1 : -tr_x1) - 6)
+                channel([[x0, (k == 0 ? -1 : 1) * (tr_hb - 2), w - 0.8], [x0, ys + 2.6, w - 0.8], [3, ys + 2.6, w - 0.8], [3 + 0.01, pwr_y0 + 4, pwr_z0 + power_size[1] + 1]], 2.4);
+        }
         if (id == "aid_coverscrew") for (sx = [-1, 1]) translate([sx * tr_cov, pod_yc, tr_zax - 5]) {
             cylinder(d = 3, h = 8, $fn = 16);
             translate([0, 0, 8]) cylinder(d = 5.6, h = 2, $fn = 20);

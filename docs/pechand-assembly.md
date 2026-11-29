@@ -1,0 +1,144 @@
+# PEC HAND — visual assembly guide
+
+Step-by-step images of how the printed parts go together, for the four variants selected by
+`arm_style`. This guide shows **order and direction only**. The full instructions (pin
+types, tendon threading, knots, adjustment, purchased items) are in section 6 of
+[`pechand-reference.md`](pechand-reference.md); the motorised pod has its own illustrated
+steps in section 8 of [`pechand-electronics.md`](pechand-electronics.md).
+
+How to read the images:
+
+- Parts already assembled are in place. Parts added in the step are held off their places
+  along the direction they go in, and a red arrow shows that direction.
+- The images are Blender renders of the model's own parts, made by
+  `tools/render/render.py` in `build` mode. Hinge pins are drawn as plain rods and tendons
+  as red lines. The elastic return cords, the straps, the liner, the M3 adjusters, the
+  control cable and the harness are **not drawn**.
+- Colours are presentation choices and say nothing about materials.
+- The images show a right hand. A left hand is the mirror image.
+
+Before starting: print and use the calibration coupon, set the clearances, print the parts,
+remove supports and clear every tendon passage (reference, sections 6 to 8).
+
+## 1. Wrist-powered hand (`arm_style = "wrist"`, default)
+
+**Step 1 — each digit.** Push the distal phalanx onto the proximal phalanx and join them
+with the middle-joint pin from the side. Repeat for the five digits and check that each
+joint moves freely between its stops.
+
+![Step 1: one digit](../assets/assembly/pechand-wrist-01-finger.png)
+
+**Step 2 — digits to the palm.** Bring the four fingers and the thumb to their knuckles.
+Push the index+middle pin in from the thumb side, the ring+little pin from the other side,
+and the thumb pin from the side of the thumb hinge that faces away from the palm.
+
+![Step 2: digits and knuckle pins](../assets/assembly/pechand-wrist-02-digits.png)
+
+Now fit the elastic cord along the back of each digit (not drawn; reference, section 6,
+step 6).
+
+**Step 3 — gauntlet.** Put the two gauntlet arms inside the palm lugs and push a wrist pin
+in from outside each lug.
+
+![Step 3: gauntlet and wrist pins](../assets/assembly/pechand-wrist-03-shell.png)
+
+**Step 4 — tendons.** Thread one tendon per digit: in at the fairlead at the palm's proximal
+rim, along the back of the hand, down through the knuckle, through both phalanges, and tie
+it at the fingertip anchor. Lead the free ends to the tensioner on the gauntlet.
+
+![Step 4: tendons](../assets/assembly/pechand-wrist-04-tendons.png)
+
+**Step 5 — palm cover.** With the tendons checked, put the distal edge of the palm cover in
+first and press it onto its seat from the palmar side.
+
+![Step 5: palm cover](../assets/assembly/pechand-wrist-05-cover.png)
+
+**Step 6 — sliders.** Pass each tendon through the distal wall of the tensioner, knot it in
+its slider (with an M3 nut in the slider), drop the slider into its channel and slide it
+forward. Fit the five M3 adjusters through the proximal wall (not drawn) and turn each until
+its tendon is just taut with the wrist straight.
+
+![Step 6: sliders](../assets/assembly/pechand-wrist-06-sliders.png)
+
+**Step 7 — tensioner lid.** Slide the lid in from the rear until it stops.
+
+![Step 7: lid](../assets/assembly/pechand-wrist-07-lid.png)
+
+**Step 8 — pads.** Bond the grip pads to the palmar flats of the digits and the palm pad to
+the palm cover, if used. Fit straps and liner (not drawn).
+
+![Step 8: pads](../assets/assembly/pechand-wrist-08-pads.png)
+
+![Assembled](../assets/assembly/pechand-wrist-09-done.png)
+
+## 2. Elbow-powered device (`arm_style = "elbow"`)
+
+Steps 1 and 2 are those of the wrist-powered hand. Then:
+
+**Forearm part.** Put the arms of the forearm part inside the palm lugs and fix it with two
+pins on each side: the wrist pin and the second pin beside it, which stops the wrist from
+turning.
+
+![Forearm part and its four pins](../assets/assembly/pechand-elbow-03-forearm.png)
+
+**Upper-arm shell.** Join the upper-arm shell, which carries the tensioner, to the forearm
+part with one pin on each side of the elbow.
+
+![Upper-arm shell and elbow pins](../assets/assembly/pechand-elbow-04-shell.png)
+
+Tendons, palm cover, sliders, lid and pads follow as in steps 4 to 8 above; the tendons run
+through the duct along the forearm part and across the back of the elbow to the tensioner.
+
+![Assembled](../assets/assembly/pechand-elbow-10-done.png)
+
+## 3. Transhumeral device (`arm_style = "humeral"`)
+
+Steps 1 and 2 are those of the wrist-powered hand. Then:
+
+**Forearm part.** As in the elbow-powered device.
+
+![Forearm part](../assets/assembly/pechand-humeral-03-forearm.png)
+
+**Upper-arm shell.** Join it to the forearm part with the two elbow pins. The elbow is set
+at the wanted angle with an M3 screw or 3 mm pin through the lock holes (not drawn).
+
+![Upper-arm shell](../assets/assembly/pechand-humeral-04-shell.png)
+
+**Tendon carriage.** Thread the five tendons through the forearm duct, drop the carriage
+into the entry pocket of its track and knot each tendon in the carriage. The control cable
+then goes through the housing stop into the slot of the carriage, and its free end to the
+`cable_hanger` on the harness (cable, hanger and harness not drawn; reference, section 6).
+
+![Tendon carriage](../assets/assembly/pechand-humeral-07-carriage.png)
+
+Palm cover and pads follow as in steps 5 and 8 above.
+
+![Assembled](../assets/assembly/pechand-humeral-09-done.png)
+
+## 4. Shoulder device (`arm_style = "shoulder"`)
+
+Build the transhumeral device first. Then:
+
+**Shoulder cap.** Bring the two arms of the cap to the two lugs at the proximal end of the
+upper-arm shell and join them with a pin on each side (pins not drawn): this is the free
+flexion hinge of the shoulder. The chest strap through the slots of the cap carries the arm
+(straps and harness not drawn).
+
+![Shoulder cap](../assets/assembly/pechand-shoulder-08-cap.png)
+
+![Assembled](../assets/assembly/pechand-shoulder-10-done.png)
+
+The assumptions behind the cap and what is not designed are in section 8 of
+[`pechand-variants.md`](pechand-variants.md).
+
+## Regenerating the images
+
+```bash
+OPENSCAD=/path/to/openscad tools/render/export_scene.sh /tmp/scene-wrist
+blender -b -P tools/render/render.py -- /tmp/scene-wrist assets/assembly pechand-wrist build
+# other variants: add -D 'arm_style="elbow"' (or humeral, shoulder) to export_scene.sh, and
+# name the steps wanted after `build`, for example: build forearm shell done
+```
+
+These images are illustrations of the digital model. They are not evidence of fit, strength
+or function; see the limitations in section 10 of the reference document.

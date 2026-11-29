@@ -1,13 +1,15 @@
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
-    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all|assembly|input]
+    blender -b -P tools/render/render.py -- <scene_dir> <out_dir> <name> [stills|anim|all|assembly|input|build [step ...]]
 
 Writes <out_dir>/<name>-open.png, <name>-closed.png and, for anim, PNG frames in
 <out_dir>/<name>-frames/ (turn them into a GIF with ffmpeg, see README). For a scene exported
 with drive="servo", `assembly` writes <name>-step1a.png .. <name>-step6b.png and
 <name>-closed-a.png / -b.png: the servo pod alone, from two sides, with the parts added in each
 step held off their places and an arrow showing how each goes in.
+`build` writes <name>-NN-<step>.png: the whole device step by step, the parts added in each step
+held off their places with an arrow each (optionally only the steps named).
 Colours, lighting and the drawn tendon thickness are presentation choices only; they say nothing
 about materials.
 """
@@ -49,10 +51,14 @@ MAT = {
     "tape": material("tape", (214, 160, 40), 0.4),
     "charger": material("charger", (36, 70, 150), 0.4),
     "arrow": material("arrow", (226, 64, 28), 0.5),
+    "wirep": material("wirep", (124, 58, 237), 0.5),      # positive wires: violet, because the tendons are red
 }
 
 def mat_for(part):
-    if part in ("aid_button", "aid_cable"): return MAT["rubber"]
+    if part in ("aid_button", "aid_cable", "aid_switch", "aid_wiren", "aid_wirel"): return MAT["rubber"]
+    if part == "aid_wirep": return MAT["wirep"]
+    if part == "aid_wires": return MAT["accent"]
+    if part == "aid_power": return MAT["board"]
     if part == "aid_sensor": return MAT["board"]
     if part == "aid_electrode": return MAT["floor"]
     if part.startswith("aid_"): return MAT.get({"pads": "tape", "leadp": "tendon", "leadn": "rubber"}.get(part[4:], part[4:]), MAT["steel"])
@@ -187,6 +193,130 @@ if mode in ("anim", "all"):
         set_pose(frames[round(c * n)])
         render(os.path.join(out_dir, name + "-frames", "%03d.png" % k), (800, 500), 32)
 
+if mode == "build":
+    # The whole device, step by step. Each step shows what is already assembled, with the parts
+    # it adds held off their places along the direction they go in and an arrow for each.
+    import numpy as np
+    only = sys.argv[sys.argv.index("build") + 1:]
+    f0 = frames[0]
+    set_pose(f0)
+    bpy.context.view_layer.update()
+    floor.hide_render = True
+    world_.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.91, 0.93, 1)
+    world_.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+    tend = [o for o in bpy.data.objects if o.name.startswith("tendon_")]
+    for o in list(objs.values()) + tend: o.hide_render = True
+    mm = SCALE
+
+    def split(name):
+        """The connected pieces of a part as separate objects."""
+        if name not in objs: return []
+        bpy.ops.object.select_all(action="DESELECT")
+        objs[name].select_set(True); bpy.context.view_layer.objects.active = objs[name]
+        bpy.ops.mesh.separate(type="LOOSE")
+        return list(bpy.context.selected_objects)
+
+    def corners(o, M=None): return [(M or home[o]) @ Vector(c) for c in o.bound_box]
+    def centre_of(o): return sum(corners(o), Vector()) / 8
+    def axis_of(o, n=0): return (home[o].to_3x3() @ Vector([k == n for k in range(3)])).normalized()
+    def long_axis(o):
+        v = np.array([home[o] @ p.co for p in o.data.vertices])
+        return Vector(np.linalg.eigh(np.cov(v.T))[1][:, 2]).normalized()
+    def outward(o, ref):
+        a = long_axis(o)
+        return a if a.dot(centre_of(o) - ref) > 0 else -a
+
+    def arrow(a, b, k=1.6):
+        d = b - a
+        rot = d.to_track_quat("Z", "Y").to_euler()
+        head = min(0.07 * k, 0.45 * d.length)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.011 * k, depth=d.length - head, location=a + d * (0.5 - 0.5 * head / d.length), rotation=rot)
+        sh = bpy.context.object
+        bpy.ops.mesh.primitive_cone_add(radius1=0.03 * k, depth=head, location=b - d.normalized() * head / 2, rotation=rot)
+        hd = bpy.context.object
+        for o in (sh, hd): o.data.materials.append(MAT["arrow"])
+        return [(sh, a), (hd, b)]
+
+    def fit(view, pts, margin=1.14):
+        f = -view.normalized()
+        right = f.cross(Vector((0, 0, 1))).normalized()
+        up = right.cross(f)
+        xs, ys, zs = ([p.dot(a) for p in pts] for a in (right, up, f))
+        w, h, dz = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2, (max(zs) - min(zs)) / 2
+        th = 18 / cam.data.lens
+        dist = max(w / th, h / (th * 900 / 1400)) * margin
+        target = right * (max(xs) + min(xs)) / 2 + up * (max(ys) + min(ys)) / 2 + f * (max(zs) + min(zs)) / 2
+        cam.location = target - f * (dist + dz)
+        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+
+    P = {n: [objs[n]] for n in objs}
+    for n in ("pins_knuckle", "pins_wrist", "pins_elbow", "act_sliders"): P[n] = split(n)
+    home = {o: o.matrix_world.copy() for l in P.values() for o in l}
+    part = lambda *names: [o for n in names for o in P.get(n, [])]
+    palm = objs["palm"]
+    PX, PY, PZ = axis_of(palm, 0), axis_of(palm, 1), axis_of(palm, 2)
+    pc = centre_of(palm)
+    WX, WZ = Vector((1, 0, 0)), Vector((0, 0, 1))
+    variant = "forearm" in objs
+    wristp = [o for o in part("pins_wrist")]
+    finger = lambda d: part(d + "_prox", d + "_dist", d + "_pinviz")
+    side = lambda o: PY if (centre_of(o) - pc).dot(PY) > 0 else -PY
+
+    # step: (name, view, [(objects, direction, offset in mm, arrows: "each" | "one" | None)], show tendons)
+    STEPS = [
+        ("finger", Vector((0.5, 0.75, 0.6)), [(part("index_prox"), PX, 0, None),  # offset 0 = stays, None = its own length plus a gap
+            (part("index_dist"), axis_of(objs["index_dist"], 0), 22, "one"), (part("index_pinviz"), PY, None, "each")], False),
+        ("digits", Vector((0.7, 0.6, 0.7)), [(part("palm"), PX, 0, None)]
+            + [(finger(d), PX, 32, "one") for d in DIGITS[:4]] + [(finger("thumb"), axis_of(objs["thumb_prox"], 0), 32, "one")]
+            + [([o], outward(o, pc), None, "each") for o in part("pins_knuckle")], False),
+        ("forearm", Vector((-0.3, 0.9, 0.6)), [(part("forearm"), -PX, 45, "one")] + [([o], side(o), None, "each") for o in (wristp if variant else [])], False),
+        ("shell", Vector((-0.3, 0.9, 0.6)), [(part("gauntlet"), -WX, 45, "one")]
+            + [([o], side(o), None, "each") for o in (part("pins_elbow") if variant else wristp)], False),
+        ("tendons", Vector((0.25, 0.5, 1.0)), [], True),
+        ("cover", Vector((0.4, 0.7, -0.75)), [(part("palm_cover"), -PZ, 30, "one")], True),
+        ("sliders", Vector((-0.6, 0.6, 0.8)), [([o], WZ, 22, "each") for o in part("act_sliders")], True),
+        ("lid", Vector((-0.6, 0.6, 0.8)), [(part("act_cover"), -WX, 40, "one")], True),
+        ("carriage", Vector((-0.5, 0.7, 0.8)), [(part("tendon_carriage"), PZ, 30, "one")], True),
+        ("cap", Vector((-0.5, 0.8, 0.6)), [(part("shoulder_cap"), -WX, 60, "one")], True),
+        ("pads", Vector((0.4, 0.7, -0.75)), [(part("palm_pad"), -PZ, 18, "one")]
+            + [(part(d + "_pad"), -axis_of(objs[d + "_dist"], 2), 14, "one") for d in DIGITS], True),
+        ("done", Vector((0.75, 0.85, 0.62)), [], True),
+    ]
+    n = 0
+    for sname, view, entries, show_t in STEPS:
+        entries = [e for e in entries if e[0]]
+        if sname not in ("tendons", "done") and not any(e[3] for e in entries): continue
+        n += 1
+        temp, moved = [], []
+        vis = [p for e in entries for o in e[0] for p in corners(o)] + [p for o in home if not o.hide_render for p in corners(o)]
+        ak = min(1.6, max(0.5, max((p - vis[0]).length for p in vis) / 1.6)) if vis else 1
+        for obs, d, off, arrows in entries:
+            for k, o in enumerate(obs):
+                o.hide_render = False
+                if not (only and sname not in only):
+                    bb = corners(o)
+                    c = sum(bb, Vector()) / 8
+                    h = max(abs((p - c).dot(d)) for p in bb)
+                    s = 2 * h + 0.25 * ak if off is None else off * mm
+                    o.matrix_world = Matrix.Translation(d * s) @ home[o]
+                    moved.append(o)
+                    if arrows == "each" and s > 2 * h + 0.1:
+                        temp += arrow(c + d * (s - h - 0.04), c + d * (h + 0.04), ak)
+                    elif arrows and (arrows == "each" or k == 0):      # beside the part, clear of it
+                        up = WZ if abs(d.dot(WZ)) < 0.7 else PY
+                        e = max(abs((p - c).dot(up)) for p in bb) + 0.12
+                        temp += arrow(c + d * s + up * e, c + d * max(0.15 * s, s - 0.6) + up * e, ak)
+        for o in tend: o.hide_render = not show_t
+        if not (only and sname not in only):
+            pts = [a for _, a in temp]
+            for o in home:
+                if not o.hide_render: pts += corners(o, o.matrix_world if o in moved else None)
+            bpy.context.view_layer.update()
+            fit(view, pts)
+            render(os.path.join(out_dir, "%s-%02d-%s.png" % (name, n, sname)), (1400, 900), 96)
+        for o, _ in temp: bpy.data.objects.remove(o, do_unlink=True)
+        for o in moved: o.matrix_world = home[o]
+
 if mode == "input":
     # One view of the gauntlet with the closed pod and the input device of this variant, with an
     # arrow at the device: the button in the cover, the wrist sensor, or the muscle sensor.
@@ -270,9 +400,9 @@ if mode == "assembly":
         [("aid_servo", Z, True), ("aid_shaft", Z, False)],
         [(n, Y if n.endswith("0") else -Y, True) for n in SS],
         [(n, Y if n.endswith("0") else -Y, True) for n in D],
-        [("aid_board", Z, True), ("aid_metal", Z, False), ("aid_pads", Z, False), ("aid_charger", Z, True),
+        [("aid_board", Z, True), ("aid_metal", Z, False), ("aid_pads", Z, False), ("aid_charger", Z, True), ("aid_power", Z, True),
          ("aid_battery", Z, True), ("aid_tape", Z, False), ("aid_leadp", Z, False), ("aid_leadn", Z, False)],
-        [("servo_cover", Z, True), ("aid_button", Z, False), ("aid_coverscrew", Z, True)],
+        [("servo_cover", Z, True), ("aid_button", Z, False), ("aid_switch", Z, False), ("aid_coverscrew", Z, True)],
     ]
     GAP = 0.2
     bpy.context.view_layer.update()
@@ -288,7 +418,8 @@ if mode == "assembly":
             render(os.path.join(out_dir, "%s-%s%s.png" % (name, tag, k)), (1400, 900), 96)
 
     objs["servo_tray"].hide_render = False
-    only_closed = "closed-only" in sys.argv
+    wiring_only = "wiring-only" in sys.argv
+    only_closed = "closed-only" in sys.argv or wiring_only
     for step, entries in enumerate([] if only_closed else STEPS, 1):
         temp, moved, last = [], [], 0.0
         for part, d, arrows in entries:
@@ -314,4 +445,13 @@ if mode == "assembly":
         for n, o in objs.items():
             if n.startswith(("servo_", "aid_")) and n not in ("aid_sensor", "aid_magnet", "aid_electrode"): o.hide_render = False
         for o in stubs: o.hide_render = False
-    if "only-step" not in sys.argv: shoot("closed-", dist=3.6)
+    WIRES = [objs[n] for n in ("aid_wirep", "aid_wiren", "aid_wires", "aid_wirel")]
+    if "only-step" not in sys.argv:
+        if not wiring_only: shoot("closed-", dist=3.6)
+    if "only-step" not in sys.argv and ("closed-only" not in sys.argv):
+        # where the wires run: the open pod with the button and the switch left in place
+        for n in ("servo_cover", "aid_coverscrew"):
+            for o in bpy.data.objects:
+                if o.name.startswith(n): o.hide_render = True
+        for o in WIRES: o.hide_render = False
+        shoot("wiring-", {"a": Vector((0.02, -0.3, 1.0)), "b": VIEWS["a"]}, dist=3.6)

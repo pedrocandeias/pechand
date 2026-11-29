@@ -12,9 +12,9 @@ mkdir -p "$OUT"
 SCAD="$OUT/_scene.scad"
 cat "$ROOT/openscad/pechand.scad" "$ROOT/tools/render/scene_export.scad" >"$SCAD"
 ACT="act_sliders act_cover"
-SERVO="servo_tray servo_cover servo_drum0 aid_servo aid_shaft aid_board aid_metal aid_pads aid_charger aid_battery aid_tape aid_leadp aid_leadn aid_nut aid_podscrew aid_sscrew0 aid_coverscrew aid_button"
-case "$*" in *humeral*) ACT="tendon_carriage forearm" ;; *shoulder*) ACT="tendon_carriage forearm shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; *servo_count=1*) ACT="$SERVO" ;; *servo*) ACT="$SERVO servo_drum1 aid_sscrew1" ;; esac
-PARTS="palm palm_cover palm_pad gauntlet $ACT pins_palm"
+SERVO="servo_tray servo_cover servo_drum0 aid_servo aid_shaft aid_board aid_metal aid_pads aid_charger aid_battery aid_tape aid_leadp aid_leadn aid_nut aid_podscrew aid_sscrew0 aid_coverscrew aid_button aid_power aid_switch aid_wirep aid_wiren aid_wires aid_wirel"
+case "$*" in *humeral*) ACT="tendon_carriage forearm pins_elbow" ;; *shoulder*) ACT="tendon_carriage forearm shoulder_cap pins_elbow" ;; *elbow*) ACT="$ACT forearm pins_elbow" ;; *servo_count=1*) ACT="$SERVO" ;; *servo*) ACT="$SERVO servo_drum1 aid_sscrew1" ;; esac
+PARTS="palm palm_cover palm_pad gauntlet $ACT pins_knuckle pins_wrist"
 case "$*" in *'servo_input="wrist"'*) PARTS="$PARTS aid_sensor aid_magnet aid_cable" ;; *'servo_input="emg"'*) PARTS="$PARTS aid_sensor aid_electrode aid_cable" ;; esac
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pinviz"; done
 for p in $PARTS; do

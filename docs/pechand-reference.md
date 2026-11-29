@@ -274,6 +274,9 @@ Purchased (default configuration; lengths are echoed by the model):
 
 ## 6. Assembly and tendon threading
 
+A visual step-by-step guide for the four variants is in
+[`pechand-assembly.md`](pechand-assembly.md).
+
 Pin insertion directions and fastener access:
 
 With the default `pin_style = "snap"` all eight hinge pins are printed. Each has a head at one
