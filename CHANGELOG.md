@@ -3,6 +3,34 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.40.0] - 2026-11-29
+
+### 2026-11-29
+#### Project page
+- new: `index.html` is a project page for GitHub Pages (project, variants, assembly, electronics, documents), with its stylesheet in `assets/site/site.css` and web-sized copies of the renders in `assets/site/`; the layout follows the author's project site and the HandFab theme, with the DM Sans and DM Mono fonts loaded from Google Fonts
+- new: `.nojekyll`, so that the page is served as it is
+- note: the page is checked by a headless browser screenshot at 1400 px width only; GitHub Pages has to be enabled in the repository settings (branch `main`, folder `/`)
+
+## [0.39.0] - 2026-11-29
+
+### 2026-11-29
+#### Servo drive – System integration
+- new: `servo_tray` has a fence for a power board (`power_size`, 30 x 15 x 8 mm: stripboard with the boost converter, the capacitor, the fuse and a 3-pin header per servo) that stands on edge outside the distal drum
+- new: `servo_cover` has a seat and a lever slot for a slide switch under its roof (`switch_size`, at `sw_x`), and a 4 x 3.5 mm notch in each servo rib that forms a wire channel over the servos (`spine_y`, `spine_w`, `spine_h`)
+- update: the pod width follows the power board lane as well (104 x 81 mm; `servo_tray` 57.2 cm3, `servo_cover` 32.2 cm3), the pod may overhang the gauntlet by up to 6 mm per side, and the model checks that the power board and the switch fit
+- update: the wiring diagrams have one switch, behind the charger module; the separate servo switch is removed
+- new: `docs/pechand-electronics.md` has a section on system integration with the wire routes, the harness table and two images (`assembly-wiring-a.png`, `-b.png`); the scene export draws the power board, the switch and the wires (positive violet, ground black, signals yellow; red stays for the tendons)
+- update: all pod images are rendered again; step 1 of the pod assembly says that the `gauntlet` must be exported with `drive="servo"` to have the screw holes
+- note: clips for the switch and the button, a connector between cover and base and a strain relief for the sensor cable are not designed; checks run: export, mesh and interference for `drive="servo"` with one and two servos, the three inputs and the left side, and the default hand, whose exports are unchanged
+
+## [0.38.0] - 2026-11-29
+
+### 2026-11-29
+#### Documentation – Visual assembly guide
+- new: `docs/pechand-assembly.md` shows the assembly of the wrist-powered hand in eight illustrated steps and the steps that differ for the elbow, transhumeral and shoulder variants, with the images in `assets/assembly/`
+- new: `tools/render/render.py` has a `build` mode that renders the device step by step, the parts added in each step held off their places with an arrow each; `export_scene.sh` and `scene_export.scad` export the knuckle, wrist and elbow pins as separate parts (`pins_knuckle`, `pins_wrist`, `pins_elbow`) instead of `pins_palm`
+- note: elastics, straps, M3 adjusters, the control cable and the harness are not drawn; the images show order and direction only
+
 ## [0.37.1] - 2026-11-28
 
 ### 2026-11-28

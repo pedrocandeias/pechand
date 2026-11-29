@@ -69,15 +69,18 @@ compliant element to take up further movement. The full list is in section 10 of
 ## Repository layout
 
 ```text
+index.html                Project page (GitHub Pages), styles and web-sized images in assets/site/
 openscad/pechand.scad     The model: all parameters, parts and views in one file
 docs/pechand-reference.md Design notes, parameter table, BOM, assembly, printing, test plan, limitations
 docs/pechand-variants.md  Limb-level variants and their assumptions
+docs/pechand-assembly.md  Visual step-by-step assembly of the four variants
 docs/pechand-electronics.md Motorised control for the wrist variant: servo, XIAO ESP32, three inputs
 docs/third-party.md       Attribution and licences of reference material
 firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (checked on a PC only)
 tests/                    Part export, mesh check and interference check
 tools/render/             Export to Blender, stills and animation
 tools/electronics/        Generator for the wiring diagrams
+assets/assembly/          Step-by-step assembly images
 assets/electronics/       Wiring diagrams and assembly images
 assets/previews/          OpenSCAD previews of details
 assets/renders/           Blender renders and animations
