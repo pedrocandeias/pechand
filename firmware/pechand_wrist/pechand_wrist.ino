@@ -13,6 +13,9 @@
 #include <Preferences.h>
 #include "config.h"
 
+static_assert(DEBOUNCE_MS < PRESS_MIN_MS && PRESS_MIN_MS < LONG_PRESS_MS && DOUBLE_TAP_MS > DEBOUNCE_MS,
+              "button times must satisfy DEBOUNCE_MS < PRESS_MIN_MS < LONG_PRESS_MS and DOUBLE_TAP_MS > DEBOUNCE_MS");
+
 static Preferences prefs;
 static const int PWM_BITS = 14;
 static float servoPos[NUM_SERVOS];   // commanded position of each servo, 0 = open, 1 = closed
@@ -20,6 +23,7 @@ static float level = 0;              // input level, 0 = grip at rest, 1 = grip 
 static float filt = 0;               // filtered sensor reading, raw ADC counts
 static int calLo = 0, calHi = 4095;
 static bool latched = false;
+static bool locked = false;          // button locked by two taps
 static uint8_t grip = 0;
 static uint8_t blinkLeft = 0;
 
@@ -42,21 +46,36 @@ static void nextGrip() {
   Serial.printf("grip %u: %s\n", grip, GRIPS[grip].name);
 }
 
-// Debounced button. Returns 1 on a short press (at release), 2 once on a long press.
+// Debounced button events (times in config.h, "Button"):
+//   EV_PRESS   a press of PRESS_MIN_MS up to LONG_PRESS_MS, at release
+//   EV_LONG    once, when a press reaches LONG_PRESS_MS
+//   EV_DOUBLE  two taps shorter than PRESS_MIN_MS, the second starting within DOUBLE_TAP_MS
+// A single tap gives no event.
+enum { EV_NONE, EV_PRESS, EV_LONG, EV_DOUBLE };
 static bool buttonHeld = false;
+static uint32_t downAt = 0;          // start of the current press (edge time)
 static uint8_t buttonEvent() {
-  static bool last = false, longSent = false;
-  static uint32_t changed = 0, downAt = 0;
+  static bool last = false, longSent = false, tapPending = false;
+  static uint32_t changed = 0, tapUpAt = 0;
   uint32_t now = millis();
   bool b = digitalRead(PIN_BUTTON) == LOW;
   if (b != last) { last = b; changed = now; }
+  if (tapPending && !buttonHeld && !b && now - tapUpAt > DOUBLE_TAP_MS) tapPending = false;
   if (now - changed < DEBOUNCE_MS || b == buttonHeld) {
-    if (buttonHeld && !longSent && now - downAt >= LONG_PRESS_MS) { longSent = true; return 2; }
-    return 0;
+    if (buttonHeld && !longSent && now - downAt >= LONG_PRESS_MS) { longSent = true; tapPending = false; return EV_LONG; }
+    return EV_NONE;
   }
   buttonHeld = b;
-  if (b) { downAt = now; longSent = false; return 0; }
-  return longSent ? 0 : 1;
+  if (b) {
+    if (tapPending && changed - tapUpAt > DOUBLE_TAP_MS) tapPending = false;
+    downAt = changed; longSent = false;
+    return EV_NONE;
+  }
+  if (longSent) return EV_NONE;
+  if (changed - downAt >= PRESS_MIN_MS) { tapPending = false; return EV_PRESS; }
+  if (tapPending) { tapPending = false; return EV_DOUBLE; }
+  tapPending = true; tapUpAt = changed;
+  return EV_NONE;
 }
 
 // Sensor reading as a fraction of the calibrated range, 0..1.
@@ -87,20 +106,25 @@ static void calibrate() {
 }
 #endif
 
-// Input level for the current grip. shortPress is true in the loop pass where a short press ended.
-static float readLevel(bool shortPress) {
+// Input level for the current grip. press is true in the loop pass where an operating press
+// (EV_PRESS, button not locked) ended.
+static float readLevel(bool press) {
 #if INPUT_MODE == INPUT_BUTTON
-  if (BUTTON_TOGGLE) { if (shortPress) latched = !latched; return latched ? 1.0f : 0.0f; }
-  return buttonHeld ? 1.0f : 0.0f;   // note: holding longer than LONG_PRESS_MS at rest changes the grip
+  if (BUTTON_TOGGLE) {
+    if (press) { latched = !latched; if (blinkLeft == 0) blinkLeft = 1; }
+    return latched ? 1.0f : 0.0f;
+  }
+  // closed while held, once the press has lasted PRESS_MIN_MS
+  return (buttonHeld && !locked && millis() - downAt >= PRESS_MIN_MS) ? 1.0f : 0.0f;
 
 #elif INPUT_MODE == INPUT_WRIST
   // Proportional: the grip follows the wrist between the two calibrated ends.
-  (void)shortPress;
+  (void)press;
   float x = sensorLevel();
   return x <= WRIST_DEADBAND ? 0.0f : (x - WRIST_DEADBAND) / (1.0f - WRIST_DEADBAND);
 
 #else  // INPUT_EMG
-  (void)shortPress;
+  (void)press;
   static bool active = false;
   static uint32_t since = 0;
   float x = sensorLevel();
@@ -127,11 +151,13 @@ static bool batteryLow() {
 }
 #endif
 
-// Blink the grip number on the optional LED.
+// Optional LED: blinks blinkLeft times, otherwise steady on while the button is locked.
 static void blinkTask(uint32_t now) {
   static uint32_t t = 0;
   static bool on = false;
-  if (PIN_LED < 0 || (blinkLeft == 0 && !on) || now - t < 150) return;
+  if (PIN_LED < 0) return;
+  if (blinkLeft == 0 && !on) { digitalWrite(PIN_LED, locked ? HIGH : LOW); return; }
+  if (now - t < 150) return;
   t = now;
   on = !on;
   digitalWrite(PIN_LED, on ? HIGH : LOW);
@@ -168,8 +194,16 @@ void loop() {
 
   filt += FILTER_ALPHA * (analogRead(PIN_SENSOR) - filt);
   uint8_t ev = buttonEvent();
-  if (ev == 2 && level < 0.05f) nextGrip();          // change grip only with the hand at rest
-  level = readLevel(ev == 1);
+  if (ev == EV_DOUBLE) {
+    locked = !locked;
+    blinkLeft = 0;
+    Serial.println(locked ? "button locked" : "button unlocked");
+  } else if (locked && (ev == EV_PRESS || ev == EV_LONG)) {
+    blinkLeft = 3;                                   // tell the user the button is locked
+  } else if (ev == EV_LONG && level < 0.05f) {
+    nextGrip();                                      // change grip only with the hand at rest
+  }
+  level = readLevel(ev == EV_PRESS && !locked);
 #if BATTERY_SENSE
   if (batteryLow()) { level = 0; latched = false; }
 #endif

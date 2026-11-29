@@ -3,6 +3,22 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.45.0] - 2026-11-29
+
+### 2026-11-29
+#### Servo pod – Accidental button presses
+- new: the `servo_cover` has a guard ring round the button whose rim stands `button_recess` above the actuator, so that a flat surface cannot press it (`button_height`, `button_recess`, `button_guard_d`, with an assert that the actuator reaches the roof and the ring sits on it)
+- note: `button_height` (7 mm) is an assumed switch height; the default hand exports are unchanged, and the servo pod passes the export, mesh and interference checks with two servos, with the wrist input on the left side and with the EMG input and one servo
+
+#### Firmware – Button handling
+- new: a press only operates the hand once it has lasted `PRESS_MIN_MS` (250 ms); a shorter tap does nothing on its own
+- new: two taps within `DOUBLE_TAP_MS` (400 ms) lock or unlock the button; while locked, presses and long presses do nothing and the LED blinks three times
+- update: `PIN_LED` defaults to `D10`; the LED shows the grip number, one blink for an accepted press, and stays on while the button is locked
+- note: checked by compiling against stub headers and a simulated run of 17 button sequences on a PC; no build with the ESP32 board package and no run on hardware
+
+#### Electronics – KiCad schematics
+- update: `tools/electronics/kicad.py` adds the status LED and its resistor on `D10` to the three schematics
+
 ## [0.44.0] - 2026-11-29
 
 ### 2026-11-29
