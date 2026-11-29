@@ -3,6 +3,12 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.43.3] - 2026-11-29
+
+### 2026-11-29
+#### Project page
+- update: the project facts on `index.html` no longer list status, HandFab and the single-file model; a "Versions" line says the model exists in OpenSCAD (parametric source) and as STEP and FreeCAD solids of the default hand, with links
+
 ## [0.43.2] - 2026-11-29
 
 ### 2026-11-29
