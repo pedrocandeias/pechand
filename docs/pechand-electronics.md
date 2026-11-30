@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.1 (2026-11-30) -->
+<!-- pechand-version: 0.52.2 (2026-11-30) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -14,6 +14,20 @@ comfort.
 A Seeed XIAO ESP32 alternative, hand-wired or on its own board
 (`electronics/kicad/pechand-board-xiao`), is described in
 [`pechand-electronics-xiao.md`](pechand-electronics-xiao.md).
+
+## Files to download
+
+| What | File | Notes |
+|---|---|---|
+| Printable parts of the wrist variant with the servo pod (default sizes, right hand) | [`pechand-0.52.0-stl-wrist-servo.zip`](https://github.com/pedrocandeias/pechand/releases/download/v0.52.0/pechand-0.52.0-stl-wrist-servo.zip) | 33 parts: hand, `gauntlet`, `servo_tray`, `servo_cover`, `servo_drum` and the pins; electronics not included |
+| The model, for other sizes, a left hand or one servo | [`openscad/pechand.scad`](../openscad/pechand.scad) | Export with `drive = "servo"` (section 8) |
+| Electronics board, files for a PCB maker | [`pechand-0.52.0-board-pcb-maker.zip`](https://github.com/pedrocandeias/pechand/releases/download/v0.52.0/pechand-0.52.0-board-pcb-maker.zip) | Gerbers, drill files, BOM and position file from [`fab/`](../electronics/kicad/pechand-board/fab) |
+| Electronics board, files for milling | [`pechand-0.52.0-board-milling.zip`](https://github.com/pedrocandeias/pechand/releases/download/v0.52.0/pechand-0.52.0-board-milling.zip) | Copper, outline and engraving as Gerber and SVG, drill file, from [`mill/`](../electronics/kicad/pechand-board/mill) |
+| Electronics board, KiCad project | [`electronics/kicad/pechand-board/`](../electronics/kicad/pechand-board) | Schematic, board, rule sets, project libraries |
+| Firmware | [`firmware/pechand_wrist/`](../firmware/pechand_wrist) | Arduino sketch and `config.h` (section 7) |
+
+The release files are those of 0.52.0; the model and the KiCad project in the repository may be
+newer.
 
 ## 1. Scope and assumptions
 
@@ -139,7 +153,7 @@ integration).
 | J5, button (2-pin) | BUTTON, GND | The 6 × 6 mm push button in the cover |
 | J6, sensor (3-pin) | GND, SEN, VDD | The Hall sensor (wrist variant) or the EMG module (muscle variant); unused with the button input. Also VDD and GND for the UPDI programmer |
 | J4, main switch (2-pin) | SW_IN, VBAT | The slide switch in the cover: it closes the supply behind the charger module and the fuse |
-| J7, USB-C breakout | VBUS, GND, D+, D− | On foam tape at the proximal end, joined by four short leads; the pod's one USB-C port |
+| J7, USB-C breakout | VBUS, GND, D+, D− | The device's one USB-C port. Wrist pod: a vertical-mount breakout in the port on top of the cover, joined by four leads of about 80 mm (D+ and D− twisted together); shoulder variant: on foam tape at the proximal end of the board, four short leads |
 | U2, charger module | IN+, IN−, two OUT−, OUT+, B+, B− | TP4056-type module on the inner face, joined by seven short leads; its own USB-C is not used |
 | D1, status LED | – | On the board; shows through the light hole in the pod wall |
 | TP1, UPDI | – | Test pad for the UPDI programmer (bootloader and recovery) |
@@ -205,7 +219,8 @@ weighed values.
 
 | Item | Qty | Approx. mass | Notes |
 |---|---|---|---|
-| USB-C receptacle breakout with VBUS, GND, D+, D− pads (5.1 kΩ CC resistors on it) | 1 | 1 g | About 10 × 12 mm assumed (`usb_breakout_size`): measure it; joined by four short leads |
+| Wrist pod: vertical-mount USB-C breakout (receptacle facing up) with VBUS, GND, D+, D− and 5.1 kΩ pull-downs on CC1 and CC2 | 1 | 2 g | Sized for the SparkFun BOB-23055 (listed as 20.32 × 11.43 × 11.70 mm; `usb_vert_size`, receptacle assumed centred): measure the one used. Whether that board carries the CC resistors is not stated in its listing: if it does not, fit two 5.1 kΩ resistors from CC1 and CC2 to GND at the breakout. The Adafruit 5993 has them but, at 30.5 × 15.2 mm, does not fit the tower. Four leads of about 80 mm to J7 |
+| Shoulder variant: USB-C receptacle breakout with VBUS, GND, D+, D− pads (5.1 kΩ CC resistors on it) | 1 | 1 g | About 10 × 12 mm assumed (`usb_breakout_size`): measure it; joined by four short leads |
 | Single-cell lithium charger module, TP4056 type, USB-C, about 1 A, with protection | 1 | 2 g | Charge current to suit the cell; on the inner face of the board, joined by seven short leads; its own USB-C is not used |
 | Servo | 2 (or 1) | 9–20 g each for one or two tendons; 13–60 g for a servo pulling three or five | Size depends on the measured tendon force (section 6) |
 | 18650 lithium-ion cell with tags or leads | 1 | 45–50 g | Capacity and current rating to be set from measured current |
@@ -290,7 +305,7 @@ Checks recorded (digital only):
 `drive = "servo"` in `openscad/pechand.scad` (wrist variant only) replaces the tensioner block
 of the gauntlet by a covered pod. This is a first geometry: it passes the export, mesh and
 interference checks for right and left hands, the three inputs and one servo; no other check is
-recorded. The servos, the electronics board with its
+recorded. Its USB-C port is on top of the cover (below, "The USB-C port: one-handed use"). The servos, the electronics board with its
 modules and connectors (at their places in the KiCad layout), the cell and the fasteners in the
 images are simple shapes of the assumed sizes; they are drawn for illustration and are never exported.
 
@@ -309,13 +324,13 @@ wire routes inside the shells are drawn as aids only (`docs/pechand-variants.md`
 
 | Part | Qty | What it is |
 |---|---|---|
-| `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, grooves in both end walls and a shallow groove along the floor for the electronics board, a recess and a closed pocket for the charger module, a 2.4 mm light hole over the status LED, two nut traps under the servo seats |
-| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; one opening at the proximal end for a USB-C plug into the board's breakout (the charger module's own USB-C stays behind the end wall); the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof, the button inside a guard ring |
+| `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, two rails up to the split plane under the ends of the USB-C breakout's board, grooves in both end walls and a shallow groove along the floor for the electronics board, a recess and a closed pocket for the charger module, a 2.4 mm light hole over the status LED, two nut traps under the servo seats |
+| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; the USB-C port on top near the proximal end, in a tower under the roof that holds the vertical breakout (the charger module's own USB-C stays behind the proximal end wall); the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof, the button inside a guard ring |
 | `servo_drum` | 1 per servo | Stepped drum on the servo horn: the large step takes finger tendons, the small step the thumb tendon. The radii are computed from the tendon strokes and `servo_sweep` (7.9 mm and 4.0 mm for 120° at the defaults) |
 | `gauntlet` | 1 | Without the tensioner block, with two 3.4 mm holes for the pod screws |
 
-The pod is 149.5 × 85 mm and rises 26.5 mm above the crown at the defaults (base 73 cm³,
-cover 44 cm³): the cavity is as long as the 121.5 mm board needs (its ends 2 mm into the end
+The pod is 149.5 × 85 mm and rises 26.5 mm above the crown at the defaults (base 75 cm³,
+cover 46 cm³): the cavity is as long as the 121.5 mm board needs (its ends 2 mm into the end
 walls), and its height is set by the drums as before. The extra length is on both sides of
 the two servo rows. It is centred on the gauntlet and up to about 5 mm wider than the
 gauntlet on each side (6 mm at most is allowed). That is why it sits further from the wrist
@@ -328,6 +343,50 @@ their drums on opposite sides, so the two groups of tendons run forward on eithe
 crossing. The cell lies along the pod on the other side, past the proximal drum; the
 electronics board stands on edge along the board's side, outside the distal drum, over the
 whole length of the cavity.
+
+### The USB-C port: one-handed use
+
+The user has one hand; the other is the prosthesis. The port must be found, plugged and
+unplugged with that one hand, both with the device worn (for example for the serial monitor)
+and with it taken off and lying on a table, dorsal side up, for charging (below, Charging).
+A USB-C plug needs a push and a pull of the order of 5–20 N (a typical connector rating;
+assumed, not measured here), so the question is what takes that force when the hand is busy
+with the plug. Options compared (geometric reasoning only, nothing here was tried):
+
+| Option | Worn: plugging with the other hand | Off, on a table | Cable direction, snag risk | Pod height | Board |
+|---|---|---|---|---|---|
+| (a) End-on opening in the proximal nose, with a local flat face | The push runs along the forearm towards the hand and is taken by the gauntlet on the limb; reachable near the elbow | The push is horizontal: the device slides away unless it is held or braced against a wall; with one hand that is the hand holding the plug | Along the forearm towards the elbow; low | No change | No change (the breakout stays on the board) |
+| (b) Opening on top of the cover, plug going in vertically (chosen) | The push is into the forearm, which rests on the lap or a table: one hand is enough. The port is on the centre line, so it is in the same place for both hands | The push presses the device onto the table: nothing has to be held. To unplug, the fingers can pull the plug while the thumb presses on the cover beside the port | Straight up, about 30–40 mm of plug and strain relief above the pod: the highest snag risk while worn, which is meant for short sessions (serial monitor); a right-angle plug lowers it | No change at the defaults: the breakout stands in a tower under the existing roof; the roof is raised only if the receptacle and lead-in would not fit (`pod_zt`, for drums smaller than the default) | Breakout moved off the board onto four leads; the board and its J7 pads are unchanged |
+| (c) Opening in a side wall | The push is across the forearm: the arm must be braced against the body or a table edge | The push is horizontal: slides as in (a), unless the device lies on its side, where the rounded pod rolls | Sideways from the forearm, against the trunk or clothing: high | No change, but the pod gets wider (the breakout must turn across the board) | Breakout turned; the pod is not mirrored, so the opening is on the thumb side of a right hand and the little-finger side of a left hand |
+| (d) Magnetic USB-C adapter left in the port | The cable snaps on without a push and breaks away under a pull, which protects the port | Same, and nothing has to be held | Depends on where the port is; the breakaway lowers the harm of a snag | The adapter's tip stands a few millimetres out of the opening | No change; but many such adapters carry charge only or do not pass the CC lines, so data (uploads, serial monitor) and the C-to-C power detection depend on the adapter; the tip and its magnet stay exposed and pick up debris |
+
+**Chosen: (b), the port on top.** It is the only option where one hand can plug and unplug
+without holding the device, both worn and on the table, and it costs no pod height at the
+defaults. Option (d) can be added to it by the user (a magnetic tip that passes data and CC);
+it is not designed for.
+
+Off-the-shelf parts that turn the receptacle up, from their listings (sizes not measured
+here): vertical-mount USB-C breakouts such as the SparkFun BOB-23055 (20.32 × 11.43 ×
+11.70 mm, VBUS, GND, CC1, CC2, D+, D−, shield on a 0.1 in header) and the Adafruit 5993
+(30.5 × 15.2 × 11.1 mm, 5.1 kΩ CC resistors, four mounting holes); or a short right-angle
+USB-C adapter plugged into the existing breakout, whose sizes vary by maker and which would
+hang on the breakout's receptacle as a lever, so the plug's forces would go into its
+solder joints. The model uses a vertical-mount breakout of the SparkFun size (`usb_vert_size`).
+
+How it is held: the breakout's board lies on the split plane on two rails of the base, one
+under each end, and the cover closes over it. A tower under the roof of the cover has a pocket
+for the board, whose two ends (`usb_rim` = 2 mm each) the tower's rims hold from above, room
+between the rims for the receptacle and the small parts, and above it the port: as large as
+the plug's overmold (`usb_plug_size`, 12.35 × 6.5 mm assumed, plus 0.4 mm per side) down to
+the receptacle's mouth, so the overmold can reach the mouth, with a 45° lead-in at the top
+(`usb_lead` = 2 mm deep, 2 mm wider per side) that guides the plug in by feel. At the defaults
+the mouth is 3.5 mm under the top of the cover. Pushing the plug in loads the rails, pulling it
+out loads the rims, and neither goes through the solder joints of the receptacle or the
+leads. The four leads leave under the breakout's board between the rails and run across the
+base, past the charger module and over the board's upper edge to J7. The port is near the
+proximal end, on the centre line, 45 mm from the button, so the two are not confused by
+touch; the tower sits between the muscle-sensor exit and the cell and the proximal servo,
+which the model checks.
 
 **One pod for both hands.** With `side = "left"` the hand and gauntlet are mirrored but the pod
 is not: tray, cover, drums, board and cell are the same parts as for a right hand, so the same
@@ -356,13 +415,14 @@ milling outputs; made by `tools/electronics/board.py` and checked by
   1.5 mm of the ends) as well as ordered from a PCB maker: one copper layer, no vias and no
   crossing links (one 0 Ω part, JP1 or JP2, chooses the servo supply). Parts no finer than SOIC
   and 0805/1206.
-- **Outer (copper) face**, proximal to distal: the USB-C breakout (on foam tape, joined by four
-  short leads), the status LED below it, the CH340N, the ATtiny3224, the two servo headers along
+- **Outer (copper) face**, proximal to distal: the four holes of J7 for the USB-C breakout's
+  leads (in the wrist pod the breakout sits in the port of the cover; in the shoulder variant it
+  lies on this face on foam tape), the status LED below them, the CH340N, the ATtiny3224, the two servo headers along
   the upper edge with the servo plugs lying on the board and pointing distally, the upright
   headers along the lower edge (cell, button, sensor, main switch: plugs pointing up, leads
   leaving over the upper edge), and the 5 V boost converter at the distal end. Parts on this
-  face stand up to `pcb_side_h[0]` = 6 mm (the breakout's receptacle, `usb_breakout_size`,
-  assumed 5.8 mm).
+  face stand up to `pcb_side_h[0]` = 6 mm (in the shoulder variant the breakout's receptacle,
+  `usb_breakout_size`, assumed 5.8 mm).
 - **Inner face** (towards the servos): the TP4056-type charger module at the proximal end,
   between the proximal end wall and the proximal servo, joined by seven short leads to holes in
   the board (IN+, IN−, two OUT−, OUT+, B+, B−). Up to `pcb_side_h[1]` = 5 mm. Its own USB-C is
@@ -444,7 +504,7 @@ sensor plugs into J6 (section 4).
 
 Parameters (Customizer section 12): `servo_input`, `servo_count` (1 or 2), `servo_body`,
 `servo_tab`, `servo_shaft_x`, `servo_tab_holes`, `servo_sweep`, `battery_size`,
-`charger_size`, `pcb_size`, `pcb_side_h`, `usb_breakout_size`, `switch_size`, `button_height`, `button_recess`,
+`charger_size`, `pcb_size`, `pcb_side_h`, `usb_breakout_size` (shoulder variant), `usb_vert_size`, `usb_plug_size`, `usb_lead`, `switch_size`, `button_height`, `button_recess`,
 `button_guard_d`, `servo_tray_offset`, `servo_fit`, and `servo_step` (which assembly step the
 assembled view shows). The servo, cell and charger sizes are assumptions: **measure the parts
 you have and set these before printing.** The model stops with a message if the pod does not
@@ -486,12 +546,13 @@ and single-arm horn supplied with each servo, thin double-sided foam tape.
 | Main switch | Its seat under the roof of the cover, lever through a slot; glue behind it (no clip is modelled) |
 | Wires | The notch in each servo rib of the cover, over the servo bodies |
 | Button | Its seat under the roof of the cover; glue or foam behind it (no clip is modelled) |
+| USB-C breakout | Its board's two ends between the two rails of the base (below) and the rims of the port tower of the cover (above); the pocket in the tower locates it |
 | Cover | Two M3 screws into the ends of the base |
 
 ### System integration: where the wires run
 
 Every lead ends in a connector on the electronics board. Everything the user touches is in two
-places: the one USB-C socket at the proximal end, and the button and the main switch on top.
+places, all on top: the one USB-C port near the proximal end, and the button and the main switch.
 
 ![Wire routes, from above](../assets/electronics/assembly-wiring-a.png)
 
@@ -503,7 +564,8 @@ illustration; lengths and gauges below are estimates to be cut to fit.
 
 | Place | What is there |
 |---|---|
-| Board's side (thumb side of a right hand), on edge, over the whole cavity | The electronics board: USB-C breakout, controller and connectors on its outer face, charger module on its inner face; the USB-C socket in the opening at the proximal end |
+| Board's side (thumb side of a right hand), on edge, over the whole cavity | The electronics board: controller and connectors on its outer face, charger module on its inner face |
+| Centre line, near the proximal end | The USB-C breakout on its two rails, receptacle up into the port of the cover; its four leads run proximally under it, across the base, past the charger module and over the board's upper edge to J7 |
 | Other side | The cell, with both leads brought out at its proximal end |
 | Over the servos | The wire channel: a 4 × 3.5 mm notch in each servo rib of the cover (`spine_y`, `spine_w`, `spine_h`), which holds the bundle down on the servo bodies when the cover is closed |
 
@@ -513,7 +575,7 @@ wall, behind the proximal servo, where there is no tendon. Every lead then runs 
 channel, over the upper edge of the board and down its outer face to its connector; the
 servo leads reach the distal ends of their plugs.
 
-**The leads.** Each has a plug at the board end:
+**The leads.** Each has a plug at the board end, except the USB-C breakout's, which are soldered:
 
 | # | From | To (connector on the board) | Wires | Route |
 |---|---|---|---|---|
@@ -522,6 +584,7 @@ servo leads reach the distal ends of their plugs.
 | 3 | Button, in the cover | Button, J5 (2-pin) | 2 | From the cover into the channel |
 | 4 | Each servo | Servo 1 (distal servo) J1, servo 2 J2 (3-pin), its own plug | own lead | Over the servo body into the channel |
 | 5 | Sensor cable (wrist or muscle variant) | Sensor, J6 (3-pin: GND, SEN, VDD) | 3 | From its exit on the split plane into the channel |
+| 6 | USB-C breakout, in the port | J7 (four holes, soldered: VBUS, D−, D+, GND) | 4, about 80 mm | Under the breakout towards the proximal end wall, across the base, up past the charger module and over the board's upper edge |
 
 Inside the board, the cell goes to the charger module's `B+`/`B−`; the module's `OUT+` goes
 through the fuse out to the main switch and back, then to the servo supply (directly or
@@ -573,10 +636,13 @@ adjuster in this drive: tension is set by the knot and by `SERVO_OPEN_US`.
 |---|---|
 | ![Step 3, drums, thumb side](../assets/electronics/assembly-step4a.png) | ![Step 3, drums, other side](../assets/electronics/assembly-step4b.png) |
 
-**Step 4 — electronics board and cell.** Slide the electronics board, with the USB-C breakout
-and the charger module already fixed and wired on, down into the grooves in the two end walls,
-copper face outwards and the USB-C breakout towards the elbow (its receptacle in the opening,
-the status LED behind the light hole). Lay the cell in its two saddles, leads at the proximal
+**Step 4 — electronics board, USB-C breakout and cell.** Slide the electronics board, with the
+charger module already fixed and wired on, down into the grooves in the two end walls, copper
+face outwards and the charger module's end towards the elbow (the status LED behind the light
+hole). Lay the USB-C breakout, its four leads soldered to J7 (D+ and D− twisted), on its two
+rails on the centre line near the proximal end, receptacle up, its long side across the pod;
+the leads run under it towards the proximal end wall, then past the charger module and over the
+board's upper edge. Lay the cell in its two saddles, leads at the proximal
 end. Plug the servos (distal servo into J1) and the cell into the board and lay the leads as in
 System integration above: one bundle over the servo bodies, nothing across the tendons.
 
@@ -587,8 +653,9 @@ System integration above: one bundle over the servo bodies, nothing across the t
 **Step 5 — cover.** Fix the button and the main switch in their seats under the roof of the
 cover (switch pins bent flat) and plug their leads into the board. Press the wire bundle into line with the
 notches of the two servo ribs.
-Lay the tendons in the two slots at the distal end, close the cover and fix it with the two
-M3 × 8 screws. With the hand unloaded, raise `SERVO_CLOSED_US` in small steps until each
+Lay the tendons in the two slots at the distal end and close the cover: the tower under its
+roof drops over the USB-C breakout, whose receptacle must come up into the port (check it from
+above before fixing the cover). Fix the cover with the two M3 × 8 screws. With the hand unloaded, raise `SERVO_CLOSED_US` in small steps until each
 digit just closes. Stop if a servo hums against a stop.
 
 | | |
@@ -599,8 +666,17 @@ digit just closes. Stop if a servo hums against a stop.
 
 ### Charging
 
-The pod has one USB-C socket, the breakout's, in its proximal end. It charges the cell
-(through the charger module) and carries uploads and the serial monitor (through the CH340N).
+The pod has one USB-C socket, the breakout's, in the port on top of the cover near the proximal
+end. It charges the cell (through the charger module) and carries uploads and the serial monitor
+(through the CH340N).
+
+- **With one hand.** Lay the device on the table dorsal side up (pod on top), find the port by
+  feel (the lead-in round it, about 45 mm towards the elbow from the button) and push the plug
+  straight down: the table takes the push. To unplug, pull the plug up while the thumb presses
+  on the cover beside the port. Worn, for uploads or the serial monitor, rest the forearm on the
+  lap or a table and plug in the same way; the plug then stands straight up from the forearm,
+  so keep such sessions short and take the cable out before moving about (a right-angle plug
+  stands lower).
 
 - A load on the cell while it charges takes part of the charge current and can keep the
   charger from ever finishing. The main switch is behind the charger module: charge with the
@@ -608,15 +684,15 @@ The pod has one USB-C socket, the breakout's, in its proximal end. It charges th
   Uploads need the main switch on (the ATtiny runs from the cell); switch it off again for a
   full charge.
 - Only one USB-C socket may be reachable. The charger module's own USB-C stays unused behind
-  the end wall; it can be desoldered before assembly. Never feed both at once.
+  the proximal end wall; it can be desoldered before assembly. Never feed both at once.
 - The charge current is set by the charger module (often by one resistor). Check it against
   the cell's datasheet.
 - The charger module's own LEDs face the servos and are not visible; the status LED gives the
   battery charge on three taps (section 7).
 - Charge with the device taken off, on a non-flammable surface, and never while it is worn:
   section 9 on lithium cells and on skin contact during charging applies.
-- The opening and the light hole are not sealed. Water and dust can enter there and through
-  the tendon slots.
+- The port and the light hole are not sealed, and the port faces up: water and dust can
+  enter there and through the tendon slots.
 
 Still not designed:
 
@@ -630,8 +706,8 @@ Still not designed:
 
 Known weak points of this geometry: each servo is held by two small screws in printed pilot
 holes, the drum relies on the fit of an assumed horn shape, three tendons share one groove,
-the pod adds about 117 cm³ of plastic and a cell of about 45–50 g to the gauntlet, is about 150 mm long and overhangs it at the sides, the wires share the cavity with moving
-drums and tendons, and the cover screws cut their own thread in printed holes. Inside the
+the pod adds about 121 cm³ of plastic and a cell of about 45–50 g to the gauntlet, is about 150 mm long and overhangs it at the sides, the wires share the cavity with moving
+drums and tendons, the cover screws cut their own thread in printed holes, and the USB-C breakout is held only by printed rims and rails sized from a listing (measure it), with the plug standing straight up from the forearm while it is in. Inside the
 base and the cover, the servo seats and ribs are faces over open space in print orientation
 and will need supports or a change of shape (not checked by the export).
 

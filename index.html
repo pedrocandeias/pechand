@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.52.1 (2026-11-30) -->
+<!-- pechand-version: 0.52.2 (2026-11-30) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -15,7 +15,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="header wrap">
   <a class="identity" href="#top"><span class="monogram">PH</span><span>PEC HAND<small>Parametric upper-limb prosthesis prototype</small></span></a>
-  <nav class="navigation" aria-label="Sections"><a href="#project">Project</a><a href="#variants">Variants</a><a href="#assembly">Assembly</a><a href="#electronics">Electronics</a><a href="#docs">Documents</a><a href="#files">Files</a></nav>
+  <nav class="navigation" aria-label="Sections"><a href="#project">Project</a><a href="#variants">Variants</a><a href="#assembly">Assembly</a><a href="#electronics">Electronics</a><a href="#docs">Documents</a><a href="#files">Files</a><a href="v2.html">2.0</a></nav>
 </div></header>
 
 <main id="main">
@@ -29,6 +29,7 @@
         <a class="button" href="https://github.com/pedrocandeias/pechand">Open the repository <span aria-hidden="true">↗</span></a>
         <a class="button handfab-button" href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-assembly.md">Assembly guide <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="#variants">See the variants <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="v2.html">PEC HAND 2.0, in development <span aria-hidden="true">→</span></a>
       </div>
     </div>
     <figure class="hero-image"><img src="assets/renders/pechand-wrist.gif" alt="Animated render of the wrist-powered hand closing and opening as the wrist flexes." width="800" height="500" fetchpriority="high"><figcaption>Wrist-powered variant closing</figcaption></figure>
@@ -78,7 +79,7 @@
     <p class="section-intro">For the wrist variant: a covered pod on the gauntlet with two servos, an 18650 cell and one electronics board with an ATtiny3224, an on-board USB programmer (CH340N and a USB-C breakout), a charger module and a 5 V boost. The firmware has programmed grips, three inputs (button, wrist-angle sensor or muscle sensor) and a battery readout. A Seeed XIAO ESP32 alternative, hand-wired or on its own board, is described in an appendix.</p>
     <div class="features">
       <article class="feature handfab"><p class="eyebrow">INSIDE THE POD <span aria-hidden="true">⌁</span></p><figure class="hero-image" style="width:100%;margin-bottom:20px"><img src="assets/site/pod-wiring.jpg" alt="Open servo pod seen from above with servos, drums, cell, the electronics board and the wire routes." width="1200" height="771" loading="lazy"></figure><h3>One board, one channel</h3><p>A single-sided 121.5 × 21 mm board stands along one side and every lead plugs into it, the servos with their own plugs; the cell lies along the other side, and one wire channel over the servos is held by the cover. The board is laid out in KiCad, to be milled on FR-1/FR-2 in a makerspace or ordered. The same pod and board serve both hands.</p></article>
-      <article class="feature"><p class="eyebrow">CLOSED <span aria-hidden="true">◐</span></p><figure class="hero-image" style="width:100%;margin-bottom:20px"><img src="assets/site/pod-closed.jpg" alt="Closed servo pod with button and switch on top and tendons leaving at the distal end." width="1200" height="771" loading="lazy"></figure><h3>Covered and rounded</h3><p>The pod follows the limb and runs out into the gauntlet at both ends. Button inside a guard ring and main switch on top, one USB-C port at the proximal end for uploads and charging, and a light hole for the status LED.</p><div class="actions" style="margin-top:auto"><a class="button" href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-electronics.md">Electronics notes <span aria-hidden="true">↗</span></a><a class="button" href="https://github.com/pedrocandeias/pechand/tree/main/electronics/kicad/pechand-board">KiCad board <span aria-hidden="true">↗</span></a></div></article>
+      <article class="feature"><p class="eyebrow">CLOSED <span aria-hidden="true">◐</span></p><figure class="hero-image" style="width:100%;margin-bottom:20px"><img src="assets/site/pod-closed.jpg" alt="Closed servo pod with the USB-C port, the button and the switch on top and tendons leaving at the distal end." width="1200" height="771" loading="lazy"></figure><h3>Covered and rounded</h3><p>The pod follows the limb and runs out into the gauntlet at both ends. Button inside a guard ring and main switch on top, one USB-C port on top, with a lead-in so that it can be found and plugged with one hand, for uploads and charging, and a light hole for the status LED.</p><div class="actions" style="margin-top:auto"><a class="button" href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-electronics.md">Electronics notes <span aria-hidden="true">↗</span></a><a class="button" href="https://github.com/pedrocandeias/pechand/tree/main/electronics/kicad/pechand-board">KiCad board <span aria-hidden="true">↗</span></a></div></article>
     </div>
   </div></section>
 

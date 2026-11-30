@@ -4,6 +4,16 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.52.2] - 2026-11-30
+
+### 2026-11-30
+#### PEC HAND 2.0 – Page and document
+- new: `docs/pechand-v2.md` describes PEC HAND 2.0, in development in `openscad/pechandv2.scad`: what changes from 0.52, the phases (palm and posture, fingers, rounded segments and elastic caps done; covered joints in progress), the checks recorded and the known limits
+- new: `v2.html` summarises it with the comparison renders (`assets/site/v2/`) and says that 2.0 is in development; `index.html` links to it from the opening section and the navigation; the README document map lists both
+
+#### Documents – Electronics
+- new: `docs/pechand-electronics.md` starts with "Files to download": the pod's STL zip, the board's PCB-maker and milling zips (attached to the release `v0.52.0`), the model, the KiCad project and the firmware
+
 ## [0.52.1] - 2026-11-30
 
 ### 2026-11-30

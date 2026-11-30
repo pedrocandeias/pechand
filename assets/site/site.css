@@ -1,4 +1,4 @@
-/* pechand-version: 0.49.0 (2026-11-30) */
+/* pechand-version: 0.52.2 (2026-11-30) */
 /* Identidade visual partilhada. Referência: HandFab, index.html e theme.css.
    Os valores de cor e geometria seguem a aplicação; o texto usa DM Sans e DM Mono, como o HandFab. */
 :root {
@@ -115,6 +115,8 @@ dd { margin: 0; font-weight: 500; }
 .files-table tbody td:nth-child(3), .files-table tbody td:nth-child(4) { white-space: nowrap; font-family: var(--font-mono); font-size: 14px; }
 .files-table .files-group th { background: var(--soft); font-size: 14px; color: var(--ink); border-top: 1px solid var(--line); }
 .files-table a { font-weight: 500; color: var(--interactive-accent); white-space: nowrap; }
+.compare-table tbody td:nth-child(3) { font: inherit; white-space: normal; color: var(--ink); }
+.compare-table tbody td:nth-child(2) { white-space: normal; }
 .files-table code { font: 0.9em var(--font-mono); background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--ink); }
 .tool-number { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tool-row h4 { font-size: 16px; font-weight: 600; margin: 0; }
