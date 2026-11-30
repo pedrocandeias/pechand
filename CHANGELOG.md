@@ -3,6 +3,34 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.49.0] - 2026-11-30
+
+### 2026-11-30
+#### Shoulder variant – Default cap
+- update: the default shoulder cap is wider, lower and rounder: `shoulder_cap_ap` 180 mm (from 120; range up to 200), `shoulder_cap_reach` 25 mm (from 45), `shoulder_wing_drop` 25 mm (from 40), `shoulder_cap_len` 65 mm (from 90), `shoulder_slope` 25° (from 15) and `shoulder_cap_depth` 130 mm (from 175)
+- new: `shoulder_cap_exp` sets the superellipse exponent of the cap's sections and of its lateral end (default 2, elliptic; it was a fixed 2.5), with an assert for its range; the servo pod keeps its own exponent
+- update: `shoulder_cap_make()` applies `shoulder_slope` only over the trunk; lateral of the side of the trunk the cap is a dome over the hinge instead of a roof that keeps falling
+- note: the values come from fit measurements on five generated MPFB bodies (1600–1800 mm, both genders, two weights); the old defaults put the wings 16–27 mm inside every body, the new ones clear all five by at least `pad_t` (smallest wing clearance 6.5 mm, on the heavier 1800 mm body)
+- note: the cap's top is 93 mm above the shoulder axis at the side of the trunk (was 118), and the lateral part stands a median 60–62 mm and at most about 105 mm off the closed shoulder; a lower cap lifts the arm, which now ends 54–204 mm above the natural fingertips on the five bodies
+- note: with the arm hanging, the hand is inside the hip of three of the five bodies (up to 37 mm with the hand closed); the arm hangs straight down with no carrying angle; this is open
+- note: `tests/export_parts.sh` passes for the shoulder variant on both sides, with the elbow at 0° and 90° and the shoulder at 0° and 50°; the cap still meets the upper-arm shell between 52° and 54°; the wrist (default and `drive="servo"`), elbow and humeral variants export byte-identical parts
+
+#### Project page
+- update: the main heading of `index.html` scales with 3.4vw instead of 4vw (`h1` in `assets/site/site.css`), so that "sized from" no longer breaks onto its own line at common desktop widths
+
+#### Project page – Shoulder variant
+- new: `shoulder.html`, a page for the shoulder variant: what it assumes, the generated person, the cap fit on five bodies with the fit maps and table, how it is built, the servo drive in the forearm, the assembly steps that differ, files and open points; linked from the shoulder card on `index.html`
+- new: `tools/site/shoulder_images.sh` makes the web-sized images of the page (`assets/site/shoulder/`) from the renders and skips the ones that do not exist yet
+- note: the cap is being changed again (shorter, rounder) and the page will take its new images and numbers; more detail renders (forearm open, elbow and shoulder hinge, exploded view, every build step) are being made
+
+#### Renders – Shoulder variant
+- update: the person images, both fit maps, the stills, the animation, the mannequin images and the shoulder page's images show the new default cap, without a `-D` for the cap
+- new: `pechand-shoulder-person-fit-body2.png`, the fit map on the limiting body, replaces `pechand-shoulder-person-fit-adjusted.png`
+- new: `tools/render/person.py` takes `STATURE` (mm) besides `MACRO`, and reports the clearance of the hand (open and closed), the upper-arm shell and the forearm to the body
+- new: `tools/render/shoulder_views.sh` and `shoulder_views.py` render the forearm housing open and closed, the elbow at each lock angle, the arm at each elbow angle, the shoulder hinge and a numbered exploded view; all ten shoulder build steps are rendered
+- update: `assets/site/person-*.jpg`, `assets/site/shoulder-open.jpg` and `assets/site/shoulder/` are made from the new renders; `docs/pechand-variants.md`, `docs/pechand-reference.md` and `index.html` describe the new defaults
+- note: the shoulder STL zip of the release `v0.48.0` still has the old cap
+
 ## [0.48.0] - 2026-11-29
 
 ### 2026-11-29

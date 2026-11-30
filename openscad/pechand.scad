@@ -1,4 +1,4 @@
-// pechand-version: 0.48.0 (2026-11-29)
+// pechand-version: 0.49.0 (2026-11-30)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -161,22 +161,24 @@ elbow_width = 84; // [60:1:110]
 elbow_flex_max = 60; // [20:1:110]
 // Elbow-powered variant only: upper-arm cross-sections [distance proximal of the elbow axis, width, thickness, superellipse exponent]
 upper_sections = [[22, 84, 70, 2.6], [70, 90, 84, 2.5], [120, 96, 92, 2.5]];
-// Shoulder variant only: height of the shoulder cap above its floor, at the side of the trunk
-shoulder_cap_len = 90; // [60:1:140]
+// Shoulder variant only: height of the shoulder cap above its floor, at the side of the trunk (assumed; to be set from measurements). Default: as low as keeps pad_t over the five generated MPFB bodies of tools/render/person.py; each mm lower lifts the arm by 1 mm
+shoulder_cap_len = 65; // [60:1:140]
 // Shoulder variant only: flexion of the free shoulder hinge shown in the assembly and used by the interference check
 shoulder_flex = 0; // [0:1:50]
 // Transhumeral and shoulder variants: angle at which the artificial elbow is shown and checked (lock positions every 30 deg)
 elbow_angle = 0; // [0:30:90]
-// Shoulder variant only: anterior-posterior size of the shoulder cap (assumed; to be set from measurements)
-shoulder_cap_ap = 120; // [80:1:180]
-// Shoulder variant only: depth of the cap from its medial rim to its lateral wall (assumed; to be set from measurements)
-shoulder_cap_depth = 175; // [120:1:240]
-// Shoulder variant only: how far the cap reaches over the trunk, medial of the side of the trunk (assumed)
-shoulder_cap_reach = 45; // [20:1:80]
-// Shoulder variant only: rise of the top of the shoulder towards the neck (assumed)
-shoulder_slope = 15; // [0:1:30]
-// Shoulder variant only: how far the anterior and posterior wings hang below the floor of the cap (assumed)
-shoulder_wing_drop = 40; // [0:1:80]
+// Shoulder variant only: anterior-posterior size of the shoulder cap (assumed; to be set from measurements). Default: the wings clear five generated MPFB bodies of 1600-1800 mm by at least pad_t (tools/render/person.py)
+shoulder_cap_ap = 180; // [80:1:200]
+// Shoulder variant only: depth of the cap from its medial rim to its lateral wall (assumed; to be set from measurements). Default: the lateral end of the cap is flush with the upper-arm shell's lateral face, where no limb is (the assert allows down to about 129 mm)
+shoulder_cap_depth = 130; // [120:1:240]
+// Shoulder variant only: how far the cap reaches over the trunk, medial of the side of the trunk (assumed; to be set from measurements). Default: the body is deeper further medially, so a longer reach brings the wings into it
+shoulder_cap_reach = 25; // [20:1:80]
+// Shoulder variant only: rise of the top of the shoulder towards the neck (assumed; to be set from measurements). Default: the top band rises towards the neck; lateral of the side of the trunk the cap is a dome without this slope
+shoulder_slope = 25; // [0:1:30]
+// Shoulder variant only: superellipse exponent of the cap's sections and of its lateral end: 2 is elliptic (round), higher is squarer
+shoulder_cap_exp = 2; // [2:0.1:4]
+// Shoulder variant only: how far the anterior and posterior wings hang below the floor of the cap (assumed; to be set from measurements). Default: lower wings reach the deeper chest
+shoulder_wing_drop = 25; // [0:1:80]
 // Radial allowance for a foam liner between limb and shell
 pad_t = 3; // [0:0.5:6]
 // Outward flare of the proximal brim
@@ -340,7 +342,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.48.0";
+pechand_version = "0.49.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -519,10 +521,11 @@ lock_tab_r = 4;
 sh_n = len(up_sections);
 sh_top = shoulder_cap_len + shoulder_cap_reach * tan(shoulder_slope);   // height of the top band at the medial rim
 sh_Hz = sh_ap / 2;
-sh_exp = 2.5;
+sh_exp = 2.5;                                            // superellipse exponent of the servo pod's nose (pod_f); the cap uses shoulder_cap_exp
 function sh_f(t) = pow(1 - pow(t, sh_exp), 1 / sh_exp);
 // taper of the cap's sections lateral of the side of the trunk, for a surface that ends at Y = yl
-function sh_g(y, yl) = sh_f(min(0.985, max(0, (y + sh_yw) / (yl + sh_yw))));
+function cap_f(t) = pow(1 - pow(t, shoulder_cap_exp), 1 / shoulder_cap_exp);
+function sh_g(y, yl) = cap_f(min(0.985, max(0, (y + sh_yw) / (yl + sh_yw))));
 drive_sections = elbow ? up_sections : fa_sections;
 drive_flex_max = elbow ? elbow_flex_max : wrist_flex_max;
 drive_name = elbow ? "elbow" : "wrist";
@@ -1046,7 +1049,8 @@ assert(!shoulder || (servo_input == "button" && sf_ys - drum_rim >= 1
                      && sf_sx(0) + tr_cell / 2 <= -(sf_d0 + sf_wall) - 12),
        "shoulder variant: the servos, drums, board or cell do not fit the forearm housing (drums under the crown, board and cell inside the walls, room for the plugs under the distal drum, USB plugs in front of the elbow tongue, board clear of the main switch)");
 assert(shoulder_cap_reach >= strap_t + 16 && shoulder_cap_reach <= 80 && shoulder_slope >= 0 && shoulder_slope <= 30
-       && shoulder_wing_drop >= 0 && shoulder_wing_drop <= 80, "shoulder_cap_reach, shoulder_slope or shoulder_wing_drop out of range");
+       && shoulder_wing_drop >= 0 && shoulder_wing_drop <= 80 && shoulder_cap_exp >= 2 && shoulder_cap_exp <= 4,
+       "shoulder_cap_reach, shoulder_slope, shoulder_wing_drop or shoulder_cap_exp out of range");
 assert(elbow_angle >= 0 && elbow_angle <= (lock_n - 1) * lock_step, "elbow_angle out of range");
 assert(fa_duct_cover >= 5 * 0.2 && fa_duct_rise - fa_duct_d / 2 >= 0.3 && fa_duct_w / 2 + 4 < fa_sections[0][1] / 2 + pad_t,
        "forearm tendon duct: cover, floor or width out of range for the forearm sections");
@@ -2129,9 +2133,9 @@ module cap_loft(inset, y0, y1) {
     yl = sh_ylat - inset;
     rs = [for (k = [0:n]) let (y = lerp(y0, y1, k / n), g = sh_g(y, yl),
                                hz = sh_Hz * g - inset,
-                               zt = (shoulder_cap_len - (y + sh_yw) * tan(shoulder_slope)) * g - inset,
+                               zt = (shoulder_cap_len - min(0, y + sh_yw) * tan(shoulder_slope)) * g - inset,   // slope over the trunk only: a dome lateral of it
                                zb = (shoulder_wing_drop + 60) * g)
-        if (min(hz, zt) > 2) ring(y, hz, zt, zb, sh_exp, sh_off)];
+        if (min(hz, zt) > 2) ring(y, hz, zt, zb, shoulder_cap_exp, sh_off)];
     multmatrix([[0, 0, -1, 0], [1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 0, 1]]) loft(rs);
 }
 module shoulder_cap_make() {

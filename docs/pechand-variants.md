@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.48.0 (2026-11-29) -->
+<!-- pechand-version: 0.49.0 (2026-11-30) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -181,13 +181,16 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
 - **Placement against the body:** the cap's assumed side of the trunk is 3 mm medial of the
   most medial point of the arm, the fingertips of the open hand at rest, so the hanging hand
   clears the hip. The arm therefore hangs about 34 mm off the chest at the upper arm. The
-  default `shoulder_cap_depth` became 175 mm (from 190) so that the cap still ends about
-  26 mm lateral of the arm. The top band, the wings, `shoulder_cap_reach` and
-  `shoulder_slope` are unchanged.
+  default `shoulder_cap_depth` is 130 mm (0.49.0), so the lateral end of the cap is flush with
+  the upper-arm shell's lateral face. With the shorter `shoulder_cap_reach` (25 mm), that is all the cap must
+  cover where no limb is.
 - **Cap shape (0.34.0):** the cap is a saddle: a closed lateral part with the floor and the hinge
   arms, and a top band and anterior and posterior wings over the trunk (`shoulder_cap_reach`,
   `shoulder_slope`, `shoulder_wing_drop`). The body shape behind it is assumed, symmetric front
-  to back, and not taken from a person.
+  to back, and not taken from a person. Since 0.49.0 the sections are ellipses
+  (`shoulder_cap_exp` = 2; up to 0.48.0 a fixed exponent of 2.5). The rise towards the neck
+  (`shoulder_slope`) applies only over the trunk; lateral of the side of the trunk the cap is a
+  dome over the hinge.
 - **Checked (0.47.0):** export, mesh and interference for the right and left arm, with the
   elbow at 0°, 30°, 60° and 90° and the shoulder at 0°, 20°, 30° and 50°, and one servo
   (`servo_count = 1`); the cap meets the upper-arm shell between 52° and 54° of shoulder
@@ -223,33 +226,47 @@ it is not a body model and says nothing about fit.
 | ![Shoulder variant on a generated person, front three-quarter](../assets/renders/pechand-shoulder-person-front.png) | ![Back three-quarter](../assets/renders/pechand-shoulder-person-back.png) | ![Elbow at 90°](../assets/renders/pechand-shoulder-person-elbow.png) |
 
 Render: a generated 3D model of a person (MakeHuman/MPFB, default macros, 1700 mm, right arm
-removed at the shoulder joint) wearing the PEC HAND shoulder device, for illustration. Not a
-fitting; the device has not been assessed on a person. In these three images the cap is set for
-this body with `-D shoulder_cap_ap=160 -D shoulder_cap_reach=25` (other values default);
-`tests/export_parts.sh` passes with these values. The device is placed as the model exports it,
-and the body is placed against it: the trunk side (`sh_yw`) at the body's most lateral point,
-the top band 3 mm (`pad_t`) above the skin, and the wings balanced front to back. The clothes,
-the strap and its path are drawn for illustration; the harness is not designed. Made with
-`tools/render/person.py` (needs the MPFB extension in Blender).
+removed at the shoulder joint) wearing the PEC HAND shoulder device with its default cap, for
+illustration. Not a fitting; the device has not been assessed on a person. The device is placed
+as the model exports it, and the body is placed against it: the trunk side (`sh_yw`) at the
+body's most lateral point, the top band 3 mm (`pad_t`) above the skin, and the wings balanced
+front to back. The clothes, the strap and its path are drawn for illustration; the harness is
+not designed. Made with `tools/render/person.py` (needs the MPFB extension in Blender).
 
-With the arm hanging, the prosthetic fingertips end 105 mm above the natural left fingertips
-(126 mm with the default cap): the arm segments are short for an adult of average height,
-because the forearm and upper-arm parts must fit a 220 mm print bed.
+**Cap defaults (0.49.0).** The defaults `shoulder_cap_ap` 180, `shoulder_cap_reach` 25,
+`shoulder_wing_drop` 25, `shoulder_cap_len` 65, `shoulder_slope` 25, `shoulder_cap_exp` 2 and
+`shoulder_cap_depth` 130 mm were chosen against five generated bodies. Until 0.48.0 they were
+120, 45, 40, 90, 15, 2.5 (fixed) and 175. All bodies are MPFB, placed by the same rules:
 
-Fit, as the signed distance from the cap's inner face to the skin of this one body:
+| Body | MPFB macros, stature | Wings, smallest clearance (0.48.0) | Wings, smallest clearance (0.49.0) | Top band min / median | Lateral part median / max | Prosthetic fingertips above the natural ones |
+|---|---|---|---|---|---|---|
+| B1 | default, 1700 mm | −20.3 mm | 11.0 mm | 3.0 / 15 mm | 61 / 104 mm | 124 mm |
+| B2 | gender 0, 1600 mm | −16.2 mm | 12.9 mm | 3.0 / 15 mm | 62 / 106 mm | 54 mm |
+| B3 | gender 1, 1800 mm | −25.4 mm | 8.0 mm | 3.0 / 15 mm | 60 / 102 mm | 195 mm |
+| B4 | gender 1, weight 0.8, muscle 0.7, 1800 mm | −27.3 mm | 6.5 mm | 3.0 / 16 mm | 61 / 103 mm | 204 mm |
+| B5 | gender 0, weight 0.8, 1600 mm | −17.3 mm | 11.7 mm | 3.0 / 15 mm | 62 / 105 mm | 53 mm |
 
-- **Default cap** ([fit map](../assets/renders/pechand-shoulder-person-fit.png)): both wings
-  reach 20.3 mm inside the body at the medial rim (15 % of the anterior and 49 % of the
-  posterior wing area). The cap's inner front-to-back span there is about 114 mm; this body is
-  about 155 mm deep at that place. Top band gap: minimum 3.0, median 24, maximum 39 mm.
-  Lateral part (no limb): median 64 mm, maximum 129 mm.
-- **Adjusted cap** ([fit map](../assets/renders/pechand-shoulder-person-fit-adjusted.png)): no
-  penetration. Wing clearance: minimum 3.2 mm, median 29 mm (anterior) and 14 mm (posterior).
-  Top band: minimum 2.9, median 16 mm. Lateral part: median 72 mm.
+The distance is signed, from the cap's inner face to the skin; a negative value means the cap
+is inside the body. With the 0.48.0 defaults the wings reached into every body at their medial
+rim. The 0.49.0 cap clears all five by at least `pad_t`; B4 limits the front-to-back size. The
+fit maps show B1 ([fit map](../assets/renders/pechand-shoulder-person-fit.png)) and B4
+([fit map](../assets/renders/pechand-shoulder-person-fit-body2.png)).
 
-These are geometric comparisons with one generated body, not evidence of comfort or load
-transfer. They suggest that the default `shoulder_cap_ap` (120 mm) is small for an adult of
-average size, and that the cap stands far out laterally where no limb is; both are open points.
+The cap is a low dome: its top is 93 mm above the shoulder axis at the side of the trunk
+(118 mm up to 0.48.0). It cannot come lower without lifting the arm, because the body rests on
+the top band: each millimetre taken off `shoulder_cap_len` lifts the arm by one. The empty
+lateral part, where there is no limb, still stands a median 60–62 mm and at most about 105 mm
+off the closed shoulder, because the hinge lies about 69 mm lateral of the side of the trunk.
+
+With the arm hanging, the hand does not clear every body. It is inside the hip of B1 (5.5 mm
+open, 8.0 mm closed), B2 (27.5 / 32.4 mm) and B5 (29.2 / 36.7 mm), and it clears B3 and B4 by
+about 10–15 mm. The arm hangs straight down from the hinge, with no carrying angle or
+abduction. Bringing the arm and the cap closer to the trunk would make this worse. This is an
+open design point.
+
+These are geometric comparisons with five generated bodies, not evidence of comfort, of how
+well the cap holds the arm, or of load transfer. A real cap still has to be set from
+measurements, a cast or a scan.
 
 ## 9. Build order
 

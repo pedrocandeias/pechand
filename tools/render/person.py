@@ -1,4 +1,4 @@
-# pechand-version: 0.48.0 (2026-11-29)
+# pechand-version: 0.49.0 (2026-11-30)
 """PEC HAND shoulder variant on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage (OPENSCAD=/path/to/openscad if tools/bin/openscad is not available):
@@ -9,11 +9,10 @@ Writes <out_dir>/pechand-shoulder-person-{front,back,elbow}.png (1600 x 2000, Cy
 pechand-shoulder-person-fit<FIT_TAG>.png (fit colour map) and person-fit<FIT_TAG>.json (fit numbers).
 `fitonly` stops after the fit numbers. Environment: SAMPLES (default 256), PCT (resolution percent),
 FIT_TAG (file suffix, e.g. "-adjusted"), CAP_LABEL (cap name in the fit map), MACRO (MPFB macro
-overrides, e.g. "weight=0.3"; the images use none).
-The images in assets/renders were made with the cap set by
-    -D shoulder_cap_ap=160 -D shoulder_cap_reach=25
-(chosen for this body, see docs/pechand-variants.md); the fit map without the "-adjusted" suffix uses
-the default cap.
+overrides, e.g. "gender=1,weight=0.8"; the main images use none), STATURE (mm, default 1700).
+The images in assets/renders use the model's default cap (no -D for the cap). The second fit map
+(pechand-shoulder-person-fit-body2.png) is made with FIT_TAG=-body2, MACRO=gender=1,weight=0.8,muscle=0.7
+and STATURE=1800, the generated body that limits the default cap.
 
 Dependency: the MPFB extension (MakeHuman for Blender, from extensions.blender.org, enabled; imported
 as `bl_ext.blender_org.mpfb`). Only its base mesh, macro targets and "default" rig are used. The
@@ -33,7 +32,8 @@ and is never moved or scaled; the body is moved against it:
     two wings come equally close to the skin (or equally deep into it).
 Fit numbers: signed distance from the centres of the cap's inner faces to the nearest skin point
 (+ gap, - cap inside the body), area-weighted, per region: top band and wings (medial of the side
-of the trunk) and the lateral part. The fit map colours the skin by its distance to the cap's inner
+of the trunk) and the lateral part; also the smallest clearance of the hand (open and closed), the
+upper-arm shell and the forearm part to the body (arm_clearance_mm). The fit map colours the skin by its distance to the cap's inner
 face along the skin normal. A geometric comparison with one generated body; not a fitting.
 Colours, lights, clothes and the strap are presentation choices; the strap is not part of the model.
 """
@@ -47,7 +47,7 @@ scene0, scene90, out_dir = args[:3]
 views = args[3:] or ["front", "back", "elbow", "fit"]
 MACRO = {k: float(v) for k, v in (x.split("=") for x in os.environ.get("MACRO", "").split(",") if x)}
 PAD = 0.003                          # m, liner allowance (pad_t in the model) between skin and the top band
-STATURE = 1.700                      # m, top of the head to the soles, standing
+STATURE = float(os.environ.get("STATURE", 1700)) / 1000   # m, top of the head to the soles, standing
 CAP_LABEL = os.environ.get("CAP_LABEL", "Default cap")   # how the cap is named in the fit map
 FIT_TAG = os.environ.get("FIT_TAG", "")      # suffix of the fit map and fit numbers, e.g. "-adjusted"
 SAMPLES = int(os.environ.get("SAMPLES", 256))
@@ -431,6 +431,20 @@ fg = {g.index for g in person.vertex_groups if g.name.startswith("finger") and g
 left_tip = min((person.matrix_world @ v.co).z for v in person.data.vertices if any(e.group in fg and e.weight > 0.3 for e in v.groups))
 fit["fingertip_height_mm"] = {"prosthesis": round(dev_tip * 1000, 1), "left_hand": round(float(left_tip) * 1000, 1),
                               "difference": round((dev_tip - float(left_tip)) * 1000, 1)}
+# clearance of the arm to the body: the hand open and closed (the last pose of the sweep), the
+# upper-arm shell and the forearm part (signed, mm; negative = inside the body)
+FR = json.load(open(os.path.join(scene0, "frames.json")))
+def part_world(part, f):
+    kind, i = frame_of(part)
+    M = {"palm": Matrix.Identity(4), "gauntlet": Matrix(f["gauntlet"])}.get(kind) or Matrix(f[kind][i])
+    return A @ Matrix(f["gauntlet"]).inverted() @ M
+HAND = [n for n in D0 if n.startswith(("palm",)) or n.endswith(("_prox", "_dist", "_pad"))]
+def clearance(parts, f):
+    pts = [tuple(part_world(n, f) @ v.co) for n in parts for v in list(D0[n].data.vertices)[::2]]
+    return round(float(signed_dist(bvh, np.array(pts)).min() * 1000), 1)
+fit["arm_clearance_mm"] = {"hand_open": clearance(HAND, FR[0]), "hand_closed": clearance(HAND, FR[-1]),
+                           "upper_arm_shell": clearance(["gauntlet"], FR[0]), "forearm": clearance(["forearm", "forearm_cover"], FR[0])}
+log("arm clearance", fit["arm_clearance_mm"])
 fit["body"] = {"stature_mm": STATURE * 1000, "mpfb_scale": round(body_scale, 4), "moved_mm": [round(1000 * c, 1) for c in move]}
 log("fingertips", fit["fingertip_height_mm"])
 os.makedirs(out_dir, exist_ok=True)

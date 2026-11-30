@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-# pechand-version: 0.48.0 (2026-11-29)
+# pechand-version: 0.49.0 (2026-11-30)
 """Version stamps in the files of the repository.
 
 Every source file carries one line "pechand-version: X.Y.Z (YYYY-MM-DD)" in a comment, near its
 top: the version of the last change to that file and its date. The version is a heading of
-CHANGELOG.md ("## [X.Y.Z] - date"). KiCad schematics carry it as the "rev" of their title block
-(written by tools/electronics/kicad.py), the model also as `pechand_version`, the firmware also
-as PECHAND_VERSION.
+CHANGELOG.md ("## [X.Y.Z] - date"). KiCad schematics and boards (.kicad_sch, .kicad_pcb) carry it
+as the "rev" and "date" of their title block, in whatever layout KiCad saved them (one line or
+several, either order); the board prints it in its silkscreen through ${REVISION}. KiCad
+footprints and symbol libraries (.kicad_mod, .kicad_sym) carry the stamp line inside a
+description, and KiCad rule files (.kicad_dru) in a "#" comment. The model also carries it as
+`pechand_version`, the firmware as PECHAND_VERSION.
 
   python3 tools/version.py stamp   stamp every changed or new file with the newest changelog version
                                    (run after writing the changelog entry, before committing)
@@ -21,8 +24,13 @@ import subprocess
 import sys
 
 STAMP = re.compile(r"pechand-version: (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)")
-KICAD = re.compile(r'\(rev "(\d+\.\d+\.\d+)"\)\s*\(date "(\d{4}-\d{2}-\d{2})"\)')
-COMMENT = {".kicad_sch": None, ".scad": "// {} ", ".h": "// {} ", ".ino": "// {} ", ".py": "# {} ", ".sh": "# {} ",
+KICAD = re.compile(r'\(rev "(\d+\.\d+\.\d+)"\)\s*\(date "(\d{4}-\d{2}-\d{2})"\)')   # kicad.py's one-line form
+TITLE = re.compile(r"\(title_block\b(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)")                       # a title block, any layout
+REV = re.compile(r'\(rev "([^"]*)"\)')
+DATE = re.compile(r'\(date "([^"]*)"\)')
+TITLED = (".kicad_sch", ".kicad_pcb")      # stamp = title block rev + date
+INLINE = (".kicad_mod", ".kicad_sym")      # stamp line inside a description; never inserted by this script
+COMMENT = {".kicad_sch": None, ".kicad_pcb": None, ".kicad_mod": None, ".kicad_sym": None, ".kicad_dru": "# {} ", ".scad": "// {} ", ".h": "// {} ", ".ino": "// {} ", ".py": "# {} ", ".sh": "# {} ",
            ".css": "/* {} */", ".md": "<!-- {} -->", ".html": "<!-- {} -->"}
 EXCLUDE = ("exports/", "openscad/old/", "CHANGELOG.md")
 
@@ -41,9 +49,34 @@ def files():
     return sorted(n for n in set(names) if os.path.splitext(n)[1] in COMMENT and not n.startswith(EXCLUDE) and os.path.exists(n))
 
 
+class Stamp:
+    """Version and date of a stamp, as match groups 1 and 2 (like the regular expressions)."""
+    def __init__(self, version, date):
+        self.v = (None, version, date)
+
+    def group(self, i):
+        return self.v[i]
+
+
+def title_stamp(text):
+    """Rev and date of the first title block of a KiCad schematic or board, in any layout."""
+    t = TITLE.search(text)
+    if not t:
+        return None
+    r, d = REV.search(t.group(0)), DATE.search(t.group(0))
+    if r and d and re.fullmatch(r"\d+\.\d+\.\d+", r.group(1)) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.group(1)):
+        return Stamp(r.group(1), d.group(1))
+    return None
+
+
 def strip_stamps(text):
     """The content of a file without its version stamps, to tell real changes from stamp changes."""
-    text = "\n".join(l for l in text.splitlines() if "pechand-version:" not in l and not KICAD.search(l))
+    text = re.sub(r"pechand-version: \d+\.\d+\.\d+ \(\d{4}-\d{2}-\d{2}\)", "", text)
+    t = TITLE.search(text)
+    if t:
+        block = DATE.sub('(date "")', REV.sub('(rev "")', t.group(0)))
+        text = text[:t.start()] + block + text[t.end():]
+    text = "\n".join(l for l in text.splitlines() if not KICAD.search(l))
     text = re.sub(r'pechand_version = "[^"]*";', "", text)
     return re.sub(r'#define PECHAND_VERSION "[^"]*"', "", text)
 
@@ -54,6 +87,8 @@ def changed():
     names = {line[3:].split(" -> ")[-1] for line in out.splitlines()}
     real = set()
     for n in names:
+        if os.path.splitext(n)[1] not in COMMENT:
+            continue                         # only files that carry a stamp
         try:
             before = subprocess.run(["git", "show", f"HEAD:{n}"], capture_output=True, text=True, check=True).stdout
         except subprocess.CalledProcessError:
@@ -74,13 +109,15 @@ def put(name, version, date):
     """Write or replace the stamp of one file; returns True if the file changed."""
     text = open(name).read()
     tag = f"pechand-version: {version} ({date})"
-    if name.endswith(".kicad_sch"):
-        new = KICAD.sub(f'(rev "{version}") (date "{date}")', text, count=1) if KICAD.search(text) else \
-            text.replace("  (title_block\n", f'  (title_block\n    (rev "{version}") (date "{date}")\n', 1)
+    ext = os.path.splitext(name)[1]
+    if ext in TITLED:
+        new = set_title_stamp(text, version, date)
     elif STAMP.search(text):
         new = STAMP.sub(tag, text, count=1)
+    elif ext in INLINE:
+        return False                     # no place to insert one: written by the generator (check reports it)
     else:
-        line = COMMENT[os.path.splitext(name)[1]].format(tag).rstrip() + "\n"
+        line = COMMENT[ext].format(tag).rstrip() + "\n"
         lines = text.splitlines(keepends=True)
         at = 1 if lines and (lines[0].startswith("#!") or lines[0].lower().startswith("<!doctype")) else 0
         new = "".join(lines[:at] + [line] + lines[at:])
@@ -93,9 +130,29 @@ def put(name, version, date):
     return new != text
 
 
+def set_title_stamp(text, version, date):
+    """Write rev and date into the title block, keeping its layout: values replaced where they are,
+    missing entries added on lines of their own, a missing title block added after the paper line."""
+    t = TITLE.search(text)
+    if not t:
+        m = re.search(r"^([ \t]*)\(paper [^)]*\)\n", text, re.M)
+        at = m.end() if m else text.index("\n") + 1
+        ind = m.group(1) if m else "  "
+        return text[:at] + f'{ind}(title_block\n{ind}  (date "{date}")\n{ind}  (rev "{version}")\n{ind})\n' + text[at:]
+    block = t.group(0)
+    for rx, key, val in ((DATE, "date", date), (REV, "rev", version)):
+        if rx.search(block):
+            block = rx.sub(f'({key} "{val}")', block, count=1)
+        else:
+            ind = re.search(r"\n(\s+)\(", block)
+            ind = ind.group(1) if ind else "    "
+            block = block.replace("(title_block", f'(title_block\n{ind}({key} "{val}")', 1)
+    return text[:t.start()] + block + text[t.end():]
+
+
 def stamp_of(name):
     text = open(name).read()
-    return (KICAD if name.endswith(".kicad_sch") else STAMP).search(text)
+    return title_stamp(text) if os.path.splitext(name)[1] in TITLED else STAMP.search(text)
 
 
 def main(cmd):

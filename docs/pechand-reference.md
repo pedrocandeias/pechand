@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.48.0 (2026-11-29) -->
+<!-- pechand-version: 0.49.0 (2026-11-30) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -172,11 +172,12 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `elbow_flex_max` | 60 | 20–110 | deg | Elbow variant: elbow flexion available for actuation (assumed) |
 | `upper_sections` | [22,84,70,2.6], [70,90,84,2.5], [120,96,92,2.5] | ≥ 2 stations | mm | Elbow variant: upper-arm sections from the elbow axis (assumed) |
 | `elbow_angle` | 0 | 0, 30, 60, 90 | deg | Transhumeral and shoulder variants: angle of the artificial elbow in the assembly and interference views (the lock positions) |
-| `shoulder_cap_ap`, `shoulder_cap_depth` | 120, 175 | 80–180, 120–240 | mm | Shoulder variant: anterior-posterior size of the cap, and its depth from the medial rim to the lateral wall (assumed; to be set from measurements) |
-| `shoulder_cap_len` | 90 | 60–140 | mm | Shoulder variant: height of the cap above its floor, at the side of the trunk (assumed) |
-| `shoulder_cap_reach` | 45 | 20–80 | mm | Shoulder variant: how far the top band and the wings reach over the trunk (assumed) |
-| `shoulder_slope` | 15 | 0–30 | deg | Shoulder variant: rise of the top of the shoulder towards the neck (assumed) |
-| `shoulder_wing_drop` | 40 | 0–80 | mm | Shoulder variant: how far the anterior and posterior wings hang below the floor of the cap (assumed) |
+| `shoulder_cap_ap`, `shoulder_cap_depth` | 180, 130 | 80–200, 120–240 | mm | Shoulder variant: anterior-posterior size of the cap, and its depth from the medial rim to the lateral end (assumed; to be set from measurements). Defaults since 0.49.0: the wings clear five generated MPFB bodies of 1600–1800 mm by at least `pad_t`; the lateral end is flush with the upper-arm shell |
+| `shoulder_cap_len` | 65 | 60–140 | mm | Shoulder variant: height of the cap above its floor at the side of the trunk (assumed; to be set from measurements; 90 before 0.49.0). Each millimetre less lifts the arm by one, because the body rests on the top band |
+| `shoulder_cap_reach` | 25 | 20–80 | mm | Shoulder variant: how far the top band and the wings reach over the trunk (assumed; to be set from measurements; 45 before 0.49.0: further medially the trunk is deeper and the wings met the generated bodies) |
+| `shoulder_slope` | 25 | 0–30 | deg | Shoulder variant: rise of the top band towards the neck, over the trunk only (assumed; to be set from measurements; 15 before 0.49.0, when it also tilted the lateral part) |
+| `shoulder_cap_exp` | 2 | 2–4 | – | Shoulder variant: superellipse exponent of the cap's sections and of its lateral end; 2 is elliptic (fixed 2.5 before 0.49.0) |
+| `shoulder_wing_drop` | 25 | 0–80 | mm | Shoulder variant: how far the anterior and posterior wings hang below the floor of the cap (assumed; to be set from measurements; 40 before 0.49.0) |
 | `drive` | `body` | `body`, `servo` | – | Wrist variant: body-powered tensioner, or the experimental covered servo pod (section 12 of the Customizer; parameters in `docs/pechand-electronics.md`) |
 | Servo drive parameters (`servo_count`, `servo_body`, `servo_tab`, `battery_size`, `pcb_size`, button and switch sizes) | see `docs/pechand-electronics.md` | | | Also used by the shoulder variant, whose forearm housing always carries the servo drive (`drive` is ignored there); `servo_input` must be `button` in that variant |
 | `shoulder_flex` | 0 | 0–50 | deg | Shoulder variant: angle of the free shoulder hinge in the assembly and interference views; positive swings the arm forward (since 0.47.0; it swung it backward before) |
@@ -550,7 +551,7 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 | `servo_drum` | Horn face down | None | PETG | 100 % |
 | `tendon_carriage` | Wide face down | None | PETG | 100 % |
 | `cable_hanger` | Flat | None | PETG | 100 % |
-| `shoulder_cap` | Medial rim down (flat C-shaped rim); 142 × 120 × 175 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
+| `shoulder_cap` | Medial rim down (flat C-shaped rim); 113 × 180 × 130 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
 | `<digit>_prox`, `<digit>_dist` | Palmar flat down | None expected (3 mm horizontal pin holes; 2 mm bores) | PETG | 4 perimeters, 40 % or solid |
 | `act_slider` | Nut slot up | None | PETG | 100 % |
 | `act_cover` | Top face down (detent up) | None | PETG or PLA | 100 % (1.5 mm plate) |
@@ -759,7 +760,7 @@ testing and regulatory assessment. None of that is addressed here.
     same shape front and back. Sections are superellipses; the front and the back of a real
     trunk differ (chest, scapula, clavicle) and none of that is modelled. All six sizes are
     assumptions to be replaced by measurements, and a real fit still needs a cast or a scan.
-  - 142 × 120 × 175 mm and 172 cm³ at the defaults. Where it bears on the body, whether the
+  - 113 × 180 × 130 mm and 144 cm³ at the defaults (0.49.0; fitted against five generated bodies, see `docs/pechand-variants.md` section 8). Where it bears on the body, whether the
     wings hold the arm, and the pressure under the top band are not assessed. The hinge allows
     flexion only, has no friction or lock, and is checked for overlap at 0°, 20°, 30° and 50°
     (`shoulder_flex` is limited to 50°; the cap meets the upper-arm shell between 52° and 54°).
