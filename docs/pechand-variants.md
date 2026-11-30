@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.1 (2026-11-30) -->
+<!-- pechand-version: 0.52.1 (2026-11-30) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -139,7 +139,8 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
   loses the tensioner and gains a lock tab on each arm and a housing guide; part `cable_hanger`
   joins the cable to the harness. 33 parts (no `act_slider`, no `act_cover`).
 - **Checked (digital):** export, mesh and interference for the default and left configurations, at
-  elbow angles 0°, 60° and 90°.
+  elbow angles 0°, 60° and 90°; on 0.52.0 also for the default configuration at 0°, 30°, 60° and
+  90° (33 parts each, interference 0 mm³ at all five poses).
 - **Not designed:** the harness itself (described as an arrangement in the reference document),
   per-tendon adjusters, a differential between tendons.
 

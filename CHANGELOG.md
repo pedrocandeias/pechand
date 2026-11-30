@@ -4,6 +4,16 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.52.1] - 2026-11-30
+
+### 2026-11-30
+#### Downloads
+- new: the release `v0.52.0` carries one zip of STL files per configuration (wrist, wrist with servo pod, elbow, humeral, shoulder with the closed upper arm: 36 parts), each with its `VERSION.txt`, and `openscad/pechand.scad`; each configuration passed `tests/export_parts.sh` before packing
+- update: the "Files" table of `index.html` (`tools/site/files_table.py`) and `shoulder.html` point to that release
+
+#### Transhumeral variant
+- note: export, mesh and interference also pass at elbow angles 0°, 30°, 60° and 90° (33 parts each, interference 0 mm³ at all five poses); `docs/pechand-variants.md` section 7 records it, so it agrees with the reference
+
 ## [0.52.0] - 2026-11-30
 
 ### 2026-11-30
