@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.50.0 (2026-11-30)
+# pechand-version: 0.51.0 (2026-11-30)
 """KiCad project of the PEC HAND electronics board, XIAO ESP32 version (kept for reference), first version.
 
 THIS SCRIPT GENERATED THE FIRST VERSION ONLY. From then on the KiCad files in
@@ -561,7 +561,7 @@ def nets():
 
 
 NOTES = [
-    "PEC HAND electronics board: one single-sided board for the servo drive (docs/pechand-electronics.md, section 8).",
+    "PEC HAND electronics board, XIAO version: one single-sided board for the servo drive (docs/pechand-electronics-xiao.md, section 4).",
     "Cell -> charger B+/B-; OUT+ -> F1 -> main switch (off board, J4) -> VBAT: XIAO BAT+ pad, servo supply.",
     "Servo supply: fit JP1 (servos from the cell) OR JP2 (servos from the 5 V boost U3), never both.",
     "U3, L1, D2, C2, C3, R6, R7, JP2 only for servos rated 4.8-6 V (fit JP1 instead for servos that run from the cell).",

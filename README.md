@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.50.0 (2026-11-30) -->
+<!-- pechand-version: 0.51.0 (2026-11-30) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -10,7 +10,7 @@ limb pulls five cords that close the fingers, and elastic cords open them again.
 > **Experimental bench prototype.** Nothing in this repository is evidence of fit, strength or
 > clinical suitability. It is not a medical device. Do not use a model
 > generated from it on a person without physical testing and assessment by qualified clinical
-> and engineering professionals. The images are renders of the CAD model.
+> and engineering professionals.
 
 ## Purpose
 
@@ -35,7 +35,7 @@ and interference checks pass; it says nothing about printing or use.
 | `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion (or the experimental servo pod, `drive = "servo"`) | Modelled; also grip metrics, calibration coupon, servo pod and a parametric FreeCAD port in progress |
 | `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Modelled; elbow travel check |
 | `"humeral"` | Residual upper arm, no elbow | A harness control cable pulls a tendon carriage on the forearm; the printed elbow is set by hand and pinned | Modelled; harness described, not designed |
-| `"shoulder"` | No residual arm | Servos in the forearm part, operated by a button; the elbow is set by hand and pinned, the shoulder cap sits on a free hinge; with the arm hanging the palm faces the body | Modelled; cap set against five generated bodies, not a real shoulder; harness not designed |
+| `"shoulder"` | No residual arm | Servos in the forearm part, the board, cell and button in the closed upper arm; the elbow is set by hand and pinned, the shoulder cap sits on a free hinge; with the arm hanging the palm faces the body | Modelled; cap set against five generated bodies, not a real shoulder; harness not designed |
 
 | Wrist-powered | Elbow-powered |
 |---|---|
@@ -80,19 +80,20 @@ openscad/pechand.scad     The model: all parameters, parts and views in one file
 docs/pechand-reference.md Design notes, parameter table, BOM, assembly, printing, test plan, limitations
 docs/pechand-variants.md  Limb-level variants and their assumptions
 docs/pechand-assembly.md  Visual step-by-step assembly of the four variants
-docs/pechand-electronics.md Motorised control (wrist variant pod, also used in the shoulder variant's forearm): servos, the ATtiny3224 board (XIAO ESP32 as alternative), three inputs
+docs/pechand-electronics.md Motorised control (wrist variant pod, also used in the shoulder variant's arm): servos, the ATtiny3224 board, three inputs
+docs/pechand-electronics-xiao.md Appendix: the Seeed XIAO ESP32 alternative (hand-wired builds, XIAO board)
 docs/third-party.md       Attribution and licences of reference material
 shoulder.html             Project page of the shoulder variant
-firmware/pechand_wrist/   Arduino sketch for the servo drive, for the ATtiny3224 board or a XIAO ESP32
+firmware/pechand_wrist/   Arduino sketch for the servo drive (ATtiny3224 board)
 tests/                    Part export, mesh, interference and document checks (check_docs.py)
 tools/render/             Export to Blender, stills and animation
-tools/electronics/        Generators for the wiring diagrams, the KiCad schematics and the first version of the two boards
+tools/electronics/        Generators for the board connection diagram, the XIAO wiring diagrams and schematics, and the first version of the two boards
 tools/freecad/            Conversion of the exported parts to FreeCAD solids; parametric FreeCAD port
 tools/site/               Files table and web-sized images of the project pages
 tools/version.py          Version stamps of the source files
-electronics/kicad/        Electronics board (pechand-board, ATtiny3224), XIAO board (pechand-board-xiao), XIAO hand-wired schematics
+electronics/kicad/        Electronics board (pechand-board, ATtiny3224); XIAO alternative (pechand-board-xiao, hand-wired schematics)
 assets/assembly/          Step-by-step assembly images
-assets/electronics/       Wiring diagrams and assembly images
+assets/electronics/       Board connection diagram, schematic and renders, assembly images, XIAO wiring diagrams
 assets/previews/          OpenSCAD previews of details
 assets/renders/           Blender renders and animations
 exports/                  Generated STL files
@@ -119,13 +120,13 @@ All lengths are millimetres, angles degrees. The main groups:
 | 3. Fingers | Per-finger lengths and sections (index, middle, ring, little) | `finger_prox_len`, `finger_dist_len`, `finger_width`, `finger_thick` |
 | 4. Thumb | Thumb size, position and angles | `thumb_prox_len`, `thumb_dist_len`, `thumb_pos_x`, `thumb_abduction`, `thumb_opposition` |
 | 5. Rest posture and joint travel | Joint limits and the flexion available for actuation | `mcp_rest_flex`, `*_flex_max`, `wrist_flex_max` |
-| 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections`; artificial elbow and shoulder: `elbow_angle`, `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth`, `shoulder_cap_reach`, `shoulder_slope`, `shoulder_wing_drop` |
+| 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections`; artificial elbow and shoulder: `elbow_angle`, `carry_angle`, `upper_arm_ext`, `shoulder_shell_t`, `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth`, `shoulder_cap_reach`, `shoulder_slope`, `shoulder_wing_drop` |
 | 7. Shell and structure | Wall thicknesses and shell shape, independent of hand size | `shell_t`, `palm_crown`, `lug_t_ref`, `arm_t` |
 | 8. Hardware | Pins, tendon, elastic, screws | `pin_style` (`snap` or `rod`), `pin_d_ref`, `tendon_d`, `elastic_d` |
 | 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
 | 10. Actuation module interface | Tensioner geometry | `act_pitch` and related |
 | 11. Printer | Build volume and resolution | `build_volume`, `fn_preview`, `fn_export` |
-| 12. Servo drive | Experimental motorised pod for the wrist variant; the same servos and cell in the shoulder variant's forearm | `drive`, `servo_input`, `servo_count`, `servo_body`, `servo_tab`, `battery_size`, `pcb_size`, `servo_tray_offset` |
+| 12. Servo drive | Experimental motorised pod for the wrist variant; the same servos (forearm) and board and cell (upper arm) in the shoulder variant | `drive`, `servo_input`, `servo_count`, `servo_body`, `servo_tab`, `battery_size`, `pcb_size`, `servo_tray_offset` |
 
 Limb sections are lists of `[distance, width, thickness, superellipse exponent]`. The default
 values are assumptions, not anthropometric recommendations; replace them with measurements.
@@ -165,7 +166,7 @@ OPENSCAD=/path/to/openscad tests/export_parts.sh exports-shoulder -D 'arm_style=
 Views: `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`, `none`.
 
 The wrist variant has 32 printed parts, the elbow and transhumeral variants 33, the shoulder
-variant 35. Every part has one flat bed
+variant 36. Every part has one flat bed
 face and is exported lying on it. Purchased items at the defaults: five M3 × 30 screws and
 nuts, about 0.8 mm braided line, 2 mm elastic cord, 20 mm hook-and-loop strap and 3 mm foam
 liner; metal rods only with `pin_style = "rod"`.
@@ -239,19 +240,17 @@ one electronics board.
   connectors. The servos keep their own plugs; the cell, button, switch and sensor plug into
   headers. One board serves both hands: the pod is not mirrored on a left hand, and `HAND_LEFT`
   in `config.h` swaps the servo-to-digit map. A light hole in the pod shows the status LED.
-- **Alternative: a Seeed XIAO ESP32** (S3 or C3), on the earlier XIAO board
-  ([`electronics/kicad/pechand-board-xiao/`](electronics/kicad/pechand-board-xiao/)) or hand-wired;
-  the wiring diagrams and the three KiCad schematics in [`electronics/kicad/`](electronics/kicad/)
-  (one per input, generated by `tools/electronics/kicad.py`) show hand-wired XIAO builds.
-- **Firmware** ([`firmware/pechand_wrist/`](firmware/pechand_wrist/)) builds for both, selected
-  in `config.h`: two servos by default (thumb+index and middle+ring+little; one, three or five
-  with the XIAO), a table of programmed grips, three inputs (button, wrist-angle sensor, muscle
-  sensor; `servo_input` in the model selects the matching pod), and a button that ignores short
-  knocks, has a double-tap lock and, on the ATtiny board, blinks the battery charge in tens of
-  percent on three taps (10 blinks = 100 %), with a low-battery warning and cut-off.
+- **Firmware** ([`firmware/pechand_wrist/`](firmware/pechand_wrist/)), set up in `config.h`:
+  two servos by default (thumb+index and middle+ring+little; one is an option), a table of
+  programmed grips, three inputs (button, wrist-angle sensor, muscle sensor; `servo_input` in the
+  model selects the matching pod), and a button that ignores short knocks, has a double-tap lock
+  and blinks the battery charge in tens of percent on three taps (10 blinks = 100 %), with a
+  low-battery warning and cut-off.
+- A Seeed XIAO ESP32 alternative, hand-wired or on its own board, is described in
+  [`docs/pechand-electronics-xiao.md`](docs/pechand-electronics-xiao.md).
 
-The shoulder variant's forearm still has room only for the 74 × 19 mm board envelope of the
-earlier, pre-layout design; the laid-out boards do not fit it until its forearm is redesigned. The pod is a geometry for assumed component sizes, and
+In the shoulder variant the same board, cell, button and main switch sit in the closed
+upper-arm shell and the servos in the forearm (`docs/pechand-variants.md`, section 8). The pod is a geometry for assumed component sizes, and
 the differential between fingers is not designed. What has been checked digitally (builds,
 simulations, ERC and DRC) is recorded in the electronics document.
 
@@ -277,7 +276,8 @@ same change.
 | Parameters and their defaults | `openscad/pechand.scad` | `docs/pechand-reference.md` parameter table (checked by `tests/check_docs.py`) |
 | Parts, print orientation, BOM | `docs/pechand-reference.md` | `CLAUDE.md` part IDs, `docs/pechand-assembly.md` |
 | What each variant assumes and how far it is built | `docs/pechand-variants.md` (sections 2 and 4–8) | `README.md` variant table, `index.html` variant cards, `shoulder.html`, `TODO.md` |
-| Electronics: the board, firmware, pins, inputs | `docs/pechand-electronics.md`, `firmware/pechand_wrist/config.h`, `electronics/kicad/` | `README.md` electronics section, `index.html` electronics section, wiring diagrams |
+| Electronics: the board, firmware, pins, inputs | `docs/pechand-electronics.md`, `firmware/pechand_wrist/config.h`, `electronics/kicad/pechand-board/` | `README.md` electronics section, `index.html` electronics section, `assets/electronics/board-connections.svg` (`tools/electronics/board_diagram.py`), `assets/electronics/board-schematic.svg` (exported from the KiCad schematic) |
+| The XIAO ESP32 alternative: hand-wired builds, XIAO board, XIAO pins and builds | `docs/pechand-electronics-xiao.md`, `electronics/kicad/pechand-board-xiao/`, `electronics/kicad/pechand-{button,wrist,emg}.kicad_sch` | `assets/electronics/wiring-*.svg` (`tools/electronics/wiring.py`), the one-line pointers in `docs/pechand-electronics.md`, `README.md` and `index.html` |
 | Assembly order | `docs/pechand-assembly.md` and its images | `index.html` assembly section, `shoulder.html` |
 | What changed | `CHANGELOG.md` | commit message (the same text) |
 | Progress against the brief | `TODO.md` progress section | — |

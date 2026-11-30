@@ -87,7 +87,7 @@ def changed():
     names = {line[3:].split(" -> ")[-1] for line in out.splitlines()}
     real = set()
     for n in names:
-        if os.path.splitext(n)[1] not in COMMENT:
+        if n.startswith(EXCLUDE) or os.path.splitext(n)[1] not in COMMENT:
             continue                         # only files that carry a stamp
         try:
             before = subprocess.run(["git", "show", f"HEAD:{n}"], capture_output=True, text=True, check=True).stdout

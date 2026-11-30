@@ -43,7 +43,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Microchip ATtiny3224 (tinyAVR 2-series, 32 KB flash, 3 KB SRAM), SOIC-14; runs from the cell (1.8-5.5 V, 10 MHz at 2.7 V or more) | pechand-version: 0.50.0 (2026-11-30)"
+		(property "Description" "Microchip ATtiny3224 (tinyAVR 2-series, 32 KB flash, 3 KB SRAM), SOIC-14; runs from the cell (1.8-5.5 V, 10 MHz at 2.7 V or more) | pechand-version: 0.51.0 (2026-11-30)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -54,8 +54,8 @@
 		)
 		(symbol "ATtiny3224-SSU_0_1"
 			(rectangle
-				(start -7.62 10.16)
-				(end 7.62 -10.16)
+				(start -12.70 10.16)
+				(end 12.70 -10.16)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -67,7 +67,7 @@
 		)
 		(symbol "ATtiny3224-SSU_1_1"
 			(pin power_in line
-				(at -10.16 7.62 0)
+				(at -15.24 7.62 0)
 				(length 2.54)
 				(name "VDD"
 					(effects
@@ -85,7 +85,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -10.16 5.08 0)
+				(at -15.24 5.08 0)
 				(length 2.54)
 				(name "PA4"
 					(effects
@@ -103,7 +103,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -10.16 2.54 0)
+				(at -15.24 2.54 0)
 				(length 2.54)
 				(name "PA5"
 					(effects
@@ -121,7 +121,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -10.16 0.00 0)
+				(at -15.24 0.00 0)
 				(length 2.54)
 				(name "PA6"
 					(effects
@@ -139,7 +139,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -10.16 -2.54 0)
+				(at -15.24 -2.54 0)
 				(length 2.54)
 				(name "PA7"
 					(effects
@@ -157,7 +157,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -10.16 -5.08 0)
+				(at -15.24 -5.08 0)
 				(length 2.54)
 				(name "PB3/RXD"
 					(effects
@@ -175,7 +175,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at -10.16 -7.62 0)
+				(at -15.24 -7.62 0)
 				(length 2.54)
 				(name "PB2/TXD"
 					(effects
@@ -193,7 +193,7 @@
 				)
 			)
 			(pin power_in line
-				(at 10.16 7.62 180)
+				(at 15.24 7.62 180)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -211,7 +211,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 10.16 5.08 180)
+				(at 15.24 5.08 180)
 				(length 2.54)
 				(name "PA3"
 					(effects
@@ -229,7 +229,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 10.16 2.54 180)
+				(at 15.24 2.54 180)
 				(length 2.54)
 				(name "PA2"
 					(effects
@@ -247,7 +247,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 10.16 0.00 180)
+				(at 15.24 0.00 180)
 				(length 2.54)
 				(name "PA1"
 					(effects
@@ -265,7 +265,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 10.16 -2.54 180)
+				(at 15.24 -2.54 180)
 				(length 2.54)
 				(name "PA0/UPDI"
 					(effects
@@ -283,7 +283,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 10.16 -5.08 180)
+				(at 15.24 -5.08 180)
 				(length 2.54)
 				(name "PB0/WO0"
 					(effects
@@ -301,7 +301,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 10.16 -7.62 180)
+				(at 15.24 -7.62 180)
 				(length 2.54)
 				(name "PB1/WO1"
 					(effects
@@ -361,7 +361,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "WCH CH340N USB to serial, SOP-8, internal clock; 5 V supply mode (VCC 4.0-5.3 V, V3 to 100 nF) | pechand-version: 0.49.0 (2026-11-30)"
+		(property "Description" "WCH CH340N USB to serial, SOP-8, internal clock; 5 V supply mode (VCC 4.0-5.3 V, V3 to 100 nF) | pechand-version: 0.50.0 (2026-11-30)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -571,7 +571,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "USB-C receptacle breakout module (VBUS, GND, D+, D-; 5.1 k CC resistors on the module), joined by leads | pechand-version: 0.49.0 (2026-11-30)"
+		(property "Description" "USB-C receptacle breakout module (VBUS, GND, D+, D-; 5.1 k CC resistors on the module), joined by leads | pechand-version: 0.50.0 (2026-11-30)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -709,7 +709,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TP4056-type 1 A charger module with protection (DW01 + 8205) and USB-C; IN- and OUT- are one ground on the module | pechand-version: 0.49.0 (2026-11-30)"
+		(property "Description" "TP4056-type 1 A charger module with protection (DW01 + 8205) and USB-C; IN- and OUT- are one ground on the module | pechand-version: 0.50.0 (2026-11-30)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -720,8 +720,8 @@
 		)
 		(symbol "Charger_TP4056_USB-C_0_1"
 			(rectangle
-				(start -7.62 5.08)
-				(end 7.62 -5.08)
+				(start -10.16 5.08)
+				(end 10.16 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -733,7 +733,7 @@
 		)
 		(symbol "Charger_TP4056_USB-C_1_1"
 			(pin passive line
-				(at -10.16 2.54 0)
+				(at -12.70 2.54 0)
 				(length 2.54)
 				(name "IN+"
 					(effects
@@ -751,7 +751,7 @@
 				)
 			)
 			(pin passive line
-				(at -10.16 0.00 0)
+				(at -12.70 0.00 0)
 				(length 2.54)
 				(name "B+"
 					(effects
@@ -769,7 +769,7 @@
 				)
 			)
 			(pin passive line
-				(at -10.16 -2.54 0)
+				(at -12.70 -2.54 0)
 				(length 2.54)
 				(name "B-"
 					(effects
@@ -787,7 +787,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 2.54 180)
+				(at 12.70 2.54 180)
 				(length 2.54)
 				(name "OUT+"
 					(effects
@@ -805,7 +805,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 0.00 180)
+				(at 12.70 0.00 180)
 				(length 2.54)
 				(name "OUT-/IN-"
 					(effects

@@ -1,4 +1,4 @@
-# pechand-version: 0.50.0 (2026-11-30)
+# pechand-version: 0.51.0 (2026-11-30)
 """Detail views of the shoulder variant for its own page, from a scene made by shoulder_views.sh.
 
 Usage:
@@ -74,8 +74,9 @@ def pose(elbow=0, flex=0, c=0):
     for o in TEND: o.matrix_world = R
     bpy.context.view_layer.update()
 
-def show(names, tendons=False):
-    for n, o in objs.items(): o.hide_render = n not in names
+SLEEVE_AT = 0                                             # the sleeve aid is exported at this elbow angle only
+def show(names, tendons=False, elbow=0):
+    for n, o in objs.items(): o.hide_render = n not in names or (n == "aid_sleeve" and elbow != SLEEVE_AT)
     for o in TEND: o.hide_render = not tendons
 
 def corners(o): return [o.matrix_world @ Vector(c) for c in o.bound_box]
@@ -101,7 +102,8 @@ def box(x0, x1, y0, y1, z0, z1):
     return [mm((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
 
 HAND = [n for n in objs if n.startswith(("palm", "index", "middle", "ring", "little", "thumb", "pins_knuckle", "pins_wrist"))]
-INSIDE = [n for n in objs if n.startswith(("aid_", "servo_drum"))]
+INSIDE = [n for n in objs if n.startswith(("aid_servo", "aid_shaft", "servo_drum"))]           # forearm: servos and drums
+UPPER = [n for n in objs if n.startswith("aid_") and n not in INSIDE and n != "aid_sleeve"]   # upper arm: board, cell, button, switch
 ARM = list(objs)
 
 def view_housing():
@@ -113,12 +115,19 @@ def view_housing():
         for k, (v, up) in {"a": ((-0.35, 0.6, 1.0), (0, 1, 0)), "b": ((0.4, -0.65, 0.85), (0, 1, 0))}.items():
             fit(v, up, pts, (1600, 1000))
             shot("housing-%s-%s" % ("closed" if closed else "open", k))
+    # the upper-arm shell: lid with the board, the cell, the button and the main switch, without and with the shell
+    pts = box(-P["shoulder_x"] + 25, -P["g_d0"] + 5, -58, 58, P["su_zb"] - 4, 50)
+    for closed in (False, True):
+        show(UPPER + ["upper_cover"] + (["gauntlet"] if closed else []))
+        for k, v in {"a": (0.35, 0.6, 1.0), "b": (-0.4, -0.65, 0.85)}.items():
+            fit(v, (0, 1, 0), pts, (1600, 1000))
+            shot("housing-upper-%s-%s" % ("closed" if closed else "open", k))
 
 def view_elbow():
     pts = box(-48, 48, -48, 48, P["su_zb"] - 5, P["su_zt"] + 5)
     for a in (0, 30, 60, 90):
         pose(elbow=a)
-        show(["forearm", "forearm_cover", "gauntlet", "pins_elbow", "lock_screw"])
+        show(["forearm", "forearm_cover", "gauntlet", "pins_elbow", "lock_screw", "aid_sleeve"], elbow=a)
         fit((0.25, 0.4, 1.0), (-1, 0, 0), pts, (1600, 1000), 1.0)
         shot("elbow-%03d" % a)
 
@@ -129,7 +138,7 @@ def view_arm():
         pts += [p for n in objs for p in corners(objs[n]) if n != "lock_screw"]
     for a in (0, 30, 60, 90):
         pose(elbow=a)
-        show(ARM, tendons=True)
+        show(ARM, tendons=True, elbow=a)
         fit((0, 0, 1), (-1, 0, 0), pts, (1000, 1600), 1.06)
         shot("arm-elbow-%03d" % a, (1000, 1600))
 
@@ -160,15 +169,18 @@ GROUPS = [
     ("wrist_pin (4: two pivots, two locks)", ["pins_wrist"], (25, 0, 0)),
     ("forearm (housing shell with the elbow tongue)", ["forearm"], (-30, 0, 95)),
     # the tray and what it carries, stacked under the forearm, numbered on their right
-    ("forearm_cover (tray)", ["forearm_cover"], (-30, 0, -215), "right"),
-    ("micro servos (2, purchased)", ["aid_servo", "aid_shaft"], (-30, 0, -85), "right"),
-    ("servo_drum (2)", ["servo_drum0", "servo_drum1"], (-30, 0, -40), "right"),
-    ("electronics board with the XIAO and the charger module", ["aid_pcb", "aid_board", "aid_metal", "aid_pads", "aid_charger", "aid_connectors"], (-30, 0, -170), "right"),
-    ("18650 cell", ["aid_battery", "aid_tape", "aid_leadp", "aid_leadn"], (-30, 0, -130), "right"),
-    ("button and main switch (purchased)", ["aid_button", "aid_switch"], (-30, 0, -105), "right"),
+    ("forearm_cover (tray)", ["forearm_cover"], (-30, 0, -120), "right"),
+    ("micro servos (2, purchased)", ["aid_servo", "aid_shaft"], (-30, 0, -70), "right"),
+    ("servo_drum (2)", ["servo_drum0", "servo_drum1"], (-30, 0, -35), "right"),
+    ("sleeve for the servo leads across the elbow (purchased)", ["aid_sleeve"], (-60, -30, -40)),
     ("gauntlet (upper-arm shell)", ["gauntlet"], (-120, 0, 0)),
+    # the upper arm's lid and what it carries, stacked under the upper arm, numbered on their right
+    ("upper_cover (lid of the upper arm)", ["upper_cover"], (-120, 0, -215), "right"),
+    ("electronics board: ATtiny3224, CH340N, USB-C breakout, charger module", ["aid_pcb", "aid_board", "aid_metal", "aid_pads", "aid_charger", "aid_connectors"], (-120, 0, -170), "right"),
+    ("18650 cell", ["aid_battery", "aid_tape", "aid_leadp", "aid_leadn"], (-120, 0, -130), "right"),
+    ("button and main switch (purchased)", ["aid_button", "aid_switch"], (-120, 0, -95), "right"),
     ("elbow_pin", ["pins_elbow"], (-70, 0, 105)),
-    ("M3 x 70 lock screw with nut (purchased)", ["lock_screw"], (-70, -45, 105)),
+    ("M3 x 80 lock screw with nut (purchased)", ["lock_screw"], (-70, -45, 105)),
     ("wrist_pin (2, shoulder hinge)", ["pins_shoulder"], (-175, 0, 0)),
     ("shoulder_cap", ["shoulder_cap"], (-240, 0, 0)),
 ]

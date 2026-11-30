@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.50.0 (2026-11-30)
+# pechand-version: 0.51.0 (2026-11-30)
 """KiCad project of the PEC HAND electronics board (servo drive, ATtiny3224 with on-board USB
 serial), first version.
 
@@ -450,6 +450,9 @@ OWN_SYMBOLS = {
 }
 
 
+SYM_HW = {"ATtiny3224-SSU": 12.7, "Charger_TP4056_USB-C": 10.16}   # body half-widths: room for the pin names
+
+
 UNCONNECTED = {}
 
 
@@ -491,41 +494,41 @@ def parts():
     R12, R08 = "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder", "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
     C12, C08 = "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder", "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
     p = [
-        ("U1", "pechand:ATtiny3224-SSU", "ATtiny3224-SSU", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", (90, 60)),
-        ("U2", "pechand:Charger_TP4056_USB-C", "TP4056 USB-C module", "pechand:TP4056_USB-C_Module_Leads", (60, 130)),
-        ("U4", "pechand:CH340N", "CH340N", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", (50, 60)),
-        ("J7", "pechand:USB-C_Breakout", "USB-C breakout", "pechand:USB-C_Breakout_Leads", (20, 100)),
-        ("J1", "Connector_Generic:Conn_01x03", "Servo 1", h3, (180, 40)),
-        ("J2", "Connector_Generic:Conn_01x03", "Servo 2", h3, (180, 60)),
-        ("J3", "Connector_Generic:Conn_01x02", "Cell", h2, (20, 130)),
-        ("J4", "Connector_Generic:Conn_01x02", "Main switch", h2, (110, 125)),
-        ("J5", "Connector_Generic:Conn_01x02", "Button", h2, (140, 30)),
-        ("J6", "Connector_Generic:Conn_01x03", "Sensor", h3, (140, 50)),
-        ("F1", "Device:Polyfuse", "PTC fuse 1206, hold ~2 A, >=6 V", "Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder", (110, 145)),
-        ("C1", "Device:C_Polarized", "470uF 6.3V polymer", "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder", (200, 90)),
-        ("R2", "Device:R", "1R", R12, (110, 80)),
-        ("C4", "Device:C", "100nF", C08, (120, 95)),
-        ("C5", "Device:C", "10uF 10V X5R", C12, (130, 95)),
-        ("R3", "Device:R", "4.7k", R12, (65, 50)),
-        ("R5", "Device:R", "4.7k", R12, (65, 70)),
-        ("C6", "Device:C", "100nF", C08, (30, 85)),
-        ("C7", "Device:C", "100nF", C08, (45, 85)),
-        ("R4", "Device:R", "1k", R12, (120, 50)),
-        ("D1", "Device:LED", "LED", "LED_SMD:LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder", (100, 25)),
-        ("R1", "Device:R", "1k", R08, (85, 25)),
-        ("TP1", "Connector:TestPoint", "UPDI", "TestPoint:TestPoint_Pad_D1.5mm", (100, 40)),
+        ("U1", "pechand:ATtiny3224-SSU", "ATtiny3224-SSU", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", (195, 110)),
+        ("U2", "pechand:Charger_TP4056_USB-C", "TP4056 USB-C module", "pechand:TP4056_USB-C_Module_Leads", (85, 45)),
+        ("U4", "pechand:CH340N", "CH340N", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", (35, 110)),
+        ("J7", "pechand:USB-C_Breakout", "USB-C breakout", "pechand:USB-C_Breakout_Leads", (25, 45)),
+        ("J1", "Connector_Generic:Conn_01x03", "Servo 1", h3, (30, 165)),
+        ("J2", "Connector_Generic:Conn_01x03", "Servo 2", h3, (80, 165)),
+        ("J3", "Connector_Generic:Conn_01x02", "Cell", h2, (140, 45)),
+        ("J4", "Connector_Generic:Conn_01x02", "Main switch", h2, (230, 45)),
+        ("J5", "Connector_Generic:Conn_01x02", "Button", h2, (130, 165)),
+        ("J6", "Connector_Generic:Conn_01x03", "Sensor", h3, (180, 165)),
+        ("F1", "Device:Polyfuse", "PTC fuse 1206, hold ~2 A, >=6 V", "Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder", (175, 45)),
+        ("C1", "Device:C_Polarized", "470uF 6.3V polymer", "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder", (340, 45)),
+        ("R2", "Device:R", "1R", R12, (265, 45)),
+        ("C4", "Device:C", "100nF", C08, (285, 45)),
+        ("C5", "Device:C", "10uF 10V X5R", C12, (305, 45)),
+        ("R3", "Device:R", "4.7k", R12, (120, 110)),
+        ("R5", "Device:R", "4.7k", R12, (140, 110)),
+        ("C6", "Device:C", "100nF", C08, (80, 110)),
+        ("C7", "Device:C", "100nF", C08, (100, 110)),
+        ("R4", "Device:R", "1k", R12, (325, 110)),
+        ("D1", "Device:LED", "LED", "LED_SMD:LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder", (295, 110)),
+        ("R1", "Device:R", "1k", R08, (265, 110)),
+        ("TP1", "Connector:TestPoint", "UPDI", "TestPoint:TestPoint_Pad_D1.5mm", (245, 100)),
     ]
     if BOOST:
         p += [
-            ("U3", "Regulator_Switching:MT3608", "MT3608", "pechand:SOT-23-6_Milling", (165, 140)),
-            ("L1", "Device:L", "4.7uH 6x6mm shielded, Isat>=3A", "Inductor_SMD:L_Bourns_SRN6045TA", (150, 120)),
-            ("D2", "Device:D_Schottky", "SS34 (3A 40V Schottky)", "Diode_SMD:D_SMA", (180, 120)),
-            ("C2", "Device:C", "22uF 16V X5R", C12, (140, 145)),
-            ("C3", "Device:C", "22uF 16V X5R", C12, (200, 140)),
-            ("R6", "Device:R", "73.2k 1%", R08, (190, 150)),
-            ("R7", "Device:R", "10k 1%", R08, (190, 165)),
-            ("JP1", "Device:R", "0R: servos from the cell", R12, (150, 95)),
-            ("JP2", "Device:R", "0R: servos from 5 V boost", R12, (180, 95)),
+            ("U3", "Regulator_Switching:MT3608", "MT3608", "pechand:SOT-23-6_Milling", (250, 170)),
+            ("L1", "Device:L", "4.7uH 6x6mm shielded, Isat>=3A", "Inductor_SMD:L_Bourns_SRN6045TA", (300, 165)),
+            ("D2", "Device:D_Schottky", "SS34 (3A 40V Schottky)", "Diode_SMD:D_SMA", (365, 165)),
+            ("C2", "Device:C", "22uF 16V X5R", C12, (30, 210)),
+            ("C3", "Device:C", "22uF 16V X5R", C12, (60, 210)),
+            ("R6", "Device:R", "73.2k 1%", R08, (90, 210)),
+            ("R7", "Device:R", "10k 1%", R08, (120, 210)),
+            ("JP1", "Device:R", "0R: servos from the cell", R12, (150, 210)),
+            ("JP2", "Device:R", "0R: servos from 5 V boost", R12, (200, 210)),
         ]
     return p
 
@@ -586,7 +589,8 @@ def schematic():
     for _, lid, *_ in ps:
         if lid not in libs:
             lib, name = lid.split(":")
-            libs[lid] = own_symbol(name, OWN_SYMBOLS[name][0], *OWN_SYMBOLS[name][1:3], descr=OWN_SYMBOLS[name][3] + " | " + STAMP) \
+            libs[lid] = own_symbol(name, OWN_SYMBOLS[name][0], *OWN_SYMBOLS[name][1:3], hw=SYM_HW.get(name, 7.62),
+                                   descr=OWN_SYMBOLS[name][3] + " | " + STAMP) \
                 if lib == "pechand" else lib_symbol(lib, name)
     libs["power:PWR_FLAG"] = lib_symbol("power", "PWR_FLAG")
     root = uid("root")
@@ -599,10 +603,17 @@ def schematic():
         known.update(f"{ref}.{n}" for n in geo)
         pins = " ".join(f'(pin {q(n)} (uuid {uid(ref, n)}))' for n in geo)
         dnp = "no"
+        # reference and value: beside a two-pin part drawn upright, above any other symbol
+        vert = all(round(a) % 180 == 90 for (_, _, a, _) in geo.values())
+        ext = max([abs(g[1]) for g in geo.values()] + [2.54])
+        if vert:
+            rp, vp, jt = (x + 2.54, y - 1.27), (x + 2.54, y + 1.27), " (justify left)"
+        else:
+            rp, vp, jt = (x, y - ext - 6.35), (x, y - ext - 3.81), ""
         body.append(f'''(symbol (lib_id {q(lid)}) (at {x:.2f} {y:.2f} 0) (unit 1) (exclude_from_sim no) (in_bom {"no" if flag or ref.startswith("TP") else "yes"}) (on_board {"no" if flag else "yes"}) (dnp {dnp})
   (uuid {uid(ref)})
-  (property "Reference" {q(ref)} (at {x + 3:.2f} {y - 6:.2f} 0) (effects (font (size 1.27 1.27)) (justify left)))
-  (property "Value" {q(value)} (at {x + 3:.2f} {y + 6:.2f} 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Reference" {q(ref)} (at {rp[0]:.2f} {rp[1]:.2f} 0) (effects (font (size 1.27 1.27)){jt}))
+  (property "Value" {q(value)} (at {vp[0]:.2f} {vp[1]:.2f} 0) (effects (font (size 1.27 1.27)){jt}))
   (property "Footprint" {q(fp)} (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (property "Datasheet" "" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))
   {pins}
@@ -621,7 +632,8 @@ def schematic():
             body.append(f'(wire (pts (xy {ex:.2f} {ey:.2f}) (xy {sx:.2f} {sy:.2f})) (stroke (width 0) (type default)) (uuid {uid(ref, n, "w")}))')
             la = {(1, 0): 0, (-1, 0): 180, (0, -1): 90, (0, 1): 270}[(int(math.copysign(1, dx)) if dx else 0, int(math.copysign(1, dy)) if dy else 0)]
             just = "left" if la in (0, 90) else "right"
-            body.append(f'(global_label {q(net)} (shape passive) (at {sx:.2f} {sy:.2f} {la}) (effects (font (size 1.27 1.27)) (justify {just})) (uuid {uid(ref, n, "l")}))')
+            body.append(f'(global_label {q(net)} (shape passive) (at {sx:.2f} {sy:.2f} {la}) (effects (font (size 1.27 1.27)) (justify {just})) (uuid {uid(ref, n, "l")})'
+                        f' (property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at {sx:.2f} {sy:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes))))')
 
     for ref, lid, value, fp, pos in ps:
         place(ref, lid, value, fp, (round(pos[0] / 2.54) * 2.54, round(pos[1] / 2.54) * 2.54))
@@ -632,16 +644,17 @@ def schematic():
                 UNCONNECTED[f"{ref}.{num}"] = f"unconnected-({ref}-{pname}-Pad{num})"
     # power flags on the nets that a module drives (the modules' pins are passive or power_in)
     for i, net in enumerate(["GND", "VBAT", "VBUS", "VDD"]):
-        x, y = 91 * 2.54, (12 + 7 * i) * 2.54
+        x, y = (138 + 7 * i) * 2.54, 10 * 2.54
         ref = f"#FLG0{i + 1}"
         geo = pin_points(libs["power:PWR_FLAG"])
         place(ref, "power:PWR_FLAG", "PWR_FLAG", "", (x, y), flag=True)
         (px, py, _, _), = geo.values()
         body.append(f'(wire (pts (xy {x + px:.2f} {y - py:.2f}) (xy {x + px:.2f} {y - py + 2.54:.2f})) (stroke (width 0) (type default)) (uuid {uid(ref, "w")}))')
-        body.append(f'(global_label {q(net)} (shape passive) (at {x + px:.2f} {y - py + 2.54:.2f} 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid {uid(ref, "l")}))')
+        body.append(f'(global_label {q(net)} (shape passive) (at {x + px:.2f} {y - py + 2.54:.2f} 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid {uid(ref, "l")})'
+                    f' (property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at {x + px:.2f} {y - py + 2.54:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes))))')
     assert set(net_of) <= known, set(net_of) - known
     for i, line in enumerate(NOTES):
-        body.append(f'(text {q(line)} (exclude_from_sim no) (at 20 {175 + 4 * i:.2f} 0) (effects (font (size 1.6 1.6)) (justify left bottom)) (uuid {uid("note", i)}))')
+        body.append(f'(text {q(line)} (exclude_from_sim no) (at 20 {238 + 4 * i:.2f} 0) (effects (font (size 1.6 1.6)) (justify left bottom)) (uuid {uid("note", i)}))')
     lib_text = "\n".join(sx_dump(libs[k], 2) for k in sorted(libs))
     return f'''(kicad_sch
   (version 20250114)
@@ -678,7 +691,7 @@ def lib_tables():
         f'  (lib (name "{n}") (type "KiCad") (uri "' + ("${KIPRJMOD}/pechand.pretty" if n == "pechand" else "${KICAD10_FOOTPRINT_DIR}/" + n + ".pretty") + '") (options "") (descr ""))\n'
         for n in fps) + ")\n")
     # project symbol library: the two block symbols
-    lib = "\n".join(sx_dump(own_symbol(k, v[0], v[1], v[2], descr=v[3] + " | " + STAMP), 1).replace('"pechand:' + k + '"', q(k), 1) for k, v in OWN_SYMBOLS.items())
+    lib = "\n".join(sx_dump(own_symbol(k, v[0], v[1], v[2], hw=SYM_HW.get(k, 7.62), descr=v[3] + " | " + STAMP), 1).replace('"pechand:' + k + '"', q(k), 1) for k, v in OWN_SYMBOLS.items())
     open(os.path.join(OUT, "pechand.kicad_sym"), "w").write(
         f'(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "pechand_board_py")\n\t(generator_version "10.0")\n\t{lib}\n)\n')
 

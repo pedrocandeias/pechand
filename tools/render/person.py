@@ -1,4 +1,4 @@
-# pechand-version: 0.49.0 (2026-11-30)
+# pechand-version: 0.51.0 (2026-11-30)
 """PEC HAND shoulder variant on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage (OPENSCAD=/path/to/openscad if tools/bin/openscad is not available):
@@ -69,7 +69,8 @@ def frame_of(part):
     for i, d in enumerate(DIGITS):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
-    if part in ("gauntlet", "shoulder_cap", "pins_shoulder"): return ("gauntlet", 0)
+    if part in ("gauntlet", "shoulder_cap", "pins_shoulder", "upper_cover"): return ("gauntlet", 0)
+    if part.startswith("aid_") and part not in ("aid_servo", "aid_shaft", "aid_sleeve"): return ("gauntlet", 0)   # board, cell, button, switch in the upper arm
     return ("palm", 0)
 
 def load_device(sdir, mats):
@@ -109,7 +110,7 @@ def device_mats_factory(M):
         if part in ("aid_button", "aid_switch", "aid_connectors"): return M["rubber"]
         if part == "aid_pcb": return M["pcb"]
         if part.startswith("aid_"): return M.get({"pads": "tape", "leadp": "tendon", "leadn": "rubber", "board": "pcb"}.get(part[4:], part[4:]), M["steel"])
-        if part == "forearm_cover": return M["pod"]
+        if part in ("forearm_cover", "upper_cover"): return M["pod"]
         if part.startswith("servo_drum"): return M["accent"]
         if "pin" in part: return M["steel"]
         if part.endswith("_pad"): return M["rubber"]

@@ -1,15 +1,19 @@
-<!-- pechand-version: 0.50.0 (2026-11-30) -->
+<!-- pechand-version: 0.51.0 (2026-11-30) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
-by default (one, three or five are build options) that pull the tendons, an electronics board
-with an ATtiny3224 microcontroller and a USB serial chip (or, hand-wired, a Seeed XIAO ESP32), a
-set of programmed grips, and three alternative inputs. It is a
-bench design. The digital checks recorded for it (firmware builds and simulation, ERC and
-DRC of the boards, export, mesh and interference of the pod) are listed in sections 7 and 8;
+(one is a build option) that pull the tendons, one electronics board with an ATtiny3224
+microcontroller, a USB serial chip, a charger module and a 5 V boost
+(`electronics/kicad/pechand-board`), a set of programmed grips, and three alternative inputs.
+It is a bench design. The digital checks recorded for it (firmware builds and simulation, ERC
+and DRC of the board, export, mesh and interference of the pod) are listed in sections 7 and 8;
 physical status (boards made, hardware runs, prints) is the author's to record. The printed
 pod (section 8) is a first geometry for assumed component sizes. Nothing here is a medical device or a claim about function, safety or
 comfort.
+
+A Seeed XIAO ESP32 alternative, hand-wired or on its own board
+(`electronics/kicad/pechand-board-xiao`), is described in
+[`pechand-electronics-xiao.md`](pechand-electronics-xiao.md).
 
 ## 1. Scope and assumptions
 
@@ -17,16 +21,14 @@ comfort.
   unchanged.
 - **Goal:** move digits separately, so that the hand can take different grips, with as few
   servos as that allows. Two servos is the default: it is what the printed pod (section 8),
-  the wiring diagrams, the KiCad schematics and `config.h` are set up for. One, three and five
-  servos are firmware options; the pod is modelled for one or two servos only.
+  the electronics board and `config.h` are set up for. One servo is a build option of the
+  firmware and the pod; the board has connectors for two.
 - **Tendon stroke:** 16.2–16.5 mm for the fingers and 8.3 mm for the thumb in the default
   hand (echoed by the model as the tendon travel required).
 - **Tendon force:** not measured. It decides the servo size and must be measured on a printed
   hand before a servo is chosen (section 6).
-- **Controller:** the electronics board of section 8 with an ATtiny3224 (runs from the cell,
-  3.0–4.2 V) and a CH340N USB serial chip, made for the printed pod. A Seeed XIAO ESP32-S3 or
-  ESP32-C3 (3.3 V logic) remains supported by the same firmware for hand-wired builds and for
-  the earlier XIAO board (`electronics/kicad/pechand-board-xiao`).
+- **Controller:** the electronics board (sections 4 and 8) with an ATtiny3224 that runs from
+  the cell (3.0–4.2 V) and a CH340N USB serial chip, made for the printed pod.
 
 ## 2. Architecture
 
@@ -44,6 +46,10 @@ Servo layouts (`NUM_SERVOS` and `DIGIT_SERVO` in `config.h`):
 | 2 (default) | thumb+index / middle+ring+little | Power grip, pinch, pinch with the other fingers tucked. No point and no hook: both need the index and the thumb to move differently | About twice the servo mass of one; the thumb+index servo needs two horn radii, because the thumb needs half the stroke |
 | 3 | thumb / index / middle+ring+little | Power grip, pinch, pinch with the other fingers tucked, point, hook | About three times the servo mass and peak current of one |
 | 5 | one each | The above plus grips in which the middle finger differs from ring and little (tripod) | Heaviest; five servos have to fit on the gauntlet |
+
+The board drives one or two servos (timer TCA0 has two outputs on its pins). The three- and
+five-servo rows are firmware layouts for a controller with more servo outputs
+([`pechand-electronics-xiao.md`](pechand-electronics-xiao.md)); no pod is modelled for them.
 
 - With three servos, the servo for middle, ring and little should pull its three tendons
   through a small differential bar, so that the three fingers adapt to an object. That bar is
@@ -108,17 +114,41 @@ Notes:
   servo does the pulling. It only makes sense once the tendons no longer cross the wrist at a
   lever arm.
 - EMG control from one site is on/off. Proportional or two-site control is not implemented.
-- The muscle sensor and the Hall sensor must be types that run from 3.3 V and keep their
-  output within 0–3.3 V. Check the datasheet of the part actually bought.
+- The muscle sensor and the Hall sensor run from the board's VDD, that is the cell voltage
+  (3.0–4.2 V), and are read against it: they must accept that range and give an output
+  proportional to their supply (section 4). Check the datasheet of the part actually bought.
 
-## 4. Wiring
+## 4. Connections
 
-On the electronics board (section 8) the connections are made by the board itself; the plugs
-are listed there. Its controller pins:
+Everything plugs into the electronics board; nothing is soldered between modules except the
+two modules on short leads. The board, its layout and its programming are described in
+section 8.
+
+![Electronics board: what plugs into each connector](../assets/electronics/board-connections.svg)
+
+The diagram is generated by `tools/electronics/board_diagram.py` (`python3
+tools/electronics/board_diagram.py assets/electronics`) from the connector places of the KiCad
+layout. It shows connections only: lead lengths and gauges are in section 8 (System
+integration).
+
+| Connector | Pins (lower headers: proximal to distal) | What plugs in |
+|---|---|---|
+| J1, servo 1 (3-pin, upper edge) | signal, servo supply, GND (signal nearest the upper edge) | The distal servo, by its own plug |
+| J2, servo 2 (3-pin, upper edge) | as J1 | The proximal servo, by its own plug |
+| J3, cell (2-pin) | CELL−, CELL+ | The 18650 cell's leads. CELL− is the cell's negative before the charger module's protection switch, not ground |
+| J5, button (2-pin) | BUTTON, GND | The 6 × 6 mm push button in the cover |
+| J6, sensor (3-pin) | GND, SEN, VDD | The Hall sensor (wrist variant) or the EMG module (muscle variant); unused with the button input. Also VDD and GND for the UPDI programmer |
+| J4, main switch (2-pin) | SW_IN, VBAT | The slide switch in the cover: it closes the supply behind the charger module and the fuse |
+| J7, USB-C breakout | VBUS, GND, D+, D− | On foam tape at the proximal end, joined by four short leads; the pod's one USB-C port |
+| U2, charger module | IN+, IN−, two OUT−, OUT+, B+, B− | TP4056-type module on the inner face, joined by seven short leads; its own USB-C is not used |
+| D1, status LED | – | On the board; shows through the light hole in the pod wall |
+| TP1, UPDI | – | Test pad for the UPDI programmer (bootloader and recovery) |
+
+ATtiny3224 pins (`config.h`):
 
 | ATtiny3224 pin | Connects to | Notes |
 |---|---|---|
-| `PB0` (pin 9), `PB1` (pin 8) | Servo 1 (plug J1), servo 2 (plug J2) | Timer TCA0 outputs WO0/WO1: 50 Hz pulses made in hardware; logic level = cell voltage |
+| `PB0` (pin 9), `PB1` (pin 8) | Servo 1 (J1), servo 2 (J2) | Timer TCA0 outputs WO0/WO1: 50 Hz pulses made in hardware; logic level = cell voltage |
 | `PA4` (pin 2) | Sensor signal (J6), through 1 kΩ | Read against VDD: the sensor must run from VDD and give an output proportional to it |
 | `PA5` (pin 3) | Button (J5) to GND | Internal pull-up |
 | `PA6`, `PA7` (pins 4, 5) | Status LED through 1 kΩ (anode side, cathode side held low) | Grip number, presses, lock, battery |
@@ -126,91 +156,66 @@ are listed there. Its controller pins:
 | `PA0` (pin 10) | Test pad TP1 | UPDI: bootloader and recovery |
 | `VDD` (pin 1) | Cell after fuse, switch, 1 Ω and 10 µF | The cell voltage is read here (internal VDD/10 channel) |
 
-Hand-wired XIAO builds:
-
-| XIAO pin | Connects to | Notes |
-|---|---|---|
-| `D2`, `D3` (`D4`, `D5`, `D6`) | Servo signals, in servo order: thumb+index and middle+ring+little by default (three servos use `D2`–`D4`; five use all) | 3.3 V logic; most hobby servos accept it, check the one used |
-| `A0` | Wrist sensor or EMG envelope output | 0–3.3 V only |
-| `D7` | Button to GND | Internal pull-up; long press selects the grip; held at power-up it starts calibration in the sensor variants |
-| `A1` | Battery through a 1:2 divider (two equal resistors, 100 kΩ or more) | Optional, `BATTERY_SENSE` |
-| `D10` | Status LED to GND through a resistor (`PIN_LED`) | Optional: grip number, accepted press, steady while the button is locked |
-| `3V3`, `GND` | Sensor supply | Sensors only |
-| `BAT+`, `BAT−` pads | Battery line, behind the charger module, main switch and fuse | Supply of the board (see Charging in section 8) |
-
-Wiring diagrams, one per input variant (generated by `tools/electronics/wiring.py`):
-
-![Wiring, button input](../assets/electronics/wiring-button.svg)
-
-![Wiring, wrist-angle sensor input](../assets/electronics/wiring-wrist.svg)
-
-![Wiring, muscle sensor input](../assets/electronics/wiring-emg.svg)
-
-KiCad schematics of the same connections, one project per input variant, are in
-`electronics/kicad/` (`pechand-button`, `pechand-wrist`, `pechand-emg`; `.kicad_sch` in the
-KiCad 7 file format, readable by newer versions, each with a minimal `.kicad_pro`). They are
-generated by `tools/electronics/kicad.py`; change the script, not the files. The symbols are
-simple blocks embedded in each schematic, nets are joined by labels, and no footprints are
-assigned: they record the hand-wired XIAO connections, including the status LED on `D10` and
-the battery divider on `A1`. The laid-out boards have their own KiCad projects (section 8).
-Checked by re-reading the files with a separate parser (nets, overlaps); opening them in KiCad
-and its electrical rules check were not run.
-
-Pin choice: `A0`, `A1` and `A2` are the analog inputs that work on both the S3 and the C3 with
-Wi-Fi on. The battery reading was on `A2` before 0.46.0, which is the same pad as `D2`, the
-first servo; it is now on `A1`, and the button moved from `D1` to `D7`. `D7` (and `D6`, a servo)
-are the UART pins: using them assumes that `Serial` runs over the USB port (USB CDC on boot).
-`D8` and `D9` are avoided because they are boot pins on the ESP32-C3. On the C3, `A0` (GPIO2)
-is also a boot pin: a sensor that holds it low at power-up could stop the board from starting,
-which the board layout has to prevent (to be checked on the bench).
-
-The wiring diagrams and the KiCad schematics above are for hand-wired XIAO builds; the board of
-section 8 has its own KiCad project. The diagrams show two servos, as in the printed pod. The optional battery divider and the
-status LED are not drawn in them (they are in the KiCad schematics). They show connections
-only: wire gauge, connectors and layout are not specified.
-
 Power:
 
-- **Do not power the servos from the XIAO's 3V3 or 5V pins.** Their stall current is far above
-  what the board's regulator can supply, and with several servos the peaks add up. Take servo power from the battery, directly or
-  through a boost converter, and join the grounds.
-- A servo rated for 4.8–6 V needs a 5 V boost converter from the single cell. A servo rated
-  to run from 3.7–4.2 V can be fed from the cell directly, which saves the converter.
-- Put a capacitor of a few hundred µF across the servo supply, close to the servo, and expect
-  the board to reset (brown-out) if the supply sags when the servo stalls.
-- Use a battery with protection, and put a main switch and a fuse or resettable fuse sized
-  for the servos in the positive lead, behind the charger module. The switch then cuts the
-  board and the servo supply together, and the cell charges with the switch off (see Charging
-  and System integration in section 8).
+- The servos never take their supply from the logic side. One 0 Ω part chooses their supply:
+  JP1 feeds them from the cell directly (servos rated to run from 3.7–4.2 V), JP2 through the
+  MT3608 5 V boost on the board (servos rated 4.8–6 V). Never fit both.
+- The servo signal swings to the cell voltage (3.0–4.2 V). Check that the servo used accepts
+  it, in particular with JP2, where the servo runs from 5 V.
+- The 470 µF capacitor C1 across the servo supply is on the board. Expect the ATtiny to reset
+  (brown-out at 2.6 V) if the cell sags when a servo stalls.
+- Use a protected cell or rely on the charger module's protection. The fuse F1 (resettable,
+  hold about 2 A) is on the board, and the main switch is behind the charger module, so it cuts
+  the controller and the servo supply together and the cell charges with the switch off (see
+  Charging and System integration in section 8).
+
+The board's schematic, exported from the KiCad project (one A3 sheet, `kicad-cli sch export
+svg`; open the file and zoom in to read it):
+
+![Electronics board, schematic](../assets/electronics/board-schematic.svg)
 
 ## 5. Bill of materials
 
-Masses are approximate catalogue figures, to be replaced by weighed values.
+**Board parts** (`electronics/kicad/pechand-board/fab/pechand-board-bom.csv`, with the
+position file for assembly). Single-sided PCB, 121.5 × 21 × 1.6 mm (`pcb_size`), FR-1/FR-2
+milled (files in `mill/`) or from a PCB maker (Gerber and drill files in `fab/`); about 7 g with
+its parts.
+
+| Ref | Part | Package | Notes |
+|---|---|---|---|
+| U1 | ATtiny3224-SSU | SOIC-14 | With Optiboot burned in once over UPDI |
+| U4 | CH340N | SOP-8 | USB serial, 5 V from USB |
+| U3, L1, D2, C2, C3, R6, R7 | MT3608; 4.7 µH 6 × 6 mm shielded inductor (saturation 3 A or more); SS34 diode; 2 × 22 µF 16 V X5R; 73.2 kΩ and 10 kΩ 1 % | SOT-23-6; SRN6045; SMA; 1206; 0805 | 5 V boost, only for servos rated 4.8–6 V (with JP2) |
+| JP1 or JP2 | 0 Ω link | 1206 | Fit one: JP1 servos from the cell, JP2 servos from the boost |
+| F1 | Resettable fuse, hold about 2 A, 6 V or more | 1206 | |
+| C1 | 470 µF 6.3 V polymer | 7343 | Across the servo supply |
+| C4, C6, C7 | 100 nF | 0805 | |
+| C5 | 10 µF 10 V X5R | 1206 | ATtiny supply, after R2 |
+| R2 | 1 Ω | 1206 | ATtiny supply filter |
+| R3, R5 | 4.7 kΩ | 1206 | Serial lines between the CH340N and the ATtiny |
+| R4 | 1 kΩ | 1206 | Sensor input |
+| R1, D1 | 1 kΩ; LED | 0805; 1206 | Status LED |
+| J1, J2, J6 | Right-angle 2.54 mm pin header, 3-pin, SMD | – | Servos (upper edge), sensor (lower edge) |
+| J3, J4, J5 | Right-angle 2.54 mm pin header, 2-pin, SMD | – | Cell, main switch, button (lower edge) |
+| J7, U2 | USB-C breakout; charger module | – | Purchased modules, on leads (below) |
+
+**Purchased modules and parts.** Masses are approximate catalogue figures, to be replaced by
+weighed values.
 
 | Item | Qty | Approx. mass | Notes |
 |---|---|---|---|
-| Electronics board: single-sided PCB, 121.5 × 21 × 1.6 mm (`pcb_size`), FR-1/FR-2 milled or from a PCB maker | 1 | 7 g | `electronics/kicad/pechand-board` (Gerber, drill, BOM and position files in `fab/`, milling files in `mill/`) |
-| ATtiny3224-SSU (SOIC-14) | 1 | <1 g | With Optiboot burned in once over UPDI |
-| CH340N (SOP-8) | 1 | <1 g | USB serial, 5 V from USB |
 | USB-C receptacle breakout with VBUS, GND, D+, D− pads (5.1 kΩ CC resistors on it) | 1 | 1 g | About 10 × 12 mm assumed (`usb_breakout_size`): measure it; joined by four short leads |
 | Single-cell lithium charger module, TP4056 type, USB-C, about 1 A, with protection | 1 | 2 g | Charge current to suit the cell; on the inner face of the board, joined by seven short leads; its own USB-C is not used |
-| Servo | 2 (1, 3 or 5) | 9–20 g each for one or two tendons; 13–60 g for a servo pulling three or five | Size depends on the measured tendon force (section 6) |
+| Servo | 2 (or 1) | 9–20 g each for one or two tendons; 13–60 g for a servo pulling three or five | Size depends on the measured tendon force (section 6) |
 | 18650 lithium-ion cell with tags or leads | 1 | 45–50 g | Capacity and current rating to be set from measured current |
-| 5 V boost: MT3608, 4.7 µH 6 × 6 mm shielded inductor (saturation 3 A or more), SS34 diode, 2 × 22 µF 1206, 73.2 kΩ and 10 kΩ 1 % | 1 set | 1 g | On the board; only for servos rated 4.8–6 V (fit JP2), otherwise JP1 and leave the boost off |
-| Resettable fuse 1206 (hold about 2 A), capacitor 470 µF 6.3 V polymer (7343) | 1 each | 1 g | On the board |
-| Resistors: 1 Ω, 2 × 4.7 kΩ, 1 kΩ (1206); 1 kΩ (0805); one 0 Ω link (1206, JP1 or JP2) | – | <1 g | Full list in `fab/pechand-board-bom.csv` |
-| Capacitors 3 × 100 nF (0805), 10 µF (1206); LED (1206) | – | <1 g | On the board |
 | Push button, 6 × 6 mm tactile switch, about 7 mm total height (`button_height`) | 1 | <1 g | Used by all variants (grip selection, control or calibration) |
+| Slide switch (SS12D00 type) | 1 | 1 g | Main switch, in the cover, connected to J4 by a lead |
 | Linear Hall sensor and 5 mm magnet | 1 | 1 g | Wrist variant; must run from 3.0–4.2 V |
 | EMG module with electrodes | 1 | 8–15 g | EMG variant; must run from 3.0–4.2 V |
-| Slide switch (SS12D00 type) | 1 | 1 g | In the cover, connected to the board by a lead |
-| Right-angle 2.54 mm pin headers, SMD: two 3-pin (servos, along the upper edge), three 2-pin (cell, button, switch) and one 3-pin (sensor) along the lower edge | 1 set | 1 g | The servos keep their own plugs |
-| 2.54 mm crimp housings and contacts: three 2-pin, one 3-pin | 1 set | 1 g | For the cell, button, switch and sensor leads |
+| 2.54 mm crimp housings and contacts: three 2-pin, one 3-pin | 1 set | 1 g | For the cell, button, switch and sensor leads; the servos keep their own plugs |
 | Silicone wire 0.14–0.25 mm² | – | 2 g | Leads from cell, switch, button and sensor to the board; short leads for the two modules |
 | UPDI programmer (any USB serial adapter with a 4.7 kΩ resistor or a small Schottky diode, "SerialUPDI") | 1 | – | Once, to burn the bootloader; not part of the device |
-
-For a hand-wired build with a Seeed XIAO ESP32-S3 or -C3 instead of the board, see section 4
-and the KiCad schematics there.
 
 ## 6. Sizing the servo
 
@@ -237,28 +242,28 @@ the stroke of a finger, so its horn can be about half as long.
 
 ## 7. Firmware
 
-`firmware/pechand_wrist/pechand_wrist.ino` with `config.h`. One sketch builds for both
-controllers; the board chosen in the Arduino IDE decides:
+`firmware/pechand_wrist/pechand_wrist.ino` with `config.h`.
 
-- **ATtiny3224** (the electronics board): megaTinyCore 2.6 or newer, board "ATtiny3224/1624/824/424
+- **Build for the board:** megaTinyCore 2.6 or newer, board "ATtiny3224/1624/824/424
   w/Optiboot", 10 MHz internal clock, brown-out 2.6 V, bootloader on the default serial pins,
   entered by software reset only (the full FQBN is in `config.h`). Servo pulses come from timer
   TCA0 in hardware; the calibration is stored in EEPROM; the cell voltage is read as VDD.
-- **Seeed XIAO ESP32-S3 or -C3** (hand-wired builds, earlier XIAO board): Arduino ESP32 core 3.x,
-  LEDC servo pulses, calibration in flash. No battery input (`BATTERY_SENSE` 0).
+  Bootloader, uploads and recovery: section 8, The electronics board.
+- The same sketch also builds for a Seeed XIAO ESP32
+  ([`pechand-electronics-xiao.md`](pechand-electronics-xiao.md)).
 
-Common to both:
+Behaviour:
 
 - 100 Hz loop; every servo moves towards its target at a limited speed (`SERVO_SPEED`).
 - Each servo's travel is limited to its own `SERVO_OPEN_US`..`SERVO_CLOSED_US`. These must be
   set on the bench, starting narrow, so that no servo is driven against a finger stop.
-- With fewer than five servos a servo follows the first digit assigned to it. `HAND_LEFT` 1
+- With fewer servos than digits a servo follows the first digit assigned to it. `HAND_LEFT` 1
   swaps the two servos' digits for a left hand (the pod is not mirrored, section 8).
 - The sensor is low-pass filtered; the calibration extremes are stored.
 - Button: minimum press time, lock by two taps and LED feedback, as described in section 2.
   Taps are acted on only once the tap window (`DOUBLE_TAP_MS`) has passed: one tap does
   nothing, two lock or unlock the button, three blink the battery charge.
-- **Battery readout** (ATtiny board): three taps → after a short pause the LED blinks the
+- **Battery readout:** three taps → after a short pause the LED blinks the
   charge in tens of percent, slowly enough to count (10 blinks = 100 %, at least one above the
   cut-off). It works whether the button is locked or not and never moves the hand. The charge
   comes from the voltage through a piecewise-linear table in `config.h`
@@ -271,10 +276,9 @@ Common to both:
 
 Checks recorded (digital only):
 
-- Built with arduino-cli 1.2.0: ATtiny3224 (megaTinyCore 2.6.11) 8,854 / 9,455 / 9,527 bytes of
-  flash and 227 / 226 / 231 bytes of static RAM for the button / wrist / EMG variants; XIAO-S3
-  322,566 bytes and XIAO-C3 308,884 bytes (esp32 core 3.2.0); no warnings with all warnings on;
-  `HAND_LEFT` 0 and 1 both build.
+- Built with arduino-cli 1.2.0 for the ATtiny3224 (megaTinyCore 2.6.11): 8,854 / 9,455 / 9,527
+  bytes of flash and 227 / 226 / 231 bytes of static RAM for the button / wrist / EMG variants;
+  no warnings with all warnings on; `HAND_LEFT` 0 and 1 both build.
 - A simulation on a PC (the sketch compiled against stub headers, fake clock, button and cell
   voltage) passed 23 cases: single, double and triple taps, the readout at 4.2, 4.0, 3.8, 3.55
   and 3.35 V (10, 8, 5, 1, 1 blinks, servo outputs unchanged), the readout while locked, taps
@@ -335,10 +339,11 @@ One board carries all the electronics, so that the servos, the cell, the button,
 switch and a sensor plug into it and nothing is soldered between modules. KiCad project:
 `electronics/kicad/pechand-board` (schematic, board, two design-rule sets, fabrication and
 milling outputs; made by `tools/electronics/board.py` and checked by
-`tools/electronics/board_outputs.sh`). The earlier board for a XIAO ESP32 is kept in
-`electronics/kicad/pechand-board-xiao`.
+`tools/electronics/board_outputs.sh`). What plugs into each connector is in section 4.
 
-![Electronics board, copper face](../assets/electronics/board-front.png)
+| Copper face | Inner face |
+|---|---|
+| ![Electronics board, copper face](../assets/electronics/board-front.png) | ![Electronics board, inner face](../assets/electronics/board-back.png) |
 
 - **Outline:** 121.5 × 21 × 1.6 mm (`pcb_size`), standing on edge in the pod, copper face
   outwards. Its two ends sit in grooves in the end walls of the base and the cover and its lower
@@ -431,8 +436,8 @@ same.
 | | ![Pod with distal cable exit](../assets/electronics/pod-wrist-closed-a.png) | ![Pod with proximal cable exit](../assets/electronics/pod-emg-closed-b.png) |
 
 The sensor, the magnet, the electrodes and the cable in these images are blocks at an
-indicative place. Their mounts are not designed: the model has only the cable exit. The
-wiring of each variant is in section 4.
+indicative place. Their mounts are not designed: the model has only the cable exit. Each
+sensor plugs into J6 (section 4).
 
 Parameters (Customizer section 12): `servo_input`, `servo_count` (1 or 2), `servo_body`,
 `servo_tab`, `servo_shaft_x`, `servo_tab_holes`, `servo_sweep`, `battery_size`,
@@ -449,7 +454,7 @@ on a left hand it is the other way round (above). With one servo,
 the four fingers share the large step and the thumb takes the small one. Tendons that share
 the large step lie side by side in it (the groove is as wide as three or four lines) and
 each has its own knot hole in the flange. Three and five servos are supported by the firmware
-but have no printed pod.
+but need a controller with more servo outputs and have no printed pod.
 
 Export and print:
 
@@ -645,12 +650,11 @@ and will need supports or a change of shape (not checked by the export).
   strain relief and an enclosure that keeps it away from the skin.
 - Electrical contact with skin (EMG electrodes) while the device is connected to a mains
   charger or a computer is an electrical-safety question that is not addressed here.
-- Radio (Wi-Fi, Bluetooth) is not used by the firmware.
 
 ## 10. Bench test order
 
-1. Flash the button variant; servos alone on the bench; set the pulse limits; step through
-   the grips.
+1. Burn the bootloader over UPDI and upload the button variant; servos alone on the bench;
+   set the pulse limits; step through the grips.
 2. Measure the force of each tendon on a printed hand; choose the servos and horn radii.
 3. Connect the servos to the tendons with a temporary rig; check strokes, grips and current.
 4. Try the wrist sensor and the EMG module on the bench, reading the values over USB.

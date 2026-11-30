@@ -1,7 +1,34 @@
+<!-- pechand-version: 0.51.0 (2026-11-30) -->
 # Changelog
 
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
+
+## [0.51.0] - 2026-11-30
+
+### 2026-11-30
+#### Shoulder variant – Closed shells with the electronics in the upper arm
+- new: the upper arm is a closed shell with a flat medial lid, `upper_cover` (new part; 36 parts), that carries the ATtiny electronics board, the 18650 cell, the USB-C breakout (one opening in the posterior half of the proximal end wall), the button with its guard ring and the main switch on the anterior wall, and an LED light hole; the board uses the wrist pod's layout and connector places
+- new: `upper_arm_ext` (default 45 mm, 0–60) lengthens the upper-arm shell to hold the 121.5 mm board (143 mm inside, about 219 mm on the bed); `shoulder_shell_t` (default 2.4 mm) sets the wall of the closed shoulder shells; both with asserts
+- update: the forearm keeps the tray, servos and drums; the earlier 74 × 19 mm board envelope (`sf_pcb_size`, `sf_pcb_aid`), the cell, the button and switch seats and the USB opening leave it; the servos are centred and the elbow tongue is hollow (about 3 mm walls)
+- new: the servo leads cross the elbow in a sleeve on the posterior side between two stubs (`sleeve_aid`)
+- update: the bed assert counts the elbow fork's reach (`sf_fork_x`): with `upper_arm_ext` 45 the carrying angle can go up to 13°
+- note: estimated mass about 523 g with its centre about 226 mm below the shoulder axis (about 1.16 N·m with the arm horizontal); model volumes × PETG density × an assumed print fill, purchased parts at catalogue masses; not weighed
+- note: export, mesh and interference pass for the shoulder variant right and left, elbow 0–90°, shoulder 0/50°, carrying angle 0–13°; the purchased parts clear the printed parts; the wrist (body and servo, right and left), elbow and humeral variants export byte-identical parts
+- note: the mannequin images, the stills and animation, the person images and fit maps still show the earlier shells, and the fingertip-height and hand-clearance figures for the five bodies are those of 0.50.0, until they are redone; the build steps and the detail views show the closed shells
+
+#### Documents – Electronics
+- update: `docs/pechand-electronics.md` presents one electronics design, the ATtiny3224 board: section 4 becomes "Connections" (what plugs into J1–J7, the ATtiny3224 pin table, the board's power notes), section 5 lists the board's BOM and the purchased parts, section 7 gives the megaTinyCore build only
+- new: `docs/pechand-electronics-xiao.md`, an appendix for the Seeed XIAO ESP32 alternative (hand-wired builds with their diagrams and schematics, the XIAO board, firmware settings, limits)
+- fix: the hand-wired XIAO pin table gives the servo pins of `config.h` (`D3`, `D4`) and says the hand-wired schematics have no battery divider
+- new: `assets/electronics/board-connections.svg` (`tools/electronics/board_diagram.py`) and `assets/electronics/board-schematic.svg` (exported from KiCad)
+- update: the board schematic is laid out in rows with wider symbols, so no text overlaps (`tools/electronics/board.py`); ERC and both DRC sets stay clean
+- update: the board renders show the current revision; the notes in the hand-wired schematics point to the appendix
+
+#### Project pages and tools
+- update: "render of the CAD model" is removed from the image captions and the notices of `index.html`, `shoulder.html` and `README.md`
+- update: the shoulder documents and page describe the closed shells: `docs/pechand-variants.md` section 8, `docs/pechand-reference.md`, `docs/pechand-assembly.md` section 4 (11 steps), `README.md`, `TODO.md`, `shoulder.html`, the `index.html` card
+- new: `tests/export_parts.sh` and `tools/render/export_scene.sh` take `PECHAND_SCAD` to work on another model file, such as `openscad/pechandv2.scad` (version 2 in development, not part of this release)
 
 ## [0.50.0] - 2026-11-30
 

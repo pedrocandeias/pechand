@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.50.0 (2026-11-30)
+# pechand-version: 0.51.0 (2026-11-30)
 """KiCad schematics of the PEC HAND servo drive, one per input variant.
 
 Usage: python3 tools/electronics/kicad.py [output_dir]   (default: electronics/kicad)
@@ -9,7 +9,7 @@ format 20230121, KiCad 7 or newer) with a minimal .kicad_pro. The symbols are em
 schematic (library nickname "pechand"), so no external library is needed. Nets are joined by
 labels: every pin has a short wire stub and a net label; unused pins carry a no-connect flag.
 
-The connections are those of docs/pechand-electronics.md, section 4, for two servos. They are
+The connections are those of docs/pechand-electronics-xiao.md, section 2 (hand-wired XIAO builds), for two servos. They are
 connections only: no footprints, wire gauges or connectors are specified.
 """
 import json
@@ -96,7 +96,7 @@ COMMON_NOTES = [
     "U3 only for servos rated 4.8-6 V; otherwise join VBAT and VSERVO and leave U3 out.",
     "C1 close to the servos. Charge at the USB-C socket of U2 with SW1 off.",
     "Sensors must run from 3.3 V and keep their output within 0-3.3 V.",
-    "Experimental bench prototype: see docs/pechand-electronics.md, sections 4, 8 and 9.",
+    "Experimental bench prototype: see docs/pechand-electronics-xiao.md and docs/pechand-electronics.md, section 9.",
 ]
 
 

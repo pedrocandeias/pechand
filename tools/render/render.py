@@ -1,4 +1,4 @@
-# pechand-version: 0.46.0 (2026-11-29)
+# pechand-version: 0.51.0 (2026-11-30)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -71,7 +71,7 @@ def mat_for(part):
     if part == "aid_sensor": return MAT["board"]
     if part == "aid_electrode": return MAT["floor"]
     if part.startswith("aid_"): return MAT.get({"pads": "tape", "leadp": "tendon", "leadn": "rubber"}.get(part[4:], part[4:]), MAT["steel"])
-    if part in ("servo_cover", "forearm_cover"): return MAT["pod"]
+    if part in ("servo_cover", "forearm_cover", "upper_cover"): return MAT["pod"]
     if part.startswith("servo_drum"): return MAT["accent"]
     if "pin" in part: return MAT["steel"]
     if part.endswith("_pad"): return MAT["rubber"]
@@ -88,6 +88,8 @@ def frame_of(part):
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
     if part == "aid_magnet": return ("palm", 0)
     if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap", "pins_shoulder") or (part.startswith(("servo_", "aid_")) and not SH): return ("gauntlet", 0)
+    # shoulder variant: the upper arm's lid and the board, cell, button and switch in it move with the upper arm
+    if SH and (part == "upper_cover" or (part.startswith("aid_") and part not in ("aid_servo", "aid_shaft", "aid_sleeve"))): return ("gauntlet", 0)
     if part == "tendon_carriage": return ("carriage", 0)
     return ("palm", 0)
 
@@ -325,8 +327,10 @@ if mode == "build":
     # goes in from the lateral face, and a shoulder pin from outside each lug
     gc = centre_of(objs["gauntlet"])
     zside = lambda o: PZ if (centre_of(o) - gc).dot(PZ) > 0 else -PZ
-    TRAY = [("aid_servo", "aid_shaft"), ("servo_drum0", "servo_drum1"), ("aid_pcb", "aid_board", "aid_metal", "aid_pads", "aid_charger", "aid_connectors"),
-            ("aid_battery", "aid_tape", "aid_leadp", "aid_leadn"), ("aid_button", "aid_switch")]
+    TRAY = [("aid_servo", "aid_shaft"), ("servo_drum0", "servo_drum1")]
+    # the upper arm's lid with the board, the cell, the button and the main switch, from the medial side
+    UPPER = ["upper_cover", "aid_pcb", "aid_board", "aid_metal", "aid_pads", "aid_charger", "aid_connectors",
+             "aid_battery", "aid_tape", "aid_leadp", "aid_leadn", "aid_button", "aid_switch"]
 
     # the lid slides in its own plane (the tensioner deck is tilted against the shell axis)
     lid_dir = -WX
@@ -345,6 +349,7 @@ if mode == "build":
         ("forearm", Vector((-0.3, 0.9, 0.6)), [(part("forearm"), PZ if SH else -PX, 60 if SH else 45, "one")] + [([o], side(o), None, "each") for o in (wristp if variant else [])], False),
         ("shell", Vector((-0.3, 0.9, 0.6)), [(part("gauntlet"), -WX, 45, "one")]
             + [([o], PZ if SH else side(o), None, "each") for o in (part("pins_elbow") if variant else wristp)], False),
+        ("upper", Vector((-0.45, 0.7, -0.6)), [(part(*UPPER), -WZ, 70, "one"), (part("aid_sleeve"), WX, 0, None)] if SH else [], False),
         ("tendons", Vector((0.25, 0.5, 1.0)), [], True),
         ("cover", Vector((0.4, 0.7, -0.75)), [(part("palm_cover"), -PZ, 30, "one")], True),
         ("sliders", Vector((-0.6, 0.6, 0.8)), [([o], WZ, 22, "each") for o in part("act_sliders")], True),

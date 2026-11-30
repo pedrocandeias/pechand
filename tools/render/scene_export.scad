@@ -1,4 +1,4 @@
-// pechand-version: 0.50.0 (2026-11-30)
+// pechand-version: 0.51.0 (2026-11-30)
 // Scene export for rendering (tools/render/export_scene.sh appends this file to a temporary
 // copy of openscad/pechand.scad; the model itself never includes it).
 // It emits one part in the frame it moves with, or the frame matrices for a pose sweep.
@@ -15,6 +15,8 @@ module scene_part_make(id) {
     if (id == "shoulder_cap" && shoulder) multmatrix(M_cap()) shoulder_cap_make();
     if (id == "tendon_carriage" && carriage) tendon_carriage_make();
     if (id == "forearm_cover" && shoulder) forearm_cover_make();
+    if (id == "upper_cover" && shoulder) upper_cover_make();                 // upper-arm frame
+    if (id == "aid_sleeve" && shoulder) sleeve_aid();                         // palm frame, at the exported elbow angle
     if (id == "servo_tray" && servo_on) servo_tray_make();
     if (id == "servo_cover" && servo_on) servo_cover_make();
     for (k = [0:servo_count - 1]) if (id == str("servo_drum", k) && servo_on)
@@ -24,9 +26,10 @@ module scene_part_make(id) {
     scene_inputs(id);
     // purchased components as blocks of the assumed sizes (illustration only)
     for (w = ["servo", "shaft", "pcb", "board", "metal", "pads", "charger", "connectors", "battery", "tape", "leadp", "leadn"]) if (id == str("aid_", w) && servo_on) servo_parts_aid(4, w);
-    // shoulder variant: the same parts in the forearm housing (palm frame), with the button and the main switch
+    // shoulder variant: the servos in the forearm housing (palm frame); the board, the cell, the button and the main
+    // switch in the upper-arm shell (upper-arm frame)
     for (w = ["servo", "shaft", "pcb", "board", "metal", "pads", "charger", "connectors", "battery", "tape", "leadp", "leadn", "button", "switch"])
-        if (id == str("aid_", w) && shoulder) sf_parts_aid(4, w);
+        if (id == str("aid_", w) && shoulder) { if (w == "servo" || w == "shaft") sf_parts_aid(4, w); else su_parts_aid(w); }
     if (id == "act_sliders") multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor]) act_slider_make();
     if (id == "act_cover") multmatrix(M_deck) translate([0, 0, act_h]) act_cover_make();
     // the printed pins themselves (snap pins, or plain rod with pin_style = "rod"), in their places

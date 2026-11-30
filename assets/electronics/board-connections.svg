@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<rect width="900" height="600" fill="#ffffff"/>
+<text x="30" y="36" font-size="19" font-weight="bold">PEC HAND, electronics board: what plugs in where</text>
+<text x="30" y="58" font-size="12" fill="#455a64">Copper face, proximal end (towards the elbow) on the left; connector places along the board as in the KiCad layout.</text>
+<text x="30" y="74" font-size="12" fill="#455a64">Lower headers: pins proximal to distal. Servo headers: signal nearest the upper edge. Not to scale; checks: docs/pechand-electronics.md.</text>
+<rect x="60" y="220" width="780" height="110" rx="4" fill="#e3f2e6" stroke="#37474f" stroke-width="1.5"/>
+<text text-anchor="end" x="840" y="212" font-size="11" fill="#455a64">electronics board, 121.5 × 21 mm, single-sided</text>
+<rect x="63.20987654320987" y="230" width="73.82716049382717" height="52" rx="6" fill="#e3f2fd" stroke="#37474f" stroke-width="1.5"/><text x="100.12345679012346" y="255.0" text-anchor="middle" font-weight="bold">J7</text><text x="100.12345679012346" y="271.0" text-anchor="middle" font-size="11">USB-C</text>
+<rect x="138.96296296296296" y="242" width="51.358024691358025" height="40" rx="6" fill="#f5f5f5" stroke="#37474f" stroke-width="1.5"/><text x="164.64197530864197" y="261.0" text-anchor="middle" font-weight="bold">U4</text><text x="164.64197530864197" y="277.0" text-anchor="middle" font-size="11">CH340N</text>
+<rect x="194.8148148148148" y="242" width="73.82716049382717" height="40" rx="6" fill="#f5f5f5" stroke="#37474f" stroke-width="1.5"/><text x="231.7283950617284" y="261.0" text-anchor="middle" font-weight="bold">U1</text><text x="231.7283950617284" y="277.0" text-anchor="middle" font-size="11">ATtiny3224</text>
+<rect x="721.2345679012345" y="242" width="109.1358024691358" height="50" rx="6" fill="#f5f5f5" stroke="#37474f" stroke-width="1.5"/><text x="775.8024691358024" y="266.0" text-anchor="middle" font-weight="bold">U3</text><text x="775.8024691358024" y="282.0" text-anchor="middle" font-size="11">5 V boost</text>
+<circle cx="98.51851851851852" cy="318" r="6" fill="#ffd54f" stroke="#37474f"/><text x="108.51851851851852" y="322" font-size="11">D1 status LED</text>
+<rect x="66.41975308641975" y="288" width="173.33333333333334" height="22" rx="3" fill="none" stroke="#37474f" stroke-dasharray="4 3"/><text x="153.08641975308643" y="303" text-anchor="middle" font-size="10">U2 charger module (inner face)</text>
+<text x="252.59259259259258" y="292" font-size="10" fill="#455a64">TP1: UPDI pad (bootloader)</text>
+<text x="470.8641975308642" y="234" font-size="10" fill="#455a64">JP1 or JP2: servo supply from the cell or the boost</text>
+<polyline points="20,256 63.20987654320987,256" fill="none" stroke="#212121" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="20" y="168" font-size="11" fill="#455a64">USB-C plug (one port):</text>
+<text x="20" y="182" font-size="11" fill="#455a64">charging, uploads,</text>
+<text x="20" y="196" font-size="11" fill="#455a64">serial monitor</text>
+<text x="20" y="362" font-size="11" fill="#455a64">LED shows through the light hole</text>
+<text x="20" y="376" font-size="11" fill="#455a64">in the pod wall</text>
+<rect x="265.1111111111111" y="220" width="52.0" height="14" fill="#263238" rx="2"/><text x="321.1111111111111" y="231" font-size="12" font-weight="bold">J1</text><text x="276.1111111111111" y="238" font-size="9" transform="rotate(-90 276.1111111111111 238)" text-anchor="end">SIGNAL</text><text x="294.1111111111111" y="238" font-size="9" transform="rotate(-90 294.1111111111111 238)" text-anchor="end">VSERVO</text><text x="312.1111111111111" y="238" font-size="9" transform="rotate(-90 312.1111111111111 238)" text-anchor="end">GND</text>
+<rect x="149" y="104" width="132" height="56" rx="6" fill="#eef3f8" stroke="#37474f" stroke-width="1.5"/><text x="215.0" y="131.0" text-anchor="middle" font-weight="bold">Servo 1</text><text x="215.0" y="147.0" text-anchor="middle" font-size="11">distal, own plug</text>
+<polyline points="197,160 197,205 273.1111111111111,205 273.1111111111111,220" fill="none" stroke="#ef6c00" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="215,160 215,197 291.1111111111111,197 291.1111111111111,220" fill="none" stroke="#c62828" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="233,160 233,189 309.1111111111111,189 309.1111111111111,220" fill="none" stroke="#212121" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="389.65432098765433" y="220" width="52.0" height="14" fill="#263238" rx="2"/><text x="445.65432098765433" y="231" font-size="12" font-weight="bold">J2</text><text x="400.65432098765433" y="238" font-size="9" transform="rotate(-90 400.65432098765433 238)" text-anchor="end">SIGNAL</text><text x="418.65432098765433" y="238" font-size="9" transform="rotate(-90 418.65432098765433 238)" text-anchor="end">VSERVO</text><text x="436.65432098765433" y="238" font-size="9" transform="rotate(-90 436.65432098765433 238)" text-anchor="end">GND</text>
+<rect x="414" y="104" width="132" height="56" rx="6" fill="#eef3f8" stroke="#37474f" stroke-width="1.5"/><text x="480.0" y="131.0" text-anchor="middle" font-weight="bold">Servo 2</text><text x="480.0" y="147.0" text-anchor="middle" font-size="11">proximal, own plug</text>
+<polyline points="462,160 462,181 397.65432098765433,181 397.65432098765433,220" fill="none" stroke="#ef6c00" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="480,160 480,189 415.65432098765433,189 415.65432098765433,220" fill="none" stroke="#c62828" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="498,160 498,197 433.65432098765433,197 433.65432098765433,220" fill="none" stroke="#212121" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="525.7654320987654" y="316" width="34.0" height="14" fill="#263238" rx="2"/><text x="542.7654320987654" y="270" text-anchor="middle" font-size="12" font-weight="bold">J3</text><text x="536.7654320987654" y="312" font-size="9" transform="rotate(-90 536.7654320987654 312)" text-anchor="start">CELL-</text><text x="554.7654320987654" y="312" font-size="9" transform="rotate(-90 554.7654320987654 312)" text-anchor="start">CELL+</text>
+<rect x="264" y="470" width="132" height="56" rx="6" fill="#fdecea" stroke="#37474f" stroke-width="1.5"/><text x="330.0" y="497.0" text-anchor="middle" font-weight="bold">18650 cell</text><text x="330.0" y="513.0" text-anchor="middle" font-size="11">protected, with leads</text>
+<polyline points="533.7654320987654,330 533.7654320987654,352 321.0,352 321.0,470" fill="none" stroke="#212121" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="551.7654320987654,330 551.7654320987654,360 339.0,360 339.0,470" fill="none" stroke="#c62828" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="567.4938271604939" y="316" width="34.0" height="14" fill="#263238" rx="2"/><text x="584.4938271604939" y="270" text-anchor="middle" font-size="12" font-weight="bold">J5</text><text x="578.4938271604939" y="312" font-size="9" transform="rotate(-90 578.4938271604939 312)" text-anchor="start">BUTTON</text><text x="596.4938271604939" y="312" font-size="9" transform="rotate(-90 596.4938271604939 312)" text-anchor="start">GND</text>
+<rect x="404" y="470" width="132" height="56" rx="6" fill="#f5f5f5" stroke="#37474f" stroke-width="1.5"/><text x="470.0" y="497.0" text-anchor="middle" font-weight="bold">Button</text><text x="470.0" y="513.0" text-anchor="middle" font-size="11">6 × 6 mm, in the cover</text>
+<polyline points="575.4938271604939,330 575.4938271604939,378 461.0,378 461.0,470" fill="none" stroke="#ef6c00" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="593.4938271604939,330 593.4938271604939,386 479.0,386 479.0,470" fill="none" stroke="#212121" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="609.2098765432099" y="316" width="52.0" height="14" fill="#263238" rx="2"/><text x="635.2098765432099" y="270" text-anchor="middle" font-size="12" font-weight="bold">J6</text><text x="620.2098765432099" y="312" font-size="9" transform="rotate(-90 620.2098765432099 312)" text-anchor="start">GND</text><text x="638.2098765432099" y="312" font-size="9" transform="rotate(-90 638.2098765432099 312)" text-anchor="start">SEN</text><text x="656.2098765432099" y="312" font-size="9" transform="rotate(-90 656.2098765432099 312)" text-anchor="start">VDD</text>
+<rect x="544" y="470" width="132" height="56" rx="6" fill="#f5f5f5" stroke="#37474f" stroke-width="1.5"/><text x="610.0" y="497.0" text-anchor="middle" font-weight="bold">Sensor</text><text x="610.0" y="513.0" text-anchor="middle" font-size="11">wrist or EMG variant</text>
+<polyline points="617.2098765432099,330 617.2098765432099,404 592.0,404 592.0,470" fill="none" stroke="#212121" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="635.2098765432099,330 635.2098765432099,412 610.0,412 610.0,470" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="653.2098765432099,330 653.2098765432099,420 628.0,420 628.0,470" fill="none" stroke="#c62828" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="668.283950617284" y="316" width="34.0" height="14" fill="#263238" rx="2"/><text x="685.283950617284" y="270" text-anchor="middle" font-size="12" font-weight="bold">J4</text><text x="679.283950617284" y="312" font-size="9" transform="rotate(-90 679.283950617284 312)" text-anchor="start">SW_IN</text><text x="697.283950617284" y="312" font-size="9" transform="rotate(-90 697.283950617284 312)" text-anchor="start">VBAT</text>
+<rect x="694" y="470" width="132" height="56" rx="6" fill="#f5f5f5" stroke="#37474f" stroke-width="1.5"/><text x="760.0" y="497.0" text-anchor="middle" font-weight="bold">Main switch</text><text x="760.0" y="513.0" text-anchor="middle" font-size="11">slide switch, in the cover</text>
+<polyline points="676.283950617284,330 676.283950617284,438 751.0,438 751.0,470" fill="none" stroke="#c62828" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="694.283950617284,330 694.283950617284,430 769.0,430 769.0,470" fill="none" stroke="#c62828" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="30" y="556" font-size="11" fill="#455a64">Sensor: runs from VDD (the cell voltage, 3.0–4.2 V) and gives an output proportional to it. CELL− is the cell's negative</text>
+<text x="30" y="572" font-size="11" fill="#455a64">before the module's protection switch, not ground. The main switch is behind the charger module: charge with it off.</text>
+<line x1="500" y1="94" x2="520" y2="94" stroke="#c62828" stroke-width="3"/><text x="525" y="98" font-size="10">power</text>
+<line x1="598" y1="94" x2="618" y2="94" stroke="#212121" stroke-width="3"/><text x="623" y="98" font-size="10">ground</text>
+<line x1="696" y1="94" x2="716" y2="94" stroke="#ef6c00" stroke-width="3"/><text x="721" y="98" font-size="10">logic signal</text>
+<line x1="794" y1="94" x2="814" y2="94" stroke="#2e7d32" stroke-width="3"/><text x="819" y="98" font-size="10">analog signal</text>
+</svg>

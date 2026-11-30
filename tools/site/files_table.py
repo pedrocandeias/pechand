@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.50.0 (2026-11-30)
+# pechand-version: 0.51.0 (2026-11-30)
 """Write the table of the "Files" section of index.html from git.
 
 Usage: python3 tools/site/files_table.py   (from the repository root, after committing)
@@ -39,12 +39,12 @@ GROUPS = [
     ("Electronics (servo drive)", [
         ("electronics/kicad/pechand-board/pechand-board.kicad_pcb", "Electronics board: ATtiny3224 with a USB-C programmer, single-sided, KiCad board (fabrication and milling files in its fab/ and mill/ folders)"),
         ("electronics/kicad/pechand-board/pechand-board.kicad_sch", "Electronics board: KiCad schematic"),
-        ("electronics/kicad/pechand-board-xiao/pechand-board-xiao.kicad_pcb", "Alternative board for the Seeed XIAO ESP32, KiCad board"),
-        ("firmware/pechand_wrist/pechand_wrist.ino", "Firmware (Arduino) for the ATtiny3224 board or a Seeed XIAO ESP32-S3/C3"),
+        ("electronics/kicad/pechand-board-xiao/pechand-board-xiao.kicad_pcb", "XIAO ESP32 alternative (appendix): its board, KiCad board"),
+        ("firmware/pechand_wrist/pechand_wrist.ino", "Firmware (Arduino) for the ATtiny3224 board (also builds for the XIAO alternative)"),
         ("firmware/pechand_wrist/config.h", "Firmware settings: controller, hand side, input, servos, grips, pins, button times, battery"),
-        ("electronics/kicad/pechand-button.kicad_sch", "Hand-wired XIAO build: KiCad schematic, button input"),
-        ("electronics/kicad/pechand-wrist.kicad_sch", "Hand-wired XIAO build: KiCad schematic, wrist-angle sensor input"),
-        ("electronics/kicad/pechand-emg.kicad_sch", "Hand-wired XIAO build: KiCad schematic, muscle sensor input"),
+        ("electronics/kicad/pechand-button.kicad_sch", "XIAO alternative (appendix), hand-wired: KiCad schematic, button input"),
+        ("electronics/kicad/pechand-wrist.kicad_sch", "XIAO alternative (appendix), hand-wired: KiCad schematic, wrist-angle sensor input"),
+        ("electronics/kicad/pechand-emg.kicad_sch", "XIAO alternative (appendix), hand-wired: KiCad schematic, muscle sensor input"),
     ]),
 ]
 
