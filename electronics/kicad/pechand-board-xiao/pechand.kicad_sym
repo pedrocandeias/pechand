@@ -2,6 +2,13 @@
 	(version 20251024)
 	(generator "pechand_board_py")
 	(generator_version "10.0")
+	(symbol "pechand_version" (exclude_from_sim yes) (in_bom no) (on_board no)
+		(property "Reference" "#VER" (at 0 2.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "pechand_version" (at 0 0 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "Version stamp of this library, not a part | pechand-version: 0.52.0 (2026-11-30)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(symbol "pechand_version_0_1" (rectangle (start -1.27 1.27) (end 1.27 -1.27) (stroke (width 0) (type default)) (fill (type none)))))
 	(symbol "XIAO_ESP32"
 		(pin_names
 			(offset 1.016)
@@ -43,7 +50,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Seeed Studio XIAO ESP32-S3 or ESP32-C3, castellated; BAT+ is the pad under the module; D5 and D6 have no land on this board | pechand-version: 0.50.0 (2026-11-30)"
+		(property "Description" "Seeed Studio XIAO ESP32-S3 or ESP32-C3, castellated; BAT+ is the pad under the module; D5 and D6 have no land on this board"
 			(at 0 0 0)
 			(effects
 				(font
@@ -343,7 +350,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TP4056-type 1 A charger module with protection (DW01 + 8205) and USB-C | pechand-version: 0.49.0 (2026-11-30)"
+		(property "Description" "TP4056-type 1 A charger module with protection (DW01 + 8205) and USB-C"
 			(at 0 0 0)
 			(effects
 				(font

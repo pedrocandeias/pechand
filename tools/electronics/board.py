@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.51.0 (2026-11-30)
+# pechand-version: 0.52.0 (2026-11-30)
 """KiCad project of the PEC HAND electronics board (servo drive, ATtiny3224 with on-board USB
 serial), first version.
 
@@ -590,7 +590,7 @@ def schematic():
         if lid not in libs:
             lib, name = lid.split(":")
             libs[lid] = own_symbol(name, OWN_SYMBOLS[name][0], *OWN_SYMBOLS[name][1:3], hw=SYM_HW.get(name, 7.62),
-                                   descr=OWN_SYMBOLS[name][3] + " | " + STAMP) \
+                                   descr=OWN_SYMBOLS[name][3]) \
                 if lib == "pechand" else lib_symbol(lib, name)
     libs["power:PWR_FLAG"] = lib_symbol("power", "PWR_FLAG")
     root = uid("root")
@@ -680,6 +680,18 @@ def schematic():
 ''', ns
 
 
+# the library's version stamp (tools/version.py) lives in a symbol of its own that no schematic
+# uses, so the symbols placed in the schematic carry no stamp and their embedded copies stay equal
+def stamp_symbol():
+    return (f'(symbol "pechand_version" (exclude_from_sim yes) (in_bom no) (on_board no)\n'
+            f'\t\t(property "Reference" "#VER" (at 0 2.54 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'\t\t(property "Value" "pechand_version" (at 0 0 0) (effects (font (size 1.27 1.27))))\n'
+            f'\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'\t\t(property "Description" {q("Version stamp of this library, not a part | " + STAMP)} (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'\t\t(symbol "pechand_version_0_1" (rectangle (start -1.27 1.27) (end 1.27 -1.27) (stroke (width 0) (type default)) (fill (type none)))))')
+
+
 def lib_tables():
     """Project library tables: the project library and the KiCad libraries used (KiCad 10 path variables)."""
     syms = sorted({lid.split(":")[0] for _, lid, *_ in parts()} | {"power"})
@@ -691,9 +703,9 @@ def lib_tables():
         f'  (lib (name "{n}") (type "KiCad") (uri "' + ("${KIPRJMOD}/pechand.pretty" if n == "pechand" else "${KICAD10_FOOTPRINT_DIR}/" + n + ".pretty") + '") (options "") (descr ""))\n'
         for n in fps) + ")\n")
     # project symbol library: the two block symbols
-    lib = "\n".join(sx_dump(own_symbol(k, v[0], v[1], v[2], hw=SYM_HW.get(k, 7.62), descr=v[3] + " | " + STAMP), 1).replace('"pechand:' + k + '"', q(k), 1) for k, v in OWN_SYMBOLS.items())
+    lib = "\n".join(sx_dump(own_symbol(k, v[0], v[1], v[2], hw=SYM_HW.get(k, 7.62), descr=v[3]), 1).replace('"pechand:' + k + '"', q(k), 1) for k, v in OWN_SYMBOLS.items())
     open(os.path.join(OUT, "pechand.kicad_sym"), "w").write(
-        f'(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "pechand_board_py")\n\t(generator_version "10.0")\n\t{lib}\n)\n')
+        f'(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "pechand_board_py")\n\t(generator_version "10.0")\n\t{stamp_symbol()}\n\t{lib}\n)\n')
 
 
 # ================================================================ DESIGN RULES

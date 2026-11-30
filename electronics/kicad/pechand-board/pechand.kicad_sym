@@ -2,6 +2,13 @@
 	(version 20251024)
 	(generator "pechand_board_py")
 	(generator_version "10.0")
+	(symbol "pechand_version" (exclude_from_sim yes) (in_bom no) (on_board no)
+		(property "Reference" "#VER" (at 0 2.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "pechand_version" (at 0 0 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "Version stamp of this library, not a part | pechand-version: 0.52.0 (2026-11-30)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(symbol "pechand_version_0_1" (rectangle (start -1.27 1.27) (end 1.27 -1.27) (stroke (width 0) (type default)) (fill (type none)))))
 	(symbol "ATtiny3224-SSU"
 		(pin_names
 			(offset 1.016)
@@ -43,7 +50,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Microchip ATtiny3224 (tinyAVR 2-series, 32 KB flash, 3 KB SRAM), SOIC-14; runs from the cell (1.8-5.5 V, 10 MHz at 2.7 V or more) | pechand-version: 0.51.0 (2026-11-30)"
+		(property "Description" "Microchip ATtiny3224 (tinyAVR 2-series, 32 KB flash, 3 KB SRAM), SOIC-14; runs from the cell (1.8-5.5 V, 10 MHz at 2.7 V or more)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -361,7 +368,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "WCH CH340N USB to serial, SOP-8, internal clock; 5 V supply mode (VCC 4.0-5.3 V, V3 to 100 nF) | pechand-version: 0.50.0 (2026-11-30)"
+		(property "Description" "WCH CH340N USB to serial, SOP-8, internal clock; 5 V supply mode (VCC 4.0-5.3 V, V3 to 100 nF)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -571,7 +578,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "USB-C receptacle breakout module (VBUS, GND, D+, D-; 5.1 k CC resistors on the module), joined by leads | pechand-version: 0.50.0 (2026-11-30)"
+		(property "Description" "USB-C receptacle breakout module (VBUS, GND, D+, D-; 5.1 k CC resistors on the module), joined by leads"
 			(at 0 0 0)
 			(effects
 				(font
@@ -709,7 +716,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TP4056-type 1 A charger module with protection (DW01 + 8205) and USB-C; IN- and OUT- are one ground on the module | pechand-version: 0.50.0 (2026-11-30)"
+		(property "Description" "TP4056-type 1 A charger module with protection (DW01 + 8205) and USB-C; IN- and OUT- are one ground on the module"
 			(at 0 0 0)
 			(effects
 				(font

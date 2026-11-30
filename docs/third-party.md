@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.1 (2026-11-30) -->
+<!-- pechand-version: 0.52.0 (2026-11-30) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -94,7 +94,7 @@ CC BY 4.0).
 Ideas adopted, implemented as PEC-owned geometry written from scratch: a rest posture whose
 flexion increases towards the little finger; a palm narrowing towards the wrist with its distal
 edge following an arched, swept knuckle line; no visible service openings or open elastic
-grooves on the back of the hand; hinge pins that do not stand proud. Covered flexure joints are
+grooves on the back of the hand; hinge pins that do not stand proud; a fuller palmar side of the fingers with a flatter back, a curled fingertip, and a fingertip pad that reads as a pulp. Covered flexure joints are
 studied for a bench coupon, not adopted. No Kwawu mesh, code or dimensions were copied (the Kwawu
 hand parts are imported STLs and were not used). PEC HAND is parametric and wrist-powered, unlike
 the elbow-powered Kwawu, and is not endorsed by or affiliated with the Kwawu project.

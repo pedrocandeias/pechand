@@ -4,6 +4,26 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.52.0] - 2026-11-30
+
+### 2026-11-30
+#### PEC HAND 2.0 – Fingers (`openscad/pechandv2.scad`, in development)
+- update: the digit section is asymmetric (`dring()`): fuller on the palmar side (`finger_palmar_exp`), with a narrower and flatter back (`finger_dorsal_narrow`, `finger_exp` 3.0) and its widest line below the joint axis (`finger_widest_drop`)
+- update: each phalanx is a rounded segment that swells between its joints (`finger_swell_h`, `finger_swell_w`), and the distal phalanx reads as two segments with a crease where its curl starts (`finger_crease`)
+- new: the back of each distal phalanx curls towards the palm near the tip (`finger_tip_curl`); the palmar flat stays straight
+- update: the fingertip pads are domed pulps with a rounded outline, recessed flush in a pocket of the distal phalanx (`pad_pocket`, `pad_dome`, `pad_bond_min`); the tie bar is raised by `pad_pocket`
+- update: the hinge heel is trimmed to the proximal crown at rest and rounded (`heel_round`); the knuckle slot clearance is `joint_gap`; the middle-joint tongue follows the crown; an assert keeps the extension-stop face at least 2.5 mm high
+- update: `finger_taper` is 0.68
+- new: the ten elastic knot pockets (fingertips and palm) are closed by printed caps (part `elastic_cap`, `elastic_cap_t`, `elastic_cap_ledge`, `elastic_cap_fit`)
+- new: a covered flexure-joint test coupon (parts `flex_coupon_prox`, `flex_coupon_dist`, `flex_strip_card`, parameters `fxc_*`): the index middle joint with TPU strips in slots, and a card of strips in four thicknesses to tune the fit on the bench
+- note: the elastic cord over each joint stays visible: with the ear and tongue hinge a cover would stand about 1.55 mm above the skin or leave less than the minimum wall to the pin hole; hiding it needs a covered flexure joint
+- note: the pinch, bore reach and tendon travel are those of the first 2.0 phase; the pads stand 0.6 mm proud at their centre; the flex coupon does not fit the index of an auto-fitted 70 × 78 mm palm
+- note: checked with a copy of `tests/export_parts.sh` that adds the coupon and cap parts, for right, left, elbow, humeral, servo drive, shoulder and two `auto_fit` sizes: every part watertight and one body, interference 0 at all poses
+- note: ideas from the Kwawu study (a fuller palmar side with a flatter back, a curled fingertip, a pad that reads as a pulp); no Kwawu geometry, code or dimensions
+
+#### Electronics – Symbol libraries
+- fix: the version stamp of the KiCad symbol libraries moves to an unused `pechand_version` symbol, so stamping no longer makes the symbols in the schematics differ from the library (`lib_symbol_mismatch`); both boards' ERC report 0 messages and both DRC sets with parity stay clean (`tools/electronics/board.py`, `board_xiao.py`)
+
 ## [0.51.1] - 2026-11-30
 
 ### 2026-11-30
