@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.52.1 (2026-11-30) -->
+<!-- pechand-version: 0.53.0 (2026-11-30) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -137,7 +137,7 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
 - **As modelled:** `forearm` carries a dovetail track with a housing stop, and a lock sector on each
   elbow lug; part `tendon_carriage` holds the five tendon knots and the cable end; `gauntlet`
   loses the tensioner and gains a lock tab on each arm and a housing guide; part `cable_hanger`
-  joins the cable to the harness. 33 parts (no `act_slider`, no `act_cover`).
+  joins the cable to the harness. 32 parts (no `act_slider`, no `act_cover`).
 - **Checked (digital):** export, mesh and interference for the default and left configurations, at
   elbow angles 0°, 60° and 90°; on 0.52.0 also for the default configuration at 0°, 30°, 60° and
   90° (33 parts each, interference 0 mm³ at all five poses).
@@ -205,7 +205,7 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
     through the lock holes of the fork and the tongue.
   - `shoulder_cap`: unchanged in shape, turned with the hinge: its arms lie inside the shell's
     lugs, and `shoulder_flex` swings the arm forward (before 0.47.0 it swung it backward).
-  - 36 parts; six `wrist_pin` (two wrist pivots, two wrist locks, two shoulder pivots).
+  - 35 parts; six `wrist_pin` (two wrist pivots, two wrist locks, two shoulder pivots).
 - **Mass (0.51.0, estimates):** PETG at 1.27 g/cm³ times an assumed print fill of 0.75–0.9, and
   the purchased parts at catalogue masses (micro servo 9 g each, 18650 cell 47 g, board with its
   modules 16 g, button, switch, wires, screws and sleeve 15 g). Upper arm with its contents about

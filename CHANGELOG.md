@@ -4,6 +4,34 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.53.0] - 2026-11-30
+
+### 2026-11-30
+#### Wrist variant – Palm cover in TPU
+- update: `palm_cover` is one solid TPU 95A part instead of the PETG honeycomb plate: it lies below the palm's bed plane, its inner face is the limb cavity and lightening pocket carried on below it (it keeps `pad_t` from the assumed residual palm), and its outer face is the palm skin carried on to a flat bottom `palm_cover_t` (2.4 mm) below the cavity, 10.4 mm below the bed plane
+- new: the cover's skirt (`cover_skirt_h` 4 mm) snaps over a 45°-flanked rib (`cover_rib_d` 1 mm, `cover_rib_z`) added to the outside of both palm side walls; the rim bears on the palm's bed face
+- new: 26 Ø3 mm ventilation holes over the residual palm only (`cover_hole_d`, `cover_hole_pitch`, `cover_hole_margin`), with asserts for diameter, web and margin
+- update: the cover prints outer face down without support and moves to the flexible plate of the print layout; the cover and the rib are cut by the hull of the thumb's closing sweep
+- update: the palm loses the cover seat, lip and crossbar (nothing reaches into the limb cavity), gains the rib, and is trimmed to the skirt's skin surface along the cover; the palmar strap slots are omitted where the cover lies under them (`palm_strap_x`)
+- fix: the default cover no longer lies inside the assumed residual palm (the old plate overlapped it by 1.35 cm³, up to 7 mm deep); the clearance is now 3.00 mm for the default, small and large hands
+- update: `palm_pad` is removed (part list, print layout, colours, interference, `tests/export_parts.sh`, render scene, exploded legend); the wrist variant has 31 parts, elbow and transhumeral 32, shoulder 35; the interference view checks the cover against the digits, the gauntlet and the forearm part
+- update: `docs/pechand-reference.md`, `docs/pechand-assembly.md` (donning with the cover off), `docs/pechand-variants.md`, `README.md`, `TODO.md`, `index.html`, `shoulder.html`; assembly images, stills, GIFs, the shoulder exploded view, previews and site copies are rendered again
+- note: whether the rib holds the wrist-flexion reaction of the residual palm (the palmar strap used to carry it), the snap force, the proximal edge against the skin and the mass are bench-test items; `palm_cover_start = 0` keeps the strap and covers the pocket only
+- note: the STL zips of the release `v0.52.0` and the parametric FreeCAD port's palm, palm cover and palm pad predate this change; the port is redone at the end of PEC HAND 2.0
+
+#### PEC HAND 2.0 – Covered joints (`openscad/pechandv2.scad`, in development)
+- new: `joint_type` (`"flex"`, the default, or `"pin"`): covered flexure joints at the finger middle and base joints and the thumb joints; each has a drum on the proximal part and a socket on the distal part whose hood carries the skin over the joint, and two TPU strips (`flex_strip`, 20 per hand) beside the drum; the pins, knuckle rods, ears, tongues and dorsal cords go, and the finger base joints become stubs on the palm
+- new: parameters `flex_*` (Customizer section 13), with asserts for strip room, walls, drum sector, slots, tendon and cord tunnel; the strip width, drum radii and proximal clamp are derived with stated rules and minimums so the little finger and small hands fit
+- new: `flex_elastic` (default off): an elastic cord in closed tunnels under the hoods
+- update: `flex_coupon_prox` and `flex_coupon_dist` are a crop of the hand's real index middle joint; the other `fxc_*` parameters are removed
+- update: the GUI preview wraps the flex parts in `render()` (`pv()`, preview only), so every view previews again (it aborted past 100,000 CSG elements)
+- note: `joint_type = "pin"` exports parts byte-identical to 0.52.0; with `"flex"` export, mesh and interference pass (strips included) for right, left, elbow, humeral, servo drive, shoulder, small and large hands and with `flex_elastic`; the strips clear both parts at nine poses, the insertion paths and both stops were checked
+- note: tendon travel falls from 17.1 to 15.8 mm at the index; the estimated return moment of the strips (0.13–0.39 N·mm at the extension stop, TPU modulus assumed) is likely below a phalanx's own weight, so reopening the hand is the first bench question
+- note: the TPU palm cover of 1.x is not in `pechandv2.scad` yet
+
+#### PEC HAND 2.0 – Page
+- update: `docs/pechand-v2.md` and `v2.html` describe the covered joints and the test coupon, with images of the coupon (open, flexed, assembly, section, strip card, bed) and of the hand and finger with covered joints
+
 ## [0.52.3] - 2026-11-30
 
 ### 2026-11-30

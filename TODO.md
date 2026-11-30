@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.52.3 (2026-11-30) -->
+<!-- pechand-version: 0.53.0 (2026-11-30) -->
 # TODO — PEC HAND reference prototype
 
 This file holds the design brief for the standalone reference prototype
@@ -22,13 +22,18 @@ author's to record.
 - [x] Elastic return (dorsal cord; covered channel on the phalanges since 0.29.1, palm knot pockets still open)
 - [x] Physical extension and flexion stops on every joint
 - [x] Wrist hinge, forearm gauntlet, strap slots
-- [x] Tensioner cover removed (sliders held by channel lips); palm cover removed (closed dorsal tendon runs with access windows)
+- [x] Tensioner cover removed (sliders held by channel lips); dorsal palm cover removed (closed dorsal tendon runs with access windows)
+- [~] Palmar palm cover in TPU (`palm_cover`, 0.53.0): one solid part over the residual palm and the lightening pocket,
+      inner face the limb cavity (keeps `pad_t` from the assumed residual palm), ventilation holes over the residual palm,
+      snap rib on the palm; it replaces the palmar strap and must come off to don the hand; whether the rib holds the
+      wrist-flexion reaction, the snap force and skin contact are bench-test items
 - [x] Actuation module interface (deck, bolt pattern, tendon line)
 - [x] Load path explained; tendon travel estimated in the model with stated assumptions
 - [~] Assembly method: pin directions and threading sequence documented and illustrated (`docs/pechand-assembly.md`)
 - [~] Fingers have two segments each (distal part stands for middle + distal phalanx)
 - [~] Thumb opposition is configurable at design time only
-- [x] Cupped rest posture, knuckles level with the palm underside (near-flat palmar surface when open),
+- [x] Cupped rest posture, knuckles level with the palm's bed plane (near-flat palmar surface when open;
+      the TPU palm cover of 0.53.0 stands up to 10.4 mm below that plane over the residual palm),
       and a thumb that meets the index (pinch near pose 0.8)
 - [~] Grip is assessed by geometry only (apertures, clearances); object and force tests are bench-test items
 - [x] Elbow-powered architecture as a separate variant (`arm_style = "elbow"`, 0.31.0; see section 7, limb-level variants)
@@ -83,7 +88,7 @@ author's to record.
 ### 7. Verification and deliverables
 - [x] `assert()` checks for ranges and dimensional relationships
 - [ ] Deviation from the brief: the tensioner body is integrated in the gauntlet (0.9.0), so the actuation module is no longer interchangeable without reprinting the gauntlet
-- [x] All 32 parts exported and mesh-checked (watertight, single body, fits build volume)
+- [x] All 31 parts exported and mesh-checked (watertight, single body, fits build volume)
 - [x] Interference view checked at five poses (default, left, small, large); thumb/index
       pair only to pose 0.5 because they meet by design
 - [x] Small hand passes with `wrist_flex_max=54`, rod pins, `pin_d_ref=3` and `anchor_d=4.8`

@@ -1,4 +1,4 @@
-# pechand-version: 0.51.0 (2026-11-30)
+# pechand-version: 0.53.0 (2026-11-30)
 """Detail views of the shoulder variant for its own page, from a scene made by shoulder_views.sh.
 
 Usage:
@@ -162,9 +162,8 @@ def view_shoulder():
 GROUPS = [
     ("palm", ["palm"], (60, 0, 0)),
     ("palm_cover", ["palm_cover"], (60, 0, -55)),
-    ("palm_pad", ["palm_pad"], (60, 0, -85)),
     ("digits: <digit>_prox, <digit>_dist and the middle-joint pins <digit>_pin", [n for n in objs if n.endswith(("_prox", "_dist", "_pinviz"))], (125, 0, 0)),
-    ("grip pads <digit>_pad", [n for n in objs if n.endswith("_pad") and n != "palm_pad"], (125, 0, -40)),
+    ("grip pads <digit>_pad", [n for n in objs if n.endswith("_pad")], (125, 0, -40)),
     ("knuckle_pin_r, knuckle_pin_u, thumb_base_pin", ["pins_knuckle"], (60, 0, 50)),
     ("wrist_pin (4: two pivots, two locks)", ["pins_wrist"], (25, 0, 0)),
     ("forearm (housing shell with the elbow tongue)", ["forearm"], (-30, 0, 95)),

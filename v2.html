@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.52.2 (2026-11-30) -->
+<!-- pechand-version: 0.53.0 (2026-11-30) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -38,7 +38,7 @@
     <div>
       <p class="eyebrow">01 / STATUS</p>
       <h2>In development.</h2>
-      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Released model</dt><dd><code>openscad/pechand.scad</code> (0.52)</dd><dt>Now</dt><dd>Covered joints (phase 4)</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
+      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Released model</dt><dd><code>openscad/pechand.scad</code> (0.52)</dd><dt>Now</dt><dd>Palm cover in TPU; rounder finger undersides</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
     </div>
     <div class="prose">
       <p>The hand comes first, then the shoulder variant (its closed upper arm, and an arm split into as many parts as needed to fit any adult), then the FreeCAD port. Until 2.0 is released, the STL files, the documents and the assembly guide describe 0.52.</p>
@@ -59,8 +59,7 @@
           <tr><td>Thumb</td><td>Out to the side</td><td>Lower and turned towards the index</td></tr>
           <tr><td>Fingers</td><td>Two straight, near-round blocks</td><td>Rounded segments, fuller on the palm side, curled tip</td></tr>
           <tr><td>Fingertip pads</td><td>Flat plates</td><td>Domed pulps, flush in a pocket</td></tr>
-          <tr><td>Joints</td><td>Proud heels and pin heads</td><td>Rounded heels, sunk pin heads</td></tr>
-          <tr><td>Elastics</td><td>Open knot pockets and grooves</td><td>Pockets closed by caps; the cord over each joint still shows</td></tr>
+          <tr><td>Joints</td><td>Pins, ears and tongues, elastic cords over the back</td><td>Covered flexure joints: a drum under a hood and two TPU strips; no pins or cords on the outside (pin joints still selectable)</td></tr>
         </tbody>
       </table>
     </div>
@@ -77,20 +76,35 @@
       <article class="tool-row"><span class="tool-number" aria-hidden="true">01</span><h4>Palm and posture</h4><p>New defaults, the rest cascade, the palm shape, tendon windows under the palm cover, sunk wrist-pin heads.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">02</span><h4>Fingers</h4><p>Asymmetric section, curled fingertip, pulp pads, smoother joints, proportions, and a covered-joint test coupon.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">03</span><h4>Segments and elastics</h4><p>Rounded segments with a crease on the distal part; printed caps over the ten elastic knot pockets.</p><span>done</span></article>
-      <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Covered joints</h4><p>Flexure joints with TPU strips under a continuous skin, so no elastic cord crosses a joint; selectable against today's pin joints until the coupon has been tried on the bench.</p><span>in progress</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Covered joints</h4><p>Flexure joints with TPU strips under a continuous skin at every finger and thumb joint; no pins, knuckle rods or elastic cords on the outside. Pin joints remain selectable with <code>joint_type</code>.</p><span>done</span></article>
     </div>
-    <figure class="hero-image" style="margin-top:28px;max-width:600px"><img src="assets/site/v2/flex-coupon.jpg" alt="Test coupon of a covered flexure joint: two halves of the index middle joint." width="1200" height="933" loading="lazy" style="aspect-ratio:auto"><figcaption>Flexure-joint test coupon (design study).</figcaption></figure>
+        <h3 style="margin:36px 0 16px">Covered joints</h3>
+    <p class="section-intro">A drum on the proximal part, a socket with a hood on the distal part, and two TPU strips beside the drum that act as hinge and spring. The open hand shows one crease per joint. Whether the strips alone reopen the hand is the first bench question; an optional hidden elastic is the fallback.</p>
+    <figure class="person-figure"><img src="assets/site/v2/c8-hand-compare-half.jpg" alt="The hand half closed: 0.50.0, 2.0 with pin joints, 2.0 with covered joints." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Left to right: 0.50.0, 2.0 with pin joints, 2.0 with covered joints. Design study renders.</figcaption></figure>
+    <div class="steps two" style="margin-top:20px">
+      <figure><img src="assets/site/v2/c7-finger-open.jpg" alt="Index finger with covered joints, open." width="1400" height="933" loading="lazy"><figcaption>Index finger, covered joints, open.</figcaption></figure>
+      <figure><img src="assets/site/v2/c7-finger-closed.jpg" alt="Index finger with covered joints, closed." width="1400" height="933" loading="lazy"><figcaption>Closed.</figcaption></figure>
+    </div>
+    <h3 style="margin:36px 0 16px">Test coupon</h3>
+    <p class="section-intro">A crop of the hand's real index middle joint and a card of strips in four thicknesses, to tune the strip fit on the bench before printing a hand.</p>
+    <div class="steps two">
+      <figure><img src="assets/site/v2/c1-open.jpg" alt="Coupon assembled, open." width="1400" height="900" loading="lazy"><figcaption>Coupon assembled, open.</figcaption></figure>
+      <figure><img src="assets/site/v2/c2-flexed.jpg" alt="Coupon fully flexed." width="1400" height="900" loading="lazy"><figcaption>Coupon fully flexed.</figcaption></figure>
+      <figure><img src="assets/site/v2/c3-insertion.jpg" alt="Assembly: the strips go into the proximal slots from the side, then the distal piece slides on." width="1400" height="900" loading="lazy"><figcaption>Assembly: the strips go into the proximal slots from the side, then the distal piece slides on.</figcaption></figure>
+      <figure><img src="assets/site/v2/c4-section.jpg" alt="Section through a strip band at mid-flexion: strip, drum, hood and stops." width="1400" height="900" loading="lazy"><figcaption>Section through a strip band at mid-flexion: strip, drum, hood and stops.</figcaption></figure>
+      <figure><img src="assets/site/v2/c5-strip-card.jpg" alt="Strip card: four thicknesses to tune the fit." width="1400" height="900" loading="lazy"><figcaption>Strip card: four thicknesses to tune the fit.</figcaption></figure>
+      <figure><img src="assets/site/v2/c6-bed.jpg" alt="The coupon pieces and the strip card on the bed." width="1400" height="900" loading="lazy"><figcaption>The coupon pieces and the strip card on the bed.</figcaption></figure>
+    </div>
   </div></section>
 
   <section class="steps-section wrap" id="limits">
     <p class="eyebrow">04 / LIMITS SO FAR</p>
     <h2>What is not solved yet.</h2>
     <div class="prose"><ul>
-      <li>The elastic cord over each joint stays visible with pin joints; hiding it needs the covered joints.</li>
+      <li>Covered joints: the strips alone may not reopen the hand; from the palm the strips show through small windows between the parts. Bench-test items.</li>
       <li>The wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the finger extension stops are smaller; the pads stand 0.6 mm proud. Bench-test items.</li>
       <li>With <code>auto_fit</code> the small hand pinches with a 3.5 mm gap (2.7 mm in 0.50.0).</li>
-      <li>The flexure-joint coupon does not fit the index of a small hand.</li>
-      <li>The shoulder variant in 2.0 does not yet have the closed upper arm of 0.51.0.</li>
+            <li>The shoulder variant in 2.0 does not yet have the closed upper arm of 0.51.0.</li>
     </ul></div>
   </section>
 

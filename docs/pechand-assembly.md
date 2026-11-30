@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.0 (2026-11-30) -->
+<!-- pechand-version: 0.53.0 (2026-11-30) -->
 # PEC HAND — visual assembly guide
 
 Step-by-step images of how the printed parts go together, for the four variants selected by
@@ -50,8 +50,11 @@ it at the fingertip anchor. Lead the free ends to the tensioner on the gauntlet.
 
 ![Step 4: tendons](../assets/assembly/pechand-wrist-04-tendons.png)
 
-**Step 5 — palm cover.** With the tendons checked, put the distal edge of the palm cover in
-first and press it onto its seat from the palmar side.
+**Step 5 — palm cover.** With the tendons checked, hold the TPU palm cover under the palm and
+press each side up until its skirt stretches over the rib on the outside of the side wall and
+snaps onto it. In the wrist-powered hand the default cover closes the palm under the residual palm, so it
+comes off again each time the hand is put on: residual palm and liner into the palm shell first,
+then the cover snapped on under it.
 
 ![Step 5: palm cover](../assets/assembly/pechand-wrist-05-cover.png)
 
@@ -66,8 +69,8 @@ its tendon is just taut with the wrist straight.
 
 ![Step 7: lid](../assets/assembly/pechand-wrist-07-lid.png)
 
-**Step 8 — pads.** Bond the grip pads to the palmar flats of the digits and the palm pad to
-the palm cover, if used. Fit straps and liner (not drawn).
+**Step 8 — pads.** Bond the grip pads to the palmar flats of the digits, if used. Fit straps
+and liner (not drawn).
 
 ![Step 8: pads](../assets/assembly/pechand-wrist-08-pads.png)
 

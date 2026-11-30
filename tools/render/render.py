@@ -1,4 +1,4 @@
-# pechand-version: 0.51.0 (2026-11-30)
+# pechand-version: 0.53.0 (2026-11-30)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -356,8 +356,7 @@ if mode == "build":
         ("lid", Vector((-0.6, 0.6, 0.8)), [(part("act_cover"), lid_dir, 40, "one")], True),
         ("carriage", Vector((-0.5, 0.7, 0.8)), [(part("tendon_carriage"), PZ, 30, "one")], True),
         ("cap", Vector((-0.5, 0.8, 0.6)), [(part("shoulder_cap"), -WX, 60, "one")] + [([o], zside(o), None, "each") for o in part("pins_shoulder")], True),
-        ("pads", Vector((0.4, 0.7, -0.75)), [(part("palm_pad"), -PZ, 18, "one")]
-            + [(part(d + "_pad"), -axis_of(objs[d + "_dist"], 2), 14, "one") for d in DIGITS], True),
+        ("pads", Vector((0.4, 0.7, -0.75)), [(part(d + "_pad"), -axis_of(objs[d + "_dist"], 2), 14, "one") for d in DIGITS], True),
         ("done", Vector((0.75, 0.85, 0.62)), [], True),
     ]
     n = 0

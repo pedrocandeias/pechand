@@ -1,4 +1,4 @@
-// pechand-version: 0.52.0 (2026-11-30)
+// pechand-version: 0.53.0 (2026-11-30)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -11,8 +11,10 @@
 //   Assumed anatomy: partial hand / transcarpal absence with a mobile wrist and
 //   a residual palm that fits in the palm shell. Wrist flexion lengthens the
 //   dorsal tendon path between the palm fairlead and the actuation module on
-//   the forearm gauntlet, pulling five tendons that flex the digits. Dorsal
-//   elastic cords return the digits to extension.
+//   the forearm gauntlet, pulling five tendons that flex the digits. With
+//   joint_type = "pin" dorsal elastic cords return the digits to extension; with
+//   joint_type = "flex" (2.0) covered flexure joints with TPU strips do (optionally
+//   with an elastic cord in closed tunnels, flex_elastic).
 //   (An elbow-powered device is a different architecture and is not modelled.)
 //
 // Coordinates (right hand, palm frame): origin on the wrist hinge axis.
@@ -34,8 +36,9 @@
 //   (shoulder variant), servo_tray, servo_cover (drive = "servo", wrist variant),
 //   servo_drum (wrist variant with drive = "servo", and shoulder variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
-//   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin,
-//   palm_cover, palm_pad, elastic_cap (x10), coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card
+//   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u (joint_type = "pin" only), wrist_pin,
+//   palm_cover, palm_pad, elastic_cap (x10; flex: only with flex_elastic), coupon, coupon_lid, flex_coupon_prox,
+//   flex_coupon_dist, flex_strip_card, flex_strip (x20, joint_type = "flex")
 //   with <digit> = index | middle | ring | little | thumb
 //
 // Export one part (print orientation, resting on Z = 0):
@@ -51,7 +54,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card]
+part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -374,41 +377,55 @@ servo_step = 4; // [0:1:4]
 // Clearance per side around the servo, board and battery
 servo_fit = 0.2; // [0.1:0.05:0.5]
 
-/* [13. Flex-joint coupon (bench test piece; it changes nothing in the hand)] */
-// 2.0: test coupon of a covered index middle joint with two TPU flexure strips instead of the pin, ears,
-// tongue and elastic cord (design study exports/_flex). Parts flex_coupon_prox and flex_coupon_dist are
-// the joint cropped to fxc_crop each side of the axis; flex_strip_card holds the strips in four thickness steps.
-// Length of each coupon piece from the joint axis
-fxc_crop = 12; // [8:1:20]
-// Hood of the distal piece over the drum: radial thickness
-fxc_hood_t = 1.0; // [0.8:0.1:2]
-// Drum (proximal piece, centre, carries the tendon): width
-fxc_drum_w = 4.4; // [3.6:0.1:6]
-// Side wall (cheek) of the distal piece over the strip band: thickness
-fxc_cheek_t = 0.8; // [0.6:0.1:1.6]
+/* [13. Digit joints: pin or covered flexure] */
+// 2.0: joint type of all finger and thumb joints. pin = printed snap pins, hinge ears and tongues, dorsal elastic cords
+// (the 2.0 hand up to 0.52.0); flex = covered flexure joints: no pin and no cord over the joint; each joint has a drum on
+// its proximal side in a socket of its distal side, whose hood carries the outer skin over the joint, and two TPU strips
+// in closed slots beside the drum that hold the joint together and return it towards extension (design study exports/_v2j)
+joint_type = "flex"; // [pin, flex]
+// Flex joints: an elastic return cord in closed tunnels under the hoods (bench option, in case the strips alone do not reopen
+// the hand): adds a knot pocket with a cap in the back of the hand and in each fingertip, and the tunnels and drum slots
+flex_elastic = false;
+// Hood of the distal side over the drum: radial thickness (the drum radius is the skin height less joint_gap and this)
+flex_hood_t = 1.0; // [0.8:0.1:2]
+// Drum width (proximal side, centre, carries the tendon slot); at least the tendon slot (and the cord tunnel) plus two min_wall
+flex_drum_w = 4.0; // [3.6:0.1:6]
+// Distal side wall (cheek) beside the strip slots: smallest thickness left by the narrowest joint section
+flex_cheek_t = 0.8; // [0.6:0.1:1.6]
 // Wall between the drum gap and the strip slot
-fxc_wall_in = 0.8; // [0.6:0.1:1.6]
-// Strip thickness (bending direction), width and free length between the slot mouths
-fxc_strip_t = 1.0; // [0.8:0.1:1.6]
-fxc_strip_w = 1.6; // [1.2:0.1:3]
-fxc_strip_l = 5.0; // [3:0.5:10]
-// Clamped length of the strip in each piece
-fxc_strip_clamp = 7.0; // [4:0.5:10]
-// Bulb at each strip end, per face (detent in its pocket), and its length
-fxc_bulb = 0.3; // [0:0.05:0.6]
-fxc_bulb_len = 2.0; // [1:0.5:4]
+flex_wall_in = 0.8; // [0.6:0.1:1.6]
+// Strip thickness (bending direction) and free length between the slot mouths
+flex_strip_t = 1.0; // [0.8:0.1:1.6]
+flex_strip_l = 5.0; // [3:0.5:10]
+// Strip width (along the joint axis; printed height, the strip prints on edge): one width for all joints, this value or
+// less where the narrowest joint section (smallest digit) leaves less room beside the drum, never below flex_strip_w_min
+flex_strip_w = 1.4; // [1.2:0.1:3]
+flex_strip_w_min = 1.2; // [0.8:0.1:2]
+// Clamped length of the strip in the distal part (the proximal clamp is as long as the cheek covers it at every pose)
+flex_strip_clamp = 7.0; // [4:0.5:10]
+// Bulb at the distal strip end, per face (detent in its pocket), and its length
+flex_bulb = 0.3; // [0:0.05:0.6]
+flex_bulb_len = 2.0; // [1:0.5:4]
+// Head at the proximal strip end, per face, and its length: the strip is laid into the proximal slot from the side, which
+// the cheek of the distal part closes once that part is slid on, so the head is held by the cheek, not by a detent
+flex_head = 0.5; // [0.2:0.05:1]
+flex_head_len = 1.5; // [1:0.25:3]
 // Slot opening minus strip thickness (total over both faces; negative = interference)
-fxc_strip_fit = 0.10; // [-0.1:0.05:0.3]
+flex_strip_fit = 0.10; // [-0.1:0.05:0.3]
 // Slot width minus strip width, per side
-fxc_strip_side = 0.15; // [0.05:0.05:0.4]
+flex_strip_side = 0.15; // [0.05:0.05:0.4]
 // Clearance around the moving strip, per side
-fxc_void = 0.4; // [0.2:0.1:1]
+flex_void = 0.4; // [0.2:0.1:1]
 // Strip straight this many degrees before the extension stop (return preload)
-fxc_pre = 8; // [0:1:20]
+flex_pre = 8; // [0:1:20]
+// Thickness step of the strips of part flex_strip (0..3 = -0.05, 0, +0.05, +0.1 mm per face, as the steps of flex_strip_card)
+flex_strip_step = 1; // [0:1:3]
+// Flex-joint coupon (bench test piece, any joint_type): the index middle joint of this hand cropped to this length each side of the axis
+fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.52.0";
+pechand_version = "0.53.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -774,6 +791,92 @@ adj_access = 20;                                         // groove behind the bl
 ramp_d0 = g_d0 + rim_round + 1;                          // where the ramp meets the shell
 ramp_w = act_width - 10;                                 // ramp width at the rim
 
+// Covered flex joints (joint_type = "flex", 2.0): per-joint sizes; geometry in COVERED FLEX JOINTS below.
+// Joint index j: 0..4 = middle joint of digit j (thumb: tip joint), 5..9 = base joint of digit j - 5.
+flex = joint_type == "flex";
+function fj_Re(j) = dRe[j % 5];
+function fj_zb(j) = dZb[j % 5];
+function fj_hw(j) = (j >= 5 ? dW[j - 5] : dWp[j]) / 2;      // half-width of the digit section at the joint
+function fj_rest(j) = j >= 5 ? 0 : dRest2[j];              // the base joint frames Mf already carry the rest flexion
+function fj_flex(j) = j >= 5 ? dFlex1[j - 5] : dFlex2[j];
+function fj_r0(j) = fj_rest(j) - flex_pre;                 // the model's distal frame in the strip-neutral frame D'
+function fj_bhi(j) = flex_pre + fj_flex(j);                // beta at the flexion stop (extension stop: flex_pre)
+// the joint section (2.0 digit section at the joint): half-width at height z, and skin height at lateral position y
+function fj_hw_at(j, z) = dring_hw(fj_hw(j), fj_Re(j), fj_Re(j), 0, z);
+function fj_skin0(j, y, lo, hi, n) = n == 0 ? lo : let (m = (lo + hi) / 2)
+    fj_hw_at(j, m) >= y ? fj_skin0(j, y, m, hi, n - 1) : fj_skin0(j, y, lo, m, n - 1);
+function fj_skin(j, y) = fj_skin0(j, y, -finger_widest_drop * fj_Re(j), fj_Re(j), 24);
+// Strip as a circular arc between the slot mouths at height h (proximal frame), beta = b
+function fx_rot2(b, q) = [q[0] * cos(b) + q[1] * sin(b), -q[0] * sin(b) + q[1] * cos(b)];
+function fx_arc(b, h) = let (S = [-flex_strip_l / 2, h], E = fx_rot2(b, [flex_strip_l / 2, h]), c = norm(E - S),
+                             rho = b < 0.01 ? 1e9 : c / (2 * sin(b / 2)))
+    [S, E, rho, b < 0.01 ? c : rho * b * PI / 180];
+function fx_arc_pts(b, h, n = 16) = let (g = fx_arc(b, h))
+    b < 0.01 ? [for (k = [0:n]) lerp(g[0], g[1], k / n)]
+             : [for (k = [0:n]) let (f = 90 - b * k / n) g[0] + [0, -g[2]] + g[2] * [cos(f), sin(f)]];
+function fj_bl(j) = [for (k = [0:12]) lerp(flex_pre, fj_bhi(j), k / 12)];
+function fj_maxmis(j, h) = max([for (b = fj_bl(j)) abs(flex_strip_l - fx_arc(b, h)[3])]);
+fx_hl = [for (k = [0:60]) k * 0.025];
+// strip height: the one with the least length mismatch over the travel
+function fj_h0(j) = let (m = [for (h = fx_hl) fj_maxmis(j, h)], mn = min(m)) [for (k = [0:len(fx_hl) - 1]) if (m[k] == mn) fx_hl[k]][0];
+fx_H = [for (j = [0:9]) fj_h0(j)];
+function fj_h(j) = fx_H[j];
+// floor of the hood in the strip bands: above the void round the moving strip (the hood there ends at the mouth of
+// the proximal slot, so it never sweeps over the slot)
+fx_ZS = [for (j = [0:9]) fj_h(j) + flex_strip_t / 2 + flex_void];
+function fj_zs(j) = fx_ZS[j];
+// lowest point of the void round the moving strip (proximal frame)
+function fj_zlo(j) = min([for (b = fj_bl(j)) for (q = fx_arc_pts(b, fj_h(j), 8)) q[1]]) - flex_strip_t / 2 - flex_void;
+// Bands across the joint (Y, symmetric): drum |y| < fx_yc, side_gap, strip band to fx_y_ck, cheek beyond.
+// Drum width: flex_drum_w, at least the tendon slot (and with flex_elastic the cord tunnel) with a min_wall each side.
+fx_dt = elastic_tunnel_h;                                  // cord tunnel diameter (flex_elastic)
+fx_drum_w = max(flex_drum_w, tendon_slot_w + 2 * min_wall, flex_elastic ? fx_dt + 2 * min_wall : 0);
+fx_yc = fx_drum_w / 2;
+fx_y2 = fx_yc + side_gap;
+fx_ysi = fx_y2 + flex_wall_in;                             // inner face of the strip slots
+// Strip width rule: one width for every joint (identical strips), flex_strip_w or the room the narrowest joint section
+// leaves between the strip slot and a cheek of flex_cheek_t over the height of the slot and the void; never below
+// flex_strip_w_min (assert). The strip thickness, length, bulbs and clearances never change with the hand size.
+fx_o = flex_strip_t + flex_strip_fit;                      // strip slot height
+function fj_ztop(j) = max(fj_zs(j), fj_h(j) + fx_o / 2 + flex_head);   // top of the void and of the head pocket
+function fj_sw_room(j) = min([for (k = [0:10]) fj_hw_at(j, lerp(fj_zlo(j), fj_ztop(j), k / 10))]) - flex_cheek_t - fx_ysi - 2 * flex_strip_side;
+// Proximal clamp rule: the proximal slot (open to the side in the proximal part) must end where the cheek still covers it
+// at every pose: within the cheek disc (radius Re + 1) and within the distal part's palmar flat, which swings behind
+// the axis as the joint flexes, each with 0.5 mm to spare; one length for all joints (identical strips)
+function fj_xlim(j) = min([for (z = [fj_h(j) - fx_o / 2 - flex_head, fj_h(j) + fx_o / 2 + flex_head]) min(concat(
+    [sqrt(pow(fj_Re(j) + 0.5, 2) - z * z)],
+    [for (k = [0:12]) let (a = lerp(fj_rest(j), fj_rest(j) + fj_flex(j), k / 12)) if (sin(a) > 0.05) (fj_zb(j) - 0.5 + z * cos(a)) / sin(a)]))]);
+fx_clamp_p = min([for (j = [0:9]) fj_xlim(j)]) - flex_strip_l / 2 - 0.3;
+fx_sw_room = min([for (j = [0:9]) fj_sw_room(j)]);
+fx_sw = min(flex_strip_w, fx_sw_room);
+fx_ys = fx_ysi + flex_strip_side + fx_sw / 2;              // strip centre line
+fx_y_ck = fx_ys + fx_sw / 2 + flex_strip_side;             // cheek inner face = outer face of the strip slot
+fx_y_ci = fx_y_ck - side_gap;                              // outer face of the proximal web
+// Drum radius (centre band) and radius of the drum sector over the strip bands: skin height at the band's outer edge
+// less joint_gap and the hood, so the hood keeps flex_hood_t under the narrower back of the 2.0 section
+fx_RK = [for (j = [0:9]) fj_skin(j, fx_yc) - joint_gap - flex_hood_t];
+fx_R2 = [for (j = [0:9]) fj_skin(j, fx_y_ck) - joint_gap - flex_hood_t];
+function fj_Rk(j) = fx_RK[j];
+function fj_R2(j) = fx_R2[j];
+// Elastic option: cord tunnel radius on the drum (bridge_t under the drum surface), the angle up to which the hood covers
+// the drum in the open hand (proximal frame, 5 deg margin), and the exit angle psi of the cord into the distal side
+// (distal frame): the slot it leaves the drum through stays under the hood at every pose where it can, and min_wall
+// clear of the tendon slot always
+function fj_re(j) = fx_RK[j] - elastic_bridge_t - fx_dt / 2;
+function fj_thc(j) = 180 - asin((fx_RK[j] + joint_gap) / (fj_Re(j) + 1)) - 5;   // the centre hood reaches back to the disc with flex_elastic
+function fj_psi_lo(j) = asin((-rt + tendon_hole_d / 2 + min_wall) / fx_RK[j]) + fj_flex(j) + 3;
+function fj_psi(j) = min(90, max(fj_psi_lo(j), fj_thc(j) - fj_flex(j) + fj_rest(j)));
+// slot uncovered at full flexion (deg of drum arc; 0 = the slot stays under the hood)
+function fj_expose(j) = max(0, fj_psi(j) - fj_rest(j) - (fj_thc(j) - fj_flex(j)));
+function fj_pe(j) = fj_re(j) * [cos(fj_psi(j)), sin(fj_psi(j))];   // exit point (distal model frame, XZ)
+function fj_pd(j) = [sin(fj_psi(j)), -cos(fj_psi(j))];             // cord direction there
+function fj_p1(j) = fj_pe(j) + (sqrt(pow(fx_RK[j] + joint_gap, 2) - pow(fj_re(j), 2)) + 0.3) * fj_pd(j);
+function fx_ex(i) = dRe[i] + 10;                                   // fingertip knot pocket (flex_elastic)
+// Return moment of the two strips of a joint (linear beam, small strain): M = 2 E I theta / l, I = w t^3 / 12.
+// Assumed flexural modulus of TPU 95A: fx_E_lo .. fx_E_hi MPa (not measured; printed TPU varies widely).
+fx_E_lo = 20; fx_E_hi = 60;
+function fx_M(E, b) = 2 * E * fx_sw * pow(flex_strip_t, 3) / 12 * (b * PI / 180) / flex_strip_l;
+
 // Grip metric: distance between the thumb pad and the index pad centres
 function pad_point(i, c) = xf(Md(i, c), [dL2[i] * 0.75, 0, -dZb[i]]);
 function grip_aperture(c) = norm(pad_point(4, c) - pad_point(0, c));
@@ -795,7 +898,10 @@ function bore_start(Re, a) = let (F0 = [sqrt(pow(Re + 1, 2) - rt * rt), -rt])
 function bore_end_x(Re, amax) = max(-(Re + joint_gap), min(bore_start(Re, amax)[0], -rt) - 0.5);
 function joint_travel(Re, a0, a1, amax) = let (E = [bore_end_x(Re, amax), -rt])
     norm(bore_start(Re, a0) - E) - norm(bore_start(Re, a1) - E);
-function digit_travel(i, c = 1) = joint_travel(dRe[i], 0, c * dFlex1[i], dFlex1[i])
+function digit_travel(i, c = 1) = flex
+    ? joint_travel(fj_Rk(5 + i), 0, c * dFlex1[i], dFlex1[i])
+      + joint_travel(fj_Rk(i), dRest2[i], dRest2[i] + c * dFlex2[i], dRest2[i] + dFlex2[i])   // flex: the tendon runs through the drum
+    : joint_travel(dRe[i], 0, c * dFlex1[i], dFlex1[i])
     + joint_travel(dRe[i], dRest2[i], dRest2[i] + c * dFlex2[i], dRest2[i] + dFlex2[i]);
 travel_req = [for (i = [0:4]) digit_travel(i)];
 travel_max = max(travel_req);
@@ -1418,7 +1524,9 @@ module tendon_slot(Re, zb, rest, amax) {
 // ===========================================================================
 //  DIGITS (joint frame: base pin at origin, +X distal, +Z dorsal)
 // ===========================================================================
-module digit_prox_make(i) {
+module digit_prox_make(i) { if (flex) pv() digit_prox_flex(i); else digit_prox_pin(i); }
+// pin joint (joint_type = "pin")
+module digit_prox_pin(i) {
     L = dL1[i]; W = dW[i]; Wp = dWp[i]; Re = dRe[i]; zb = dZb[i];
     zfl = Re - elastic_depth;
     xa = elastic_cover_x0(i); xb = dL1[i] - elastic_cover_x0(i) - 0.5;   // ends of the covered channel
@@ -1517,7 +1625,9 @@ module elastic_cap_make() {
 module elastic_cap_dist(i) translate([elastic_x(i), 0, elastic_zs(i) - elastic_cap_t]) elastic_cap_make();
 module elastic_cap_palm(i) translate([-elastic_knot_x(i), 0, elastic_palm_zs(i) - elastic_cap_t]) elastic_cap_make();
 
-module digit_dist_make(i) {
+module digit_dist_make(i) { if (flex) pv() digit_dist_flex(i); else digit_dist_pin(i); }
+// pin joint (joint_type = "pin")
+module digit_dist_pin(i) {
     L = dL2[i]; Re = dRe[i]; zb = dZb[i];
     zfl = Re - elastic_depth;
     ns = 3 * NS;   // 2.0: was 2 * NS; the two rounded segments need more stations
@@ -1902,7 +2012,7 @@ module palm_tendon_cut(i) {
     channel([xf(Mf(i), [-(Re + joint_gap) + 0.5, 0, -rt]),
              xf(Mf(i), [-(Re + joint_gap + run), 0, -rt]),
              xf(M_D, [p[0], p[1], -run_ctr])], tendon_hole_d);
-    multmatrix(Mf(i)) tendon_slot(Re, dZb[i], 0, dFlex1[i]);
+    if (!flex) multmatrix(Mf(i)) tendon_slot(Re, dZb[i], 0, dFlex1[i]);   // flex: the drum's slot (fj_prox_cuts)
     // palmar access window at the bend (under palm_cover)
     C = xf(M_D, [p[0], p[1], -run_ctr]);
     translate([C[0], C[1], z_cut - 1]) cylinder(d = access_d, h = C[2] - z_cut + 1, $fn = 20);
@@ -1949,28 +2059,37 @@ module palm_make() {
                             multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) xz_extrude(grp_len[1] - 0.1) chin2d();
                         }
                     }
+                    // flex joints: the palm side of each base joint (stub of the digit section with the drum)
+                    if (flex) for (i = [0:4]) multmatrix(Mf(i)) fj_palm_stub(i);
                 }
-                for (i = [0:3]) multmatrix(Mf(i))
+                if (flex) pv() for (i = [0:4]) multmatrix(Mf(i)) fj_prox_cuts(5 + i, fj_palm_ylim(i));
+                // pin joints (separate children, as before the switch: the export stays byte-identical)
+                if (!flex) for (i = [0:3]) multmatrix(Mf(i))
                     shoulder_cut(dRe[i], dZb[i], dFlex1[i], dW[i] + finger_gap + 2 * eps, xlen = dRe[i] + chin_drop);
                 // the thumb cut spans the whole proximal phalanx: relief in the palm side
-                multmatrix(M_thumb)
+                if (!flex) multmatrix(M_thumb)
                     shoulder_cut(dRe[4], dZb[4], dFlex1[4], dW[4] + 1.5, xlen = dL1[4] + dRe[4]);
             }
-            for (i = [0:4]) multmatrix(Mf(i)) tongue(dRe[i], dZb[i], dWt1[i]);
+            if (!flex) for (i = [0:4]) multmatrix(Mf(i)) tongue(dRe[i], dZb[i], dWt1[i]);
             palm_cover_seat();
         }
         // knuckle rods (retaining fit in the palm) and thumb pin
-        multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_hold_d, grp_len[0] + 2);
-        multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_hold_d, grp_len[1] + 2);
-        multmatrix(M_thumb) y_cyl(pin_hold_d, dW[4] + 4);
+        if (!flex) multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_hold_d, grp_len[0] + 2);
+        if (!flex) multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_hold_d, grp_len[1] + 2);
+        if (!flex) multmatrix(M_thumb) y_cyl(pin_hold_d, dW[4] + 4);
         for (i = [0:4]) {
             palm_tendon_cut(i);
             // dorsal knot pocket (anchor) and elastic channel: 2.0 closes the channel behind the
             // knuckle with a bridge, as on the phalanges, so only the groove over the joint is open
-            multmatrix(Mf(i)) translate([-elastic_knot_x(i), 0, 0]) {
+            if (!flex) multmatrix(Mf(i)) translate([-elastic_knot_x(i), 0, 0]) {
                 translate([elastic_anchor_x0 + 3, -elastic_w / 2, dRe[i] - elastic_depth])
                     cube([elastic_knot_x(i) - elastic_anchor_x0 - 3 + dRe[i] + 1, elastic_w, 30]);
                 elastic_anchor_cut(dRe[i] - elastic_depth, elastic_palm_zs(i), 30);
+            }
+            // flex joints with the elastic option: knot pocket and a closed tunnel to the top of the drum
+            if (flex && flex_elastic) multmatrix(Mf(i)) {
+                translate([-elastic_knot_x(i), 0, 0]) fx_knot_pocket(elastic_palm_zs(i), fj_re(5 + i));
+                channel([[-elastic_knot_x(i), 0, fj_re(5 + i)], [0.01, 0, fj_re(5 + i)]], fx_dt);
             }
         }
         // wrist pivot: running holes for the printed pins, heads sunk in the outer faces of the lugs
@@ -2242,170 +2361,303 @@ module coupon_make() {
 }
 
 // ===========================================================================
-//  FLEX-JOINT COUPON (2.0, bench test piece from the design study exports/_flex)
-//  The index middle joint with two TPU flexure strips instead of the pin, ears, tongue and
-//  elastic cord, cropped to fxc_crop each side of the axis. Frames as the digits: origin on the
-//  joint axis, +X distal, +Z dorsal; the proximal piece is fixed. The distal piece is built in
-//  the "strip-neutral" frame D' and placed with Rym(beta): beta = 0 has both strip slots in line
-//  (strip straight); the extension stop is at beta = fxc_pre (rest flexion of the digit), the
-//  flexion stop at fxc_pre + the joint travel.
-//  Bands across Y (symmetric): B0 |y| < fx_yc proximal drum (bearing, carries the tendon) inside a
-//  distal socket whose dorsal part is the hood; B1 side_gap; B2 strip band (proximal side web -
-//  free strip - distal side web, covered dorsally by the hood, the strip in closed slots); B3
-//  side_gap; B4 distal cheek carried back over the axis as a disc.
-//  The pieces use a plain superelliptical section of the index (width and thickness as the hand):
-//  with the narrower back of the 2.0 digit section the cheek would be cut through beside the
-//  strip band, so the section of a covered joint in the hand is still an open decision.
+//  COVERED FLEX JOINTS (2.0, joint_type = "flex"; design studies exports/_flex, exports/_v2j)
+//  Every finger and thumb joint without pin, hinge ears, tongue or cord over the joint. Across the
+//  joint (Y, symmetric about the digit's mid-plane):
+//    |y| < fx_yc           drum of the proximal side (bearing; the tendon passes through its slot) in a
+//                          socket of the distal side, whose dorsal part, the hood, carries the outer skin
+//                          over the joint in the open hand. The socket is open towards the proximal side
+//                          (the distal part slides on along the proximal X axis at the extension pose).
+//    fx_yc .. fx_y2        side_gap
+//    fx_y2 .. fx_y_ck      strip band: proximal web - free TPU strip - distal web, each strip end in a
+//                          closed slot with a bulb in a pocket; covered dorsally by the hood (open hand)
+//                          and by a drum sector of the proximal side (radius fj_R2, flexed hand). The
+//                          proximal web ends side_gap inside the cheek (fx_y_ci).
+//    fx_y_ck .. skin       cheek: the distal side wall carried back over the axis as a disc; it closes
+//                          the slot of the proximal web laterally and covers the free strip at every pose.
+//  The stops come from the swept cuts: hood and cheek against the proximal shoulder (extension), the
+//  distal palmar flat against the chin or the flat behind the axis (flexion).
+//  Frames: P = proximal joint frame (joint axis = Y through the origin, +X distal, +Z dorsal); the
+//  model's distal frame is Rym(a) in P, a = rest .. rest + travel. The distal part is cut in the
+//  strip-neutral frame D' = Rym(beta) in P, beta = a - fj_r0(j) (beta = 0: both slots in line), in
+//  which the model's distal frame is Rym(fj_r0(j)). On XZ profiles Rym(b) acts as rotate(-b).
 // ===========================================================================
-fx_i = 0;                                                // index
-fx_L1 = dL1[fx_i]; fx_L2 = dL2[fx_i]; fx_W = dW[fx_i]; fx_Wp = dWp[fx_i]; fx_Re = dRe[fx_i]; fx_zb = dZb[fx_i];
-fx_rest = dRest2[fx_i]; fx_flex = dFlex2[fx_i];
-fx_b_lo = fxc_pre; fx_b_hi = fxc_pre + fx_flex;          // beta range between the stops
-fx_r0 = fx_rest - fxc_pre;                               // D' = Rym(fx_r0) * digit distal frame
-fx_Rk = fx_Re - joint_gap - fxc_hood_t;                  // drum radius
-fx_yc = fxc_drum_w / 2;
-fx_y2 = fx_yc + side_gap;                                // strip band, inner edge
-fx_y_ci = fx_Wp / 2 - fxc_cheek_t - side_gap;            // strip band, outer edge
-fx_y_ck = fx_Wp / 2 - fxc_cheek_t;                       // cheek inner face
-fx_ys = fx_y2 + fxc_wall_in + fxc_strip_side + fxc_strip_w / 2;   // strip centre line
-fx_wall_out = fx_y_ci - (fx_ys + fxc_strip_w / 2 + fxc_strip_side);
-// Strip as a circular arc between the slot mouths at height h (in the proximal frame)
-function fx_rot2(b, q) = [q[0] * cos(b) + q[1] * sin(b), -q[0] * sin(b) + q[1] * cos(b)];
-function fx_arc(b, h) = let (S = [-fxc_strip_l / 2, h], E = fx_rot2(b, [fxc_strip_l / 2, h]), c = norm(E - S),
-                             rho = b < 0.01 ? 1e9 : c / (2 * sin(b / 2)))
-    [S, E, rho, b < 0.01 ? c : rho * b * PI / 180];
-function fx_arc_pts(b, h, n = 16) = let (g = fx_arc(b, h))
-    b < 0.01 ? [for (k = [0:n]) lerp(g[0], g[1], k / n)]
-             : [for (k = [0:n]) let (f = 90 - b * k / n) g[0] + [0, -g[2]] + g[2] * [cos(f), sin(f)]];
-function fx_mismatch(b, h) = fxc_strip_l - fx_arc(b, h)[3];   // > 0: strip longer than the arc (it bows)
-fx_bl = [for (k = [0:12]) lerp(fx_b_lo, fx_b_hi, k / 12)];
-function fx_maxmis(h) = max([for (b = fx_bl) abs(fx_mismatch(b, h))]);
-fx_hl = [for (k = [0:60]) k * 0.025];
-// strip height: the one with the least length mismatch over the travel
-fx_h = let (m = [for (h = fx_hl) fx_maxmis(h)], mn = min(m)) [for (k = [0:len(fx_hl) - 1]) if (m[k] == mn) fx_hl[k]][0];
-fx_zs_top = fx_h + fxc_strip_t / 2 + fxc_bulb + fxc_void;   // floor of the side hoods
-// Bodies
-module fx_P_body() {
-    difference() {
-        loft([for (k = [0:NS]) let (x = lerp(-fxc_crop, fx_Re + 1, k / NS))
-            ring(x, lerp(fx_W, fx_Wp, clamp01(x / fx_L1)) / 2, fx_Re, fx_Re, finger_exp, zmin = -fx_zb - 0.5)]);
-        bed_cut(fx_zb);
+// Preview only ($preview): cache the children as one mesh, so the GUI preview's CSG normalization stays small (the band-wise
+// swept cuts multiply into hundreds of thousands of CSG products otherwise). Renders and exports ($preview false) do not pass here.
+module pv() { if ($preview) render(convexity = 8) children(); else children(); }
+module fj_halfx(x0, dir = 1) { translate([dir > 0 ? x0 : x0 - 400, -200]) square([400, 400]); }
+module fj_above(z) { translate([-200, z]) square([400, 200]); }
+module fj_dbed(j) { rotate(-fj_r0(j)) translate([-200, -fj_zb(j) - 0.3]) square([400, 400]); }   // below the bed cut: no coplanar faces
+// rest trim (middle joints): behind its own axis the distal side stays under the back line Z = Re of the proximal
+// side in the open hand, so the hood does not stand above the proximal phalanx (as the 2.0 ear heel trim)
+module fj_trim(j) {
+    if (fj_rest(j) > 0) union() {
+        rotate(flex_pre) translate([-400, -400]) square([800, 400 + fj_Re(j)]);
+        rotate(-fj_r0(j)) fj_halfx(0);
+    } else square(800, center = true);
+}
+// Distal envelope: disc of Re + 1 round the axis (hood back edge, cheeks) and everything distal of the axis,
+// down to the palmar flat; xlen limits it for the swept cuts
+module fj_D4(j, xlen = 300) {
+    intersection() { union() { circle(r = fj_Re(j) + 1); fj_halfx(0); } fj_dbed(j); fj_trim(j); fj_halfx(xlen, -1); }
+}
+// socket: open towards the proximal side along the proximal X axis at the extension stop (channel of the drum)
+module fj_stadium(j) {
+    r = fj_Rk(j) + joint_gap;
+    hull() { circle(r = r); translate(-30 * [cos(flex_pre), sin(flex_pre)]) circle(r = r); }
+}
+// back edge of the hood in the open hand: at the mouth of the proximal strip slots (proximal X = -flex_strip_l / 2 + joint_gap),
+// a straight crease across the drum and strip bands; with flex_elastic the hood over the drum reaches back to the disc
+// (it covers the cord's exit slot further into the flexion)
+module fj_back(j) { rotate(flex_pre) fj_halfx(-flex_strip_l / 2 + joint_gap); }
+// centre band of the distal side: socket wall in front of the axis and the hood above the channel (no palmar lip behind the axis)
+module fj_D0(j, xlen = 300) {
+    intersection() {
+        fj_D4(j, xlen);
+        difference() { union() { rotate(flex_pre) fj_above(0); fj_halfx(0); } fj_stadium(j); }
+        if (!flex_elastic) fj_back(j);
     }
 }
-module fx_D_model() {   // distal piece outer body in the digit's distal frame
-    difference() {
-        loft([for (k = [0:2 * NS]) let (x = lerp(-fx_Re, fxc_crop, k / (2 * NS)), s = max(0, x) / fx_L2)
-            ring(x, lerp(fx_Wp, fx_W * finger_taper, s) / 2, fx_Re * lerp(1, finger_tip_thick, s), fx_Re, finger_exp, zmin = -fx_zb - 0.5)]);
-        bed_cut(fx_zb);
+// drum sector of the proximal side over the strip bands, and the room the distal side leaves for it at every pose
+module fj_dsec(j) { intersection() { circle(r = fj_R2(j)); fj_above(fj_zs(j)); } }
+module fj_isw(j) { offset(delta = joint_gap) for (k = [0:18]) rotate(lerp(flex_pre, fj_bhi(j), k / 18)) fj_dsec(j); }
+// ... and the path of the drum sector while the distal part is slid on along the proximal X axis at the extension stop
+module fj_ins(j) { offset(delta = joint_gap) rotate(flex_pre) hull() { fj_dsec(j); translate([-30, 0]) fj_dsec(j); } }
+// strip bands of the distal side: web distal of the free strip, and the hood above the strip void
+module fj_D2(j, xlen = 300) {
+    intersection() { fj_D4(j, xlen); fj_back(j); difference() { union() { fj_halfx(flex_strip_l / 2); fj_above(fj_zs(j)); } fj_isw(j); fj_ins(j); } }
+}
+// strip bands of the proximal side: drum sector, web proximal of the free strip, shoulder above the void
+module fj_P2(j) {
+    union() {
+        fj_dsec(j);
+        fj_halfx(-flex_strip_l / 2, -1);
+        intersection() { circle(r = fj_Re(j) + 2); fj_halfx(0, -1); fj_above(fj_zs(j)); }
     }
 }
-module fx_D_body() multmatrix(Rym(fx_r0)) fx_D_model();
-// 2D envelopes in XZ (Rym(b) == rotate(-b))
-function fx_sect(ra, rb, a0, a1, n = 24) = concat([for (k = [0:n]) rb * [cos(lerp(a0, a1, k / n)), sin(lerp(a0, a1, k / n))]],
-                                                 [for (k = [n:-1:0]) ra * [cos(lerp(a0, a1, k / n)), sin(lerp(a0, a1, k / n))]]);
-module fx_halfx(x0, dir = 1) { translate([dir > 0 ? x0 : x0 - 100, -100]) square([100, 200]); }
-module fx_dbed() rotate(-fx_r0) translate([-100, -fx_zb - 0.3]) square([200, 100]);   // below the bed cut: no coplanar faces
-module fx_stadium() hull() { circle(r = fx_Rk + joint_gap); translate(-30 * [cos(fxc_pre), sin(fxc_pre)]) circle(r = fx_Rk + joint_gap); }
-module fx_D0() intersection() { difference() { union() { circle(r = fx_Re + 1); fx_halfx(0); } fx_stadium(); } fx_dbed(); }
-module fx_hood2() intersection() { polygon(fx_sect(0.5, fx_Re + 1, 0, 90 + fxc_pre + 5)); translate([-100, fx_zs_top]) square([200, 100]); }
-// dorsal drum sector of the proximal piece in the strip bands (above the strip): closes them dorsally at every pose
-module fx_dsec() intersection() { circle(r = fx_Rk); translate([-100, fx_zs_top]) square([200, 100]); }
-module fx_isw() offset(delta = joint_gap) for (k = [0:18]) rotate(lerp(fx_b_lo, fx_b_hi, k / 18)) fx_dsec();
-module fx_D2() intersection() { difference() { union() { fx_halfx(fxc_strip_l / 2); fx_hood2(); } fx_isw(); } fx_dbed(); }
-module fx_D4() intersection() { union() { circle(r = fx_Re + 1); fx_halfx(0); } fx_dbed(); }
-module fx_P2() union() { fx_dsec(); fx_halfx(-fxc_strip_l / 2, -1);
-    intersection() { polygon(fx_sect(0.5, fx_Re + 2, 90, 180)); translate([-100, fx_zs_top]) square([200, 100]); } }
-module fx_sw() offset(delta = -0.02) offset(delta = joint_gap + 0.02) for (k = [0:18]) rotate(-lerp(fx_b_lo, fx_b_hi, k / 18)) children();
-module fx_band(a, b) for (s = [-1, 1]) translate([-200, s > 0 ? a : -b, -200]) cube([400, b - a, 400]);
-module fx_rb(a, b) fx_band(a - 0.01, b + 0.01);   // removal bands 0.01 wider: no coincident faces between bands
-module fx_cband(a) translate([-200, -a, -200]) cube([400, 2 * a, 400]);
-module fx_zx() xz_extrude(400) children();
-// Removals grow by fx_e, a little more in each band (k): no removal face coincides with a face of the
-// body it cuts, nor with the same face (the flexion-stop chin, shared by all bands) of the removal
-// in the next band (the export would keep zero-volume sheets)
+// sweep of a distal profile over the travel, grown by joint_gap (removed from the proximal side)
+module fj_sw(j) {
+    offset(delta = -0.02) offset(delta = joint_gap + 0.02)
+        for (k = [0:18]) rotate(-lerp(flex_pre, fj_bhi(j), k / 18)) children();
+}
+module fx_band(a, b) { for (s = [-1, 1]) translate([-300, s > 0 ? a : -b, -300]) cube([600, b - a, 600]); }
+module fx_rb(a, b) { fx_band(a - 0.01, b + 0.01); }   // removal bands 0.01 wider: no coincident faces between bands
+module fx_cband(a) { translate([-300, -a, -300]) cube([600, 2 * a, 600]); }
+module fx_zx() { xz_extrude(600) children(); }
+// Removals grow by fx_e, a little more in each band (k): no removal face coincides with a face of the body it
+// cuts, nor with the same face (the stop faces, shared by all bands) of the removal in the next band
 fx_e = 0.01;
-module fx_zr(k = 0) xz_extrude(400) offset(delta = fx_e * (1 + k)) children();
-// Strip, slots and the void around the moving strip
-module fx_strip2d(b) {
-    h = fx_h; pts = fx_arc_pts(b, h); sl = fxc_strip_l; dc = fxc_strip_clamp;
-    translate([-sl / 2 - dc, h - fxc_strip_t / 2]) square([dc + 0.01, fxc_strip_t]);
-    translate([-sl / 2 - dc, h - fxc_strip_t / 2 - fxc_bulb]) square([fxc_bulb_len, fxc_strip_t + 2 * fxc_bulb]);
-    for (k = [0:len(pts) - 2]) hull() { translate(pts[k]) circle(d = fxc_strip_t, $fn = 12); translate(pts[k + 1]) circle(d = fxc_strip_t, $fn = 12); }
+module fx_zr(k = 0) { xz_extrude(600) offset(delta = fx_e * (1 + k)) children(); }
+// how far the distal side reaches beyond its axis in the swept cuts: the distal phalanx, the thumb's proximal
+// phalanx, or (finger base joints) as far as the chin reaches below the palm bed, as the pin joint's shoulder cut
+function fj_xlen(j) = j < 5 ? dL2[j] + dRe[j] + 1 : j == 9 ? dL1[4] + dRe[4] : dRe[j - 5] + chin_drop;
+// ---- strips, slots, void ----
+module fj_seg2d(pts) { for (k = [0:len(pts) - 2]) hull() { translate(pts[k]) circle(d = flex_strip_t, $fn = 12); translate(pts[k + 1]) circle(d = flex_strip_t, $fn = 12); } }
+module fj_strip2d(j, b) {
+    h = fj_h(j); sl = flex_strip_l; dc = flex_strip_clamp; t = flex_strip_t;
+    cp = fx_clamp_p;
+    translate([-sl / 2 - cp, h - t / 2]) square([cp + 0.01, t]);
+    translate([-sl / 2 - cp, h - t / 2 - flex_head]) square([flex_head_len, t + 2 * flex_head]);
+    fj_seg2d(fx_arc_pts(b, h));
     rotate(-b) {
-        translate([sl / 2 - 0.01, h - fxc_strip_t / 2]) square([dc + 0.01, fxc_strip_t]);
-        translate([sl / 2 + dc - fxc_bulb_len, h - fxc_strip_t / 2 - fxc_bulb]) square([fxc_bulb_len, fxc_strip_t + 2 * fxc_bulb]);
+        translate([sl / 2 - 0.01, h - t / 2]) square([dc + 0.01, t]);
+        translate([sl / 2 + dc - flex_bulb_len, h - t / 2 - flex_bulb]) square([flex_bulb_len, t + 2 * flex_bulb]);
     }
 }
-module fx_strip_free2d(b) { pts = fx_arc_pts(b, fx_h);
-    for (k = [0:len(pts) - 2]) hull() { translate(pts[k]) circle(d = fxc_strip_t, $fn = 12); translate(pts[k + 1]) circle(d = fxc_strip_t, $fn = 12); } }
-module fx_strips(b) for (s = [-1, 1]) translate([0, s * fx_ys, 0]) xz_extrude(fxc_strip_w) fx_strip2d(b);
-module fx_slot_p2d() {
-    h = fx_h; o = fxc_strip_t + fxc_strip_fit; x0 = -fxc_strip_l / 2 - fxc_strip_clamp - 0.3;
-    translate([x0, h - o / 2]) square([fxc_strip_clamp + 0.31, o]);
-    translate([x0, h - o / 2 - fxc_bulb]) square([fxc_bulb_len + 0.5, o + 2 * fxc_bulb]);
+// both strips of joint j at beta = b (proximal frame)
+module fj_strips(j, b) { pv() for (s = [-1, 1]) translate([0, s * fx_ys, 0]) xz_extrude(fx_sw) fj_strip2d(j, b); }
+module fj_slot_p2d(j) {
+    h = fj_h(j); o = fx_o; x0 = -flex_strip_l / 2 - fx_clamp_p - 0.3;
+    translate([x0, h - o / 2]) square([fx_clamp_p + 0.31, o]);
+    translate([x0, h - o / 2 - flex_head]) square([flex_head_len + 0.5, o + 2 * flex_head]);
 }
-module fx_slot_d2d() {   // in D', with a lead-in at the mouth
-    h = fx_h; o = fxc_strip_t + fxc_strip_fit; x0 = fxc_strip_l / 2;
-    translate([x0 - 0.01, h - o / 2]) square([fxc_strip_clamp + 0.31, o]);
-    translate([x0 + fxc_strip_clamp - fxc_bulb_len - 0.2, h - o / 2 - fxc_bulb]) square([fxc_bulb_len + 0.5, o + 2 * fxc_bulb]);
+module fj_slot_d2d(j) {   // in D', with a lead-in at the mouth
+    h = fj_h(j); o = flex_strip_t + flex_strip_fit; x0 = flex_strip_l / 2;
+    translate([x0 - 0.01, h - o / 2]) square([flex_strip_clamp + 0.31, o]);
+    translate([x0 + flex_strip_clamp - flex_bulb_len - 0.2, h - o / 2 - flex_bulb]) square([flex_bulb_len + 0.5, o + 2 * flex_bulb]);
     polygon([[x0 - 0.01, h - o / 2 - 0.6], [x0 + 1.2, h - o / 2], [x0 + 1.2, h + o / 2], [x0 - 0.01, h + o / 2 + 0.6]]);
 }
-module fx_void_p2d() offset(delta = fxc_void) for (k = [0:18]) fx_strip_free2d(lerp(0, fx_b_hi, k / 18));
-module fx_void_d2d() offset(delta = fxc_void) for (k = [0:18]) let (b = lerp(fx_b_lo, fx_b_hi, k / 18)) rotate(b) fx_strip_free2d(b);
-module fx_strip_cuts(which) for (s = [-1, 1]) translate([0, s * fx_ys, 0]) {
-    xz_extrude(fxc_strip_w + 2 * fxc_strip_side) if (which == "p") fx_slot_p2d(); else fx_slot_d2d();
-    xz_extrude(fxc_strip_w + 2 * fxc_strip_side + 0.4) if (which == "p") fx_void_p2d(); else fx_void_d2d();
+module fj_void_p2d(j) { offset(delta = flex_void) for (k = [0:18]) fj_seg2d(fx_arc_pts(lerp(0, fj_bhi(j), k / 18), fj_h(j))); }
+module fj_void_d2d(j) { offset(delta = flex_void) for (k = [0:18]) let (b = lerp(flex_pre, fj_bhi(j), k / 18)) rotate(b) fj_seg2d(fx_arc_pts(b, fj_h(j))); }
+module fj_strip_cuts(j, which) {
+    for (s = [-1, 1]) translate([0, s * fx_ys, 0]) {
+        xz_extrude(fx_sw + 2 * flex_strip_side) if (which == "p") fj_slot_p2d(j); else fj_slot_d2d(j);
+        xz_extrude(fx_sw + 2 * flex_strip_side + 0.02) if (which == "p") fj_void_p2d(j); else fj_void_d2d(j);
+    }
 }
-// Pieces (each one solid minus band-wise removals)
-module flex_coupon_prox_make() difference() {
-    intersection() { fx_P_body(); fx_zx() union() { fx_halfx(0, -1); circle(r = fx_Rk); } }
-    intersection() { fx_cband(fx_y2 + 0.01); fx_zr() fx_sw() fx_D0(); }                       // B0, B1
-    intersection() { fx_rb(fx_yc, fx_y_ci); fx_zr(1) fx_sw() fx_D2(); }                       // B1, B2
-    intersection() { fx_rb(fx_y_ci, 20); fx_zr(2) fx_sw() fx_D4(); }                          // B3, B4
-    intersection() { fx_rb(fx_yc, fx_y_ck); fx_zr(3) difference() { circle(r = fx_Rk + 0.01); fx_halfx(0, -1); fx_dsec(); } }
-    intersection() { fx_rb(fx_y_ck, 20); fx_zr(4) difference() { circle(r = fx_Rk + 0.01); fx_halfx(0, -1); } }
-    intersection() { fx_rb(fx_y2, fx_y_ck); fx_zr(5) difference() { union() { fx_halfx(0, -1); circle(r = fx_Rk + 0.01); } fx_P2(); } }
-    fx_strip_cuts("p");
-    // tendon: closed bore, then the knuckle slot of the digits (open to the palmar side) through the drum
-    translate([-fxc_crop - 1, 0, -rt]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d, h = fxc_crop + 1 - fx_Rk - joint_gap, $fn = 16);
-    tendon_slot(fx_Rk, fx_zb, fx_rest, fx_rest + fx_flex);
+// ---- the two sides of a joint ----
+// proximal side: keep (intersect the body with) everything proximal of the axis and the drum
+module fj_prox_keep(j) { fx_zx() union() { fj_halfx(0, -1); circle(r = fj_Rk(j)); } }
+// proximal side: band-wise removals; ylim = outer limit of the cheek band (the palm: half the finger pitch)
+module fj_prox_cuts(j, ylim = 50) {
+    yc = fx_yc; y2 = fx_y2; yci = fx_y_ci; yck = fx_y_ck; xl = fj_xlen(j); Rk = fj_Rk(j);
+    intersection() { fx_cband(y2 + 0.01); fx_zr(0) fj_sw(j) fj_D0(j, xl); }                       // drum band, gap
+    intersection() { fx_rb(yc, yci); fx_zr(1) fj_sw(j) fj_D2(j, xl); }                            // gap, strip band
+    intersection() { fx_rb(yci, ylim); fx_zr(2) fj_sw(j) fj_D4(j, xl); }                          // cheek band
+    intersection() { fx_rb(yc, yck); fx_zr(3) difference() { circle(r = Rk + 0.01); fj_halfx(0, -1); fj_dsec(j); } }   // drum sector only
+    intersection() { fx_rb(yck, ylim); fx_zr(4) difference() { circle(r = Rk + 0.01); fj_halfx(0, -1); } }             // no drum
+    intersection() { fx_rb(y2, yck); fx_zr(5) difference() { union() { fj_halfx(0, -1); circle(r = Rk + 0.01); } fj_P2(j); } }
+    fj_strip_cuts(j, "p");
+    tendon_slot(Rk, fj_zb(j), fj_rest(j), fj_rest(j) + fj_flex(j));
+    if (flex_elastic) fj_elastic_drum(j);
 }
-module flex_coupon_dist_make() difference() {   // in D'
-    intersection() { fx_D_body(); fx_zx() fx_D4(); }
-    intersection() { fx_cband(fx_y2 + 0.01); fx_zr() difference() { fx_D4(); fx_D0(); } }   // B0, B1
-    intersection() { fx_rb(fx_yc, fx_y_ck); fx_zr(1) difference() { fx_D4(); fx_D2(); } }     // B1, B2, B3
-    fx_strip_cuts("d");
-    multmatrix(Rym(fx_r0)) translate([-fx_Re, 0, -rt]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d, h = fx_Re + fxc_crop + 1, $fn = 16);
+// distal side, in the model's distal frame: intersect the body with fj_dist_env, then remove fj_dist_cuts.
+// Middle joints: behind its own axis the distal side stays inside the joint section of the proximal side in the open
+// hand (a prism of that section in the proximal frame at the extension stop), so hood and cheeks continue its skin
+module fj_dist_env(j) {
+    intersection() {
+        multmatrix(Rym(-fj_r0(j))) fx_zx() fj_D4(j);
+        if (fj_rest(j) > 0) union() {
+            multmatrix(Rym(-fj_rest(j))) loft([for (x = [-30, 30]) dring(x, fj_hw(j), fj_Re(j), fj_Re(j), zmin = -fj_zb(j) - 5)]);
+            translate([0, -50, -50]) cube(100);
+        }
+    }
 }
-// Strips printed on edge, four fit steps in thickness (-0.05, 0, +0.05, +0.1 mm per face): the
-// notches count the step. A spine joins them at the proximal ends through thin necks; the strips
-// are cut off the necks before use (a stub of at most 0.3 mm stays in the slot's end clearance).
-fx_card_x0 = -fxc_strip_l / 2 - fxc_strip_clamp;         // proximal end of a strip
+module fj_dist_cuts(j) {
+    multmatrix(Rym(-fj_r0(j))) {
+        intersection() { fx_cband(fx_y2 + 0.01); fx_zr(0) difference() { fj_D4(j); fj_D0(j); } }   // drum band, gap: socket and hood
+        intersection() { fx_rb(fx_yc, fx_y_ck); fx_zr(1) difference() { fj_D4(j); fj_D2(j); } }     // gap, strip band: web and hood
+        fj_strip_cuts(j, "d");
+    }
+}
+// ---- elastic option (flex_elastic): cord tunnels under the hoods ----
+// in the proximal frame: the tunnel along the proximal side ends at the top of the drum (X = 0, Z = re) and goes on as
+// a closed arc inside the drum; from the lowest exit angle to the highest one the arc is open to the socket (exit slot)
+module fj_elastic_drum(j) {
+    re = fj_re(j); a0 = fj_psi(j) - fj_rest(j) - fj_flex(j) - 3; a1 = fj_psi(j) - fj_rest(j) + 3;
+    rotate([90, 0, 0]) {
+        rotate([0, 0, a0]) rotate_extrude(angle = 90.5 - a0) translate([re, 0]) circle(d = fx_dt, $fn = 16);
+        rotate([0, 0, a0]) rotate_extrude(angle = a1 - a0) translate([re, -fx_dt / 2]) square([fj_Rk(j) + 1 - re, fx_dt]);
+    }
+}
+function fx_x3(q) = [q[0], 0, q[1]];
+// in the model's distal frame: from the exit (inside the socket) along the cord into the distal side, then to `to`
+module fj_elastic_dist(j, to) {
+    channel(concat([fx_x3(fj_pe(j) - 1.5 * fj_pd(j)), fx_x3(fj_p1(j))], to), fx_dt);
+}
+// knot pocket closed by elastic_cap at the surface zs, floor under a tunnel at height zt (pocket axis on Z)
+module fx_knot_pocket(zs, zt) {
+    translate([0, 0, zt - fx_dt / 2 - 0.3]) cylinder(d = knot_d + 1, h = zs - zt + 5);
+    translate([0, 0, zs - elastic_cap_t]) cylinder(d = knot_d + 1 + 2 * elastic_cap_ledge, h = 5);
+}
+// ---- parts ----
+// palm side of a base joint (palm frame Mf(i)): a stub of the digit section from behind the palm's knuckle
+// shoulder to the drum; the thumb base already has its stub (thumb_stub) up to the axis
+module fj_palm_stub(i) {
+    Re = dRe[i]; zb = dZb[i];
+    intersection() {
+        loft([for (x = [i == 4 ? -1 : -(Re + joint_gap + 6), Re + 1]) dring(x, dW[i] / 2, Re, Re, zmin = -zb - 0.5)]);
+        fj_prox_keep(5 + i);
+    }
+}
+// half finger pitch: outer limit of the palm's cuts for a base joint
+function fj_palm_ylim(i) = i == 4 ? dW[4] / 2 + 0.75 : dW[i] / 2 + finger_gap / 2 + eps;
+module digit_prox_flex(i) {
+    L = dL1[i]; Re = dRe[i]; zb = dZb[i];
+    difference() {
+        intersection() {
+            loft([for (k = [0:2 * NS]) let (x = lerp(-Re - 1, L + Re + 1, k / (2 * NS)))
+                dring(x, prox_hy(i, x), Re * (1 + finger_swell_h * prox_seg(i, x)), Re, zmin = -zb - 0.5)]);
+            fj_dist_env(5 + i);                              // base joint: this phalanx is its distal side
+            translate([L, 0, 0]) fj_prox_keep(i);            // middle joint: its proximal side
+        }
+        bed_cut(zb);
+        fj_dist_cuts(5 + i);
+        translate([L, 0, 0]) fj_prox_cuts(i);
+        translate([0, 0, -rt]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d, h = L - Re - joint_gap, $fn = 16);
+        if (flex_elastic) fj_elastic_dist(5 + i, [[L - 2, 0, fj_re(i)], [L + 0.01, 0, fj_re(i)]]);
+    }
+}
+module digit_dist_flex(i) {
+    L = dL2[i]; Re = dRe[i]; zb = dZb[i]; ns = 3 * NS; xe = fx_ex(i); zs = dist_top(i, xe / L);
+    difference() {
+        intersection() {
+            loft([for (k = [0:ns]) let (x = lerp(-Re - 1, L, k / ns), s = max(0, x) / L)
+                dring(x, dist_hy(i, s), dist_top(i, s) - dist_zc(i, s), Re, zc = dist_zc(i, s), zmin = -zb - 0.5)]);
+            fj_dist_env(i);
+        }
+        bed_cut(zb);
+        fj_dist_cuts(i);
+        // tendon bore and palmar knot pocket (anchor), pulp pocket: as the pin joint
+        translate([0, 0, -rt]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d, h = knot_x(i) - anchor_len / 2 + 0.5, $fn = 16);
+        translate([knot_x(i), 0, -zb + pad_pocket]) anchor_cut();
+        pad_pocket_cut(i);
+        if (flex_elastic) {
+            fj_elastic_dist(i, [[xe, 0, fj_re(i)]]);
+            translate([xe, 0, 0]) fx_knot_pocket(zs, fj_re(i));
+        }
+    }
+}
+// the fingertip's elastic cap in place (distal frame), flex_elastic
+module fx_cap_dist(i) { translate([fx_ex(i), 0, dist_top(i, fx_ex(i) / dL2[i]) - elastic_cap_t]) elastic_cap_make(); }
+module fx_cap_palm(i) { translate([-elastic_knot_x(i), 0, elastic_palm_zs(i) - elastic_cap_t]) elastic_cap_make(); }
+// strip in print orientation (on edge), thickness step k (offset (k - 1) * 0.05 mm per face)
+module fx_strip_flat(k) { linear_extrude(height = fx_sw) offset(delta = (k - 1) * 0.05) translate([0, -fj_h(0)]) fj_strip2d(0, 0); }
+module flex_strip_make() { fx_strip_flat(flex_strip_step); }
+
+// ===========================================================================
+//  FLEX-JOINT COUPON (2.0, bench test piece; any joint_type)
+//  The covered flex middle joint of this hand's index (the joint of joint_type = "flex"), cropped to fxc_crop
+//  each side of the axis: flex_coupon_prox is the end of the index proximal phalanx, flex_coupon_dist the
+//  base of the index distal phalanx, both printed on their palmar flat. flex_strip_card holds strips in four
+//  thickness steps (-0.05, 0, +0.05, +0.1 mm per face) to choose flex_strip_step on the bench.
+// ===========================================================================
+module flex_coupon_prox_make() {
+    intersection() {
+        translate([-dL1[0], 0, 0]) digit_prox_flex(0);
+        translate([-fxc_crop, -50, -50]) cube([fxc_crop + dRe[0] + 5, 100, 100]);
+    }
+}
+module flex_coupon_dist_make() {
+    intersection() {
+        digit_dist_flex(0);
+        translate([-dRe[0] - 5, -50, -50]) cube([fxc_crop + dRe[0] + 5, 100, 100]);
+    }
+}
+// Strips printed on edge, the notches count the step. A spine joins them at the proximal ends through thin necks;
+// the strips are cut off the necks before use (a stub of at most 0.3 mm stays in the slot's end clearance).
+fx_card_x0 = -flex_strip_l / 2 - fx_clamp_p;             // proximal end of a strip
 module flex_strip_card_make() {
     for (k = [0:3]) translate([0, 8 * k, 0]) difference() {
-        linear_extrude(height = fxc_strip_w) offset(delta = (k - 1) * 0.05) translate([0, -fx_h]) fx_strip2d(0);
-        for (m = [0:k]) translate([fx_card_x0 + 3 + 0.9 * m, -fxc_strip_t / 2 - 1, fxc_strip_w - 0.4]) cube([0.4, fxc_strip_t + 2, 1]);
+        fx_strip_flat(k);
+        for (m = [0:k]) translate([fx_card_x0 + 3 + 0.9 * m, -flex_strip_t / 2 - 1, fx_sw - 0.4]) cube([0.4, flex_strip_t + 2, 1]);
     }
-    translate([fx_card_x0 - 3, -2, 0]) cube([1.5, 8 * 3 + 4, fxc_strip_w]);
-    for (k = [0:3]) translate([fx_card_x0 - 1.6, 8 * k - 0.3, 0]) cube([1.9, 0.6, fxc_strip_w]);
+    translate([fx_card_x0 - 3, -2, 0]) cube([1.5, 8 * 3 + 4, fx_sw]);
+    for (k = [0:3]) translate([fx_card_x0 - 1.6, 8 * k - 0.3, 0]) cube([1.9, 0.6, fx_sw]);
 }
-// The strip layout needs a wide enough index: the asserts apply when a coupon part is exported, the
-// print layout leaves the coupon out when it does not fit, and the console says so.
-fx_req = view == "part" && (part == "flex_coupon_prox" || part == "flex_coupon_dist" || part == "flex_strip_card");
-fx_fits = fx_wall_out >= min_wall && fx_Rk - rt - tendon_hole_d / 2 >= min_wall
-       && fx_Re - (fx_h + (fxc_strip_t + fxc_strip_fit) / 2 + fxc_bulb) >= 2 * min_wall;
-if (!fx_fits) echo(str("Flex-joint coupon: the strip layout does not fit the index of this hand (wall beside the strip slot ",
-                       fx_wall_out, " mm); the coupon parts are left out"));
-assert(!fx_req || (fxc_crop >= fx_Re + 2 && fxc_crop <= fx_L2 * curl_s0), "fxc_crop must reach 2 mm past the joint radius and stay short of the curl of the distal phalanx");
-assert(!fx_req || (fxc_hood_t >= 2.5 * nozzle_d), "flex coupon: hood thinner than 2.5 extrusion widths");
-assert(!fx_req || (fx_Rk - rt - tendon_hole_d / 2 >= min_wall), "flex coupon: drum wall under the tendon bore below min_wall");
-assert(!fx_req || (fxc_cheek_t >= 2 * nozzle_d && fxc_cheek_t >= min_wall), "flex coupon: cheek thinner than two extrusion widths or min_wall");
-assert(!fx_req || (fx_wall_out >= min_wall && fxc_wall_in >= min_wall), "flex coupon: strip slot walls below min_wall");
-assert(!fx_req || ((fxc_drum_w - tendon_slot_w) / 2 >= min_wall), "flex coupon: drum walls beside the tendon slot below min_wall");
-assert(!fx_req || (fxc_strip_t - 0.1 >= 2 * nozzle_d && fxc_strip_w >= 4 * layer_h), "flex coupon: strip (thinnest step) below printable size");
-assert(!fx_req || (fxc_strip_clamp > fxc_bulb_len + 1 && fxc_strip_side > 0 && fxc_void >= 0.2), "flex coupon: strip clamp, side clearance or void out of range");
-assert(!fx_req || (fx_Re - (fx_h + (fxc_strip_t + fxc_strip_fit) / 2 + fxc_bulb) >= 2 * min_wall
-       && fx_zb + fx_h - (fxc_strip_t + fxc_strip_fit) / 2 - fxc_bulb >= 2 * min_wall), "flex coupon: wall over or under the strip slot below 2 * min_wall");
+fx_req = flex || (view == "part" && (part == "flex_coupon_prox" || part == "flex_coupon_dist" || part == "flex_strip_card" || part == "flex_strip"));
+assert(!fx_req || (fxc_crop >= dRe[0] + 2 && fxc_crop <= dL2[0] * curl_s0 && fxc_crop <= dL1[0] - dRe[0] - 2),
+       "fxc_crop must reach 2 mm past the joint radius and stay short of the curl of the distal phalanx and of the base joint");
+assert(!fx_req || (fx_sw_room >= flex_strip_w_min),
+       str("flex joints: the narrowest joint section leaves room for a strip of only ", fx_sw_room, " mm beside the drum and a cheek of flex_cheek_t (flex_strip_w_min ", flex_strip_w_min, " mm)"));
+assert(!fx_req || (flex_hood_t >= 2.5 * nozzle_d && flex_cheek_t >= 2 * nozzle_d && flex_cheek_t >= min_wall && flex_wall_in >= min_wall),
+       "flex joints: hood thinner than 2.5 extrusion widths, cheek thinner than two extrusion widths or min_wall, or inner slot wall below min_wall");
+assert(!fx_req || ((fx_drum_w - tendon_slot_w) / 2 >= min_wall), "flex joints: drum walls beside the tendon slot below min_wall");
+assert(!fx_req || (flex_strip_t - 0.1 >= 2 * nozzle_d && fx_sw >= 4 * layer_h), "flex joints: strip (thinnest step) below printable size");
+assert(!fx_req || (flex_strip_clamp > flex_bulb_len + 1 && fx_clamp_p >= flex_head_len + 0.5 && flex_strip_side > 0 && flex_void >= 0.2 && flex_pre >= 0 && flex_pre <= 20),
+       str("flex joints: strip clamp, side clearance, void or preload angle out of range (proximal clamp ", fx_clamp_p, " mm: the cheek covers too little of the proximal slot)"));
+for (j = [0:9]) {
+    assert(!fx_req || (fj_R2(j) - fj_zs(j) >= min_wall),
+           str("flex joint ", j, ": drum sector over the strip bands only ", fj_R2(j) - fj_zs(j), " mm thick (min_wall): the joint section is too low at the strip band"));
+    assert(!fx_req || (fj_zb(j) + fj_h(j) - fx_o / 2 - max(flex_bulb, flex_head) >= 2 * min_wall
+                       && fj_Re(j) - (fj_h(j) + fx_o / 2 + max(flex_bulb, flex_head)) >= 2 * min_wall),
+           str("flex joint ", j, ": wall over or under the strip slot below 2 * min_wall"));
+    assert(!fx_req || (fj_zb(j) - rt - tendon_hole_d / 2 >= min_wall), str("flex joint ", j, ": tendon bore too close to the palmar flat"));
+    assert(!fx_req || !flex_elastic || (fj_re(j) - fx_dt / 2 >= min_wall
+                       && min(fj_p1(j)[1], fj_pe(j)[1]) - fx_dt / 2 - (-rt + tendon_hole_d / 2) >= min_wall),
+           str("flex joint ", j, ": elastic cord tunnel too close to the joint axis or the tendon bore"));
+}
+
+if (flex) {
+    echo(str("Flex joints: strips ", flex_strip_t, " x ", fx_sw, " mm (room left by the narrowest joint ", fx_sw_room, " mm), free length ", flex_strip_l,
+             " mm, clamps ", fx_clamp_p, " mm (proximal, head) and ", flex_strip_clamp, " mm (distal, bulb); drum width ", fx_drum_w,
+             " mm; drum radius [middle joints index..thumb, base joints index..thumb] ", fx_RK, "; drum sector over the strips ", [for (j = [0:9]) fj_R2(j) - fj_zs(j)], " mm thick"));
+    echo(str("Flex joints: return moment of the two strips (assumed TPU modulus ", fx_E_lo, "..", fx_E_hi, " MPa, linear beam) N mm at the extension stop / flexion stop: ",
+             [for (j = [0:9]) [fx_M(fx_E_lo, flex_pre), fx_M(fx_E_hi, flex_pre), fx_M(fx_E_lo, fj_bhi(j)), fx_M(fx_E_hi, fj_bhi(j))]],
+             "; largest bending strain ", flex_strip_t / 2 / (flex_strip_l / (max([for (j = [0:9]) fj_bhi(j)]) * PI / 180))));
+    if (flex_elastic) echo(str("Flex joints, elastic option: cord radius on the drums ", [for (j = [0:9]) fj_re(j)], " mm; exit slot uncovered at full flexion [deg of drum arc] ",
+                               [for (j = [0:9]) fj_expose(j)]));
+}
 
 // ===========================================================================
 //  PART DISPATCH
@@ -2434,18 +2686,21 @@ module part_print(id) {
         if (id == "act_cover") translate([0, 0, lid_t - lid_sink]) rotate([180, 0, 0]) act_cover_make();
         if (id == "coupon") coupon_make();
         if (id == "coupon_lid") coupon_lid_make();
-        if (id == "flex_coupon_prox") translate([0, 0, fx_zb]) flex_coupon_prox_make();
-        if (id == "flex_coupon_dist") translate([0, 0, fx_zb]) multmatrix(Rym(-fx_r0)) flex_coupon_dist_make();   // palmar flat on the bed
+        if (id == "flex_coupon_prox") translate([0, 0, dZb[0]]) flex_coupon_prox_make();   // palmar flat on the bed
+        if (id == "flex_coupon_dist") translate([0, 0, dZb[0]]) flex_coupon_dist_make();
         if (id == "flex_strip_card") flex_strip_card_make();
+        if (id == "flex_strip") flex_strip_make();
         for (i = [0:4]) {
             if (id == str(digit_names[i], "_prox")) translate([0, 0, dZb[i]]) digit_prox_make(i);
             if (id == str(digit_names[i], "_dist")) translate([0, 0, dZb[i]]) digit_dist_make(i);
             if (id == str(digit_names[i], "_pad")) digit_pad_make(i);
-            if (id == str(digit_names[i], "_pin")) pin_make(dWp[i]);
+            if (id == str(digit_names[i], "_pin") && !flex) pin_make(dWp[i]);
         }
-        if (id == "thumb_base_pin") pin_make(dW[4]);
-        if (id == "knuckle_pin_r") pin_make(knuckle_span[0]);
-        if (id == "knuckle_pin_u") pin_make(knuckle_span[1]);
+        if (!flex) {   // flex joints have no pins
+            if (id == "thumb_base_pin") pin_make(dW[4]);
+            if (id == "knuckle_pin_r") pin_make(knuckle_span[0]);
+            if (id == "knuckle_pin_u") pin_make(knuckle_span[1]);
+        }
         if (id == "wrist_pin") wrist_pin_make();
         if (id == "elastic_cap") elastic_cap_make();
     }
@@ -3137,7 +3392,8 @@ module section_half() { translate([-500, xf(Mf(section_digit), [0, 0, 0])[1], -5
 module section_cut() { if (view == "section") render() difference() { children(); section_half(); } else children(); }
 module hand_assembly(c = 0, e = 0) {
     color("BurlyWood") palm_make();
-    color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) elastic_cap_palm(i);
+    if (!flex) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) elastic_cap_palm(i);
+    if (flex && flex_elastic) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) fx_cap_palm(i);
     color("DimGray") translate([0, 0, z_cut - 1.5 * e]) palm_cover_make();
     color("DarkSlateGray") translate([0, 0, z_cut - pad_t_tpu - 2 * e]) palm_pad_make();
     for (i = [0:4]) {
@@ -3145,10 +3401,17 @@ module hand_assembly(c = 0, e = 0) {
         translate(e * ex) color("Wheat") multmatrix(Mp(i, c)) digit_prox_make(i);
         translate(2 * e * ex) {
             color("Tan") multmatrix(Md(i, c)) digit_dist_make(i);
-            color("Tan") multmatrix(Md(i, c)) translate([0, 0, 0.4 * e]) elastic_cap_dist(i);
+            if (!flex) color("Tan") multmatrix(Md(i, c)) translate([0, 0, 0.4 * e]) elastic_cap_dist(i);
+            if (flex && flex_elastic) color("Tan") multmatrix(Md(i, c)) translate([0, 0, 0.4 * e]) fx_cap_dist(i);
             color("DimGray") section_cut() translate(-0.4 * e * (xf(Md(i, c), [0, 0, 1]) - xf(Md(i, c), [0, 0, 0])))
                 multmatrix(Md(i, c)) digit_pad_place(i);
         }
+    }
+    // flex joints: the TPU strips in their slots (parts flex_strip; laid out of the slots in the exploded view)
+    if (flex) color("LimeGreen") for (i = [0:4]) {
+        ex = i == 4 ? xf(M_thumb, [1, 0, 0]) - xf(M_thumb, [0, 0, 0]) : [1, 0, 0];
+        translate(0.5 * e * ex) multmatrix(Mf(i)) fj_strips(5 + i, flex_pre + c * dFlex1[i]);
+        translate(1.5 * e * ex) multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + c * dFlex2[i]);
     }
     if (elbow) color("CadetBlue") translate([-0.75 * e, 0, 0]) forearm_make();
     if (shoulder) translate([-0.75 * e, 0, -e]) {
@@ -3178,11 +3441,12 @@ module aids(c = 0) {
     MG = M_gauntlet(c);
     for (i = [0:4]) {
         Re = dRe[i]; p = p2uv(i); y_fl = fl_slot[i] * fairlead_pitch;
-        fx = sqrt(pow(Re + 1, 2) - rt * rt);
+        R2 = flex ? fj_Rk(i) : Re; R1 = flex ? fj_Rk(5 + i) : Re;   // flex: the tendon runs through the drums
+        fx2 = sqrt(pow(R2 + 1, 2) - rt * rt); fx1 = sqrt(pow(R1 + 1, 2) - rt * rt);
         color("Red") channel(concat([
-            xf(Md(i, c), [knot_x(i), 0, -rt]), xf(Md(i, c), [fx, 0, -rt]),
-            xf(Mp(i, c), [dL1[i] + bore_end_x(Re, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx, 0, -rt]),
-            xf(Mf(i), [bore_end_x(Re, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
+            xf(Md(i, c), [knot_x(i), 0, -rt]), xf(Md(i, c), [fx2, 0, -rt]),
+            xf(Mp(i, c), [dL1[i] + bore_end_x(R2, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx1, 0, -rt]),
+            xf(Mf(i), [bore_end_x(R1, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
             xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
             shoulder ? (servo_step < 2 ? [] : [[-sf_d0 + 2, y_fl, sf_bore_z], [-(sf_d0 + sf_wall) - 2, y_fl, sf_bore_z], sf_tan(i)]) :
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
@@ -3192,18 +3456,25 @@ module aids(c = 0) {
             carriage ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
                     : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
                        xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
-        color("RoyalBlue") channel([
+        if (!flex) color("RoyalBlue") channel([
             xf(Mf(i), [-elastic_knot_x(i), 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]),
             xf(Mf(i), [-elastic_knot_x(i) + elastic_anchor_x0, 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]), xf(Mf(i), [0, 0, Re - 1]),
             xf(Mp(i, c), [dL1[i], 0, Re - 1]), xf(Md(i, c), [elastic_x(i), 0, Re - 1])], elastic_d);
-        color("Silver") {
+        // flex_elastic: the cord through its tunnels (the wraps on the drums drawn as chords)
+        if (flex && flex_elastic) color("RoyalBlue") channel([
+            xf(Mf(i), [-elastic_knot_x(i), 0, fj_re(5 + i)]), xf(Mf(i), [0, 0, fj_re(5 + i)]),
+            xf(Mp(i, c), fx_x3(fj_pe(5 + i))), xf(Mp(i, c), fx_x3(fj_p1(5 + i))), xf(Mp(i, c), [dL1[i], 0, fj_re(i)]),
+            xf(Md(i, c), fx_x3(fj_pe(i))), xf(Md(i, c), fx_x3(fj_p1(i))), xf(Md(i, c), [fx_ex(i), 0, fj_re(i)])], elastic_d);
+        if (!flex) color("Silver") {
             if (i == 4) multmatrix(M_thumb) y_cyl(pin_d, dW[4]);
             multmatrix(Mp(i, c)) translate([dL1[i], 0, 0]) y_cyl(pin_d, dWp[i]);
         }
     }
     color("Silver") {
-        multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_d, grp_len[0]);
-        multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_d, grp_len[1]);
+        if (!flex) {
+            multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_d, grp_len[0]);
+            multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_d, grp_len[1]);
+        }
         for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0]) translate([x, sy * (y_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
             y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
         if (elbow && !shoulder) for (sy = [-1, 1]) translate([-elbow_dist, sy * (yd_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
@@ -3243,9 +3514,18 @@ module interference(c) {
     intersection() { palm_make(); translate([0, 0, z_cut]) palm_cover_make(); }
     for (i = [0:4]) intersection() { translate([0, 0, z_cut - pad_t_tpu]) palm_pad_make(); union() { dp(i); dd(i); } }
     // 2.0: the elastic caps in their seats (lifted 0.05 mm off the ledge)
-    for (i = [0:4]) {
+    if (!flex) for (i = [0:4]) {
         intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, 0.05]) elastic_cap_dist(i); }
         intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) elastic_cap_palm(i); }
+    }
+    if (flex && flex_elastic) for (i = [0:4]) {
+        intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, 0.05]) fx_cap_dist(i); }
+        intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) fx_cap_palm(i); }
+    }
+    // flex joints: each pair of strips against the two parts it joins
+    if (flex) for (i = [0:4]) {
+        intersection() { union() { palm_make(); dp(i); } multmatrix(Mf(i)) fj_strips(5 + i, flex_pre + c * dFlex1[i]); }
+        intersection() { union() { dp(i); dd(i); } multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + c * dFlex2[i]); }
     }
     // 2.0: each fingertip pad in its pocket (lowered 0.05 mm off the pocket floor)
     for (i = [0:4]) intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, -0.05]) digit_pad_place(i); }
@@ -3279,7 +3559,7 @@ function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" ? "DimGr
     : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"
     : ends(id, "_prox") ? "Wheat" : ends(id, "_dist") ? "Tan" : ends(id, "_pad") ? "DimGray"
     : id == "coupon" || id == "coupon_lid" || id == "flex_coupon_prox" || id == "flex_coupon_dist" ? "Gainsboro"
-    : id == "flex_strip_card" ? "DimGray" : "Silver";
+    : id == "flex_strip_card" || id == "flex_strip" ? "LimeGreen" : "Silver";
 module lp(id) { color(part_col(id)) part_print(id); }
 // One plate of the layout: all plates side by side, or the plate chosen by layout_plate alone at the origin.
 module on_plate(n) {
@@ -3310,7 +3590,7 @@ module print_layout() {
         }
         translate([8, 190, 0]) lp("coupon");
         translate([140, 190, 0]) lp("coupon_lid");
-        if (fx_fits) { translate([180, 200, 0]) lp("flex_coupon_prox"); translate([196, 180, 0]) lp("flex_coupon_dist"); }
+        translate([180, 200, 0]) lp("flex_coupon_prox"); translate([196, 180, 0]) lp("flex_coupon_dist");
     }
     if (shoulder) on_plate(4) translate([sh_off + sh_top + 8, 70, 0]) lp("shoulder_cap");
     if (elbow) on_plate(3) {
@@ -3319,13 +3599,15 @@ module print_layout() {
     }
     on_plate(2) {
         for (i = [0:4]) translate([10, 15 + 22 * i, 0]) lp(str(digit_names[i], "_pad"));
-        for (i = [0:4]) translate([70, 15 + 12 * i, 0]) lp(str(digit_names[i], "_pin"));
-        translate([70, 80, 0]) lp("thumb_base_pin");
-        translate([70, 92, 0]) lp("knuckle_pin_r");
-        translate([70, 104, 0]) lp("knuckle_pin_u");
+        if (!flex) {
+            for (i = [0:4]) translate([70, 15 + 12 * i, 0]) lp(str(digit_names[i], "_pin"));
+            translate([70, 80, 0]) lp("thumb_base_pin");
+            translate([70, 92, 0]) lp("knuckle_pin_r");
+            translate([70, 104, 0]) lp("knuckle_pin_u");
+        } else for (k = [0:19]) translate([66 + 26 * floor(k / 10), 12 + 9 * (k % 10), 0]) lp("flex_strip");   // two strips per joint
         for (k = [0, 1]) translate([70, 116 + 12 * k, 0]) lp("wrist_pin");
-        if (fx_fits) translate([140, 90, 0]) lp("flex_strip_card");
-        for (k = [0:9]) translate([110 + 8 * (k % 5), 150 + 8 * floor(k / 5), 0]) lp("elastic_cap");
+        translate([140, 90, 0]) lp("flex_strip_card");
+        if (!flex || flex_elastic) for (k = [0:9]) translate([110 + 8 * (k % 5), 150 + 8 * floor(k / 5), 0]) lp("elastic_cap");
         if (shoulder) {
             translate([10, 140, 0]) lp("elbow_pin");
             for (k = [0:servo_count - 1]) translate([120 + 26 * k, 30, 0]) lp("servo_drum");
