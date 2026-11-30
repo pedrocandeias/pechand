@@ -4,6 +4,22 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.51.1] - 2026-11-30
+
+### 2026-11-30
+#### Shoulder variant – Images and figures
+- update: the mannequin images, the stills and animation, the person images and both fit maps show the closed shells; the lid renders in its own colour (`render.py`, `person.py`)
+- update: the five-body figures in `docs/pechand-variants.md` and `shoulder.html`: with the arm hanging, the closed hand clears the body by 22–67 mm and by 118–129 mm at 90° of elbow flexion; the prosthetic fingertips end 10–160 mm above the natural ones (was 33–204 mm), because the upper arm is 45 mm longer
+- update: `docs/pechand-electronics.md` section 8 describes the electronics in the shoulder variant's closed upper arm
+
+#### PEC HAND 2.0 – Development file
+- new: `openscad/pechandv2.scad`, PEC HAND 2.0 in development (the released model stays `openscad/pechand.scad`); first phase of a more natural-looking hand: defaults `palm_exp` 2.8, `palm_facet_depth` 5, `palm_crown` 5, `edge_round` 3, `palm_arch_angle` 4, `knuckle_sweep_angle` 5, `mcp_rest_flex` 15, `pip_rest_flex` 25, `thumb_ip_rest_flex` 20 and a re-tuned thumb (pads meet within 0.40 mm at pose 0.70); a graded rest cascade (`mcp_rest_ulnar_extra`, `pip_rest_extra`); a palm narrowest at the wrist whose distal edge follows the knuckle line (`palm_warp`); tendon windows under the palm cover and closed elastic grooves on the back; wrist pin heads sunk in counterbores (`wrist_head_seat`)
+- note: checked with `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` for right, left, elbow, humeral, servo drive, shoulder (without the 0.51.0 closed upper arm, which v2 does not have yet) and two `auto_fit` sizes; the wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the FreeCAD port is redone at the end of 2.0
+- new: `docs/third-party.md` records the Kwawu arm (Jacquin Buchanan) as the source of these ideas; no Kwawu geometry, code or dimensions were copied
+
+#### Servo pod
+- fix: the assert that the leads have room under the roof compares two values that are equal by construction; it now allows a rounding tolerance of 1e-6 mm, so a change elsewhere (for example a longer tendon travel) cannot trip it
+
 ## [0.51.0] - 2026-11-30
 
 ### 2026-11-30

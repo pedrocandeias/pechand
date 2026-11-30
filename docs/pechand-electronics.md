@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.0 (2026-11-30) -->
+<!-- pechand-version: 0.51.1 (2026-11-30) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -294,13 +294,16 @@ recorded. The servos, the electronics board with its
 modules and connectors (at their places in the KiCad layout), the cell and the fasteners in the
 images are simple shapes of the assumed sizes; they are drawn for illustration and are never exported.
 
-The shoulder variant (`arm_style = "shoulder"`, since 0.47.0) uses the same servos, drums,
-cell, button and main switch, with the button input and the same firmware, but inside its
-forearm part instead of a pod: the servos stand on a tray that closes the medial side of the
-forearm, the board stands in front of them and the cell lies behind them
-(`docs/pechand-variants.md`, section 8). Its housing still holds the 74 × 19 mm envelope of the earlier,
-pre-layout XIAO board design (`sf_pcb_size`): the 121.5 mm ATtiny board does not fit it yet (the
-housing is 107 mm long and the button and the main switch share the board's wall).
+In the shoulder variant (`arm_style = "shoulder"`, since 0.51.0) the electronics move to the
+closed upper arm. The ATtiny board, the 18650 cell, the USB-C breakout, the button and the main
+switch sit in the `gauntlet` shell under a flat medial lid, `upper_cover`. The board stands in a
+groove and two slot posts on the lid, copper side to the back wall, with the same connectors and
+servo plugs as in the wrist pod; the LED shows through a light hole. The USB-C socket is reached
+through one opening in the posterior half of the proximal end wall (a right-angle plug is
+assumed). The button (with its guard ring) and the main switch are on the anterior wall. The
+forearm keeps only the servo tray, the two servos and their drums; the servo leads cross the
+elbow in a flexible sleeve on the posterior side, anchored on each shell. The sleeve and the
+wire routes inside the shells are drawn as aids only (`docs/pechand-variants.md`, section 8).
 
 ![Servo pod, closed](../assets/electronics/assembly-closed-a.png)
 

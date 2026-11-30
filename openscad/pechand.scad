@@ -1,4 +1,4 @@
-// pechand-version: 0.51.0 (2026-11-30)
+// pechand-version: 0.51.1 (2026-11-30)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -351,7 +351,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.51.0";
+pechand_version = "0.51.1";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -1073,7 +1073,7 @@ assert(!servo_on || (pcb_size[0] / 2 >= tr_len / 2 + 0.8 && pcb_size[0] / 2 <= t
                      && brd_y0 + usb_breakout_size[2] + servo_fit <= pod_yc + pod_w(usb_z + 4.5)
                      && pcb_x0 + led_uv[0] >= -tr_len / 2 + 1.5
                      && srv_plug_u[1] + conn_hh + plug_size[2] + 0.4 <= conn_hdr[0][0] - conn_w(conn_hdr[0][1]) / 2
-                     && plug_size[1] + 1 <= pcb_side_h[0] && conn_top + 3 <= pod_z(brd_y0 + plug_size[1] + 1)),
+                     && plug_size[1] + 1 <= pcb_side_h[0] && conn_top + 3 <= pod_z(brd_y0 + plug_size[1] + 1) + 1e-6),   // tolerance: pod_yp is sized to meet this exactly
        "electronics board: it must be the 121.5 x 21 mm board with its ends 0.8 to 4 mm into the noses, clear the distal drum, carry the charger module clear of the proximal servo, keep the USB-C breakout and the plugs within its face clearance, fit under the roof and inside the wall with room for the leads, and have its status LED inside the cavity");
 assert(!servo_on || (button_height >= btn_h + tr_wall && button_recess >= 1 && button_guard_d >= 9
                      && min([for (y = [-1, 1] * (button_guard_d / 2 + btn_gw + btn_rim_z - pod_zt)) pod_z(y)]) + tr_wall >= pod_zt + 0.3),

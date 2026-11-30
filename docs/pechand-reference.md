@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.0 (2026-11-30) -->
+<!-- pechand-version: 0.51.1 (2026-11-30) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -852,7 +852,7 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | Mesh check per part: watertight, consistent winding, positive volume, single body, fits build volume, bed face at Z = 0 | Pass, 32/32, for default, left, large, default with rod pins, and small (adjusted as above, rod pins) |
 | Modelled overlap between neighbouring parts at pose 0, 0.25, 0.5, 0.75, 1 (thumb/index pair to 0.5 only) | 0 mm³ for all four configurations |
 | Thumb/index overlap with the pair included | 0 mm³ at pose 0.6; 275 mm³ at 0.7 (intended contact) |
-| `auto_fit = true`: full export, mesh and interference checks | Pass for palm 70 × 78 (`stump_len = 30`), 72 × 82 (34) and 68 × 90; **fail for palm 68 × 78** (`palm` in three bodies, not watertight); pass for palm 100 × 112 with wrist 72 × 50; palm 84 × 100 with thicker digits, wrist 64 × 44, left; servo pod on wrist 72 × 50; elbow variant with wrist 72 × 50; shoulder variant with a larger upper arm (before 0.47.0; since then a 106 mm wide upper arm makes the forearm housing too short and the assert stops it). Default exports are byte-identical to those before the change |
+| `auto_fit = true`: full export, mesh and interference checks | Pass for palm 70 × 78 (`stump_len = 30`), 72 × 82 (34) and 68 × 90; **fail for palm 68 × 78** (`palm` in three bodies, not watertight); pass for palm 100 × 112 with wrist 72 × 50; palm 84 × 100 with thicker digits, wrist 64 × 44, left; servo pod on wrist 72 × 50; elbow variant with wrist 72 × 50; shoulder variant with a larger upper arm (106 mm wide; it failed from 0.47.0 to 0.50.0 because the forearm housing became too short, and passes again since 0.51.0). Default exports are byte-identical to those before the change |
 | Per-digit phalanx check: little finger 28 + 27 mm, others default | Pass (export, mesh, interference) |
 | Visual inspection of assembled (open, half, closed), exploded, section and print-layout renders | Done |
 | Tendon passage clearances inside the palm (waypoint distances) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |

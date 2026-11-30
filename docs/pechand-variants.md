@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.0 (2026-11-30) -->
+<!-- pechand-version: 0.51.1 (2026-11-30) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -225,7 +225,7 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
   stays in front of the trunk. The forearm part and the tray are unchanged. The fork plates of
   the upper-arm shell are perpendicular to the tilted axis: the medial plate is a wedge, flat on
   the bed, 4 mm thick at its root and about 16 mm at the lock sector; the lateral plate is
-  tilted and needs support as before. The forearm sits 9 mm further out along the axis. Measured with `tools/render/person.py` on five generated bodies, the hanging hand clears the body by 26–75 mm with the hand closed (before 0.50.0 it reached up to 37 mm into the hip of the 1600 mm bodies); at 90° it clears by 108–113 mm. Geometric comparison with generated bodies, not a fitting.
+  tilted and needs support as before. The forearm sits 9 mm further out along the axis. Measured with `tools/render/person.py` on five generated bodies, the hanging hand clears the body by 22–67 mm with the hand closed in 0.51.0 (26–75 mm in 0.50.0; before 0.50.0 it reached up to 37 mm into the hip of the 1600 mm bodies); at 90° it clears by 118–129 mm. Geometric comparison with generated bodies, not a fitting.
   The angle is fixed per print; whether 12° suits a given person is to be decided at fitting.
 - **Cap shape (0.34.0):** the cap is a saddle: a closed lateral part with the floor and the hinge
   arms, and a top band and anterior and posterior wings over the trunk (`shoulder_cap_reach`,
@@ -256,10 +256,9 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
     ones (table below); a longer upper arm needs a split part on a 220 mm bed;
   - the sleeve of the servo leads (material, strain relief at the stubs) and the wire routes
     inside the shells;
-  - the housing ends where the upper arm's widest half clears it at 90°, so a wider upper arm
-    shortens it: with `auto_fit` and an upper arm 106 mm wide (instead of 96) the assert stops
-    the build, and a longer `elbow_dist` would no longer fit a 220 mm bed; a split housing is an
-    open decision;
+  - the forearm housing ends where the upper arm's widest half clears it at 90°, so a wider upper
+    arm shortens it; since the board and the cell left it (0.51.0) it still holds the two servos
+    with `auto_fit` and an upper arm 106 mm wide (checked), but the margin is small;
   - the carrying angle is a fixed setting (`carry_angle`); whether 12° suits a given person is
     to be decided at fitting;
   - shaping the cap to a body, which a parametric superellipse loft may not describe well enough.
@@ -289,13 +288,13 @@ not designed. Made with `tools/render/person.py` (needs the MPFB extension in Bl
 `shoulder_cap_depth` 130 mm were chosen against five generated bodies. Until 0.48.0 they were
 120, 45, 40, 90, 15, 2.5 (fixed) and 175. All bodies are MPFB, placed by the same rules:
 
-| Body | MPFB macros, stature | Wings, smallest clearance (0.48.0) | Wings, smallest clearance (0.49.0) | Top band min / median | Lateral part median / max | Prosthetic fingertips above the natural ones |
+| Body | MPFB macros, stature | Wings, smallest clearance (0.48.0) | Wings, smallest clearance (0.49.0) | Top band min / median | Lateral part median / max | Prosthetic fingertips above the natural ones (0.49.0 / 0.51.0) |
 |---|---|---|---|---|---|---|
-| B1 | default, 1700 mm | −20.3 mm | 11.0 mm | 3.0 / 15 mm | 61 / 104 mm | 124 mm |
-| B2 | gender 0, 1600 mm | −16.2 mm | 12.9 mm | 3.0 / 15 mm | 62 / 106 mm | 54 mm |
-| B3 | gender 1, 1800 mm | −25.4 mm | 8.0 mm | 3.0 / 15 mm | 60 / 102 mm | 195 mm |
-| B4 | gender 1, weight 0.8, muscle 0.7, 1800 mm | −27.3 mm | 6.5 mm | 3.0 / 16 mm | 61 / 103 mm | 204 mm |
-| B5 | gender 0, weight 0.8, 1600 mm | −17.3 mm | 11.7 mm | 3.0 / 15 mm | 62 / 105 mm | 53 mm |
+| B1 | default, 1700 mm | −20.3 mm | 11.0 mm | 3.0 / 15 mm | 61 / 104 mm | 124 / 81 mm |
+| B2 | gender 0, 1600 mm | −16.2 mm | 12.9 mm | 3.0 / 15 mm | 62 / 106 mm | 54 / 11 mm |
+| B3 | gender 1, 1800 mm | −25.4 mm | 8.0 mm | 3.0 / 15 mm | 60 / 102 mm | 195 / 152 mm |
+| B4 | gender 1, weight 0.8, muscle 0.7, 1800 mm | −27.3 mm | 6.5 mm | 3.0 / 16 mm | 61 / 103 mm | 204 / 160 mm |
+| B5 | gender 0, weight 0.8, 1600 mm | −17.3 mm | 11.7 mm | 3.0 / 15 mm | 62 / 105 mm | 53 / 10 mm |
 
 The distance is signed, from the cap's inner face to the skin; a negative value means the cap
 is inside the body. With the 0.48.0 defaults the wings reached into every body at their medial
@@ -313,7 +312,12 @@ With the arm hanging straight (no carrying angle, before 0.50.0) the hand was in
 B1 (5.5 mm open, 8.0 mm closed), B2 (27.5 / 32.4 mm) and B5 (29.2 / 36.7 mm). With the 12°
 carrying angle (0.50.0) it clears all five, hand open / closed: B1 74.0 / 55.0 mm, B2
 52.2 / 29.6, B3 90.7 / 74.5, B4 86.3 / 73.1, B5 50.6 / 25.9; the forearm part clears by 66–83 mm
-and the upper-arm shell by 34–42 mm. The images above show the carrying angle.
+and the upper-arm shell by 34–42 mm. With the closed shells and the 45 mm longer upper arm
+(0.51.0) the hand hangs lower, where the hip is wider, and still clears all five: B1 70.2 / 46.6 mm,
+B2 53.1 / 23.2, B3 88.5 / 67.4, B4 83.3 / 66.3, B5 51.7 / 21.6; the forearm part clears by
+63–87 mm and the upper-arm shell by 34–42 mm. With the elbow at 90° the hand clears by
+118–129 mm. The prosthetic fingertips now hang 10–160 mm above the natural ones (table). The
+images above show the 0.51.0 arm.
 
 These are geometric comparisons with five generated bodies, not evidence of comfort, of how
 well the cap holds the arm, or of load transfer. A real cap still has to be set from

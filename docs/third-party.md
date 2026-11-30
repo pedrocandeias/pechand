@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.50.0 (2026-11-30) -->
+<!-- pechand-version: 0.51.1 (2026-11-30) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -79,6 +79,25 @@ the enclosed tendon guide that runs along the forearm of the UnLimbited Arm v2.1
 was read to understand the arrangement (single guide along the forearm, tensioner on the
 upper-arm cuff). The PEC HAND duct is generated from PEC HAND parameters, with five separate
 bores on the shell crown; no geometry, dimensions or code were copied.
+
+## Kwawu Arm 2.0 / 3.0 (Jacquin Buchanan) — ideas only, no geometry (`openscad/pechandv2.scad`)
+
+PEC HAND 2.0, in development in `openscad/pechandv2.scad`, takes design direction from the Kwawu
+arm. Sources read: "Using OpenSCAD to Render Kwawu 2.0 Prosthetic Hand" (J. Buchanan, 2018,
+CC BY 4.0); "Kwawu Arm 3.0 Wrap Version Instruction Guide" (J. Buchanan, 2022, CC BY 4.0,
+https://3d.nih.gov/entries/3DPX-021888, https://www.thingiverse.com/thing:5334320); "Kwawu 3.0 –
+Socket.scad" (J. Buchanan; its header states Creative Commons Attribution-ShareAlike, NIH 3D lists
+the Socket Version as CC BY 4.0, https://3d.nih.gov/entries/3DPX-022012); the Kwawu 2.0 pages at
+https://www.onemonkclapping.com (Thingiverse thing:2841281, 2841296, 2774477; NIH 3D 3DPX-020283,
+CC BY 4.0).
+
+Ideas adopted, implemented as PEC-owned geometry written from scratch: a rest posture whose
+flexion increases towards the little finger; a palm narrowing towards the wrist with its distal
+edge following an arched, swept knuckle line; no visible service openings or open elastic
+grooves on the back of the hand; hinge pins that do not stand proud. Covered flexure joints are
+studied for a bench coupon, not adopted. No Kwawu mesh, code or dimensions were copied (the Kwawu
+hand parts are imported STLs and were not used). PEC HAND is parametric and wrist-powered, unlike
+the elbow-powered Kwawu, and is not endorsed by or affiliated with the Kwawu project.
 
 ## Electronics: boards and firmware
 
