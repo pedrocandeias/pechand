@@ -4,6 +4,18 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.52.3] - 2026-11-30
+
+### 2026-11-30
+#### Wrist variant – Servo pod USB-C port for one-handed use
+- update: the pod's USB-C port moves from the proximal nose to the top of `servo_cover`: a vertical-mount USB-C breakout (`usb_vert_size`, SparkFun BOB-23055 listed size assumed) lies on two rails of `servo_tray` and is held by the rims of a tower under the roof, its receptacle facing up into a port sized for the plug's overmold (`usb_plug_size` + 0.4 mm per side) with a 45° lead-in (`usb_lead`), so that the plug can be found by feel and pushed in against the table or the forearm with one hand
+- new: parameters `usb_vert_size`, `usb_plug_size` and `usb_lead`, with an assert for the breakout, the lead-in and the tower's place between the muscle-sensor exit, the cell and the proximal servo; `pod_zt` rises only if the receptacle and lead-in would not fit under the roof (unchanged at the defaults)
+- update: the electronics board and J7 are unchanged; the breakout is joined by four leads of about 80 mm; `pcb_parts_aid` takes a `usb` flag (the shoulder variant keeps the breakout on the board) and `tools/render/scene_export.scad` draws the four USB leads
+- update: `docs/pechand-reference.md` and `TODO.md` follow; the pod images in `assets/electronics/` and `assets/site/pod-*.jpg` are rendered again
+- fix: `docs/pechand-electronics.md` (published in 0.52.2 ahead of the model) now matches the committed model
+- note: the old end opening, `usb_cut` (now `led_cut`) and the breakout terms in `pod_yp` are removed; base 74.6 cm³, cover 46.2 cm³; export, mesh and interference pass for right and left, each input and one servo; body-powered exports are byte-identical
+- note: the zip `pechand-0.52.0-stl-wrist-servo.zip` of the release `v0.52.0` is replaced by one exported from this version
+
 ## [0.52.2] - 2026-11-30
 
 ### 2026-11-30

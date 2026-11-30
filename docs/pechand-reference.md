@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.1 (2026-11-30) -->
+<!-- pechand-version: 0.52.3 (2026-11-30) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -184,7 +184,7 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `shoulder_cap_exp` | 2 | 2–4 | – | Shoulder variant: superellipse exponent of the cap's sections and of its lateral end; 2 is elliptic (fixed 2.5 before 0.49.0) |
 | `shoulder_wing_drop` | 25 | 0–80 | mm | Shoulder variant: how far the anterior and posterior wings hang below the floor of the cap (assumed; to be set from measurements; 40 before 0.49.0) |
 | `drive` | `body` | `body`, `servo` | – | Wrist variant: body-powered tensioner, or the experimental covered servo pod (section 12 of the Customizer; parameters in `docs/pechand-electronics.md`) |
-| Servo drive parameters (`servo_count`, `servo_body`, `servo_tab`, `battery_size`, `pcb_size`, `usb_breakout_size`, button and switch sizes) | see `docs/pechand-electronics.md` | | | Also used by the shoulder variant, whose forearm housing always carries the servo drive (`drive` is ignored there); `servo_input` must be `button` in that variant, and its housing keeps the 74 × 19 mm board envelope of the earlier, pre-layout design (`sf_pcb_size`, derived) |
+| Servo drive parameters (`servo_count`, `servo_body`, `servo_tab`, `battery_size`, `pcb_size`, `usb_breakout_size`, `usb_vert_size`, `usb_plug_size`, `usb_lead`, button and switch sizes) | see `docs/pechand-electronics.md` | | | Also used by the shoulder variant, whose forearm housing always carries the servo drive (`drive` is ignored there); `servo_input` must be `button` in that variant, and its housing keeps the 74 × 19 mm board envelope of the earlier, pre-layout design (`sf_pcb_size`, derived) |
 | `servo_tray_offset` | 46 | 28–60 | mm | Wrist variant with `drive = "servo"`: wrist axis to the distal end of the pod's cavity; the gauntlet is lengthened automatically to carry the pod (a station the size of the last one is added at 187.5 mm, gauntlet 195.5 mm long) |
 | `shoulder_flex` | 0 | 0–50 | deg | Shoulder variant: angle of the free shoulder hinge in the assembly and interference views; positive swings the arm forward (since 0.47.0; it swung it backward before) |
 | `pad_t` | 3 | 0–6 | mm | liner allowance, radial |
@@ -272,7 +272,7 @@ Limits found by running the assertions (`view = "none"`), other values at their 
 | `palm_pad` | 1 | Optional flexible grip pad for the palm cover, same honeycomb openings (print separately in TPU) |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
-| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant; `servo_drum` also in the shoulder variant) | Base and cover of the rounded pod (149.5 × 84.9 mm, 26.5 mm above the crown at the defaults) for servos, the 121.5 × 21 mm electronics board with its charger module, and the 18650 cell on the gauntlet, with one USB-C opening and a light hole for the status LED; and the stepped tendon drum. The pod is the same for both hands. They replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
+| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant; `servo_drum` also in the shoulder variant) | Base and cover of the rounded pod (149.5 × 84.9 mm, 26.5 mm above the crown at the defaults) for servos, the 121.5 × 21 mm electronics board with its charger module, and the 18650 cell on the gauntlet, with a USB-C port on top (a vertical-mount breakout in a tower under the roof, with a lead-in for one-handed plugging) and a light hole for the status LED; and the stepped tendon drum. The pod is the same for both hands. They replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
 | `tendon_carriage` | 1 (transhumeral variant) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
 | `cable_hanger` | 1 (transhumeral variant) | Plate that joins the control cable to the harness strap |
 | `shoulder_cap` | 1 (shoulder variant only) | Saddle over the shoulder: closed lateral cap with a floor and two hinge arms, top band and two wings over the trunk, flat medial rim; 6 `wrist_pin` in this variant |

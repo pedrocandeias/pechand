@@ -1,4 +1,4 @@
-// pechand-version: 0.51.1 (2026-11-30)
+// pechand-version: 0.52.3 (2026-11-30)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -330,8 +330,16 @@ charger_size = [28, 17.5, 4.8];
 pcb_size = [121.5, 21, 1.6];
 // Height of the parts on each face of the board: outer (copper) face with the USB-C breakout and the connectors, inner face with the charger module
 pcb_side_h = [6, 5];
-// USB-C breakout on the outer face: length, width, height of its receptacle's top above the copper face (with foam tape; assumed, measure)
+// USB-C breakout on the outer face (shoulder variant): length, width, height of its receptacle's top above the copper face (with foam tape; assumed, measure)
 usb_breakout_size = [10, 12, 5.8];
+// Wrist pod: vertical-mount USB-C breakout in the port on top of the cover, receptacle facing up: length and width of its board
+// (the receptacle's long side along the length, assumed centred), height from the underside of its board to the receptacle's
+// mouth (listed size of a SparkFun BOB-23055; measure the one used). It needs 5.1 kOhm pull-downs on CC1 and CC2
+usb_vert_size = [20.32, 11.43, 11.7];
+// Overmold of the USB-C cable's plug: width, thickness (assumed; measure the cable). The port is this plus 0.4 mm per side
+usb_plug_size = [12.35, 6.5];
+// Lead-in round the USB-C port: 45 degree chamfer, depth (and widening per side), so that the plug finds the port by feel
+usb_lead = 2; // [1:0.5:3]
 // Plug of a servo lead as it comes (female, 2.54 mm pitch, three contacts): width, thickness, length (assumed; measure the servos used)
 plug_size = [8.1, 3.2, 14];
 // Main switch: length, depth and height of the body of a slide switch (assumed SS12D00 type)
@@ -351,7 +359,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.51.1";
+pechand_version = "0.52.3";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -738,7 +746,8 @@ tr_yb = tr_hb + servo_fit + 1.6;                         // side face of a servo
 // Electronics board on edge along +Y, outside the distal drum, its ends in grooves in the two noses.
 // The places below are those of the KiCad layout (electronics/kicad/pechand-board): u from the
 // board's proximal end, v up from its lower edge, on the outer (copper) face unless noted.
-// Outer face: USB-C breakout and status LED at the proximal end, CH340N, ATtiny3224, the two servo
+// Outer face: the leads of the USB-C breakout (J7; the breakout itself lies on this face in the shoulder
+// variant and sits in the port of the cover in the wrist pod) and status LED at the proximal end, CH340N, ATtiny3224, the two servo
 // plugs lying along the upper edge pointing distally, the upright headers along the lower edge, the
 // 5 V boost at the distal end. Inner face (towards the servos): the charger module at the proximal end.
 pcb_y0 = tr_yd + 1.5;                                    // inner face of the board
@@ -747,7 +756,7 @@ pcb_zt = pcb_z0 + pcb_size[1];                           // upper edge
 pcb_x0 = -pcb_size[0] / 2;                               // proximal end
 brd_y0 = pcb_y0 + pcb_size[2];                           // outer (copper) face
 chg_y0 = pcb_y0 - charger_size[2];                       // charger module: its back on the inner face, components towards the servos
-usb_uv = [0.5, 14.5];                                    // USB-C breakout: proximal end of the module, centre height
+usb_uv = [0.5, 14.5];                                    // USB-C breakout on the face (shoulder variant): proximal end of the module, centre height
 usb_z = pcb_z0 + usb_uv[1];                              // its receptacle's centre height
 usb_y = brd_y0 + usb_breakout_size[2] - 1.6;             // its receptacle's centre (3.2 mm thick receptacle)
 led_uv = [6.0, 3.2];                                     // status LED (1206, emitting outwards)
@@ -765,12 +774,23 @@ cell_y = tr_yd + 1.2 + cell_r;                           // the cell lies along 
 cell_z = tr_zax;                                         // its axis is on the split plane: it drops into the base
 cell_sx = battery_size[0] / 2 - 10;                      // its two saddles
 pod_ym = cell_y + cell_r + 2.5;                          // inner width on -Y (cell)
+// USB-C port (wrist pod): a vertical-mount breakout lies with its board on the split plane, held at its two ends
+// between two rails of the base and the rims of a tower under the roof of the cover; its receptacle faces up into
+// a port in the roof, near the proximal end on the centre line of the pod (X = `usb_px`, Y = `pod_yc`)
+usb_vt = 1.6;                                            // thickness of the breakout's board (assumed)
+usb_rim = 2;                                             // length of each end of that board held by a rail and a rim
+usb_fit = 0.4;                                           // clearance per side round the plug's overmold in the port
+usb_pz = tr_zax + usb_vert_size[2];                      // mouth of the receptacle
+usb_tw = [usb_vert_size[1], usb_vert_size[0]] + [1, 1] * (2 * servo_fit + 3.2);   // tower footprint (X, Y): the board, 1.6 mm walls
+usb_px = -tr_len / 2 + 6.5 + usb_tw[0] / 2;              // distal of the muscle-sensor exit, which reaches 6 mm into the cavity
+// inner top above the crown: over the drums, and high enough for the receptacle, the lead-in and 1 mm of straight port
+pod_zt = max(tr_zd + 2.5, usb_pz + usb_lead + 1 - tr_wall);
 // inner width on +Y: the parts on the board's outer face under the curved wall, and 3 mm over the
 // upright plugs for their leads (the width at which the inner surface clears point [y, z])
-function pod_yp_for(y, z) = let (r = pow(1 - pow((z + pod_drop) / (tr_zd + 2.5 + pod_drop), pod_n), 1 / pod_n))
+function pod_yp_for(y, z) = let (r = pow(1 - pow((z + pod_drop) / (pod_zt + pod_drop), pod_n), 1 / pod_n))
     (2 * y + pod_ym - r * pod_ym) / (1 + r);
 pod_yp = max(brd_y0 + pcb_side_h[0] + 2 * servo_fit + 3.6, pod_yp_for(brd_y0 + plug_size[1] + 1, conn_top + 3),
-             pod_yp_for(brd_y0 + usb_breakout_size[2] + servo_fit, usb_z + 4.5), pod_yp_for(brd_y0 + plug_size[1] + servo_fit, pcb_zt));
+             pod_yp_for(brd_y0 + plug_size[1] + servo_fit, pcb_zt));
 pod_hy = (pod_yp + pod_ym) / 2;                          // inner half-width
 pod_yc = (pod_yp - pod_ym) / 2;                          // centre of the pod from the servo line; the pod is centred on the gauntlet
 sens_y = pod_yc - 7.5;                                   // sensor cable exit
@@ -778,7 +798,6 @@ spine_y = 3.5;                                           // wire channel over th
 spine_w = 4;
 spine_h = 3.5;
 function pod_w(z) = pod_hy * pow(1 - pow((z + pod_drop) / (pod_zt + pod_drop), pod_n), 1 / pod_n);   // inner half-width at height z
-pod_zt = tr_zd + 2.5;                                    // inner top above the crown
 function pod_f(x, nose) = sh_f(min(0.985, max(0, (abs(x) - tr_len / 2) / nose)));
 function pod_z(y) = (pod_zt + pod_drop) * pow(1 - pow(abs(y - pod_yc) / pod_hy, pod_n), 1 / pod_n) - pod_drop;   // inner surface in the cavity
 tr_x1 = (tr_cell + tr_wall) / 2;                         // centre of the distal row
@@ -1067,14 +1086,17 @@ assert(!servo_on || (pcb_size[0] / 2 >= tr_len / 2 + 0.8 && pcb_size[0] / 2 <= t
                      && pcb_size[0] >= 121.5 && pcb_size[1] >= 21
                      && pcb_y0 >= tr_yd + 1 && chg_y0 - servo_fit >= tr_yb + 0.5
                      && charger_size[1] <= pcb_size[1] && charger_size[2] <= pcb_side_h[1]
-                     && usb_breakout_size[2] <= pcb_side_h[0] && usb_uv[1] + usb_breakout_size[1] / 2 <= pcb_size[1] + 0.5
                      && pcb_zt + 0.5 <= pod_z(brd_y0)
                      && brd_y0 + plug_size[1] + servo_fit <= pod_yc + pod_w(pcb_zt)
-                     && brd_y0 + usb_breakout_size[2] + servo_fit <= pod_yc + pod_w(usb_z + 4.5)
                      && pcb_x0 + led_uv[0] >= -tr_len / 2 + 1.5
                      && srv_plug_u[1] + conn_hh + plug_size[2] + 0.4 <= conn_hdr[0][0] - conn_w(conn_hdr[0][1]) / 2
                      && plug_size[1] + 1 <= pcb_side_h[0] && conn_top + 3 <= pod_z(brd_y0 + plug_size[1] + 1) + 1e-6),   // tolerance: pod_yp is sized to meet this exactly
-       "electronics board: it must be the 121.5 x 21 mm board with its ends 0.8 to 4 mm into the noses, clear the distal drum, carry the charger module clear of the proximal servo, keep the USB-C breakout and the plugs within its face clearance, fit under the roof and inside the wall with room for the leads, and have its status LED inside the cavity");
+       "electronics board: it must be the 121.5 x 21 mm board with its ends 0.8 to 4 mm into the noses, clear the distal drum, carry the charger module clear of the proximal servo, keep the plugs within its face clearance, fit under the roof and inside the wall with room for the leads, and have its status LED inside the cavity");
+assert(!servo_on || (usb_vert_size[0] - 2 * usb_rim >= 9.5 && usb_vert_size[1] >= 4 && usb_vert_size[2] >= usb_vt + 6.5
+                     && min(usb_plug_size) > 0 && usb_plug_size[0] > usb_plug_size[1] && usb_lead >= 1 && usb_lead <= 3
+                     && usb_px + usb_tw[0] / 2 + 1 <= min(-battery_size[0] / 2 - servo_fit, -tr_x1 - tr_cell / 2)
+                     && min([for (y = [-1, 1] * (usb_plug_size[0] / 2 + usb_fit + usb_lead)) pod_z(pod_yc + y)]) >= pod_zt - 0.3),
+       "USB-C port: the vertical breakout's board must leave 9.5 mm between its two held ends and be 4 mm wide, its receptacle (about 9 x 3.2 mm, assumed) must stand at least 6.5 mm above its board, the lead-in must be 1 to 3 mm, the tower must fit between the sensor exit in the proximal end and the cell and the proximal servo, and the lead-in must lie on the flat top of the cover");
 assert(!servo_on || (button_height >= btn_h + tr_wall && button_recess >= 1 && button_guard_d >= 9
                      && min([for (y = [-1, 1] * (button_guard_d / 2 + btn_gw + btn_rim_z - pod_zt)) pod_z(y)]) + tr_wall >= pod_zt + 0.3),
        "button guard: the actuator must reach the outer face of the roof, the rim must stand at least 1 mm above it, and the ring must sit on the roof");
@@ -2545,11 +2567,33 @@ module sensor_cut() {
     if (servo_input != "button") translate([(servo_input == "wrist" ? 1 : -1) * (tr_len / 2 + tr_nose / 2), sens_y, tr_zax])
         rotate([0, 90, 0]) cylinder(d = 4, h = tr_nose + 12, center = true, $fn = 20);
 }
-// one opening through the proximal end for a USB-C plug into the breakout's receptacle (the charger
-// module's own USB-C stays behind the end wall), and a light hole in the outer wall over the status LED
-module usb_cut() {
-    translate([-tr_len / 2 - tr_nose - 5, usb_y - 3.75, usb_z - 6.5]) cube([tr_nose + 5.5, 7.5, 13]);
+// light hole in the outer wall over the status LED
+module led_cut() {
     translate([pcb_x0 + led_uv[0], brd_y0 + 0.5, pcb_z0 + led_uv[1]]) rotate([-90, 0, 0]) cylinder(d = 2.4, h = 40, $fn = 16);
+}
+// USB-C port on top of the cover (the charger module's own USB-C stays behind the proximal end wall):
+// tower under the roof (cover) and the two rails under the ends of the breakout's board (base), as solids
+module usb_tower() { translate([usb_px - usb_tw[0] / 2, pod_yc - usb_tw[1] / 2, tr_zax]) cube([usb_tw[0], usb_tw[1], 60]); }
+module usb_rails() {
+    for (sy = [-1, 1]) translate([usb_px - usb_tw[0] / 2, pod_yc + (sy > 0 ? usb_vert_size[0] / 2 - usb_rim : -usb_tw[1] / 2), -40])
+        cube([usb_tw[0], usb_tw[1] / 2 - usb_vert_size[0] / 2 + usb_rim, 40 + tr_zax]);
+}
+// the tower's cuts: a pocket for the breakout's board (it lies on the rails; the rims hold its ends from above),
+// room for the receptacle and the parts between the rims, the port for the plug's overmold down to the
+// receptacle's mouth, and a 45 degree lead-in that widens the port by usb_lead per side at the top
+module usb_port_cut() {
+    b = [usb_plug_size[1], usb_plug_size[0]] + [1, 1] * 2 * usb_fit;   // X: thickness, Y: width
+    bw = [usb_vert_size[1], usb_vert_size[0]] + [1, 1] * 2 * servo_fit;
+    zo = pod_zt + tr_wall;
+    translate([usb_px, pod_yc, 0]) {
+        translate([-bw[0] / 2, -bw[1] / 2, tr_zax - 1]) cube([bw[0], bw[1], 1 + usb_vt + 0.1]);
+        translate([-bw[0] / 2, -usb_vert_size[0] / 2 + usb_rim, tr_zax]) cube([bw[0], usb_vert_size[0] - 2 * usb_rim, usb_vert_size[2]]);
+        translate([-b[0] / 2, -b[1] / 2, usb_pz - 0.01]) cube([b[0], b[1], 20]);
+        hull() {
+            translate([-b[0] / 2, -b[1] / 2, zo - usb_lead]) cube([b[0], b[1], 0.01]);
+            translate([-b[0] / 2 - 5, -b[1] / 2 - 5, zo - usb_lead + 5]) cube([b[0] + 10, b[1] + 10, 0.01]);
+        }
+    }
 }
 // grooves in the two noses that hold the ends of the electronics board (cut in base and cover)
 module pcb_groove_cut() {
@@ -2587,6 +2631,8 @@ module servo_tray_make() {
                     servo_rows() translate([-tr_cell / 2 - 1, -tr_yb, -40]) cube([tr_cell + 2, tr_yb + tr_ytab - servo_fit, 140]);
                     // two saddles for the cell
                     for (x = [-cell_sx, cell_sx]) translate([x - 1.5, -cell_y - cell_r - 3, -40]) cube([3, 2 * cell_r + 3.6, 40 + cell_z]);
+                    // two rails under the ends of the USB-C breakout's board
+                    usb_rails();
                 }
             }
         }
@@ -2604,7 +2650,7 @@ module servo_tray_make() {
             // pilot holes for the cover screws
             for (sx = [-1, 1]) translate([sx * tr_cov, pod_yc, tr_zax - 8]) cylinder(d = 2.7, h = 20, $fn = 16);
             cell_cut();
-            usb_cut();
+            led_cut();
             sensor_cut();
             pcb_groove_cut();
         }
@@ -2626,6 +2672,8 @@ module servo_cover_make() {
             }
             // two ribs over the cell keep it in its saddles
             intersection() { pod_loft(tr_wall / 2); for (x = [-cell_sx, cell_sx]) translate([x - 1.2, -cell_y - cell_r, cell_z + 2]) cube([2.4, 2 * cell_r, 60]); }
+            // tower for the USB-C port
+            intersection() { pod_loft(tr_wall / 2); usb_tower(); }
             // guard ring round the button
             button_guard();
             // seat for the button
@@ -2642,7 +2690,8 @@ module servo_cover_make() {
             translate([0, 0, tr_zax - 1]) cylinder(d = 3.4, h = 60, $fn = 24);
             translate([0, 0, tr_zax + 3]) cylinder(d = 6.4, h = 60, $fn = 32);
         }
-        usb_cut();
+        led_cut();
+        usb_port_cut();
         sensor_cut();
         pcb_groove_cut();
         translate([-btn_w / 2, -btn_w / 2, pod_zt - btn_h - 1]) cube([btn_w, btn_w, btn_h + 1]);
@@ -2689,25 +2738,31 @@ module servo_parts_aid(step, what = "all") {
             if (on("shaft")) color("Gainsboro") translate([tr_xs, tr_hb, tr_zax]) rotate([-90, 0, 0]) cylinder(d = 4.8, h = 2.2, $fn = 20);
         }
         if (step >= 3) {
-            pcb_parts_aid(what);
+            pcb_parts_aid(what, false);
             translate([0, -cell_y, cell_z]) cell_aid(what);
+            // vertical USB-C breakout on its two rails, receptacle up into the port
+            translate([usb_px, pod_yc, tr_zax]) {
+                if (on("board")) color("SeaGreen") translate([-usb_vert_size[1] / 2, -usb_vert_size[0] / 2, 0]) cube([usb_vert_size[1], usb_vert_size[0], usb_vt]);
+                if (on("metal")) color("Silver") translate([-1.6, -4.5, usb_vt]) cube([3.2, 9, usb_vert_size[2] - usb_vt]);
+            }
         }
     }
 }
-// The electronics board with its modules and connectors, in the pod frame (visual aid only).
-module pcb_parts_aid(what = "all") {
+// The electronics board with its modules and connectors, in the pod frame (visual aid only);
+// usb = false leaves out the USB-C breakout on the face (the wrist pod has it in the port of the cover).
+module pcb_parts_aid(what = "all", usb = true) {
     function on(w) = what == "all" || what == w;
     function at(uv) = [pcb_x0 + uv[0], brd_y0, pcb_z0 + uv[1]];   // a place on the outer face
     // electronics board on edge
     if (on("pcb")) color("DarkGreen") translate([pcb_x0, pcb_y0, pcb_z0]) cube([pcb_size[0], pcb_size[2], pcb_size[1]]);
     // USB-C breakout on foam tape at the proximal end, and the status LED below it
     if (on("board")) {
-        color("SeaGreen") translate([pcb_x0 + usb_uv[0], brd_y0 + 1, usb_z - usb_breakout_size[1] / 2])
+        if (usb) color("SeaGreen") translate([pcb_x0 + usb_uv[0], brd_y0 + 1, usb_z - usb_breakout_size[1] / 2])
             cube([usb_breakout_size[0], 1.6, usb_breakout_size[1]]);
         color("White") translate(at(led_uv) - [1.6, 0, 0.8]) cube([3.2, 0.8, 1.6]);
     }
     if (on("metal")) color("Silver") {
-        translate([pcb_x0 + usb_uv[0] - 0.5, usb_y - 1.6, usb_z - 4.5]) cube([7.4, 3.2, 9]);             // breakout's receptacle
+        if (usb) translate([pcb_x0 + usb_uv[0] - 0.5, usb_y - 1.6, usb_z - 4.5]) cube([7.4, 3.2, 9]);   // breakout's receptacle
         translate([pcb_x0, pcb_y0 - 1.2 - 3.2, pcb_z0 + chg_uv[1] - 4.5]) cube([7.4, 3.2, 9]);         // charger's own receptacle (unused)
     }
     // the larger parts: CH340N, ATtiny3224, boost inductor and diode, the 470 uF capacitor

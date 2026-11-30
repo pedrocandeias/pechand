@@ -1,4 +1,4 @@
-// pechand-version: 0.51.0 (2026-11-30)
+// pechand-version: 0.52.3 (2026-11-30)
 // Scene export for rendering (tools/render/export_scene.sh appends this file to a temporary
 // copy of openscad/pechand.scad; the model itself never includes it).
 // It emits one part in the frame it moves with, or the frame matrices for a pose sweep.
@@ -68,6 +68,11 @@ module scene_fasteners(id) {
     // each lead runs over the board's upper edge and ends at the upper end of its plug (z0)
     function over(x, z0 = conn_top) = [[x, pcb_y0 - 1, w + 0.6], [x, brd_y0 + plug_size[1] / 2, pcb_zt + 1.6], [x, brd_y0 + plug_size[1] / 2, z0]];
     function lower(k) = pcb_x0 + conn_hdr[[0, 3, 1, 2][k]][0] - 1.2;   // upright plugs: cell, switch, button, sensor
+    // the four leads of the USB-C breakout in the port (VBUS, D-, D+, GND at d = -1.8 .. 1.8): from under its board,
+    // proximally between the rails, across the base, up past the charger module and over the board's edge to J7
+    function usbl(d) = let (x = pcb_x0 + 5.5 + d, zb = tr_zax - 0.8)
+        [[usb_px, pod_yc + d, zb], [x, pod_yc + d, zb], [x, chg_y0 - 1.5, zb], [x, chg_y0 - 1.5, pcb_zt + 1.6],
+         [x, brd_y0 + plug_size[1] / 2, pcb_zt + 1.6], [x, brd_y0 + plug_size[1] / 2, pcb_z0 + 14.5]];
     if (servo_on) multmatrix(M_pod) {
         if (id == "aid_nut") for (sx = [-1, 1]) translate([sx * tr_x1, 0, tr_zf - 2.6]) cylinder(d = 5.5 / cos(30), h = 2.4, $fn = 6);
         if (id == "aid_podscrew") for (sx = [-1, 1]) translate([sx * tr_x1, 0, -pad_t - shell_t - 3]) {
@@ -84,15 +89,18 @@ module scene_fasteners(id) {
         // wires, as drawn for the routing image: w = centre height of the channel over the servos.
         // Every lead runs to a connector on the outer face of the electronics board: over the board's
         // upper edge, then down outside the connectors (the places of the KiCad layout, as in pcb_parts_aid).
-        if (id == "aid_wirep") {      // battery positive to the board; the main switch to the board
+        if (id == "aid_wirep") {      // battery positive to the board; the main switch to the board; USB VBUS
             channel(concat([[-battery_size[0] / 2 + 1, -cell_y + 4, cell_z + 6], [xe, -cell_y + 8, w + 1], [xe, ys + 1, w + 1], [lower(0), ys + 1, w + 1]], over(lower(0))), 1.4);
+            channel(usbl(-1.8), 1.2);
             for (d = [-1.2, 1.2]) channel(concat([[sw_x + d, 0, pod_zt - switch_size[2] - 0.5], [sw_x + d, ys + 1 + d, w], [lower(1) + d / 2, ys + 1 + d, w]], over(lower(1) + d / 2)), 1.2);
         }
-        if (id == "aid_wiren") {      // battery negative and the button's ground to the board
+        if (id == "aid_wiren") {      // battery negative, the button's ground and USB ground to the board
             channel(concat([[-battery_size[0] / 2 + 1, -cell_y - 2, cell_z + 6], [xe + 1.6, -cell_y + 6, w - 0.6], [xe + 1.6, ys - 0.6, w - 0.6], [lower(0) + 2.4, ys - 0.6, w - 0.6]], over(lower(0) + 2.4)), 1.4);
+            channel(usbl(1.8), 1.2);
             channel(concat([[1.2, 0, pod_zt - btn_h - 0.5], [1.2, ys - 1.2, w], [lower(2) + 2.4, ys - 1.2, w]], over(lower(2) + 2.4)), 1.2);
         }
-        if (id == "aid_wires") {      // the button's signal to the board
+        if (id == "aid_wires") {      // the button's signal and the USB data lines to the board
+            for (d = [-0.6, 0.6]) channel(usbl(d), 1.2);
             channel(concat([[0, 0, pod_zt - btn_h - 0.5], [0, ys, w + 1.2], [lower(2), ys, w + 1.2]], over(lower(2))), 1.2);
         }
         if (id == "aid_wirel") {      // the servos' own three-wire leads, into the distal end of the servo plugs (servo 1: J1)
