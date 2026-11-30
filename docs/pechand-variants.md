@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.49.0 (2026-11-30) -->
+<!-- pechand-version: 0.50.0 (2026-11-30) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -25,14 +25,24 @@ architectures. They share the hand, not the structure behind it.
 
 | ID | `arm_style` | Assumed residual limb | Suspension | Finger actuation | Joints replaced | Status |
 |---|---|---|---|---|---|---|
-| W | `"wrist"` | Wrist present with active flexion; partial palm or carpus | Forearm gauntlet | Wrist flexion | none | Built (default) |
+| W | `"wrist"` | Wrist present with active flexion; partial palm or carpus | Forearm gauntlet | Wrist flexion | none | Modelled (default); checks pass for the default, left, small and large hand; also grip metrics, calibration coupon, servo pod (`drive = "servo"`) and a parametric FreeCAD port in progress |
 | WL | `"wrist_long"` | As W, when more support is wanted | Forearm gauntlet plus upper-arm cuff, free elbow hinge | Wrist flexion | none | Planned |
-| E | `"elbow"` | Transradial: elbow present with active flexion, no wrist | Forearm socket plus upper-arm cuff | Elbow flexion | wrist (rigid) | Built as geometry (0.31.0), not printed |
-| H | `"humeral"` | Transhumeral: residual upper arm, no elbow | Upper-arm socket, harness | Harness control cable pulls a tendon carriage on the forearm; elbow positioned by hand and pinned | elbow, wrist | Built as geometry (0.32.0), not printed |
-| S | `"shoulder"` | Shoulder disarticulation: no usable residual arm | Shoulder cap, chest harness | Servos in the forearm part, operated by a button; elbow positioned by hand and pinned | shoulder (free hinge), elbow, wrist | Built as geometry (0.32.0; turned and motorised in 0.47.0) |
+| E | `"elbow"` | Transradial: elbow present with active flexion, no wrist | Forearm socket plus upper-arm cuff | Elbow flexion | wrist (rigid) | Modelled (0.31.0); checks pass for the default, left, small and large elbow configurations; elbow travel check |
+| H | `"humeral"` | Transhumeral: residual upper arm, no elbow | Upper-arm socket, harness | Harness control cable pulls a tendon carriage on the forearm; elbow positioned by hand and pinned | elbow, wrist | Modelled (0.32.0); checks pass for the default and left arm at elbow 0°–90°; harness described, not designed |
+| S | `"shoulder"` | Shoulder disarticulation: no usable residual arm | Shoulder cap, chest harness | Servos in the forearm part, operated by a button; elbow positioned by hand and pinned | shoulder (free hinge), elbow, wrist | Modelled (0.32.0; turned and motorised in 0.47.0, cap 0.49.0); checks pass for the right and left arm at elbow 0°–90° and shoulder 0°–50°; cap set against five generated bodies; harness not designed |
 
 `arm_style` is the Customizer switch in `openscad/pechand.scad` that selects the variant.
-Only the values marked Built exist in the file.
+
+**Status words.** This column is the single source for the status of each variant; the README,
+the project pages and `TODO.md` repeat it. It describes the model and the digital checks only:
+
+- **Planned:** described here, not in `pechand.scad`; `arm_style` does not accept it yet.
+- **Modelled:** selectable with `arm_style`; every part exports, and the mesh check (watertight,
+  single body, build volume) and the interference check pass for the configurations named
+  (`tests/export_parts.sh`). Further digital checks are listed after it.
+
+None of these words says anything about printing, assembly, fit or use; that physical record is
+the author's to keep. The checks are not mechanical or clinical validation.
 
 ## 3. What every variant shares
 
@@ -47,10 +57,15 @@ Unchanged across variants, and to be kept in one place in `pechand.scad`:
 What changes per variant is the structure proximal of the palm, the place where the tensioner
 sits, and the function that gives the tendon travel available from the driving joint.
 
-## 4. Variant W — wrist-powered (built)
+## 4. Variant W — wrist-powered (modelled)
 
 See `docs/pechand-reference.md`. Wrist flexion moves the palm relative to the forearm
 gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the dorsal side.
+
+Digital checks beyond export, mesh and interference (records in the reference, section 11):
+the grip metrics echoed by the model (apertures, pinch pose, fingertip-to-palm gap), the
+calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "servo"`,
+`docs/pechand-electronics.md`) and the parametric FreeCAD port, which is in progress.
 
 ## 5. Variant WL — wrist-powered with upper-arm cuff (planned)
 
@@ -62,7 +77,7 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
 - **Open decisions:** whether the added weight and bulk are justified; this needs a reason
   from an actual fitting, not from the model.
 
-## 6. Variant E — elbow-powered, transradial (built as geometry)
+## 6. Variant E — elbow-powered, transradial (modelled)
 
 - **Anatomy assumed:** a residual forearm long enough to sit in a socket, an elbow with active
   flexion, no wrist. The residual forearm ends proximal of the device's wrist position.
@@ -78,7 +93,7 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   - upper-arm cuff: an open shell over the posterior upper arm with the tensioner block,
     hinge arms to the elbow, strap slots;
   - elbow pins: printed snap pins of the wrist-pin type.
-- **As built (0.31.0):**
+- **As modelled (0.31.0):**
   - part `forearm`: shell through `forearm_sections`, arms inside the palm lugs held by the
     wrist pin and a second lock pin `wrist_lock_x` distal of it, lugs to the elbow axis at
     `elbow_dist`, a covered five-bore tendon duct along its crown (0.31.1), two strap slots per side;
@@ -90,8 +105,9 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
     at the defaults 33.3 mm is available at 60° against 16.5 mm required, and full closure
     is reached at 24.2° of elbow flexion;
   - the interference view also checks palm/forearm and forearm/cuff, up to full closure.
-- **Checked:** export, mesh and interference for default, left, small and large elbow
-  configurations. Not checked: slicing, printing, fit, loads, WASM.
+- **Checked (digital):** export, mesh and interference for default, left, small and large elbow
+  configurations. These checks say nothing about printing, fit or loads; slicing and WASM
+  builds are not part of them.
 - **Still exposed:** the tendon span across the elbow, between the duct and the tensioner.
 - **Known limitation:** the elbow cannot flex beyond the angle of full closure without
   overloading the tendons; a compliant element or a lower travel ratio is not designed.
@@ -102,7 +118,7 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   - how the socket is retained on the forearm (straps assumed first);
   - alignment of the device's elbow axis with the anatomical elbow, which is not a pure hinge.
 
-## 7. Variant H — transhumeral (built as geometry)
+## 7. Variant H — transhumeral (modelled)
 
 - **Anatomy assumed:** a residual upper arm that can carry a socket; no elbow.
 - **Structure:** upper-arm socket, artificial elbow, artificial forearm (a closed or ribbed
@@ -118,16 +134,16 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   from a shoulder harness and is independent of the elbow; the elbow is the printed hinge of
   variant E, positioned by the other hand and pinned at 0°, 30°, 60° or 90°. A cable-operated
   elbow and an elbow lock worked from the prosthesis side are not designed.
-- **As built:** `forearm` carries a dovetail track with a housing stop, and a lock sector on each
+- **As modelled:** `forearm` carries a dovetail track with a housing stop, and a lock sector on each
   elbow lug; part `tendon_carriage` holds the five tendon knots and the cable end; `gauntlet`
   loses the tensioner and gains a lock tab on each arm and a housing guide; part `cable_hanger`
   joins the cable to the harness. 33 parts (no `act_slider`, no `act_cover`).
-- **Checked:** export, mesh and interference for the default and left configurations, at
+- **Checked (digital):** export, mesh and interference for the default and left configurations, at
   elbow angles 0°, 60° and 90°.
 - **Not designed:** the harness itself (described as an arrangement in the reference document),
   per-tendon adjusters, a differential between tendons.
 
-## 8. Variant S — shoulder disarticulation (built as geometry)
+## 8. Variant S — shoulder disarticulation (modelled)
 
 - **Anatomy assumed:** no residual arm that can carry a socket. The shells hold no limb.
 - **Structure:** shoulder cap held by a chest harness, free shoulder hinge, artificial upper
@@ -141,14 +157,16 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   wrist pin, so the palm and the open sides of the shells faced forward.
 - **Finger actuation (0.47.0, phase 1):** at shoulder level no body movement is left to pull
   a cable, so the hand is closed by the servo drive of the wrist variant
-  (`docs/pechand-electronics.md`): the same servos, stepped drums, single-sided electronics
-  board with the XIAO and the charger module, 18650 cell, button and main switch, here inside
-  the forearm part. The control input is the button, pressed by the other hand; the firmware
-  is unchanged. The elbow is passive and pinned; a motorised elbow is out of scope. The tendon
+  (`docs/pechand-electronics.md`): the same servos, stepped drums, charger module, 18650 cell,
+  button and main switch, here inside the forearm part. The housing still holds the board envelope
+  of the earlier, pre-layout XIAO board design (74 × 19 mm, `sf_pcb_size`, with the charger
+  module's own USB socket beside it): neither laid-out board (the 121.5 × 21 mm ATtiny3224 board
+  of the wrist pod, the 118.5 × 21 mm XIAO board) fits it, and the forearm is to be redesigned. The control input is the button, pressed by the other hand; the
+  firmware is the same. The elbow is passive and pinned; a motorised elbow is out of scope. The tendon
   carriage, the cable hanger and the harness control cable stay in variant H only.
 - **Depends on:** the palm, the wrist connection and the elbow lock positions of variants E
   and H; the electronics of the wrist variant's servo drive.
-- **As built (0.47.0):**
+- **As modelled (0.47.0):**
   - `forearm`: a closed housing through `forearm_sections`, from 12 mm to 119 mm proximal of
     the wrist (`elbow_dist` minus the upper arm's widest half, so that the upper arm clears it
     at 90° of elbow flexion), cut flat on the palm bed plane and open there towards the body.
@@ -157,8 +175,8 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
     (posterior of) the line 8 mm in front of the elbow axis, with the elbow pivot and one lock
     hole. Inside: five tendon bores through the distal end wall at the fairlead pitch, seats
     for the main switch and the button on the front wall (thumb side) with the button inside
-    a guard ring, an opening for the two USB plugs in the proximal end wall, a groove for the
-    end of the board and two screw bosses. 211 × 90 × 49 mm in print, 214.5 cm³ (model volume).
+    a guard ring, an opening for the two USB plugs (earlier board design and charger module) in the
+    proximal end wall, a groove for the end of the board and two screw bosses. 211 × 90 × 49 mm in print, 214.5 cm³ (model volume).
   - `forearm_cover`: the tray, a 2.4 mm plate that closes the medial side and carries
     everything: two servos standing on it (shafts lateral, in two rows in tandem, the
     proximal one 4 mm further back so that its tendons pass the distal drum), posts under the
@@ -172,8 +190,9 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
     plates parallel to its bed, one on the bed and one at the crown, each with the pivot and
     the four lock holes at 0°, 30°, 60° and 90°; at the shoulder two lugs, one on the bed and
     one at the crown. 170 × 112 × 71 mm in print.
-  - `elbow_pin`: a printed Ø6 mm snap pin, 56.6 mm shank, through the fork and the tongue,
-    head on the lateral face. The elbow is set by an M3 × 70 screw with nut (or a 3 mm rod)
+  - `elbow_pin`: a printed Ø6 mm snap pin, 64.4 mm shank at the default carrying angle
+    (56.6 mm before 0.50.0), through the fork and the tongue, head on the lateral face. The
+    elbow is set by an M3 × 80 screw with nut (or a 3 mm rod)
     through the lock holes of the fork and the tongue.
   - `shoulder_cap`: unchanged in shape, turned with the hinge: its arms lie inside the shell's
     lugs, and `shoulder_flex` swings the arm forward (before 0.47.0 it swung it backward).
@@ -184,6 +203,15 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   default `shoulder_cap_depth` is 130 mm (0.49.0), so the lateral end of the cap is flush with
   the upper-arm shell's lateral face. With the shorter `shoulder_cap_reach` (25 mm), that is all the cap must
   cover where no limb is.
+- **Carrying angle (0.50.0):** with the elbow straight the forearm angles outwards by
+  `carry_angle` (default 12°, 0–15°), as the carrying angle of a natural elbow. The elbow axis
+  is tilted by that angle in the upper-arm shell and stays perpendicular to the forearm, so the
+  angle disappears as the elbow flexes: at 90° the forearm points straight forward and the hand
+  stays in front of the trunk. The forearm part and the tray are unchanged. The fork plates of
+  the upper-arm shell are perpendicular to the tilted axis: the medial plate is a wedge, flat on
+  the bed, 4 mm thick at its root and about 16 mm at the lock sector; the lateral plate is
+  tilted and needs support as before. The forearm sits 9 mm further out along the axis. Measured with `tools/render/person.py` on five generated bodies, the hanging hand clears the body by 26–75 mm with the hand closed (before 0.50.0 it reached up to 37 mm into the hip of the 1600 mm bodies); at 90° it clears by 108–113 mm. Geometric comparison with generated bodies, not a fitting.
+  The angle is fixed per print; whether 12° suits a given person is to be decided at fitting.
 - **Cap shape (0.34.0):** the cap is a saddle: a closed lateral part with the floor and the hinge
   arms, and a top band and anterior and posterior wings over the trunk (`shoulder_cap_reach`,
   `shoulder_slope`, `shoulder_wing_drop`). The body shape behind it is assumed, symmetric front
@@ -191,7 +219,7 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
   (`shoulder_cap_exp` = 2; up to 0.48.0 a fixed exponent of 2.5). The rise towards the neck
   (`shoulder_slope`) applies only over the trunk; lateral of the side of the trunk the cap is a
   dome over the hinge.
-- **Checked (0.47.0):** export, mesh and interference for the right and left arm, with the
+- **Checked (digital, 0.47.0; for the 0.49.0 cap again on both sides at elbow 0° and 90° and shoulder 0° and 50°):** export, mesh and interference for the right and left arm, with the
   elbow at 0°, 30°, 60° and 90° and the shoulder at 0°, 20°, 30° and 50°, and one servo
   (`servo_count = 1`); the cap meets the upper-arm shell between 52° and 54° of shoulder
   flexion. The servos, the board, the cell, the button and the switch, drawn at their assumed
@@ -210,7 +238,10 @@ gauntlet; the tensioner is on the gauntlet; the tendons cross the wrist on the d
     shortens it: with `auto_fit` and an upper arm 106 mm wide (instead of 96) the assert stops
     the build because the board meets the button seat, and a longer `elbow_dist` would no
     longer fit a 220 mm bed; a split or shorter housing is an open decision;
-  - the carrying angle of a real arm is not modelled; the arm hangs straight;
+  - the carrying angle is a fixed setting (`carry_angle`); whether 12° suits a given person is
+    to be decided at fitting;
+  - a forearm housing for a laid-out board (it still has the 74 × 19 mm envelope of the earlier,
+    pre-layout board design; the 121.5 × 21 mm ATtiny3224 board does not fit it);
   - shaping the cap to a body, which a parametric superellipse loft may not describe well enough.
 
 ![Shoulder variant on a schematic mannequin, front](../assets/renders/pechand-shoulder-body-front.png)
@@ -227,7 +258,7 @@ it is not a body model and says nothing about fit.
 
 Render: a generated 3D model of a person (MakeHuman/MPFB, default macros, 1700 mm, right arm
 removed at the shoulder joint) wearing the PEC HAND shoulder device with its default cap, for
-illustration. Not a fitting; the device has not been assessed on a person. The device is placed
+illustration. Not a fitting and not evidence of fit. The device is placed
 as the model exports it, and the body is placed against it: the trunk side (`sh_yw`) at the
 body's most lateral point, the top band 3 mm (`pad_t`) above the skin, and the wings balanced
 front to back. The clothes, the strap and its path are drawn for illustration; the harness is
@@ -258,11 +289,11 @@ the top band: each millimetre taken off `shoulder_cap_len` lifts the arm by one.
 lateral part, where there is no limb, still stands a median 60–62 mm and at most about 105 mm
 off the closed shoulder, because the hinge lies about 69 mm lateral of the side of the trunk.
 
-With the arm hanging, the hand does not clear every body. It is inside the hip of B1 (5.5 mm
-open, 8.0 mm closed), B2 (27.5 / 32.4 mm) and B5 (29.2 / 36.7 mm), and it clears B3 and B4 by
-about 10–15 mm. The arm hangs straight down from the hinge, with no carrying angle or
-abduction. Bringing the arm and the cap closer to the trunk would make this worse. This is an
-open design point.
+With the arm hanging straight (no carrying angle, before 0.50.0) the hand was inside the hip of
+B1 (5.5 mm open, 8.0 mm closed), B2 (27.5 / 32.4 mm) and B5 (29.2 / 36.7 mm). With the 12°
+carrying angle (0.50.0) it clears all five, hand open / closed: B1 74.0 / 55.0 mm, B2
+52.2 / 29.6, B3 90.7 / 74.5, B4 86.3 / 73.1, B5 50.6 / 25.9; the forearm part clears by 66–83 mm
+and the upper-arm shell by 34–42 mm. The images above show the carrying angle.
 
 These are geometric comparisons with five generated bodies, not evidence of comfort, of how
 well the cap holds the arm, or of load transfer. A real cap still has to be set from
@@ -272,13 +303,14 @@ measurements, a cast or a scan.
 
 1. E — forearm part, upper-arm cuff, elbow hinge, elbow travel check.
 2. WL — reuses E's cuff and hinge with W's gauntlet and actuation.
-3. H — built as geometry with a cable-driven hand and a pinned elbow; a cable-operated elbow remains open.
-4. S — built as geometry with a free shoulder hinge and a saddle cap over an assumed shoulder; since 0.47.0 turned so that the palm faces the body, with the hand closed by servos in the forearm part; fit to a real body, the harness and a motorised elbow remain open.
+3. H — modelled with a cable-driven hand and a pinned elbow; a cable-operated elbow remains open.
+4. S — modelled with a free shoulder hinge and a saddle cap over an assumed shoulder; since 0.47.0 turned so that the palm faces the body, with the hand closed by servos in the forearm part; fit to a real body, the harness and a motorised elbow remain open.
 
 Each variant is added behind `arm_style`, with its own part IDs, export list in
 `tests/export_parts.sh`, parameter table and limitations in `docs/pechand-reference.md`, and
-an entry in `CHANGELOG.md`. A variant counts as built only when its export, mesh and
-interference checks pass for the default, left, small and large test configurations.
+an entry in `CHANGELOG.md`. A variant counts as modelled (section 2) when its export, mesh and
+interference checks pass; the aim is the default, left, small and large test configurations,
+and its section names the ones run.
 
 ## 10. Conventions for all variants
 

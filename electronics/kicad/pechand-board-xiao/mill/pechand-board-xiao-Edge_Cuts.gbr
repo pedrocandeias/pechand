@@ -1,0 +1,26 @@
+%TF.GenerationSoftware,KiCad,Pcbnew,10.0.8*%
+%TF.CreationDate,2026-11-30T10:31:17+00:00*%
+%TF.ProjectId,pechand-board-xiao,70656368-616e-4642-9d62-6f6172642d78,0.49.0*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Profile,NP*%
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 10.0.8) date 2026-11-30 10:31:17*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+%TA.AperFunction,Profile*%
+%ADD10C,0.100000*%
+%TD*%
+G04 APERTURE END LIST*
+D10*
+X0Y21000000D02*
+X118500000Y21000000D01*
+X0Y0D02*
+X0Y21000000D01*
+X118500000Y21000000D02*
+X118500000Y0D01*
+X118500000Y0D02*
+X0Y0D01*
+M02*

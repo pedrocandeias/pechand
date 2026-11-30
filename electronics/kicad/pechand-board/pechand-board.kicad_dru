@@ -1,0 +1,25 @@
+(version 1)
+# pechand-version: 0.50.0 (2026-11-30)
+# Milling rule set (CNC isolation milling, FR-1/FR-2, one copper layer, no vias, no plating)
+(rule "milling: clearance"
+  (constraint clearance (min 0.4mm)))
+(rule "milling: signal track"
+  (condition "A.Type == 'Track'")
+  (constraint track_width (min 0.6mm)))
+# cell and servo supply >= 1.5 mm, except the converter's own connections (IN/EN feed, switch node,
+# FB) inside the rule area "boost" around the MT3608, whose pins are 0.95 mm apart: >= 0.6 mm there
+(rule "milling: cell and servo supply"
+  (condition "A.Type == 'Track' && (A.NetName == 'CELL+' || A.NetName == 'CELL-' || A.NetName == 'CHG_OUT' || A.NetName == 'SW_IN' || A.NetName == 'VBAT' || A.NetName == 'VSERVO' || A.NetName == 'VBOOST') && !A.intersectsArea('boost')")
+  (constraint track_width (min 1.5mm)))
+(rule "milling: copper to the long edges"
+  (constraint edge_clearance (min 0.5mm)))
+(rule "milling: drills 0.8 / 1.0 / 1.2"
+  (constraint hole_size (min 0.8mm) (max 1.2mm)))
+(rule "milling: annular ring"
+  (constraint annular_width (min 0.4mm)))
+(rule "milling: hole to hole"
+  (constraint hole_to_hole (min 1.0mm)))
+(rule "milling: no vias"
+  (condition "A.Type == 'Via'")
+  (constraint disallow via))
+# copper is kept 1.5 mm away from both short ends by the two rule areas on the board ("end groove")

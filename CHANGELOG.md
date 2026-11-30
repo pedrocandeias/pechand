@@ -3,6 +3,57 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.50.0] - 2026-11-30
+
+### 2026-11-30
+#### Electronics – XIAO board
+- new: a single-sided board for the Seeed XIAO ESP32 (118.5 × 21 mm, one copper layer, no vias, one 0 Ω link) in `electronics/kicad/pechand-board-xiao`, made by `tools/electronics/board_xiao.py`, with milling and PCB-maker rule sets, fabrication and milling outputs and renders
+- update: the XIAO firmware pins follow that board (servos `D3`/`D4`); battery sensing stays off on it (`BATTERY_SENSE` 0)
+
+#### Electronics – ATtiny board
+- new: the electronics board `electronics/kicad/pechand-board` (121.5 × 21 × 1.6 mm, single-sided, no crossing links) carries an ATtiny3224 (SOIC-14), a CH340N USB serial chip, a USB-C breakout on leads, the TP4056-type charger module on leads, the fuse, the MT3608 5 V boost (JP1/JP2) and the connectors; made by `tools/electronics/board.py`, checked and exported by `tools/electronics/board_outputs.sh` (ERC and both DRC sets clean, schematic parity)
+- new: one USB-C port charges the cell and carries uploads and the serial monitor; uploads use Optiboot entered by a software reset; the bootloader and recovery go over UPDI at TP1
+- note: the cell voltage is read as VDD through the ADC's internal VDD/10 channel; the sensor runs from VDD (3.0–4.2 V) and must accept that range with an output proportional to its supply
+- update: `tools/version.py` stamps KiCad boards and schematics in their title block, and footprints, symbol libraries and rule files in a description or comment; `*.kicad_prl` is ignored
+
+#### Firmware
+- new: the sketch builds for the ATtiny3224 (megaTinyCore 2.6.11: TCA0 servo pulses, EEPROM calibration) as well as the XIAO ESP32-S3/C3
+- new: three taps blink the battery charge in tens of percent from an assumed Li-ion table in `config.h`; below `BATTERY_WARN_MV` (3.5 V) the LED double-blinks, below `BATTERY_CUT_MV` (3.3 V) the hand goes to rest and stays there
+- update: taps are acted on only after the tap window: two lock or unlock the button, three read the battery
+- new: `HAND_LEFT` swaps the two servos' digits for a left hand
+- note: built with arduino-cli for the ATtiny3224 (all three inputs: 8,854–9,527 B flash, 226–231 B RAM) and both XIAO boards; a PC simulation with stub headers passed 23 cases
+
+#### Servo pod
+- update: the pod holds the 121.5 × 21 mm board (`pcb_size`, `pcb_side_h` [6, 5], new `usb_breakout_size`) with its features at the places of the KiCad layout; the cavity is as long as the board (`tr_len`), the pod is 149.5 × 84.9 × 26.5 mm and no higher than before
+- new: one proximal opening for the breakout's USB-C (the charger's own USB-C stays behind the end wall in a closed pocket), a light hole over the status LED, a floor groove for the board and a recess for the charger module
+- update: the +Y width follows the plugs, the receptacle and 3 mm of lead room over the upright plugs (`pod_yp_for`); `servo_tray_offset` default 46 (36 suffices with two servos) to keep the overhang on the gauntlet at most 6 mm
+- new: with `drive = "servo"` the gauntlet grows to carry the pod (one more limb station at 187.5 mm); body-powered exports are unchanged
+- new: one pod for both hands: on a left hand the pod, drums and board are not mirrored (`M_pod`) and thumb and index change to the proximal drum (`drum_s`)
+- note: the shoulder variant keeps the 74 × 19 mm envelope of the earlier design (`sf_pcb_size`) until its forearm is redesigned; the laid-out board does not fit its housing
+- note: export, mesh and interference checks pass for right and left with each input and with one servo; body-powered exports for wrist, left, elbow, humeral and shoulder are byte-identical to 0.49.0
+- note: the USB-C opening comes out partly on the side of the tapered proximal nose
+
+#### Shoulder variant – Carrying angle
+- new: `carry_angle` (default 12°, 0–15°, with an assert): with the elbow straight the forearm of the shoulder variant angles outwards, so the hanging hand clears the hip; the elbow axis is tilted in the upper-arm shell (`M_gauntlet`, `sf_n`), so the angle vanishes towards 90° of flexion and the hand stays in front of the trunk
+- update: the elbow fork of the upper-arm shell (`upper_sh_make`) is perpendicular to the tilted axis: the medial plate is a wedge flat on the bed (4 mm at its root, about 16 mm at the lock sector), the lateral plate is tilted; pivot, barb counterbore and lock holes follow the axis; the forearm sits `sf_ct` (9.0 mm) further along the axis
+- update: `elbow_pin_len` is 64.4 mm (was 56.6) and the lock screw at least 74.6 mm (`sf_lock_len`, M3 × 80)
+- note: hand–body clearance with the arm hanging, `tools/render/person.py` on the five generated bodies, hand open/closed: 74.0/55.0, 52.2/29.6, 90.7/74.5, 86.3/73.1, 50.6/25.9 mm (before −5.5/−8.0, −27.5/−32.4, 14.7/10.0, 13.9/9.6, −29.2/−36.7); at 90° the hand clears by 108–113 mm; the cap fit is unchanged
+- note: export, mesh and interference pass for the shoulder variant right and left, elbow 0/30/60/90°, shoulder 0/50°, `carry_angle` 0, 12 and 15; the other variants export byte-identical parts
+
+#### Documents
+- new: `README.md` "Keeping the documents in step": where each fact lives and what else states it, and the review before a commit; `tests/check_docs.py` (run by `tests/export_parts.sh`) checks links, part IDs, parameter defaults, pins and KiCad projects
+- new: `docs/pechand-variants.md` section 2 defines the status words of the variants ("Planned", "Modelled": every part exports and passes the mesh and interference checks for the configurations named, plus the extra digital checks listed); `README.md`, `index.html`, `shoulder.html` and `TODO.md` use them instead of "built", "built as geometry" and "geometry complete"
+- update: `README.md` and `index.html` present the ATtiny3224 board with its USB-C programmer as the main electronics and the XIAO board and hand-wired diagrams as the alternative; the "Files" table lists both boards
+- update: `docs/pechand-electronics.md` (introduction, pin tables, BOM, firmware, section 8, assembly, charging) describes the boards, the pod and the battery readout
+- update: `docs/pechand-reference.md` gets the `servo_tray_offset` and `carry_angle` rows, the servo pod description, the corrected pod wrist limit (assertions pass from 53 mm), all four `arm_style` values, Customizer sections 1–12, the servo pod as the motorised provision, and the FreeCAD port with all 32 parts in the document and its full comparison still running
+- update: `TODO.md` progress: elbow-powered variant ticked, electronics and motorised module items rewritten, a FreeCAD port item, a document-checks item, and the physical steps in an unboxed "Physical work" list whose status is the author's to record
+- new: `docs/third-party.md` records the sources of the boards and the firmware: megaTinyCore documentation and variant files, the WCH CH340 datasheet, Seeed's OPL_Kicad_Library XIAO pad positions (CC BY-SA 4.0) and the KiCad library footprints
+- fix: statements about physical status ("not printed", "not load-tested", "untested", "no run on hardware is recorded", "has not been assessed on a person") are replaced by descriptions of the digital checks or by "a bench-test item"
+- fix: `docs/pechand-assembly.md` says the images draw the printed snap pins (since 0.41.0), not plain rods
+
+#### Renders
+- update: the pod assembly, wiring, input and closed-pod images and `assets/site/pod-*.jpg` show the ATtiny board; the shoulder person images, fit maps, body renders, stills, animation, build steps 05/08/10 and the arm, hinge, exploded and elbow views show the carrying angle; `assets/site/person-*.jpg`, `assets/site/shoulder-open.jpg` and `assets/site/shoulder/` are remade
+
 ## [0.49.0] - 2026-11-30
 
 ### 2026-11-30

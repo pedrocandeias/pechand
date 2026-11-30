@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.49.0 (2026-11-30) -->
+<!-- pechand-version: 0.50.0 (2026-11-30) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -24,7 +24,7 @@
       <p class="eyebrow">VARIANT S · SHOULDER DISARTICULATION · EXPERIMENTAL</p>
       <h1>A whole arm for no residual arm.</h1>
       <p class="lead">The shoulder variant carries the PEC HAND on an artificial upper arm and forearm, hung from a shoulder cap on a free hinge. With the arm hanging, the palm faces the body and the elbow flexes forward. Servos in the forearm close the hand; the elbow is set by hand in 30° steps.</p>
-      <p class="byline">The most complex of the four variants, and the least settled. Everything on this page is a digital design and its digital checks.</p>
+      <p class="byline">The most complex of the four variants, and the least settled. Status: modelled; export, mesh and interference checks pass; cap set against five generated bodies; harness not designed. Everything on this page is a digital design and its digital checks.</p>
       <div class="actions">
         <a class="button" href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-variants.md">Design notes <span aria-hidden="true">↗</span></a>
         <a class="button handfab-button" href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-assembly.md">Assembly guide <span aria-hidden="true">↗</span></a>
@@ -57,7 +57,7 @@
         <img src="assets/site/shoulder/person-back.jpg" alt="Render of the same person and device from the back, showing the strap across the back." width="800" height="1000" loading="lazy">
         <img src="assets/site/shoulder/person-elbow.jpg" alt="Render of the same person with the prosthetic elbow flexed and the hand in front of the trunk." width="800" height="1000" loading="lazy">
       </div>
-      <figcaption>Render: a generated 3D model of a person (MakeHuman/MPFB, 1700 mm) wearing the shoulder device with its default cap, for illustration. Not a fitting; the device has not been assessed on a person. The clothes and the strap are drawn for illustration; the harness is not designed.</figcaption>
+      <figcaption>Render: a generated 3D model of a person (MakeHuman/MPFB, 1700 mm) wearing the shoulder device with its default cap, for illustration. Not a fitting and not evidence of fit. The clothes and the strap are drawn for illustration; the harness is not designed.</figcaption>
     </figure>
   </div></section>
 
@@ -83,14 +83,14 @@
       </table>
       <!-- fit:end -->
     </div>
-    <p class="section-intro" style="margin-top:20px">The arm segments are short for an adult of average or tall stature, because the forearm and upper-arm parts must each fit a 220 mm print bed: the prosthetic hand ends above the natural one. With the arm hanging straight, the hand reaches into the hip of the three smaller bodies; the arm has no carrying angle yet.</p>
+    <p class="section-intro" style="margin-top:20px">The arm segments are short for an adult of average or tall stature, because the forearm and upper-arm parts must each fit a 220 mm print bed: the prosthetic hand ends above the natural one. Like a natural elbow, the forearm angles slightly outwards when the elbow is straight: a carrying angle of 12° by default (<code>carry_angle</code>, 0–15°). On the five bodies the closed hand clears the body by 26–75 mm, where without it the hand reached up to 37 mm into the hip of the smaller bodies. The elbow axis is tilted in the upper arm, so the angle disappears as the elbow bends: at 90° the forearm points straight forward.</p>
   </section>
 
   <section class="resources" id="build"><div class="wrap">
     <p class="eyebrow">04 / HOW IT IS BUILT</p>
     <h2>Cap, upper arm, elbow, forearm, hand.</h2>
     <div class="tool-list">
-      <article class="tool-row"><span class="tool-number" aria-hidden="true">01</span><h4>Shoulder cap</h4><p><code>shoulder_cap</code>: a saddle over the shoulder with a top band and two wings over the trunk, on a free hinge. Its size is set by <code>shoulder_cap_ap</code>, <code>shoulder_cap_depth</code>, <code>shoulder_cap_reach</code>, <code>shoulder_slope</code> and <code>shoulder_wing_drop</code>.</p><span></span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">01</span><h4>Shoulder cap</h4><p><code>shoulder_cap</code>: a saddle over the shoulder with a top band and two wings over the trunk, on a free hinge. Lateral of the trunk it is a low dome over the hinge. Its size and shape are set by <code>shoulder_cap_ap</code>, <code>shoulder_cap_depth</code>, <code>shoulder_cap_len</code>, <code>shoulder_cap_reach</code>, <code>shoulder_slope</code>, <code>shoulder_wing_drop</code> and <code>shoulder_cap_exp</code>.</p><span></span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">02</span><h4>Upper arm</h4><p><code>gauntlet</code>: a C-shell open towards the body, with two lugs for the shoulder hinge and a fork of two plates for the elbow, with the pivot and four lock holes.</p><span></span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">03</span><h4>Elbow</h4><p><code>elbow_pin</code>: a printed 6 mm snap pin as the pivot; an M3 screw or a 3 mm rod through the lock holes sets the angle at 0°, 30°, 60° or 90°.</p><span></span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Forearm</h4><p><code>forearm</code>: a closed housing with the elbow tongue, the tendon bores to the palm, the seats of the button and the main switch, and the USB opening. <code>forearm_cover</code>: the tray that closes it and carries the servos, the board and the cell.</p><span></span></article>
@@ -101,7 +101,7 @@
   <section class="steps-section wrap" id="drive">
     <p class="eyebrow">05 / DRIVE</p>
     <h2>The servo drive, the elbow and the shoulder hinge.</h2>
-    <p class="section-intro">Two servos with stepped drums pull the five tendons: thumb and index on one, middle, ring and little on the other. The single-sided electronics board carries the Seeed XIAO ESP32 and the charger module; the 18650 cell lies beside it. The board is being laid out and its outline will grow, so the drive images will change.</p>
+    <p class="section-intro">Two servos with stepped drums pull the five tendons: thumb and index on one, middle, ring and little on the other. The 18650 cell lies beside the board. The housing still has the 74 × 19 mm board envelope of the earlier, pre-layout XIAO board design: the laid-out 121.5 × 21 mm ATtiny3224 board of the wrist pod does not fit it, so the forearm will be redesigned and these images will change.</p>
     <div class="steps two">
       <figure><img src="assets/site/shoulder/housing-open-a.jpg" alt="The forearm tray without its shell, from the lateral side: two servos with drums, the electronics board, the cell, the button and the main switch, tendons running to the palm." width="1400" height="900" loading="lazy"><figcaption>Without the shell, lateral side: servos, drums, board, button and switch.</figcaption></figure>
       <figure><img src="assets/site/shoulder/housing-open-b.jpg" alt="The same tray from the other side, with the cell and the tendons fanning out to the palm." width="1400" height="900" loading="lazy"><figcaption>The other side: the cell and the tendons to the palm.</figcaption></figure>
@@ -148,7 +148,7 @@
       <figure><img src="assets/site/shoulder/09-pads.jpg" alt="Assembly step 9: Grip pads on the digits and the palm pad." width="1400" height="900" loading="lazy"><figcaption>Grip pads on the digits and the palm pad.</figcaption></figure>
       <figure><img src="assets/site/shoulder/10-done.jpg" alt="Assembly step 10: Assembled." width="1400" height="900" loading="lazy"><figcaption>Assembled.</figcaption></figure>
     </div>
-    <figure class="hero-image" style="margin-top:12px"><img src="assets/site/shoulder/exploded.jpg" alt="Numbered exploded view of the whole shoulder device." width="1600" height="1000" loading="lazy" style="aspect-ratio:1.6"><figcaption>1 palm · 2 palm_cover · 3 palm_pad · 4 digits (prox, dist, middle-joint pins) · 5 grip pads · 6 knuckle and thumb pins · 7 wrist_pin (two pivots, two locks) · 8 forearm · 9 forearm_cover (tray) · 10 micro servos (2, bought) · 11 servo_drum (2) · 12 electronics board with the XIAO and the charger module · 13 18650 cell · 14 button and main switch (bought) · 15 gauntlet (upper-arm shell) · 16 elbow_pin · 17 M3 × 70 lock screw with nut (bought) · 18 wrist_pin (2, shoulder hinge) · 19 shoulder_cap. Bought parts are drawn as simple shapes; wires and tray screws are not drawn.</figcaption></figure>
+    <figure class="hero-image" style="margin-top:12px"><img src="assets/site/shoulder/exploded.jpg" alt="Numbered exploded view of the whole shoulder device." width="1600" height="1000" loading="lazy" style="aspect-ratio:1.6"><figcaption>1 palm · 2 palm_cover · 3 palm_pad · 4 digits (prox, dist, middle-joint pins) · 5 grip pads · 6 knuckle and thumb pins · 7 wrist_pin (two pivots, two locks) · 8 forearm · 9 forearm_cover (tray) · 10 micro servos (2, bought) · 11 servo_drum (2) · 12 electronics board (74 × 19 mm envelope of the earlier design) and the charger module · 13 18650 cell · 14 button and main switch (bought) · 15 gauntlet (upper-arm shell) · 16 elbow_pin · 17 M3 × 80 lock screw with nut (bought) · 18 wrist_pin (2, shoulder hinge) · 19 shoulder_cap. Bought parts are drawn as simple shapes; wires and tray screws are not drawn.</figcaption></figure>
   </section>
 
   <section class="steps-section wrap" id="files">
@@ -171,7 +171,7 @@
         <li>The weight of the forearm with servos and cell, which hangs from the cap.</li>
         <li>USB charging needs the elbow at 0° or 30°; at 90° the upper arm lies in front of the plugs.</li>
         <li>The arm segments are short for most adults, because each part must fit a 220 mm print bed.</li>
-        <li>The carrying angle of a real arm is not modelled; the arm hangs straight.</li>
+        <li>The carrying angle is fixed per print (<code>carry_angle</code>); whether 12° suits a given person is to be decided at fitting.</li><li>A forearm housing for the laid-out electronics board (it still has the envelope of the earlier board design).</li>
         <li>The cap's shape is assumed; shaping it to a person needs measurements, a cast or a scan.</li>
         <li>Some plates of the upper arm need support in print.</li>
       </ul>

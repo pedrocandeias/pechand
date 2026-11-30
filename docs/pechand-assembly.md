@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.47.0 (2026-11-29) -->
+<!-- pechand-version: 0.50.0 (2026-11-30) -->
 # PEC HAND — visual assembly guide
 
 Step-by-step images of how the printed parts go together, for the four variants selected by
@@ -12,7 +12,7 @@ How to read the images:
 - Parts already assembled are in place. Parts added in the step are held off their places
   along the direction they go in, and a red arrow shows that direction.
 - The images are Blender renders of the model's own parts, made by
-  `tools/render/render.py` in `build` mode. Hinge pins are drawn as plain rods and tendons
+  `tools/render/render.py` in `build` mode. Hinge pins are drawn as the printed snap pins and tendons
   as red lines. The elastic return cords, the straps, the liner, the M3 adjusters, the
   control cable, the harness, and the wires and screws of the shoulder device are **not
   drawn**. Its servos, board, cell, button and switch are simple shapes of the assumed sizes.

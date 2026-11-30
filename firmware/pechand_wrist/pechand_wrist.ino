@@ -1,24 +1,113 @@
-// pechand-version: 0.48.0 (2026-11-29)
+// pechand-version: 0.50.0 (2026-11-30)
 // PEC HAND - wrist variant, motorised module.
-// A Seeed XIAO ESP32 (S3 or C3) drives one, three or five servos that pull the tendons, plays
-// a set of programmed grips, and reads one of three inputs: a button, a wrist-angle sensor or a
-// muscle (EMG) sensor. See config.h and docs/pechand-electronics.md.
+// An ATtiny3224 (electronics board) or a Seeed XIAO ESP32 (S3 or C3) drives the servos that pull
+// the tendons, plays a set of programmed grips, and reads one of three inputs: a button, a
+// wrist-angle sensor or a muscle (EMG) sensor. See config.h and docs/pechand-electronics.md.
 //
-// Experimental bench firmware. No build for the board or hardware run is recorded for it. It
-// has no force or current sensing: it cannot tell that a digit is blocked. Not for use on a
-// person.
+// Experimental bench firmware. No hardware run is recorded for it. It has no force or current
+// sensing: it cannot tell that a digit is blocked. Not for use on a person.
 //
-// Requires the Arduino ESP32 core 3.x (ledcAttach API).
+// Requires megaTinyCore (ATtiny3224) or the Arduino ESP32 core 3.x (ledcAttach API).
 
 #include <Arduino.h>
-#include <Preferences.h>
 #include "config.h"
+#if PECHAND_TINY
+#include <EEPROM.h>
+#else
+#include <Preferences.h>
+#endif
 
 static_assert(DEBOUNCE_MS < PRESS_MIN_MS && PRESS_MIN_MS < LONG_PRESS_MS && DOUBLE_TAP_MS > DEBOUNCE_MS,
               "button times must satisfy DEBOUNCE_MS < PRESS_MIN_MS < LONG_PRESS_MS and DOUBLE_TAP_MS > DEBOUNCE_MS");
 
+static_assert(BATTERY_SENSE == 0 || PECHAND_TINY || PIN_BATTERY >= 0, "BATTERY_SENSE needs PIN_BATTERY");
+
+// ---- Controller-specific parts: servo pulses, stored calibration, battery voltage -------------
+#if PECHAND_TINY
+// TCA0 in 16-bit single-slope PWM, clock / 16, period 20 ms: WO0 = PB0, WO1 = PB1, WO2 = PB2.
+// millis() runs on TCB1 (the core's default), so TCA0 is free; analogWrite() is not used.
+static const uint32_t TCA_HZ = F_CPU / 16;
+static void servoBegin(uint8_t n) {
+  takeOverTCA0();
+  TCA0.SINGLE.CTRLA = 0;
+  TCA0.SINGLE.CTRLESET = TCA_SINGLE_CMD_RESET_gc;
+  PORTMUX.TCAROUTEA = (PORTMUX.TCAROUTEA & ~PORTMUX_TCA00_bm & ~PORTMUX_TCA01_bm & ~PORTMUX_TCA02_bm);  // PB0..PB2
+  TCA0.SINGLE.PER = TCA_HZ / SERVO_HZ - 1;
+  uint8_t en = 0;
+  for (uint8_t ch = 0; ch < n; ch++) {
+    PORTB.DIRSET = 1 << ch;
+    en |= TCA_SINGLE_CMP0EN_bm << ch;
+  }
+  TCA0.SINGLE.CTRLB = en | TCA_SINGLE_WGMODE_SINGLESLOPE_gc;
+  TCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV16_gc | TCA_SINGLE_ENABLE_bm;
+}
+static void servoPulse(uint8_t ch, uint16_t us) {
+  uint16_t t = (uint32_t)us * (TCA_HZ / 1000) / 1000;
+  if (ch == 0) TCA0.SINGLE.CMP0BUF = t;
+  else if (ch == 1) TCA0.SINGLE.CMP1BUF = t;
+  else TCA0.SINGLE.CMP2BUF = t;
+}
+// calibration in EEPROM: a marker byte, then the two ends
+static const uint8_t EE_MARK = 0xA5;
+static void calLoad(int &lo, int &hi) {
+  if (EEPROM.read(0) != EE_MARK) return;
+  EEPROM.get(1, lo);
+  EEPROM.get(1 + sizeof(int), hi);
+}
+__attribute__((unused)) static void calStore(int lo, int hi) {
+  EEPROM.put(1, lo);
+  EEPROM.put(1 + sizeof(int), hi);
+  EEPROM.update(0, EE_MARK);
+}
+static void adcBegin() { analogReadResolution(12); }
+// cell voltage in mV: VDD/10 (internal channel) read against the internal 1.024 V reference; the
+// sensor is read against VDD, so the reference is switched back afterwards (the first reading
+// after a switch is discarded)
+static uint16_t batteryReadMv() {
+  analogReference(INTERNAL1V024);
+  analogRead(ADC_VDDDIV10);
+  uint32_t raw = analogRead(ADC_VDDDIV10);
+  analogReference(VDD);
+  analogRead(PIN_SENSOR);
+  return raw * 10240UL / 4096;
+}
+// Upload without a reset line: avrdude starts with STK_GET_SYNC ('0', ' '); on seeing it the
+// sketch resets into Optiboot (bootloader built with entrycond=swr), which answers avrdude's
+// next attempt.
+static void uploadWatch() {
+  static uint8_t last = 0;
+  while (Serial.available()) {
+    uint8_t c = Serial.read();
+    if (last == '0' && c == ' ') _PROTECTED_WRITE(RSTCTRL.SWRR, RSTCTRL_SWRE_bm);
+    last = c;
+  }
+}
+#else
 static Preferences prefs;
 static const int PWM_BITS = 14;
+static void servoBegin(uint8_t n) {
+  for (uint8_t ch = 0; ch < n; ch++) ledcAttach(SERVO_PIN[ch], SERVO_HZ, PWM_BITS);
+}
+static void servoPulse(uint8_t ch, uint16_t us) {
+  ledcWrite(SERVO_PIN[ch], (uint32_t)((float)us * SERVO_HZ * (1UL << PWM_BITS) / 1000000.0f));
+}
+static void calLoad(int &lo, int &hi) {
+  prefs.begin("pechand", false);
+  lo = prefs.getInt("lo", lo);
+  hi = prefs.getInt("hi", hi);
+}
+__attribute__((unused)) static void calStore(int lo, int hi) {
+  prefs.putInt("lo", lo);
+  prefs.putInt("hi", hi);
+}
+static void adcBegin() { analogReadResolution(12); }
+static void uploadWatch() {}
+#if BATTERY_SENSE
+static uint16_t batteryReadMv() {
+  return (uint32_t)analogReadMilliVolts(PIN_BATTERY) * BATTERY_DIV_NUM / BATTERY_DIV_DEN;
+}
+#endif
+#endif
 static float servoPos[NUM_SERVOS];   // commanded position of each servo, 0 = open, 1 = closed
 static float level = 0;              // input level, 0 = grip at rest, 1 = grip closed
 static float filt = 0;               // filtered sensor reading, raw ADC counts
@@ -27,10 +116,13 @@ static bool latched = false;
 static bool locked = false;          // button locked by two taps
 static uint8_t grip = 0;
 static uint8_t blinkLeft = 0;
+static bool cutOff = false;          // cell below BATTERY_CUT_MV: hand at rest until power-off
+static bool batWarn = false;         // cell below BATTERY_WARN_MV
+static uint16_t batMv = 0;           // averaged cell voltage, mV (0 = not measured)
 
 static void servoWrite(uint8_t ch, float p) {
   float us = SERVO_OPEN_US[ch] + constrain(p, 0.0f, 1.0f) * ((float)SERVO_CLOSED_US[ch] - SERVO_OPEN_US[ch]);
-  ledcWrite(SERVO_PIN[ch], (uint32_t)(us * SERVO_HZ * (1UL << PWM_BITS) / 1000000.0f));
+  servoPulse(ch, (uint16_t)us);
 }
 
 // Target of a servo for the current grip and input level: taken from the first digit it pulls.
@@ -44,38 +136,46 @@ static void nextGrip() {
   do { grip = (grip + 1) % NUM_GRIPS; } while (GRIPS[grip].minServos > NUM_SERVOS);
   latched = false;
   blinkLeft = grip + 1;
-  Serial.printf("grip %u: %s\n", grip, GRIPS[grip].name);
+  Serial.printf("grip %u: %s\n", (unsigned)grip, GRIPS[grip].name);
 }
 
 // Debounced button events (times in config.h, "Button"):
 //   EV_PRESS   a press of PRESS_MIN_MS up to LONG_PRESS_MS, at release
 //   EV_LONG    once, when a press reaches LONG_PRESS_MS
-//   EV_DOUBLE  two taps shorter than PRESS_MIN_MS, the second starting within DOUBLE_TAP_MS
-// A single tap gives no event.
-enum { EV_NONE, EV_PRESS, EV_LONG, EV_DOUBLE };
+//   EV_DOUBLE  two taps, EV_TRIPLE three taps (shorter than PRESS_MIN_MS, each next one starting
+//              within DOUBLE_TAP_MS of the previous one ending), once that window has passed
+// One tap, or four or more, give no event; a press or long press cancels the taps before it.
+enum { EV_NONE, EV_PRESS, EV_LONG, EV_DOUBLE, EV_TRIPLE };
 static bool buttonHeld = false;
 static uint32_t downAt = 0;          // start of the current press (edge time)
 static uint8_t buttonEvent() {
-  static bool last = false, longSent = false, tapPending = false;
+  static bool last = false, longSent = false;
+  static uint8_t taps = 0;
   static uint32_t changed = 0, tapUpAt = 0;
   uint32_t now = millis();
   bool b = digitalRead(PIN_BUTTON) == LOW;
   if (b != last) { last = b; changed = now; }
-  if (tapPending && !buttonHeld && !b && now - tapUpAt > DOUBLE_TAP_MS) tapPending = false;
+  if (taps && !buttonHeld && !b && now - tapUpAt > DOUBLE_TAP_MS) {   // tap window over
+    uint8_t n = taps;
+    taps = 0;
+    if (n == 2) return EV_DOUBLE;
+    if (n == 3) return EV_TRIPLE;
+    return EV_NONE;
+  }
   if (now - changed < DEBOUNCE_MS || b == buttonHeld) {
-    if (buttonHeld && !longSent && now - downAt >= LONG_PRESS_MS) { longSent = true; tapPending = false; return EV_LONG; }
+    if (buttonHeld && !longSent && now - downAt >= LONG_PRESS_MS) { longSent = true; taps = 0; return EV_LONG; }
     return EV_NONE;
   }
   buttonHeld = b;
   if (b) {
-    if (tapPending && changed - tapUpAt > DOUBLE_TAP_MS) tapPending = false;
+    if (taps && changed - tapUpAt > DOUBLE_TAP_MS) taps = 0;
     downAt = changed; longSent = false;
     return EV_NONE;
   }
   if (longSent) return EV_NONE;
-  if (changed - downAt >= PRESS_MIN_MS) { tapPending = false; return EV_PRESS; }
-  if (tapPending) { tapPending = false; return EV_DOUBLE; }
-  tapPending = true; tapUpAt = changed;
+  if (changed - downAt >= PRESS_MIN_MS) { taps = 0; return EV_PRESS; }
+  if (taps < 255) taps++;
+  tapUpAt = changed;
   return EV_NONE;
 }
 
@@ -101,8 +201,7 @@ static void calibrate() {
   }
   if (hi - lo < 200) { Serial.println("calibration rejected: range too small"); return; }
   calLo = lo; calHi = hi;
-  prefs.putInt("lo", calLo);
-  prefs.putInt("hi", calHi);
+  calStore(calLo, calHi);
   Serial.printf("calibration stored: %d..%d\n", calLo, calHi);
 }
 #endif
@@ -145,38 +244,90 @@ static float readLevel(bool press) {
 }
 
 #if BATTERY_SENSE
-static bool batteryLow() {
-  static float mv = 4000;
-  mv += 0.02f * (2.0f * analogReadMilliVolts(PIN_BATTERY) - mv);
-  return mv < BATTERY_LOW_MV;
+// Charge in percent from the voltage (assumed curve in config.h).
+static uint8_t batteryPercent(uint16_t mv) {
+  const uint8_t n = sizeof(BATTERY_CURVE_MV) / sizeof(BATTERY_CURVE_MV[0]);
+  if (mv <= BATTERY_CURVE_MV[0]) return 0;
+  for (uint8_t i = 1; i < n; i++)
+    if (mv < BATTERY_CURVE_MV[i])
+      return BATTERY_CURVE_PCT[i - 1] + (uint32_t)(mv - BATTERY_CURVE_MV[i - 1]) *
+             (BATTERY_CURVE_PCT[i] - BATTERY_CURVE_PCT[i - 1]) / (BATTERY_CURVE_MV[i] - BATTERY_CURVE_MV[i - 1]);
+  return 100;
+}
+
+// Blinks for the charge readout: tens of percent, rounded, at least 1 above the cut-off.
+static uint8_t readoutBlinks(uint16_t mv) {
+  uint8_t b = (batteryPercent(mv) + 5) / 10;
+  return (b == 0 && mv > BATTERY_CUT_MV) ? 1 : b;
+}
+
+// Average of the cell voltage, sampled every 500 ms but only when the servos have been still
+// for 300 ms (moving servos make the voltage sag).
+static void batteryTask(uint32_t now, bool moving) {
+  static uint32_t stillSince = 0, lastSample = 0;
+  if (moving) { stillSince = now; return; }
+  if (now - stillSince < 300 || now - lastSample < 500) return;
+  lastSample = now;
+  uint16_t mv = batteryReadMv();
+  batMv = batMv ? batMv + ((int32_t)mv - batMv) / 4 : mv;
+  batWarn = batMv < BATTERY_WARN_MV;
+  if (batMv < BATTERY_CUT_MV && !cutOff) { cutOff = true; Serial.println("battery cut-off: hand at rest"); }
 }
 #endif
 
-// Optional LED: blinks blinkLeft times, otherwise steady on while the button is locked.
+// LED (PIN_LED). In order of priority: fast blinking at the battery cut-off; the charge readout
+// (a pause, then slow blinks); blinkLeft quick blinks; two short blinks every 4 s below the
+// battery warning level; otherwise steady on while the button is locked.
+static uint8_t readoutLeft = 0;
+static uint32_t readoutAt = 0;      // when the readout's first blink starts
 static void blinkTask(uint32_t now) {
-  static uint32_t t = 0;
+  static uint32_t t = 0, warnAt = 0;
   static bool on = false;
+  static uint8_t warnLeft = 0;
   if (PIN_LED < 0) return;
-  if (blinkLeft == 0 && !on) { digitalWrite(PIN_LED, locked ? HIGH : LOW); return; }
-  if (now - t < 150) return;
+  if (cutOff) { digitalWrite(PIN_LED, (now / 100) & 1 ? HIGH : LOW); return; }
+  if (readoutLeft) {
+    if ((int32_t)(now - readoutAt) < 0) { digitalWrite(PIN_LED, LOW); return; }
+    uint32_t k = (now - readoutAt) / (READOUT_ON_MS + READOUT_OFF_MS);
+    if (k >= readoutLeft) { readoutLeft = 0; on = false; t = now; return; }
+    digitalWrite(PIN_LED, (now - readoutAt) % (READOUT_ON_MS + READOUT_OFF_MS) < READOUT_ON_MS ? HIGH : LOW);
+    return;
+  }
+  if (blinkLeft == 0 && warnLeft == 0 && !on) {
+    if (batWarn && now - warnAt >= 4000) { warnAt = now; warnLeft = 2; t = now - 1000; }
+    else { digitalWrite(PIN_LED, locked ? HIGH : LOW); return; }
+  }
+  uint16_t half = blinkLeft ? 150 : 100;
+  if (now - t < half) return;
   t = now;
   on = !on;
   digitalWrite(PIN_LED, on ? HIGH : LOW);
-  if (!on) blinkLeft--;
+  if (!on) { if (blinkLeft) blinkLeft--; else if (warnLeft) warnLeft--; }
 }
 
 void setup() {
+#if PECHAND_TINY
+  pinMode(PIN_LED_K, OUTPUT);        // the status LED's cathode pin
+  digitalWrite(PIN_LED_K, LOW);
+#endif
   Serial.begin(115200);
   Serial.printf("PEC HAND firmware %s\n", PECHAND_VERSION);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
   if (PIN_LED >= 0) pinMode(PIN_LED, OUTPUT);
-  analogReadResolution(12);
-  prefs.begin("pechand", false);
-  calLo = prefs.getInt("lo", 0);
-  calHi = prefs.getInt("hi", 4095);
+  adcBegin();
+  calLoad(calLo, calHi);
   filt = analogRead(PIN_SENSOR);
+#if BATTERY_SENSE
+  {                                  // first reading before any servo moves
+    uint32_t sum = 0;
+    for (uint8_t i = 0; i < 8; i++) sum += batteryReadMv();
+    batMv = sum / 8;
+    batWarn = batMv < BATTERY_WARN_MV;
+    cutOff = batMv < BATTERY_CUT_MV;
+  }
+#endif
+  servoBegin(NUM_SERVOS);
   for (uint8_t ch = 0; ch < NUM_SERVOS; ch++) {   // start open, one servo at a time
-    ledcAttach(SERVO_PIN[ch], SERVO_HZ, PWM_BITS);
     servoPos[ch] = 0;
     servoWrite(ch, 0);
     delay(150);
@@ -184,7 +335,7 @@ void setup() {
 #if INPUT_MODE != INPUT_BUTTON
   if (digitalRead(PIN_BUTTON) == LOW) calibrate();
 #endif
-  Serial.printf("grip %u: %s\n", grip, GRIPS[grip].name);
+  Serial.printf("grip %u: %s\n", (unsigned)grip, GRIPS[grip].name);
 }
 
 void loop() {
@@ -194,32 +345,47 @@ void loop() {
   float dt = (now - last) / 1000.0f;
   last = now;
 
+  uploadWatch();
   filt += FILTER_ALPHA * (analogRead(PIN_SENSOR) - filt);
   uint8_t ev = buttonEvent();
   if (ev == EV_DOUBLE) {
     locked = !locked;
     blinkLeft = 0;
     Serial.println(locked ? "button locked" : "button unlocked");
+  } else if (ev == EV_TRIPLE) {
+#if BATTERY_SENSE
+    readoutLeft = readoutBlinks(batMv);              // never moves the hand
+    readoutAt = now + READOUT_PAUSE_MS;
+    blinkLeft = 0;
+    Serial.printf("battery %u mV, %u %%\n", batMv, batteryPercent(batMv));
+#endif
   } else if (locked && (ev == EV_PRESS || ev == EV_LONG)) {
     blinkLeft = 3;                                   // tell the user the button is locked
   } else if (ev == EV_LONG && level < 0.05f) {
     nextGrip();                                      // change grip only with the hand at rest
   }
-  level = readLevel(ev == EV_PRESS && !locked);
-#if BATTERY_SENSE
-  if (batteryLow()) { level = 0; latched = false; }
-#endif
+  level = readLevel(ev == EV_PRESS && !locked && !cutOff);
+  if (cutOff) { level = 0; latched = false; }
 
   // each servo moves towards its target at a limited speed
   float step = SERVO_SPEED * dt;
+  bool moving = false;
   for (uint8_t ch = 0; ch < NUM_SERVOS; ch++) {
-    servoPos[ch] += constrain(servoTarget(ch) - servoPos[ch], -step, step);
+    float d = servoTarget(ch) - servoPos[ch];
+    if (d > 0.001f || d < -0.001f) moving = true;
+    servoPos[ch] += constrain(d, -step, step);
     servoWrite(ch, servoPos[ch]);
   }
+#if BATTERY_SENSE
+  batteryTask(now, moving);
+#else
+  (void)moving;
+#endif
   blinkTask(now);
 
-  if (now - lastPrint >= 200) {  // for bench tuning over USB
+  if (now - lastPrint >= 200) {  // for bench tuning over USB (whole numbers: no float printf)
     lastPrint = now;
-    Serial.printf("raw=%d sensor=%.2f grip=%s level=%.2f\n", (int)filt, sensorLevel(), GRIPS[grip].name, level);
+    Serial.printf("raw=%d sensor=%d%% grip=%s level=%d%% bat=%umV\n", (int)filt, (int)(sensorLevel() * 100),
+                  GRIPS[grip].name, (int)(level * 100), batMv);
   }
 }

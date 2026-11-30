@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.48.0 (2026-11-29) -->
+<!-- pechand-version: 0.50.0 (2026-11-30) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -7,8 +7,8 @@ limb pulls five cords that close the fingers, and elastic cords open them again.
 
 ![Wrist-powered variant closing](assets/renders/pechand-wrist.gif)
 
-> **Experimental bench prototype.** Nothing in this repository has been fitted, load-tested
-> or clinically assessed. It is not a medical device. Do not use a model
+> **Experimental bench prototype.** Nothing in this repository is evidence of fit, strength or
+> clinical suitability. It is not a medical device. Do not use a model
 > generated from it on a person without physical testing and assessment by qualified clinical
 > and engineering professionals. The images are renders of the CAD model.
 
@@ -26,14 +26,16 @@ limb pulls five cords that close the fingers, and elastic cords open them again.
 ## Variants
 
 The level of the residual limb decides how the device is suspended and what drives it.
-`arm_style` selects the variant; see [`docs/pechand-variants.md`](docs/pechand-variants.md).
+`arm_style` selects the variant; see [`docs/pechand-variants.md`](docs/pechand-variants.md),
+whose section 2 defines the status words. "Modelled" means that every part exports and the mesh
+and interference checks pass; it says nothing about printing or use.
 
 | `arm_style` | Assumed residual limb | Driven by | Status |
 |---|---|---|---|
-| `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion | Geometry complete, checks pass |
-| `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Geometry complete, checks pass |
-| `"humeral"` | Residual upper arm, no elbow | A harness control cable pulls a tendon carriage on the forearm; the printed elbow is set by hand and pinned | Geometry complete, checks pass; harness described, not designed |
-| `"shoulder"` | No residual arm | Servos in the forearm part, operated by a button; the elbow is set by hand and pinned, the shoulder cap sits on a free hinge; with the arm hanging the palm faces the body | Geometry complete, checks pass; the cap follows an assumed shoulder, not a real one; harness not designed |
+| `"wrist"` (default) | Wrist with active flexion, partial palm | Wrist flexion (or the experimental servo pod, `drive = "servo"`) | Modelled; also grip metrics, calibration coupon, servo pod and a parametric FreeCAD port in progress |
+| `"elbow"` | Forearm and elbow with active flexion, no wrist | Elbow flexion | Modelled; elbow travel check |
+| `"humeral"` | Residual upper arm, no elbow | A harness control cable pulls a tendon carriage on the forearm; the printed elbow is set by hand and pinned | Modelled; harness described, not designed |
+| `"shoulder"` | No residual arm | Servos in the forearm part, operated by a button; the elbow is set by hand and pinned, the shoulder cap sits on a free hinge; with the arm hanging the palm faces the body | Modelled; cap set against five generated bodies, not a real shoulder; harness not designed |
 
 | Wrist-powered | Elbow-powered |
 |---|---|
@@ -78,14 +80,17 @@ openscad/pechand.scad     The model: all parameters, parts and views in one file
 docs/pechand-reference.md Design notes, parameter table, BOM, assembly, printing, test plan, limitations
 docs/pechand-variants.md  Limb-level variants and their assumptions
 docs/pechand-assembly.md  Visual step-by-step assembly of the four variants
-docs/pechand-electronics.md Motorised control (wrist variant pod, also used in the shoulder variant's forearm): servo, XIAO ESP32, three inputs
+docs/pechand-electronics.md Motorised control (wrist variant pod, also used in the shoulder variant's forearm): servos, the ATtiny3224 board (XIAO ESP32 as alternative), three inputs
 docs/third-party.md       Attribution and licences of reference material
-firmware/pechand_wrist/   Arduino sketch for the motorised wrist variant (checked on a PC only)
-tests/                    Part export, mesh check and interference check
+shoulder.html             Project page of the shoulder variant
+firmware/pechand_wrist/   Arduino sketch for the servo drive, for the ATtiny3224 board or a XIAO ESP32
+tests/                    Part export, mesh, interference and document checks (check_docs.py)
 tools/render/             Export to Blender, stills and animation
-tools/electronics/        Generators for the wiring diagrams and the KiCad schematics
-tools/freecad/            Conversion of the exported parts to solids in a FreeCAD document
-electronics/kicad/        KiCad schematics of the servo drive, one per input variant
+tools/electronics/        Generators for the wiring diagrams, the KiCad schematics and the first version of the two boards
+tools/freecad/            Conversion of the exported parts to FreeCAD solids; parametric FreeCAD port
+tools/site/               Files table and web-sized images of the project pages
+tools/version.py          Version stamps of the source files
+electronics/kicad/        Electronics board (pechand-board, ATtiny3224), XIAO board (pechand-board-xiao), XIAO hand-wired schematics
 assets/assembly/          Step-by-step assembly images
 assets/electronics/       Wiring diagrams and assembly images
 assets/previews/          OpenSCAD previews of details
@@ -120,7 +125,7 @@ All lengths are millimetres, angles degrees. The main groups:
 | 9. Manufacturing clearances | Fits, independent of hand size | `hole_comp`, `pin_run_clear`, `joint_gap`, `side_gap`, `slide_clear`, `cover_fit` |
 | 10. Actuation module interface | Tensioner geometry | `act_pitch` and related |
 | 11. Printer | Build volume and resolution | `build_volume`, `fn_preview`, `fn_export` |
-| 12. Servo drive | Experimental motorised pod for the wrist variant; the same servos, board and cell in the shoulder variant's forearm | `drive`, `servo_count`, `servo_body`, `servo_tab`, `battery_size`, `servo_input` |
+| 12. Servo drive | Experimental motorised pod for the wrist variant; the same servos and cell in the shoulder variant's forearm | `drive`, `servo_input`, `servo_count`, `servo_body`, `servo_tab`, `battery_size`, `pcb_size`, `servo_tray_offset` |
 
 Limb sections are lists of `[distance, width, thickness, superellipse exponent]`. The default
 values are assumptions, not anthropometric recommendations; replace them with measurements.
@@ -136,8 +141,9 @@ attached to the [releases](https://github.com/pedrocandeias/pechand/releases) an
 with the model version it was exported from. For other sizes, export them yourself:
 
 Every source file carries a version stamp (`pechand-version: X.Y.Z (date)`) near its top, the
-version of its last change; `python3 tools/version.py list` shows them and
-`python3 tools/version.py stamp` updates the changed files before a commit.
+version of its last change; `python3 tools/version.py list` shows them,
+`python3 tools/version.py check` finds files without one, and `python3 tools/version.py stamp`
+updates the changed files before a commit.
 
 ```bash
 # look at the model
@@ -187,15 +193,16 @@ those of the default hand (right, wrist variant) are attached to the
 [latest release](https://github.com/pedrocandeias/pechand/releases/latest): the FreeCAD document, a zip with one STEP file per part,
 and `pechand.scad` itself.
 A parametric FreeCAD version of the model, with its measurements as variables in a spreadsheet,
-is in progress (`tools/freecad/build_parametric.py`): 31 of the 32 parts so far (the palm only at its default
-values and some variations; the gauntlet is still to do), each compared
-with the OpenSCAD export. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
+is in progress (`tools/freecad/build_parametric.py`): all 32 parts of the wrist variant are in
+the document; the palm is not yet robust to every change, and a full comparison of every part
+with the OpenSCAD export is running. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
 
 ## What the checks do and do not show
 
 `tests/export_parts.sh` verifies that every part exports, is watertight, is a single body,
 fits the build volume, and that neighbouring parts do not overlap at five poses from open to
-closed. That is all it verifies. It says nothing about strength, fit, comfort, grip function
+closed; it also checks the version stamps and runs `tests/check_docs.py` (links, part IDs,
+parameter defaults, firmware pins and KiCad projects named in the documents). That is all it verifies. It says nothing about strength, fit, comfort, grip function
 or durability. Slicing, browser (WASM) builds and physical tests are not part of these checks.
 
 ## Renders and animations
@@ -219,24 +226,34 @@ joint matrices the model uses; it is a kinematic illustration, not a simulation.
 
 ## Electronics (early work)
 
-A first motorised control for the wrist variant is described in
-[`docs/pechand-electronics.md`](docs/pechand-electronics.md): a Seeed XIAO ESP32 driving two
-servos (thumb+index and middle+ring+little; one, three or five are firmware options), a table of programmed
-grips (power, pinch, point, hook and others), and three alternative inputs (button,
-wrist-angle sensor, muscle sensor), all set at build time in
-`firmware/pechand_wrist/config.h`. The document has the wiring diagrams and the assembly
-steps; the same connections are available as KiCad schematics, one per input variant, in
-[`electronics/kicad/`](electronics/kicad/) (generated by `tools/electronics/kicad.py`). `drive = "servo"` in the model replaces the tensioner by a covered, rounded pod for one or two
-servos, an 18650 cell and one electronics board, with a stepped drum per servo. The board
-carries the XIAO and a TP4056-type charger module, and every lead (servos, cell, button,
-switch, sensor) plugs into it. It is single-sided, so that it can be milled on FR-1/FR-2 in a
-makerspace or ordered from a PCB maker; the model fixes its outline (74 × 19 mm) and place,
-and its layout is not done yet. The cell charges through the charger module's USB socket.
-The button sits in a guard ring, and the firmware ignores short knocks and has a double-tap
-lock against accidental presses. `servo_input` selects the button, wrist-sensor
-or muscle-sensor build of the pod. No build for the board or run on
-hardware is recorded for the firmware, the pod is a first geometry for assumed
-component sizes, and the differential between fingers is not designed.
+An experimental motorised control for the wrist variant is described in
+[`docs/pechand-electronics.md`](docs/pechand-electronics.md). `drive = "servo"` in the model
+replaces the tensioner by a covered, rounded pod (149.5 × 85 mm, 26.5 mm above the gauntlet at
+the defaults; the gauntlet grows to carry it) with two servos, stepped drums, an 18650 cell and
+one electronics board.
+
+- **Main path: the electronics board** ([`electronics/kicad/pechand-board/`](electronics/kicad/pechand-board/)),
+  121.5 × 21 mm, single-sided so that it can be milled on FR-1/FR-2 or ordered from a PCB
+  maker. It carries an ATtiny3224, a CH340N USB serial chip with a USB-C breakout (one USB-C port
+  for uploads and charging), a TP4056-type charger module, a 5 V boost converter and the
+  connectors. The servos keep their own plugs; the cell, button, switch and sensor plug into
+  headers. One board serves both hands: the pod is not mirrored on a left hand, and `HAND_LEFT`
+  in `config.h` swaps the servo-to-digit map. A light hole in the pod shows the status LED.
+- **Alternative: a Seeed XIAO ESP32** (S3 or C3), on the earlier XIAO board
+  ([`electronics/kicad/pechand-board-xiao/`](electronics/kicad/pechand-board-xiao/)) or hand-wired;
+  the wiring diagrams and the three KiCad schematics in [`electronics/kicad/`](electronics/kicad/)
+  (one per input, generated by `tools/electronics/kicad.py`) show hand-wired XIAO builds.
+- **Firmware** ([`firmware/pechand_wrist/`](firmware/pechand_wrist/)) builds for both, selected
+  in `config.h`: two servos by default (thumb+index and middle+ring+little; one, three or five
+  with the XIAO), a table of programmed grips, three inputs (button, wrist-angle sensor, muscle
+  sensor; `servo_input` in the model selects the matching pod), and a button that ignores short
+  knocks, has a double-tap lock and, on the ATtiny board, blinks the battery charge in tens of
+  percent on three taps (10 blinks = 100 %), with a low-battery warning and cut-off.
+
+The shoulder variant's forearm still has room only for the 74 × 19 mm board envelope of the
+earlier, pre-layout design; the laid-out boards do not fit it until its forearm is redesigned. The pod is a geometry for assumed component sizes, and
+the differential between fingers is not designed. What has been checked digitally (builds,
+simulations, ERC and DRC) is recorded in the electronics document.
 
 | Open, before the cover | Closed |
 |---|---|
@@ -249,6 +266,36 @@ component sizes, and the differential between fingers is not designed.
 - Add an `assert()` for every new parameter range or dimensional relationship.
 - Include a preview or render for visual changes.
 - Do not add medical, ergonomic or strength claims without qualified review.
+
+### Keeping the documents in step
+
+Every fact has one home; other documents summarise it and link to it, and are updated in the
+same change.
+
+| Fact | Home | Also stated in (update together) |
+|---|---|---|
+| Parameters and their defaults | `openscad/pechand.scad` | `docs/pechand-reference.md` parameter table (checked by `tests/check_docs.py`) |
+| Parts, print orientation, BOM | `docs/pechand-reference.md` | `CLAUDE.md` part IDs, `docs/pechand-assembly.md` |
+| What each variant assumes and how far it is built | `docs/pechand-variants.md` (sections 2 and 4–8) | `README.md` variant table, `index.html` variant cards, `shoulder.html`, `TODO.md` |
+| Electronics: the board, firmware, pins, inputs | `docs/pechand-electronics.md`, `firmware/pechand_wrist/config.h`, `electronics/kicad/` | `README.md` electronics section, `index.html` electronics section, wiring diagrams |
+| Assembly order | `docs/pechand-assembly.md` and its images | `index.html` assembly section, `shoulder.html` |
+| What changed | `CHANGELOG.md` | commit message (the same text) |
+| Progress against the brief | `TODO.md` progress section | — |
+| Files to download | `tools/site/files_table.py` | `index.html` "Files" (generated) |
+
+When a change touches the left column, update the right column in the same commit. Before a
+commit:
+
+1. Run `tests/export_parts.sh` (exports, mesh, interference, version stamps and
+   `tests/check_docs.py`: links, part IDs, parameter defaults, pins, KiCad projects).
+2. Search the documents and the pages for what the change made untrue: old values, old part
+   or file names, the word of the old design (for example "XIAO" after a controller change, a
+   status such as "geometry only" after a variant is built, "not designed" for what now
+   exists), and images that show the old geometry.
+3. Re-render every image whose subject changed, with the command named next to it in the
+   document or in `tools/render/` and `tools/site/`, and remake the web copies
+   (`tools/site/shoulder_images.sh`, the `assets/site/` copies).
+4. Run `python3 tools/version.py stamp` after writing the changelog entry.
 
 ## Author
 

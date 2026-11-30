@@ -1,0 +1,31 @@
+Ref,Val,Package,PosX,PosY,Rot,Side
+"C1","470uF 6.3V polymer","CP_EIA-7343-31_Kemet-D_HandSolder",17.099999,16.000000,-90.000000,top
+"C2","22uF 16V X5R","C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",17.000000,5.000000,180.000000,top
+"C3","22uF 16V X5R","C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",11.099999,16.000000,0.000000,top
+"C4","100nF","C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",88.300000,7.160000,90.000000,top
+"C5","10uF 10V X5R","C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",85.500000,4.570000,-90.000000,top
+"C6","100nF","C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",102.300000,11.400000,90.000000,top
+"C7","100nF","C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",108.000000,17.200000,180.000000,top
+"D1","LED","LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder",115.500000,3.200000,0.000000,top
+"D2","SS34 (3A 40V Schottky)","D_SMA",5.000000,11.500000,-90.000000,top
+"F1","PTC fuse 1206, hold ~2 A, >=6 V","Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder",80.000000,9.800000,180.000000,top
+"J1","Servo 1","PinHeader_1x03_P2.54mm_Horizontal_SMD_Generic",85.500000,16.460000,180.000000,top
+"J2","Servo 2","PinHeader_1x03_P2.54mm_Horizontal_SMD_Generic",66.060000,16.460000,180.000000,top
+"J3","Cell","PinHeader_1x02_P2.54mm_Horizontal_SMD_Generic",46.320000,3.100000,90.000000,top
+"J4","Main switch","PinHeader_1x02_P2.54mm_Horizontal_SMD_Generic",24.100000,3.100000,90.000000,top
+"J5","Button","PinHeader_1x02_P2.54mm_Horizontal_SMD_Generic",39.760000,3.100000,90.000000,top
+"J6","Sensor","PinHeader_1x03_P2.54mm_Horizontal_SMD_Generic",31.930000,3.100000,90.000000,top
+"J7","USB-C breakout","USB-C_Breakout_Leads",116.000000,14.500000,0.000000,top
+"JP1","0R: servos from the cell","R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",4.099999,18.300000,90.000000,top
+"JP2","0R: servos from 5 V boost","R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",7.099999,18.300000,90.000000,top
+"L1","4.7uH 6x6mm shielded, Isat>=3A","L_Bourns_SRN6045TA",10.099999,5.300000,90.000000,top
+"R1","1k","R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",119.200000,2.125000,90.000000,top
+"R2","1R","R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",86.100000,9.750000,-90.000000,top
+"R3","4.7k","R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",106.400000,6.125000,0.000000,top
+"R4","1k","R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",81.500000,4.400001,0.000000,top
+"R5","4.7k","R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",101.000000,4.400001,0.000000,top
+"R6","73.2k 1%","R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",8.800000,13.750000,0.000000,top
+"R7","10k 1%","R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",12.700000,13.750000,0.000000,top
+"U1","ATtiny3224-SSU","SOIC-14_3.9x8.7mm_P1.27mm",94.000000,8.600000,90.000000,top
+"U3","MT3608","SOT-23-6_Milling",10.500000,11.000000,180.000000,top
+"U4","CH340N","SOIC-8_3.9x4.9mm_P1.27mm",107.035000,11.000000,-90.000000,top

@@ -1,0 +1,23 @@
+(version 1)
+# pechand-version: 0.50.0 (2026-11-30)
+# PCB-maker rule set (a common 2-layer house, e.g. 1 oz copper, used single-sided: B.Cu stays empty)
+(rule "maker: clearance"
+  (constraint clearance (min 0.15mm)))
+(rule "maker: track"
+  (condition "A.Type == 'Track'")
+  (constraint track_width (min 0.15mm)))
+(rule "maker: copper to edge"
+  (constraint edge_clearance (min 0.3mm)))
+(rule "maker: drills"
+  (constraint hole_size (min 0.3mm) (max 6.3mm)))
+(rule "maker: annular ring"
+  (constraint annular_width (min 0.13mm)))
+(rule "maker: hole to hole"
+  (constraint hole_to_hole (min 0.5mm)))
+(rule "maker: silkscreen line"
+  (condition "A.Layer == 'F.SilkS' || A.Layer == 'B.SilkS'")
+  (constraint text_height (min 0.8mm))
+  (constraint text_thickness (min 0.15mm)))
+(rule "maker: no vias"
+  (condition "A.Type == 'Via'")
+  (constraint disallow via))

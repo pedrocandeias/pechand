@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# pechand-version: 0.48.0 (2026-11-29)
+# pechand-version: 0.50.0 (2026-11-30)
 # Export every printable part of openscad/pechand.scad as STL (export quality,
 # print orientation), then run the mesh checks and the pose interference check.
 # Usage: tests/export_parts.sh [output_dir] [extra openscad args, e.g. -D 'side="left"']
@@ -46,3 +46,5 @@ python3 "$ROOT/tests/check_interference.py" "$OUT"/_interference_*.stl
 rm -f "$OUT"/_interference_*.stl "$OUT"/_interference_*.log "$OUT"/*.log
 # every source file must carry a version stamp (tools/version.py)
 (cd "$ROOT" && python3 tools/version.py check)
+# the documents must still match the model, the firmware and the boards (tests/check_docs.py)
+(cd "$ROOT" && python3 tests/check_docs.py)

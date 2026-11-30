@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.31.1 (2026-11-28) -->
+<!-- pechand-version: 0.50.0 (2026-11-30) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -79,3 +79,21 @@ the enclosed tendon guide that runs along the forearm of the UnLimbited Arm v2.1
 was read to understand the arrangement (single guide along the forearm, tensioner on the
 upper-arm cuff). The PEC HAND duct is generated from PEC HAND parameters, with five separate
 bores on the shell crown; no geometry, dimensions or code were copied.
+
+## Electronics: boards and firmware
+
+The electronics boards (`electronics/kicad/pechand-board/`, `electronics/kicad/pechand-board-xiao/`)
+and the firmware (`firmware/pechand_wrist/`) were written for PEC HAND. Sources used:
+
+- **megaTinyCore** (Spence Konde, github.com/SpenceKonde/megaTinyCore): the ATtiny3224 pin,
+  reset and bootloader (Optiboot) facts in `config.h` and on the ATtiny board come from its
+  documentation and variant files. No code was copied; the sketch is built with the core.
+- **WCH CH340 datasheet:** the CH340N pinout and its connection on the ATtiny board. No
+  material was copied.
+- **Seeed Studio OPL_Kicad_Library** (CC BY-SA 4.0): the pad positions of the XIAO footprint on
+  the XIAO board (`XIAO_ESP32_SMD`) were taken from its XIAO-ESP32-C3-SMD and XIAO-ESP32-S3-SMD
+  footprints; only the edge pads and BAT+ are kept. The derived footprint keeps that licence and
+  attribution.
+- **KiCad libraries:** the other footprints of both boards are KiCad library footprints, some
+  reduced (for example a two-pin version of a Harwin M20 header), or the project's own drawings
+  (USB-C breakout, charger module, SOT-23-6 with narrowed lands, SMD right-angle header).

@@ -1,4 +1,4 @@
-# pechand-version: 0.49.0 (2026-11-30)
+# pechand-version: 0.50.0 (2026-11-30)
 """Detail views of the shoulder variant for its own page, from a scene made by shoulder_views.sh.
 
 Usage:
@@ -38,7 +38,8 @@ TEND = [o for o in bpy.data.objects if o.name.startswith("tendon_")]
 def mm(v): return Vector(v) * SCALE
 
 # lock screw: a rod through the tongue's lock hole (palm frame), drawn as an extra object
-bpy.ops.mesh.primitive_cylinder_add(radius=1.5 * SCALE, depth=(P["su_zt"] - P["su_zb"] + P["nut_h"] + 3) * SCALE, vertices=24)
+Z0 = P.get("lock_z0", P["su_zb"] - P["nut_h"])               # lower end of the screw (palm frame): the nut under the bed
+bpy.ops.mesh.primitive_cylinder_add(radius=1.5 * SCALE, depth=(P["su_zt"] + 1.5 - Z0) * SCALE, vertices=24)
 LOCK = bpy.context.object
 # screw head on the lateral face (pan head 5.5 x 2 mm)
 bpy.ops.mesh.primitive_cylinder_add(radius=2.75 * SCALE, depth=2 * SCALE, vertices=24,
@@ -49,12 +50,14 @@ head.select_set(True); LOCK.select_set(True); bpy.context.view_layer.objects.act
 bpy.ops.object.join()
 LOCK.name = "lock_screw"
 LOCK.data.materials.append(MAT["steel"])
-LOCK_M = Matrix.Translation(Vector((P["lock_p"][0], P["lock_p"][1], (P["su_zt"] + 1.5 + P["su_zb"] - P["nut_h"] - 1.5) / 2)))
+LOCK_M = Matrix.Translation(Vector((P["lock_p"][0], P["lock_p"][1], (P["su_zt"] + 1.5 + Z0) / 2)))
 objs["lock_screw"] = LOCK
 LOCK.hide_render = True
 
 def G(elbow):
-    return Matrix.Translation((-ED, 0, 0)) @ Matrix.Rotation(math.radians(-elbow), 4, "Z")
+    """The upper-arm frame in the palm frame at this elbow angle (the model's M_gauntlet, with the carrying angle)."""
+    return Matrix.Translation((-ED, 0, -P.get("carry_offset", 0))) @ Matrix.Rotation(math.radians(-elbow), 4, "Z") \
+        @ Matrix.Rotation(math.radians(P.get("carry_angle", 0)), 4, "Y")
 
 def pose(elbow=0, flex=0, c=0):
     """Place every part for this elbow angle and shoulder flexion (hand pose c, 0 open .. 1 closed)."""

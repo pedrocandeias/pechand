@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.46.0 (2026-11-29)
+# pechand-version: 0.50.0 (2026-11-30)
 """Draw the wiring diagrams of docs/pechand-electronics.md as SVG files.
 
 Usage: python3 tools/electronics/wiring.py assets/electronics
@@ -47,7 +47,7 @@ def diagram(variant):
     s.append(box(380, 105, 520, 320, "XIAO ESP32", "S3 or C3", "#e3f2e6", ty=132))
     for y, n in [(170, "3V3"), (200, "A0"), (230, "GND"), (260, "D7")]:
         s.append(pin(380, y, n, "l"))
-    for y, n in [(170, "D2"), (200, "D3")]:
+    for y, n in [(170, "D3"), (200, "D4")]:
         s.append(pin(520, y, n, "r"))
     s.append(f'<text x="420" y="312" text-anchor="middle" font-size="12">BAT+</text><text x="480" y="312" text-anchor="middle" font-size="12">BAT-</text>')
     # servos
@@ -69,12 +69,12 @@ def diagram(variant):
     # battery, switch, fuse, optional boost converter
     s.append(box(30, 395, 110, 495, "18650", "Li-ion cell", "#fdecea"))
     s.append(box(130, 395, 216, 495, "Charger", "USB-C, 1 A", "#e3f2fd"))
-    s.append(box(232, 402, 296, 438, "Main sw.", fill="#f5f5f5"))
-    s.append(box(306, 402, 356, 438, "Fuse", fill="#f5f5f5"))
+    s.append(box(232, 402, 282, 438, "Fuse", fill="#f5f5f5"))
+    s.append(box(292, 402, 356, 438, "Main sw.", fill="#f5f5f5"))
     s.append(wire([(110, 420), (130, 420)], RED))
     s.append(wire([(110, 480), (130, 480)], BLACK))
     s.append(wire([(216, 420), (232, 420)], RED))
-    s.append(wire([(296, 420), (306, 420)], RED))
+    s.append(wire([(282, 420), (292, 420)], RED))
     s.append(wire([(356, 420), (580, 420)], RED, [(420, 420)]))
     s.append(wire([(420, 320), (420, 420)], RED))
     s.append(box(580, 398, 650, 442, "5 V boost", "if needed", "#f5f5f5"))

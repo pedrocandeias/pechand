@@ -1,10 +1,28 @@
-// pechand-version: 0.48.0 (2026-11-29)
+// pechand-version: 0.50.0 (2026-11-30)
 // PEC HAND - wrist variant, motorised module: build configuration.
-// Experimental. No build for the board or hardware run is recorded yet (docs/pechand-electronics.md).
+// Experimental. No hardware run is recorded yet (docs/pechand-electronics.md).
 #pragma once
 
+// ---- Controller -----------------------------------------------------------------------------
+// The sketch builds for two controllers, chosen by the board selected in the Arduino IDE:
+//   ATtiny3224 on the electronics board (electronics/kicad/pechand-board), megaTinyCore 2.6 or newer,
+//     board "ATtiny3224/1624/824/424 w/Optiboot", FQBN
+//     megaTinyCore:megaavr:atx24o:chip=3224,clocko=10internal,bodvoltage=2v6,bodmode=enabled,
+//       bootloaderuart=default,resetpinopti=UPDI,entrycond=swr
+//     10 MHz internal clock (the chip runs from the cell, 3.0-4.2 V); Optiboot on the default
+//     USART pins, entered only by a software reset: the sketch resets into it when avrdude starts
+//     an upload ("Upload" in the IDE). Burn the bootloader (and recover a sketch that no longer
+//     answers) with a UPDI programmer on TP1 (UPDI) and J6 (VDD, GND).
+//   Seeed XIAO ESP32-S3 or ESP32-C3 (Arduino ESP32 core 3.x), hand-wired or on the earlier
+//     XIAO board (electronics/kicad/pechand-board-xiao)
+#if defined(MEGATINYCORE)
+#define PECHAND_TINY 1
+#else
+#define PECHAND_TINY 0
+#endif
+
 // version of this firmware: the newest changelog version that changed it (tools/version.py)
-#define PECHAND_VERSION "0.48.0"
+#define PECHAND_VERSION "0.50.0"
 
 // ---- Input variant: choose exactly one -------------------------------------------------
 #define INPUT_BUTTON 1   // push button
@@ -19,12 +37,30 @@
 //   2 servos: thumb+index, and middle+ring+little together (default)     {0, 0, 1, 1, 1}
 //   3 servos: thumb, index, and middle+ring+little together              {0, 1, 2, 2, 2}
 //   5 servos: one per digit                                              {0, 1, 2, 3, 4}
-// The default matches the printed pod (servo_count = 2) and the wiring diagrams.
+// The default matches the printed pod (servo_count = 2) and the wiring diagrams: servo 1 (plug J1)
+// is the distal servo, whose drum is on the board's side of the pod.
 #define NUM_SERVOS 2
+// Hand: 0 = right, 1 = left. The pod is the same for both hands (it is not mirrored), so on a left
+// hand thumb and index are on the proximal servo (servo 2) and the fingers on servo 1; the tendons
+// do not cross. Set it to match side = "left" in the model.
+#define HAND_LEFT 0
+#if HAND_LEFT && NUM_SERVOS == 2
+static const uint8_t DIGIT_SERVO[5] = {1, 1, 0, 0, 0};
+#else
 static const uint8_t DIGIT_SERVO[5] = {0, 0, 1, 1, 1};
+#endif
 
-// Pins (Seeed XIAO ESP32-S3 or ESP32-C3), one per servo, 3.3 V logic.
-static const uint8_t SERVO_PIN[5] = {D2, D3, D4, D5, D6};
+#if PECHAND_TINY
+// ATtiny3224: servo 1 on PB0, servo 2 on PB1 (outputs WO0, WO1 of timer TCA0, which makes the
+// 50 Hz pulses in hardware). The board has two servo plugs; three or five servos need the XIAO.
+static_assert(NUM_SERVOS <= 2, "the ATtiny board drives at most two servos (TCA0 WO0, WO1)");
+#else
+// Pins (Seeed XIAO ESP32-S3 or ESP32-C3), one per servo, 3.3 V logic. The XIAO board
+// (electronics/kicad/pechand-board-xiao) wires servo 1 to D3 and servo 2 to D4; D1 and D2 cannot be
+// routed out from under the XIAO on its single copper layer, and D5/D6 have no land on the board
+// (they serve only hand-wired builds with three or five servos).
+static const uint8_t SERVO_PIN[5] = {D3, D4, D5, D6, D2};
+#endif
 // Pulse width of each servo at the open and at the closed end of its tendon stroke. Start with
 // a narrow range and widen it on the bench until the digit just opens and just closes: a servo
 // must never be driven against a finger stop. The thumb needs about half the stroke of a finger:
@@ -57,26 +93,41 @@ static const Grip GRIPS[] = {
 #define NUM_GRIPS (sizeof(GRIPS) / sizeof(GRIPS[0]))
 
 // ---- Other pins ---------------------------------------------------------------------------
+#if PECHAND_TINY
+#define PIN_SENSOR  PIN_PA4  // wrist sensor or EMG envelope, 0..VDD (the sensor runs from the cell, 3.0-4.2 V,
+                             // and is read against VDD, so its output must be ratiometric)
+#define PIN_BUTTON  PIN_PA5  // button to GND (internal pull-up)
+#define PIN_LED     PIN_PA6  // status LED on the board: anode side (through R1)
+#define PIN_LED_K   PIN_PA7  // status LED cathode, held low
+#define PIN_BATTERY -1       // none: the cell is measured as VDD (internal VDDDIV10 channel)
+// USART0 on its default pins: TXD PB2, RXD PB3 (to the CH340N). UPDI PA0 at TP1.
+#else
 #define PIN_SENSOR  A0   // wrist sensor or EMG envelope, 0..3.3 V
 #define PIN_BUTTON  D7   // button to GND (internal pull-up)
-#define PIN_BATTERY A1   // optional: battery through a 1:2 divider; set BATTERY_SENSE to 1
+#define PIN_BATTERY -1   // none: the XIAO board has no battery divider (it cannot be routed on its
+                         // single copper layer); a hand-wired build may use A1 with a 1:2 divider and BATTERY_SENSE 1
 // A0..A2 are the analog inputs that work on both boards with Wi-Fi on (ADC1). D7 is used as a
 // plain input, which assumes that Serial runs over the USB port (USB CDC on boot), not over the
 // UART on D6/D7. D8 and D9 are avoided because they are boot (strapping) pins on the ESP32-C3.
 #define PIN_LED     D10  // optional LED to GND through a resistor; -1 = none (see "Button" below)
+#endif
 
 // ---- Button -------------------------------------------------------------------------------
 // Against accidental presses, a press only counts once it has lasted PRESS_MIN_MS: a brief knock
 // does nothing on its own. The times are starting values to be tuned on the bench.
-//   tap    shorter than PRESS_MIN_MS        nothing, unless a second tap follows
-//   two taps, the second starting within DOUBLE_TAP_MS of the first ending
-//                                           lock or unlock the button
+//   tap    shorter than PRESS_MIN_MS        counted; each next tap must start within DOUBLE_TAP_MS
+//                                           of the previous one ending. When that window has passed:
+//                                             1 tap   nothing
+//                                             2 taps  lock or unlock the button
+//                                             3 taps  blink the battery charge (BATTERY_SENSE 1 only)
+//                                           A press or long press after taps cancels them.
 //   press  PRESS_MIN_MS .. LONG_PRESS_MS    button variant: operate the hand
 //   long   LONG_PRESS_MS or more            select the next grip (only with the hand at rest)
-// While the button is locked, only two taps are acted on. In the sensor variants the sensor
+// While the button is locked, only taps are acted on. In the sensor variants the sensor
 // still operates the hand; the lock stops grip changes.
 // LED (PIN_LED): blinks the grip number; one blink when a press operates the hand; steady on
-// while the button is locked; three blinks for a press or long press made while locked.
+// while the button is locked; three blinks for a press or long press made while locked; the
+// battery signals are under "Battery".
 #define BUTTON_TOGGLE     1      // 1: each press toggles rest/closed; 0: closed while held
 #define DEBOUNCE_MS       30
 #define PRESS_MIN_MS      250
@@ -93,6 +144,29 @@ static const Grip GRIPS[] = {
 #define EMG_LATCH         0
 #define EMG_MIN_HOLD_MS   150    // a contraction must last this long to count
 
-// ---- Battery (optional) -----------------------------------------------------------------
-#define BATTERY_SENSE     0
-#define BATTERY_LOW_MV    3400   // below this the hand returns to rest and stays there
+// ---- Battery ------------------------------------------------------------------------------
+// The cell voltage is averaged and sampled only while the servos are still (their current makes
+// the voltage sag). On the ATtiny board the chip runs from the cell through the fuse, the switch
+// and a 1 ohm filter resistor, so it reads the cell as its own supply (VDD) with the ADC's
+// internal VDD/10 channel; the XIAO board has no battery input.
+#if PECHAND_TINY
+#define BATTERY_SENSE     1
+#define BATTERY_DIV_NUM   1      // not used: internal measurement
+#define BATTERY_DIV_DEN   1
+#else
+#define BATTERY_SENSE     0      // 0 on the XIAO board: no divider (PIN_BATTERY above)
+#define BATTERY_DIV_NUM   2      // hand-wired 1:2 divider
+#define BATTERY_DIV_DEN   1
+#endif
+#define BATTERY_WARN_MV   3500   // below: two short LED blinks every few seconds, the hand keeps working
+#define BATTERY_CUT_MV    3300   // below: the hand goes to rest and stays there, LED blinks fast
+// Charge in percent from the resting cell voltage, piecewise linear between the points below.
+// ASSUMED curve for a generic 1-cell Li-ion/LiPo: check it against the cell actually used.
+static const uint16_t BATTERY_CURVE_MV[]  = {3300, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200};
+static const uint8_t  BATTERY_CURVE_PCT[] = {   0,    5,   15,   30,   50,   65,   80,   90,  100};
+// Three taps blink the charge in tens of percent (10 blinks = 100 %, at least 1 above the cut-off),
+// after a pause, slowly enough to count.
+#define READOUT_PAUSE_MS  800
+#define READOUT_ON_MS     300
+#define READOUT_OFF_MS    300
+static_assert(BATTERY_CUT_MV < BATTERY_WARN_MV, "BATTERY_CUT_MV must be below BATTERY_WARN_MV");

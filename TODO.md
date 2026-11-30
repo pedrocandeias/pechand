@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.47.0 (2026-11-29) -->
+<!-- pechand-version: 0.50.0 (2026-11-30) -->
 # TODO — PEC HAND reference prototype
 
 This file holds the design brief for the standalone reference prototype
@@ -10,7 +10,10 @@ known limitation, `[ ]` not started.
 
 ## Progress against the brief
 
-Last updated 2026-11-29. Details and the record of checks: `docs/pechand-reference.md`.
+Last updated 2026-11-30. Details and the record of checks: `docs/pechand-reference.md`.
+Boxes record the model and its digital checks only. Physical steps (slicing, printing,
+assembly, bench tests) are listed without a box under "Physical work": their status is the
+author's to record.
 
 ### 1. Scope and mechanical architecture
 - [x] Reference architecture chosen and stated: wrist-powered, partial hand with mobile wrist
@@ -22,13 +25,13 @@ Last updated 2026-11-29. Details and the record of checks: `docs/pechand-referen
 - [x] Tensioner cover removed (sliders held by channel lips); palm cover removed (closed dorsal tendon runs with access windows)
 - [x] Actuation module interface (deck, bolt pattern, tendon line)
 - [x] Load path explained; tendon travel estimated in the model with stated assumptions
-- [~] Assembly method: pin directions and threading sequence documented, not yet tried on printed parts
+- [~] Assembly method: pin directions and threading sequence documented and illustrated (`docs/pechand-assembly.md`)
 - [~] Fingers have two segments each (distal part stands for middle + distal phalanx)
 - [~] Thumb opposition is configurable at design time only
 - [x] Cupped rest posture, knuckles level with the palm underside (near-flat palmar surface when open),
       and a thumb that meets the index (pinch near pose 0.8)
-- [~] Grip is assessed by geometry only (apertures, clearances); no object or force test
-- [ ] Elbow-powered architecture (separate design, not started)
+- [~] Grip is assessed by geometry only (apertures, clearances); object and force tests are bench-test items
+- [x] Elbow-powered architecture as a separate variant (`arm_style = "elbow"`, 0.31.0; see section 7, limb-level variants)
 - [ ] Differential / whippletree between tendons
 
 ### 2. Organic geometry
@@ -59,25 +62,23 @@ Last updated 2026-11-29. Details and the record of checks: `docs/pechand-referen
 - [x] Independent, labelled clearances (diametral / per side)
 - [x] Calibration coupon (pin fits, tendon passage, cover interface)
 - [x] Flexible pads exported separately
-- [~] Printed snap pins (`pin_style = "snap"`, default) with counterbored seats; untested in print,
+- [~] Printed snap pins (`pin_style = "snap"`, default) with counterbored seats; their strength is a bench-test item,
       and the small hand needs rod pins
-- [~] Supports: locations identified by reasoning; not confirmed in a slicer
-- [ ] Slice every part and inspect walls, supports, passages and small features
-- [ ] Print the coupon, then the hand; tune clearances
+- [~] Supports: locations identified by reasoning (section 7 of the reference)
 
 ### 5. Future motorisation
-- [~] Mounting geometry, tendon connection points, stroke defined; no enclosure since the fairing was removed (0.23.0)
-- [ ] Motorised module design (actuator, spool, differential, enclosure, cable clips)
-- [~] Shoulder variant: servos, drums, board, cell, button and main switch housed in the forearm part, following its form (0.47.0); wire routing and a motorised elbow not designed
+- [~] Mounting geometry, tendon connection points, stroke defined; the body-powered gauntlet has no enclosure since the fairing was removed (0.23.0); the servo pod replaces the tensioner (`drive = "servo"`)
+- [~] Motorised module design: servo pod with stepped drums, enclosure and electronics board (`drive = "servo"`, from 0.35.0); servo force sizing, a differential between the fingers and cable clips not designed
+- [~] Shoulder variant: servos, drums, board, cell, button and main switch housed in the forearm part, following its form (0.47.0); the housing keeps the 74 × 19 mm envelope of the earlier, pre-layout board, so a laid-out board does not fit it yet; wire routing and a motorised elbow not designed
 - [ ] Myoelectric sensing and control (out of scope for the mechanical prototype)
 - [x] Visual step-by-step assembly guide for the four variants (0.38.0): `docs/pechand-assembly.md`, images in `assets/assembly/` from the `build` mode of `tools/render/render.py`
-- [ ] Electronics for the wrist variant started (0.33.0): design notes in `docs/pechand-electronics.md` and a sketch in `firmware/pechand_wrist/` (checked on a PC only) with one, two, three or five servos, programmed grips and button, wrist-sensor and EMG inputs; wiring diagrams, assembly steps and a first covered pod for one or two servos (`drive = "servo"`, 0.35.0; rounded pod with cover and assembly images, 0.36.0; pod for an 18650 cell and a charger module, `servo_input` for the three input variants, button seat and sensor cable exits, pod-only assembly images with arrows, 0.37.0; system integration: power board fence, main switch seat, wire channel in the cover ribs, single-switch wiring and wire-route images, 0.39.0; button guard ring, minimum press time, double-tap lock and status LED against accidental presses, 0.45.0; one single-sided electronics board in the pod (outline and place; layout not done), pin map with the battery on A1 and the button on D7, two servos as the firmware default, 0.46.0; KiCad schematics per input variant in `electronics/kicad/`, 0.42.0); no hardware test recorded
+- [~] Electronics for the wrist variant (from 0.33.0; details and digital checks in `docs/pechand-electronics.md`): covered pod for one or two servos with stepped drums, an 18650 cell and one electronics board (`drive = "servo"`; 149.5 × 84.9 × 26.5 mm, one USB-C opening and a light hole for the status LED, the gauntlet lengthened automatically, the same pod for both hands); three input variants (`servo_input`); the main board `electronics/kicad/pechand-board/` (ATtiny3224, CH340N and USB-C breakout, charger module, 5 V boost; 121.5 × 21 mm, single-sided), with the earlier XIAO ESP32 board `electronics/kicad/pechand-board-xiao/` and hand-wired XIAO diagrams and schematics as the alternative; firmware for both boards with programmed grips, button guard against knocks, double-tap lock, battery readout (three taps), low-battery warning and cut-off, and `HAND_LEFT`; the differential between fingers is not designed
 
 ### 6. OpenSCAD implementation
 - [x] Standalone file, native features only
 - [x] Assembled, exploded, part, print-layout, section and interference views; open/closed pose
 - [x] Preview and export quality; every part individually exportable without visual aids
-- [~] Browser/WASM: written to be compatible, not tested
+- [~] Browser/WASM: written to be compatible; a WASM build is not part of the digital checks
 
 ### 7. Verification and deliverables
 - [x] `assert()` checks for ranges and dimensional relationships
@@ -86,11 +87,17 @@ Last updated 2026-11-29. Details and the record of checks: `docs/pechand-referen
 - [x] Interference view checked at five poses (default, left, small, large); thumb/index
       pair only to pose 0.5 because they meet by design
 - [x] Small hand passes with `wrist_flex_max=54`, rod pins, `pin_d_ref=3` and `anchor_d=4.8`
-- [ ] Deviation from the brief: the dorsal fairing is removed (0.23.0); the tensioner has a flush sliding lid (`act_cover`, 0.25.0) and there is no enclosure for a motorised module
+- [ ] Deviation from the brief: the dorsal fairing is removed (0.23.0); the tensioner has a flush sliding lid (`act_cover`, 0.25.0); a motorised drive is a separate pod that replaces the tensioner (`drive = "servo"`) rather than an enclosure over it
 - [x] Deliverables 1–10 written in `docs/pechand-reference.md`
-- [ ] Slicer inspection (no slicer installed)
-- [ ] Limb-level variants (`docs/pechand-variants.md`): W wrist-powered built; E elbow-powered (33 parts with `forearm`, 0.31.0), H transhumeral (33 parts, 0.32.0) and S shoulder (0.32.0; saddle-shaped cap, 0.34.0) built as geometry; WL planned. H uses a cable-pulled tendon carriage and a pinned elbow; the harness is described, not designed. S phase 1 (0.47.0, 35 parts): turned so that with the arm hanging the palm faces the body and the thumb points forward, shells open towards the body, pinned elbow, hand closed by two servos in a forearm housing with a tray (`forearm_cover`) and operated by the button; harness, shoulder lock and a motorised elbow open
-- [ ] Bench tests (section 9 of the reference notes)
+- [x] Document checks: `tests/check_docs.py` (links, part IDs, parameter defaults, pins, KiCad projects) and version stamps (`tools/version.py check`), run by `tests/export_parts.sh`
+- [~] Limb-level variants (`docs/pechand-variants.md`, section 2 defines the status words): W wrist-powered modelled (default); E elbow-powered modelled (33 parts with `forearm`, 0.31.0); H transhumeral modelled (33 parts, 0.32.0; harness described, not designed); S shoulder modelled (35 parts; saddle cap 0.34.0; turned so that with the arm hanging the palm faces the body, pinned elbow, hand closed by two servos in a forearm housing with a tray, 0.47.0; cap defaults set against five generated bodies, 0.49.0); WL planned. Open for S: harness, shoulder lock, a motorised elbow, a forearm for a laid-out board, the hand reaching the hip (a 12° carrying angle is modelled (0.50.0))
+- [~] Parametric FreeCAD port (`tools/freecad/build_parametric.py`): all 32 parts of the wrist variant in the document; the palm is not yet robust to every change; a full comparison with the OpenSCAD export is running
+
+### Physical work (status recorded by the author)
+- Slice every part and inspect walls, supports, passages and small features
+- Print the coupon, then the hand; tune clearances
+- Assemble and try the pin directions and threading sequence
+- Bench tests (section 9 of the reference notes); hardware runs of the firmware and the boards
 
 ### Housekeeping
 - [ ] `tools/bin/openscad` points at `tools/squashfs-root`, which is missing on this machine

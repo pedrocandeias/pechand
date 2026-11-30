@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.48.0 (2026-11-29)
+# pechand-version: 0.50.0 (2026-11-30)
 """KiCad schematics of the PEC HAND servo drive, one per input variant.
 
 Usage: python3 tools/electronics/kicad.py [output_dir]   (default: electronics/kicad)
@@ -57,9 +57,7 @@ def parts(variant):
          ("J2", "Servo_Header", "Servo 2", 86, 30),
          ("SW2", "Push_Button", "Button", 26, 32),
          ("R1", "Resistor", "LED resistor", 26, 40),
-         ("D1", "LED", "Status LED", 26, 46),
-         ("R2", "Resistor", "100k", 44, 40),
-         ("R3", "Resistor", "100k", 44, 46)]
+         ("D1", "LED", "Status LED", 26, 46)]
     if variant == "wrist":
         p.append(("U4", "Sensor_3pin", "Hall sensor", 22, 18))
     if variant == "emg":
@@ -69,12 +67,12 @@ def parts(variant):
 
 def nets(variant):
     n = {"CELL+": ["BT1.1", "U2.1"], "CELL-": ["BT1.2", "U2.2"],
-         "CHG_OUT": ["U2.3", "SW1.2"], "SW_OUT": ["SW1.1", "F1.1"],
-         "VBAT": ["F1.2", "U1.BAT+", "U3.1", "R2.1"],
+         "CHG_OUT": ["U2.3", "F1.1"], "FUSED": ["F1.2", "SW1.2"],
+         "VBAT": ["SW1.1", "U1.BAT+", "U3.1"],
          "VSERVO": ["U3.3", "C1.1", "J1.2", "J2.2"],
-         "GND": ["U2.4", "U1.BAT-", "U1.13", "U3.2", "U3.4", "C1.2", "J1.3", "J2.3", "SW2.2", "D1.2", "R3.2"],
-         "SERVO1": ["U1.3", "J1.1"], "SERVO2": ["U1.4", "J2.1"],
-         "BUTTON": ["U1.8", "SW2.1"], "BAT_SENSE": ["U1.2", "R2.2", "R3.1"],
+         "GND": ["U2.4", "U1.BAT-", "U1.13", "U3.2", "U3.4", "C1.2", "J1.3", "J2.3", "SW2.2", "D1.2"],
+         "SERVO1": ["U1.4", "J1.1"], "SERVO2": ["U1.5", "J2.1"],
+         "BUTTON": ["U1.8", "SW2.1"],
          "LED": ["U1.11", "R1.1"], "LED_A": ["R1.2", "D1.1"]}
     if variant != "button":
         n["SENSOR"] = ["U1.1", "U4.2"]
@@ -89,9 +87,9 @@ NOTES = {
     "emg": "Input: surface EMG module, electrodes on the skin over the chosen muscle. The button selects the grip and starts calibration.",
 }
 COMMON_NOTES = [
-    "U2: single-cell charger module with protection, about 1 A. SW1: SS12D00 type. F1: fuse or resettable fuse sized for the servos.",
+    "U2: single-cell charger module with protection, about 1 A. F1: resettable fuse sized for the servos, before SW1 (SS12D00 type).",
     "J1: thumb + index. J2: middle + ring + little. U3: 2 A or more. U4 (sensor variants): 3.3 V supply.",
-    "R2/R3: 1:2 battery divider on A1 (optional, BATTERY_SENSE). Button on D7.",
+    "Servos on D3 and D4. Button on D7. No battery divider (the electronics board cannot route one; BATTERY_SENSE 0).",
     "D1 on D10: status LED (grip number, accepted press, steady while the button is locked); R1 sets its current.",
     "Connections only: no footprints, wire gauges or connectors are specified. Two servos shown (default pod).",
     "Never power the servos from the XIAO 3V3 or 5V pins. All grounds are joined.",
