@@ -1,4 +1,4 @@
-# pechand-version: 0.54.0 (2026-12-01)
+# pechand-version: 0.54.1 (2026-12-01)
 """PEC HAND 2.0, wrist variant, on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage:
@@ -8,12 +8,13 @@ Usage:
 Writes <out_dir>/pechand-wrist-person-{front,close}.png (1600 x 2000, Cycles) and the fit numbers to
 FIT_JSON (default <scene>/../person-wrist-fit.json). Environment: SAMPLES (default 256), PCT
 (resolution percent), POSE (frame index of the pose sweep, default 10 = pose 0.25), STATURE (mm,
-default 1700), MACRO (MPFB macro overrides; the images use none).
+default 1700), MACRO (MPFB macro overrides on top of the default body; the images use none).
 
 Dependency: the MPFB extension (MakeHuman for Blender, enabled; imported as `bl_ext.blender_org.mpfb`).
 Only its base mesh, macro targets and "default" rig are used; skin, clothes and straps are built here.
 
-The person: MPFB default macros, scaled uniformly to STATURE, left arm hanging, right elbow flexed with
+The person: a male body, MPFB macro gender = 1 with the other macros at their MPFB defaults, scaled
+uniformly to STATURE, left arm hanging, right elbow flexed with
 the forearm held forward, between neutral and pronation (back of the hand turned outwards and up, the
 thumb on top). The anatomy assumed
 is the one of the wrist variant: an absent right hand at transcarpal level with a mobile wrist; the
@@ -42,7 +43,8 @@ from mathutils.bvhtree import BVHTree
 args = sys.argv[sys.argv.index("--") + 1:]
 scene_dir, out_dir = args[:2]
 views = args[2:] or ["front", "close"]
-MACRO = {k: float(v) for k, v in (x.split("=") for x in os.environ.get("MACRO", "").split(",") if x)}
+MACRO = {"gender": 1.0}                                            # the default body is male
+MACRO.update({k: float(v) for k, v in (x.split("=") for x in os.environ.get("MACRO", "").split(",") if x)})
 STATURE = float(os.environ.get("STATURE", 1700)) / 1000
 SAMPLES = int(os.environ.get("SAMPLES", 256))
 POSE = int(os.environ.get("POSE", 10))
@@ -462,7 +464,7 @@ pe.to_mesh_clear()
 residual.update({"skin_points_7mm_or_more_distal_of_hinge": end_pts, "of_them_not_covered_by_palm_or_cover": unc})
 log("residual end:", residual)
 
-out = {"anatomy": "MPFB default macros, stature %.0f mm; right hand removed at the wrist (transcarpal level assumed by the model)" % (STATURE * 1000),
+out = {"anatomy": "MPFB macros %s over the defaults, stature %.0f mm; right hand removed at the wrist (transcarpal level assumed by the model)" % (MACRO, STATURE * 1000),
        "pose": F["pose"], "wrist_flexion_deg": round(wdeg, 1),
        "placement": {"hinge_axis_on": "MPFB wrist joint (head of wrist.R)", "device_shift_radial_mm": round(dy, 1), "device_shift_dorsal_mm": round(dz, 1),
                      "rule": "radial and ulnar inner walls equally close to the skin; closest point of the crown pad_t from the skin"},
@@ -497,7 +499,21 @@ def garment(name, keep, cuts, gap, thick, mat):
     for z, below in cuts:
         g = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=g, plane_co=(0, 0, z * ZS), plane_no=(0, 0, 1), clear_inner=below, clear_outer=not below)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(keep(v.co, dict(v[dl].items())) for v in f.verts)], context="FACES")
+    # faces outside the garment; small islands of them (holes where a rule catches a few vertices of
+    # the trunk, e.g. mixed arm weights on the chest) are kept, so the cloth has no holes
+    drop = {f for f in bm.faces if not all(keep(v.co, dict(v[dl].items())) for v in f.verts)}
+    seen = set()
+    for f0 in list(drop):
+        if f0 in seen: continue
+        stack, isl = [f0], []
+        seen.add(f0)
+        while stack:
+            f = stack.pop(); isl.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g in drop and g not in seen: seen.add(g); stack.append(g)
+        if len(isl) < 400: drop.difference_update(isl)
+    bmesh.ops.delete(bm, geom=list(drop), context="FACES")
     seen, pieces = set(), []
     for f0 in bm.faces:
         if f0 in seen: continue
@@ -520,10 +536,11 @@ def garment(name, keep, cuts, gap, thick, mat):
     bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
     for mo in list(o.modifiers): o.modifiers.remove(mo)
+    m = o.modifiers.new("weld", "WELD"); m.merge_threshold = 0.0005     # degenerate faces of the generated mesh
     m = o.modifiers.new("sub", "SUBSURF"); m.levels = m.render_levels = 2
     m = o.modifiers.new("off", "DISPLACE"); m.direction = "NORMAL"; m.mid_level = 0; m.strength = gap
     m = o.modifiers.new("smooth", "SMOOTH"); m.factor = 0.5; m.iterations = 4
-    m = o.modifiers.new("thick", "SOLIDIFY"); m.thickness = thick; m.offset = 1; m.use_even_offset = True; m.use_rim = True
+    m = o.modifiers.new("thick", "SOLIDIFY"); m.thickness = thick; m.offset = 1; m.use_rim = True
     me.materials.clear(); me.materials.append(mat)
     return o
 def wsum(w, groups): return sum(x for g, x in w.items() if g in groups)

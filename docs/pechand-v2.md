@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.54.0 (2026-12-01) -->
+<!-- pechand-version: 0.54.1 (2026-12-01) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -22,9 +22,9 @@ Kwawu geometry, code or dimensions were copied.
 |---|---|
 | ![Render: PEC HAND 2.0 on a generated person](../assets/site/v2/person-wrist-front.jpg) | ![Render: gauntlet and hand, closer view](../assets/site/v2/person-wrist-close.jpg) |
 
-Render: PEC HAND 2.0, wrist-powered variant, on a generated figure (MakeHuman/MPFB, adult of 1700 mm) with the right hand absent at the wrist; the gauntlet is on the forearm, the hand at a relaxed pose, the straps are illustrative. A computer illustration, not a fitting. Made with `tools/render/person_wrist.py`
+Render: PEC HAND 2.0, wrist-powered variant, on a generated figure (MakeHuman/MPFB, male adult of 1700 mm) with the right hand absent at the wrist; the gauntlet is on the forearm, the hand at a relaxed pose, the straps are illustrative. A computer illustration, not a fitting. Made with `tools/render/person_wrist.py`
 (the anatomy, placement rule and fit method are in its docstring). On this generated body the
-gauntlet's inner faces stay 3.0–14.2 mm from the skin (median 8.8 mm, none inside it): the
+gauntlet's inner faces stay 3.0–13.3 mm from the skin (median 8.0 mm, none inside it): the
 generated forearm is slimmer than the model's default `forearm_sections`. This is a geometric
 comparison with one generated body, not a fit.
 

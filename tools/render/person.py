@@ -1,4 +1,4 @@
-# pechand-version: 0.54.0 (2026-12-01)
+# pechand-version: 0.54.1 (2026-12-01)
 """PEC HAND shoulder variant on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage (OPENSCAD=/path/to/openscad if tools/bin/openscad is not available):
@@ -9,7 +9,8 @@ Writes <out_dir>/pechand-shoulder-person-{front,back,elbow}.png (1600 x 2000, Cy
 pechand-shoulder-person-fit<FIT_TAG>.png (fit colour map) and person-fit<FIT_TAG>.json (fit numbers).
 `fitonly` stops after the fit numbers. Environment: SAMPLES (default 256), PCT (resolution percent),
 FIT_TAG (file suffix, e.g. "-adjusted"), CAP_LABEL (cap name in the fit map), MACRO (MPFB macro
-overrides, e.g. "gender=1,weight=0.8"; the main images use none), STATURE (mm, default 1700).
+overrides on top of the default body, e.g. "weight=0.8,muscle=0.7"; the main images use none), STATURE
+(mm, default 1700).
 The images in assets/renders use the model's default cap (no -D for the cap). The second fit map
 (pechand-shoulder-person-fit-body2.png) is made with FIT_TAG=-body2, MACRO=gender=1,weight=0.8,muscle=0.7
 and STATURE=1800, the generated body that limits the default cap.
@@ -18,8 +19,8 @@ Dependency: the MPFB extension (MakeHuman for Blender, from extensions.blender.o
 as `bl_ext.blender_org.mpfb`). Only its base mesh, macro targets and "default" rig are used. The
 MakeHuman asset pack (skins, clothes, hair, eyes) is not needed: skin, clothes and strap are built here.
 
-The person: MPFB default macros (gender, age, muscle, weight, proportions, height, cup size,
-firmness 0.5; the three ethnic components 1/3 each), left arm hung down with the rig, legs closer,
+The person: a male body, MPFB macro gender = 1 with the other macros at their MPFB defaults (age, muscle,
+weight, proportions, height, cup size, firmness 0.5; the three ethnic components 1/3 each), left arm hung down with the rig, legs closer,
 scaled uniformly to STATURE. The right arm is removed by the rig's bone weights (shoulder
 disarticulation, the anatomy assumed by the shoulder variant); the opening is closed by rings that
 bulge out slightly, smoothed into the shoulder, under a subdivision surface.
@@ -45,7 +46,8 @@ from mathutils.bvhtree import BVHTree
 args = sys.argv[sys.argv.index("--") + 1:]
 scene0, scene90, out_dir = args[:3]
 views = args[3:] or ["front", "back", "elbow", "fit"]
-MACRO = {k: float(v) for k, v in (x.split("=") for x in os.environ.get("MACRO", "").split(",") if x)}
+MACRO = {"gender": 1.0}                                            # the default body is male
+MACRO.update({k: float(v) for k, v in (x.split("=") for x in os.environ.get("MACRO", "").split(",") if x)})
 PAD = 0.003                          # m, liner allowance (pad_t in the model) between skin and the top band
 STATURE = float(os.environ.get("STATURE", 1700)) / 1000   # m, top of the head to the soles, standing
 CAP_LABEL = os.environ.get("CAP_LABEL", "Default cap")   # how the cap is named in the fit map
@@ -116,7 +118,7 @@ def device_mats_factory(M):
         if part.endswith("_pad"): return M["rubber"]
         if part in ("gauntlet", "forearm"): return M["shell"]
         if part == "shoulder_cap": return M["cap"]
-        if part == "palm_cover": return M["tpu_skin"]
+        if part in ("palm_cover", "palm_plate"): return M["tpu_skin"]
         return M["hand"]
     return mats
 
@@ -494,10 +496,11 @@ def garment(name, keep, cuts, gap, thick, mat):
         for v, c in new.items(): v.co = c
     bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
+    m = o.modifiers.new("weld", "WELD"); m.merge_threshold = 0.0005     # degenerate faces of the generated mesh (male body)
     m = o.modifiers.new("sub", "SUBSURF"); m.levels = m.render_levels = 2
     m = o.modifiers.new("off", "DISPLACE"); m.direction = "NORMAL"; m.mid_level = 0; m.strength = gap
     m = o.modifiers.new("smooth", "SMOOTH"); m.factor = 0.5; m.iterations = 4
-    m = o.modifiers.new("thick", "SOLIDIFY"); m.thickness = thick; m.offset = 1; m.use_even_offset = True; m.use_rim = True
+    m = o.modifiers.new("thick", "SOLIDIFY"); m.thickness = thick; m.offset = 1; m.use_rim = True
     me.materials.clear(); me.materials.append(mat)
     return o
 ZS = STATURE / 1.7                                                  # the rules below are written for 1700 mm

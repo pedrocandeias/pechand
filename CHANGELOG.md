@@ -4,6 +4,18 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.54.1] - 2026-12-01
+
+### 2026-12-01
+#### Renders – People
+- update: `tools/render/person.py` and `tools/render/person_wrist.py` build a male body by default (MPFB macro gender = 1, the other macros at their defaults, 1700 mm); `MACRO` overrides apply on top
+- fix: the garments get a Weld modifier before the subdivision and Solidify without even offset, and `person_wrist.py` keeps small islands of removed faces, so the shirt shows no spikes, slits or holes on the male mesh
+- update: `pechand-wrist-person-front.png` and `pechand-wrist-person-close.png` and their web copies show PEC HAND 2.0 on the male body; the gauntlet's inner faces stay 3.0–13.3 mm from its skin (median 8.0 mm, none inside it), the side walls about 9 mm
+- note: the shoulder person images are still those of the earlier body; they are rendered again in a later change
+
+#### PEC HAND 2.0 – Page
+- update: `v2.html` no longer captions the person images as renders; `docs/pechand-v2.md` states the gauntlet-to-skin numbers on the male body
+
 ## [0.54.0] - 2026-12-01
 
 ### 2026-12-01
