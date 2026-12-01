@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.53.0 (2026-11-30) -->
+<!-- pechand-version: 0.54.0 (2026-12-01) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -16,6 +16,18 @@ Kwawu geometry, code or dimensions were copied.
 
 ![Back of the hand: 0.50.0, end of phase 2, phase 3](../assets/site/v2/compare-dorsal.jpg)
 
+## On a person
+
+| | |
+|---|---|
+| ![Render: PEC HAND 2.0 on a generated person](../assets/site/v2/person-wrist-front.jpg) | ![Render: gauntlet and hand, closer view](../assets/site/v2/person-wrist-close.jpg) |
+
+Render: PEC HAND 2.0, wrist-powered variant, on a generated figure (MakeHuman/MPFB, adult of 1700 mm) with the right hand absent at the wrist; the gauntlet is on the forearm, the hand at a relaxed pose, the straps are illustrative. A computer illustration, not a fitting. Made with `tools/render/person_wrist.py`
+(the anatomy, placement rule and fit method are in its docstring). On this generated body the
+gauntlet's inner faces stay 3.0–14.2 mm from the skin (median 8.8 mm, none inside it): the
+generated forearm is slimmer than the model's default `forearm_sections`. This is a geometric
+comparison with one generated body, not a fit.
+
 ## What changes from 0.52
 
 | Area | 0.52 (`pechand.scad`) | 2.0 (`pechandv2.scad`) |
@@ -23,7 +35,7 @@ Kwawu geometry, code or dimensions were copied.
 | Rest posture | Fingers nearly parallel | A cascade: flexion grows towards the little finger (`mcp_rest_ulnar_extra`, `pip_rest_extra`) |
 | Palm | Widest at the wrist lugs, straight distal cut, five tendon windows on the back | Narrowest at the wrist, distal edge along the curved knuckle line (`palm_warp`), no openings on the back: the tendon windows open under `palm_cover` |
 | Thumb | Abducted in the palm plane | Lower and turned towards the index; thumb and index pads meet within 0.40 mm at pose 0.70 (1.26 mm in 0.50.0) |
-| Finger section | Near-round tube | Fuller on the palm side, narrower and flatter on the back (`dring()`) |
+| Finger section | Near-round tube | Fuller on the palm side, narrower and flatter on the back (`dring()`); the print flat underneath is narrow and runs into the sides through elliptical corners (`finger_flat_w`, `finger_flat_w_pad`, `finger_flat_exp`) |
 | Finger shape | Two straight blocks | Rounded segments that swell between the joints; the distal part reads as two segments with a crease (`finger_swell_h`, `finger_swell_w`, `finger_crease`) |
 | Fingertip | Straight, flat grey pad plate | Curled towards the palm (`finger_tip_curl`), domed pulp recessed flush in a pocket (`pad_pocket`, `pad_dome`) |
 | Joints | Pins, ears and tongues, proud heels and pin heads | Covered flexure joints (`joint_type = "flex"`): a drum under a hood and two TPU strips, no pins or knuckle rods; with `joint_type = "pin"` the pin joints with rounded heels and sunk wrist-pin heads |
@@ -45,6 +57,29 @@ Kwawu geometry, code or dimensions were copied.
 4. **Covered joints** (0.53.0): `joint_type = "flex"` (the default) replaces pins, knuckle rods,
    ears, tongues and dorsal cords at every finger and thumb joint by a covered flexure joint;
    `joint_type = "pin"` gives the pin joints of 0.52.0 unchanged (byte-identical parts).
+5. **Rounder finger underside** (0.54.0): the flat each phalanx prints on stays, but it is
+   narrower and blends into the sides with elliptical corners instead of an edge (see below).
+6. **Palm cover in TPU** (in progress): the one-piece TPU cover of 0.53 over the pocket and the
+   residual palm, adapted to the 2.0 palm; `palm_pad` goes.
+
+## Rounder finger underside
+
+Each phalanx keeps one flat face to print on, but the palmar half of its section now ends in a
+straight bottom of `finger_flat_w` (0.25) of the half-width with elliptical corners
+(`finger_flat_exp` 2.0) that run tangentially into it. On the distal phalanx the bottom widens
+towards the fingertip to `finger_flat_w_pad` (0.45) at the tendon tie bar, which keeps the pulp
+pad's bond area and the walls beside the tie-bar pocket. `finger_flat_min` (4 mm) is the least
+flat width allowed (asserted; the value is an assumption, about ten extrusion lines).
+
+| | Before | Now |
+|---|---|---|
+| Least flat, proximal phalanges | 9.7–12.3 mm | 5.9–7.2 mm |
+| Least flat, distal phalanges (to the pad end) | 7.1–9.0 mm | 4.9–6.0 mm |
+| Pulp pad bond area | 90–154 mm² | 70.6–114.9 mm² (little finger of the small hand 68.3 mm², limit `pad_bond_min` 60) |
+
+The limit on rounding further is the room beside the drum for the TPU strips of the covered
+joints (1.59 mm, 1.41 mm on the small hand, for a 1.4 mm strip). Pinch, fingertip-to-palm and
+tendon travel are unchanged.
 
 ## Covered joints
 
@@ -84,6 +119,10 @@ phalanx's own weight, so whether the strips alone reopen the hand is the first b
 `flex_elastic` is the fallback.
 
 ## Checks recorded
+
+Rounder finger underside (0.54.0): export, mesh and interference for right, left, elbow, humeral,
+servo drive, shoulder, small and large hands, `joint_type = "pin"` (right and small) and
+`flex_elastic` (right and small).
 
 Covered joints (0.53.0): export, mesh and interference with the strips included, for right, left,
 elbow, humeral, servo drive, shoulder, small and large hands and with `flex_elastic`; the strips

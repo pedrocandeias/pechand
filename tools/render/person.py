@@ -1,4 +1,4 @@
-# pechand-version: 0.51.0 (2026-11-30)
+# pechand-version: 0.54.0 (2026-12-01)
 """PEC HAND shoulder variant on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage (OPENSCAD=/path/to/openscad if tools/bin/openscad is not available):
@@ -116,7 +116,7 @@ def device_mats_factory(M):
         if part.endswith("_pad"): return M["rubber"]
         if part in ("gauntlet", "forearm"): return M["shell"]
         if part == "shoulder_cap": return M["cap"]
-        if part == "palm_cover": return M["dark"]
+        if part == "palm_cover": return M["tpu_skin"]
         return M["hand"]
     return mats
 
@@ -212,6 +212,7 @@ MAT = {
     "cap": plastic("cap", (38, 62, 84)),
     "pod": plastic("pod", (104, 142, 166)),
     "dark": plastic("dark", (58, 60, 64)),
+    "tpu_skin": plastic("tpu_skin", (226, 178, 150), 0.75),   # the palm cover: TPU in a skin tone (render.py)
     "accent": plastic("accent", (238, 200, 62)),
     "rubber": simple("rubber", (34, 35, 38), 0.8),
     "tendon": simple("tendon", (196, 30, 34), 0.55),

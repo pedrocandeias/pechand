@@ -1,4 +1,4 @@
-# pechand-version: 0.53.0 (2026-11-30)
+# pechand-version: 0.54.0 (2026-12-01)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -47,6 +47,7 @@ MAT = {
     "cap": material("cap", (38, 62, 84), 0.45),
     "dark": material("dark", (58, 60, 64), 0.6),
     "rubber": material("rubber", (34, 35, 38), 0.85),
+    "tpu_skin": material("tpu_skin", (226, 178, 150), 0.75),  # the palm cover: TPU in a skin tone
     "accent": material("accent", (238, 200, 62), 0.45),
     "steel": material("steel", (190, 192, 196), 0.3, 1.0),
     "floor": material("floor", (232, 234, 238), 0.9),
@@ -77,7 +78,8 @@ def mat_for(part):
     if part.endswith("_pad"): return MAT["rubber"]
     if part in ("gauntlet", "forearm", "servo_tray"): return MAT["shell"]
     if part == "shoulder_cap": return MAT["cap"]
-    if part in ("palm_cover", "act_cover"): return MAT["dark"]
+    if part == "palm_cover": return MAT["tpu_skin"]
+    if part == "act_cover": return MAT["dark"]
     if part in ("act_sliders", "tendon_carriage"): return MAT["accent"]
     return MAT["body"]
 

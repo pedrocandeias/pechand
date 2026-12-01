@@ -1,4 +1,4 @@
-// pechand-version: 0.53.0 (2026-11-30)
+// pechand-version: 0.54.0 (2026-12-01)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -359,7 +359,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.53.0";
+pechand_version = "0.54.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -1015,6 +1015,8 @@ assert(palm_cover_start == 0 || (palm_cover_start >= palm_x0 + rim_round + 2 && 
 assert(palm_cover_t >= 4 * nozzle_d && cover_rib_d >= cover_fit + 0.5 && cover_rib_d + cover_fit * (sqrt(2) - 1) <= palm_cover_t / 2
        && cover_rib_z >= 0.5 && cover_skirt_h >= cover_rib_z + 2 * cover_rib_d + 1 && cover_skirt_h <= 4.5,
        "palm cover: thickness, rib or skirt out of range (the rib must engage the skirt by 0.5 mm, its groove leave half the skirt, the skirt reach 1 mm above the rib and stay under the strap slots)");
+assert(cover_ramp_x - (sqrt(2) - 1) * palm_cover_t >= max(cover_x0, cav_end) + palm_cover_t,
+       "palm cover: the rising bottom would reach under the limb cavity (palm_len too short for stump_len)");
 assert(cover_hole_d >= 2 && cover_hole_pitch - cover_hole_d >= 2 * nozzle_d && cover_hole_margin >= 2,
        "palm cover holes: diameter below 2 mm, web between holes below two lines, or edge margin below 2 mm");
 for (i = [0:4], e = [-1, 1]) assert(2 * pad_hw(i, (knot_x(i) + e * anchor_len / 2) / dL2[i]) - anchor_d >= 2 * min_wall,
@@ -1552,29 +1554,53 @@ cover_keep = Re_max + joint_gap + palm_run + lighten_wall;   // the lightening p
 // Proximal edge of the cover: the end of the limb cavity, or palm_cover_start when that is set.
 cover_x0 = palm_cover_start > 0 ? palm_cover_start : cav_end;
 palm_strap_x = palm_x0 + 15;                             // proximal edge of the palmar strap slots
-cover_zb = z_cut - palm_under - palm_cover_t;            // flat outer face: palm_cover_t below the cavity's palmar bottom
+cover_zb = z_cut - palm_under - palm_cover_t;            // flat outer bottom: palm_cover_t below the cavity's palmar bottom
 // Ventilation holes over the residual hand only: the part of the cover over the lightening pocket
 // stays closed (it keeps dirt out of the pocket and leaves a closed surface behind the knuckles).
 cover_hole_d = 3;                                        // hole diameter
 cover_hole_pitch = 7.5;                                  // staggered grid pitch
 cover_hole_margin = 3;                                   // solid band between a hole and the cover edge or the side of the cavity
 cover_hole_z = z_cut - palm_under / 2;                   // holes lie inside the cavity section at this height
-// Palm outer skin near the bed plane (palm_ring_o below the dorsal crown), grown by d. With
-// flat = true the lower half is stretched where needed so that the section meets the height
-// zlo (where the caller cuts a flat bottom) at a slope of 2 (63 deg) or steeper: printable flat
-// face down without support.
-function cover_w(r, lo = 0, hi = 1, n = 0) = let (m = (lo + hi) / 2)
-    n == 30 ? m : pow(1 - m, (palm_exp - 1) / palm_exp) > r * m ? cover_w(r, m, hi, n + 1) : cover_w(r, lo, m, n + 1);
-function cover_ring(x, d, zlo = 0, flat = false) =
-    let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2, zc = (top + vb) / 2,
-         a = hyp(x) + d, ub = zc - zlo, zb = flat ? max(h + d, ub / pow(cover_w(2 * a / ub), 1 / palm_exp)) : h + d)
-    ring(x, a, h + d, zb, palm_exp, zc = zc);
+// Palm outer skin near the bed plane (palm_ring_o below the dorsal crown), grown by d.
+function cover_ring(x, d) =
+    let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2)
+    ring(x, hyp(x) + d, h + d, h + d, palm_exp, zc = (top + vb) / 2);
+// Below the point where that skin turns flatter than cover_draft (47.7 deg: 45 deg plus a margin
+// for the chords of the ring), the cover's outer face runs on along that tangent down to its
+// flat bottom: the skin's curvature carried on below the bed plane,
+// with the least flat bottom that lets the cover print outer face down without support. Section
+// below the two tangent points (its sides on the tangents, its top just inside the skin), d as
+// cover_ring.
+function cover_tan_ring(x, d) =
+    let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2 + d, zc = (top + vb) / 2,
+         a = hyp(x) + d, n = palm_exp, k = pow(cover_draft * a / h, 1 / (n - 1)),
+         u = pow(1 + pow(k, n), -1 / n), yt = a * u * k, zt = zc - h * u,     // tangent point: slope cover_draft
+         zl = cover_zb - 1, yl = max(1, yt - (zt - zl) / cover_draft))
+    [[x, yt + 0.02, zt], [x, yt - 0.5, zt + 0.4], [x, -(yt - 0.5), zt + 0.4], [x, -(yt + 0.02), zt], [x, -yl, zl], [x, yl, zl]];
+// Depth of the outer face below the bed plane: full over the cavity and the pocket, rising at
+// 45 deg along the palm over the last palm_under before the distal end, to cover_fit + palm_cover_t.
+cover_draft = 1.1;                                       // slope of the outer face below the skin (rise per run), >= 1 to print without support
+// Most distal point of the cover (the cover_zone planes, sampled over its width and depth): the
+// bottom has risen to its least depth there, so that no level underside is left at the end.
+function plane_x(M, lx, y, z) = let (nn = [M[0][0], M[1][0], M[2][0]], p0 = xf(M, [lx, 0, 0]))
+    (nn * p0 - nn[1] * y - nn[2] * z) / nn[0];
+cover_x_end = max([for (y = [-50:2:50], z = [cover_zb, z_cut])
+    min(plane_x(M_grp_r, -cover_keep + cover_flange, y, z), plane_x(M_grp_u, -cover_keep + cover_flange, y, z))]);
+cover_ramp_x = cover_x_end - (palm_under - cover_fit);   // the bottom starts to rise here
+function cover_depth(x) = palm_under + palm_cover_t - min(palm_under - cover_fit, max(0, x - cover_ramp_x));
+// Everything at or above the outer bottom (off = 0), or at or above a surface off from it along
+// its normal (the rise starts (sqrt(2) - 1) * off sooner): piecewise linear along the palm.
+module cover_floor(off = 0) {
+    dx = (sqrt(2) - 1) * off;
+    loft([for (x = [cover_x0 - 3, cover_ramp_x - dx, cover_x_end - dx, palm_len + 3]) let (z = z_cut - cover_depth(x + dx) + off)
+        [[x, 300, z], [x, 300, 300], [x, -300, 300], [x, -300, z]]]);
+}
 // Half-width of the palm outer skin at height z.
 function skin_y(x, z) =
     let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2, zc = (top + vb) / 2)
     hyp(x) * pow(1 - pow(min(1, abs(z - zc) / h), palm_exp), 1 / palm_exp);
 cover_xs = [for (k = [0:2 * NS]) lerp(cover_x0 - 2, palm_len, k / (2 * NS))];
-module cover_loft(d, zlo = 0, flat = false) { loft([for (x = cover_xs) cover_ring(x, d, zlo, flat)]); }
+module cover_loft(d) { loft([for (x = cover_xs) cover_ring(x, d)]); }
 // Where the cover lies along the palm: from cover_x0 to cover_flange past the distal end of the
 // lightening pocket (grow lengthens it at both ends).
 module cover_zone(grow = 0, flange = cover_flange) {
@@ -1623,20 +1649,28 @@ module palm_cover_trim() {
 module palm_cover_body() {
     intersection() {
         difference() {
-            cover_loft(cover_fit + palm_cover_t, cover_zb, true);
+            intersection() {
+                union() {
+                    cover_loft(cover_fit + palm_cover_t);
+                    loft([for (x = cover_xs) cover_tan_ring(x, cover_fit + palm_cover_t)]);
+                }
+                cover_floor();
+            }
             intersection() { cover_loft(cover_fit); translate([-500, -500, z_cut - cover_fit]) cube(1000); }
             cover_snap(cover_fit);
             for (q = cover_holes) translate([q[0], q[1], cover_zb - 1]) cylinder(d = cover_hole_d, h = cover_hole_z - cover_zb + 1, $fn = 16);
             // inner face: the limb cavity and the lightening pocket carried on below the bed plane
             // (the cavity is the residual hand plus pad_t), up to the distal end of the pocket
+            // (over the rising bottom it keeps palm_cover_t from the outer face)
             intersection() {
                 loft([for (x = cover_xs) palm_ring_c(x, 1, -1e6)]);
                 cover_zone(2, 0);
+                cover_floor(palm_cover_t - 0.05);
             }
         }
         cover_zone();
-        // flat outer face and skirt top, cut by planes (rings clamped to a height leave shallow chords or flaps)
-        translate([-500, -500, cover_zb]) cube([1000, 1000, z_cut + cover_skirt_h - cover_zb]);
+        // skirt top, cut by a plane (a ring clamped to a height leaves flaps)
+        translate([-500, -500, cover_zb - 1]) cube([1000, 1000, z_cut + cover_skirt_h - cover_zb + 1]);
     }
 }
 // Room for the thumb: the hull of each phalanx between neighbouring poses, from open to closed.
@@ -1656,6 +1690,7 @@ module cover_thumb_room() {
         translate([-500, -500, cover_zb - 1]) cube([1000, 1000, z_cut + cover_skirt_h + 2 - cover_zb]);
     }
 }
+palm_cover_col = "#E2B296";                               // presentation colour: TPU in a skin tone
 // Palm cover with the palm's bed plane on Z = 0 (palm XY coordinates).
 module palm_cover_make() {
     render(convexity = 6) translate([0, 0, -z_cut]) difference() { palm_cover_body(); cover_thumb_room(); }
@@ -2857,7 +2892,7 @@ module section_half() { translate([-500, xf(Mf(section_digit), [0, 0, 0])[1], -5
 module section_cut() { if (view == "section") render() difference() { children(); section_half(); } else children(); }
 module hand_assembly(c = 0, e = 0) {
     color("BurlyWood") palm_make();
-    color("DimGray") translate([0, 0, z_cut - 1.5 * e]) palm_cover_make();
+    color(palm_cover_col) translate([0, 0, z_cut - 1.5 * e]) palm_cover_make();
     for (i = [0:4]) {
         ex = i == 4 ? xf(M_thumb, [1, 0, 0]) - xf(M_thumb, [0, 0, 0]) : [1, 0, 0];
         translate(e * ex) color("Wheat") multmatrix(Mp(i, c)) digit_prox_make(i);
@@ -2991,7 +3026,7 @@ module interference(c) {
 module plate(n) { %translate([n * (build_volume[0] + 20), 0, -0.6]) cube([build_volume[0], build_volume[1], 0.4]); }
 // Colour of a part in the print layout: the colours of the assembled view.
 function ends(id, x) = let (n = len(id), m = len(x)) n >= m && [for (k = [0:m - 1]) id[n - m + k]] == [for (ch = x) ch];
-function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" ? "DimGray"
+function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" ? palm_cover_col
     : id == "gauntlet" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
     : id == "servo_cover" || id == "act_cover" || id == "forearm_cover" || id == "upper_cover" ? "LightSteelBlue"
     : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"

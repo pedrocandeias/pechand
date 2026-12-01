@@ -1,4 +1,4 @@
-// pechand-version: 0.53.0 (2026-11-30)
+// pechand-version: 0.54.0 (2026-12-01)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -37,7 +37,7 @@
 //   servo_drum (wrist variant with drive = "servo", and shoulder variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
 //   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u (joint_type = "pin" only), wrist_pin,
-//   palm_cover, palm_pad, elastic_cap (x10; flex: only with flex_elastic), coupon, coupon_lid, flex_coupon_prox,
+//   palm_cover, elastic_cap (x10; flex: only with flex_elastic), coupon, coupon_lid, flex_coupon_prox,
 //   flex_coupon_dist, flex_strip_card, flex_strip (x20, joint_type = "flex")
 //   with <digit> = index | middle | ring | little | thumb
 //
@@ -54,7 +54,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
+part = "palm"; // [palm, palm_cover, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -97,7 +97,7 @@ palm_back_z = 13; // [5:0.5:30]
 knuckle_round = 2.5; // [0:0.1:3.5]
 // Residual palm length distal of the wrist axis (cavity depth)
 stump_len = 42; // [20:1:70]
-// Proximal edge of the palm cover, distance from the wrist axis. Default 12 = whole palm, which assumes that no part of the limb lies under the cover. 0 = automatic: the cover starts at the end of the residual hand (stump_len); use 0 or a larger distance when a residual hand sits in the palm
+// Proximal edge of the palm cover, distance from the wrist axis. Default 12 = whole palm: the TPU cover closes the palm under the residual hand (its inner face keeps pad_t from it) and replaces the palmar strap, whose slots are then omitted. 0 = automatic: the cover starts at the end of the limb cavity (stump_len + pad_t), covers the lightening pocket only, and the palmar strap slots stay
 palm_cover_start = 12; // [0:1:80]
 
 /* [3. Fingers — user measurements, order: index, middle, ring, little] */
@@ -128,7 +128,8 @@ finger_swell_w = 0.06; // [0:0.01:0.15]
 finger_crease = 0.3; // [0:0.05:1]
 // Superellipse exponent of finger cross-sections (2.0: of their dorsal half; 3.0 with the dorsal narrowing gives a flatter back)
 finger_exp = 3.0; // [2:0.1:4]
-// 2.0: superellipse exponent of the palmar half of the digit sections (higher = fuller pulp side)
+// 2.0: superellipse exponent of the palmar half of the digit sections (higher = fuller pulp side); the phalanges, whose
+// palmar half rounds into the flat, use finger_flat_exp instead
 finger_palmar_exp = 3.4; // [2:0.1:4.5]
 // 2.0: narrowing of the dorsal half of the digit sections towards the back, as a fraction of the half-width
 finger_dorsal_narrow = 0.25; // [0:0.01:0.3]
@@ -172,6 +173,8 @@ pip_rest_extra = [0, 3, 6, 9];
 thumb_ip_rest_flex = 20; // [0:1:35]
 // Travel from the extension stop to the flexion stop
 mcp_flex_max = 80; // [40:1:90]
+// 2.0: less base-joint flexion for the little finger only (deg off its flexion stop), so that its closed fingertip clears the palm cover
+little_mcp_flex_cut = 4; // [0:0.5:10]
 pip_flex_max = 85; // [40:1:90]
 thumb_mcp_flex_max = 45; // [20:1:90]
 thumb_ip_flex_max = 50; // [20:1:90]
@@ -243,6 +246,17 @@ knuckle_cover = 1; // [0.5:0.1:3]
 tongue_ratio = 0.42; // [0.35:0.01:0.5]
 // Flat palmar facet height as a fraction of the digit half-thickness
 finger_flat_ratio = 0.88; // [0.8:0.01:0.95]
+// 2.0: straight bottom of the palmar half of the digit sections, as a fraction of the section half-width; beyond it the
+// section rounds tangentially into the flat (corners: finger_flat_exp), so the underside reads round and the flat
+// stays as the print bed face
+finger_flat_w = 0.25; // [0.2:0.01:0.8]
+// 2.0: the same under the fingertip pad: the distal phalanx widens its straight bottom from finger_flat_w at the joint to this
+// value at the tie bar, which leaves the pad its bond area and the tie bar pocket its walls
+finger_flat_w_pad = 0.45; // [0.2:0.01:0.8]
+// 2.0: superellipse exponent of that palmar half with its rounded flat (lower = rounder corners into the flat)
+finger_flat_exp = 2.0; // [2:0.1:4.5]
+// 2.0: smallest width of the palmar flat (print bed face) along the proximal phalanx and under the fingertip pad
+finger_flat_min = 4; // [3:0.5:8]
 // Minimum printable wall used by the assertions
 min_wall = 0.8; // [0.6:0.05:2]
 // Strap slot length and height
@@ -425,7 +439,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.53.0";
+pechand_version = "0.54.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -472,11 +486,13 @@ wrist_pin_d = wrist_pin_d_ref * wrist_fit;
 wrist_pin_lip = wrist_pin_lip_ref * wrist_fit;
 // Graded rest cascade: the extra rest flexion is taken off the travel, so every finger still stops at
 // mcp_rest_flex + mcp_flex_max and pip_rest_flex + pip_flex_max: only the open hand changes, the closed hand does not.
-dFlex1 = [mcp_flex_max, mcp_flex_max, mcp_flex_max - mcp_rest_ulnar_extra, mcp_flex_max - mcp_rest_ulnar_extra, thumb_mcp_flex_max];
+dFlex1 = [mcp_flex_max, mcp_flex_max, mcp_flex_max - mcp_rest_ulnar_extra, mcp_flex_max - mcp_rest_ulnar_extra - little_mcp_flex_cut, thumb_mcp_flex_max];
 dFlex2 = concat([for (k = [0:3]) pip_flex_max - pip_rest_extra[k]], [thumb_ip_flex_max]);
 dRest2 = concat([for (k = [0:3]) pip_rest_flex + pip_rest_extra[k]], [thumb_ip_rest_flex]);   // graded rest cascade
 dRe = [for (t = dT) t / 2];                              // hinge / ear radius
 dZb = [for (r = dRe) r * finger_flat_ratio];             // palmar flat below axis
+flat_under = 0.2;                                        // 2.0: digit section bottom below the bed plane (the bed cut stays a real cut)
+flat_rise = 0.5;                                         // 2.0: least depth of the palmar half of the digit section (fingertip)
 dWp = [for (i = [0:4]) dW[i] * lerp(1, finger_taper, dL1[i] / (dL1[i] + dL2[i]))];
 dWt1 = [for (w = dW) w * tongue_ratio];                  // knuckle width, base joint
 dWt2 = [for (w = dWp) w * tongue_ratio];                 // knuckle width, middle joint
@@ -802,7 +818,7 @@ function fj_flex(j) = j >= 5 ? dFlex1[j - 5] : dFlex2[j];
 function fj_r0(j) = fj_rest(j) - flex_pre;                 // the model's distal frame in the strip-neutral frame D'
 function fj_bhi(j) = flex_pre + fj_flex(j);                // beta at the flexion stop (extension stop: flex_pre)
 // the joint section (2.0 digit section at the joint): half-width at height z, and skin height at lateral position y
-function fj_hw_at(j, z) = dring_hw(fj_hw(j), fj_Re(j), fj_Re(j), 0, z);
+function fj_hw_at(j, z) = dring_hw(fj_hw(j), fj_Re(j), fj_Re(j), 0, z, -fj_zb(j));
 function fj_skin0(j, y, lo, hi, n) = n == 0 ? lo : let (m = (lo + hi) / 2)
     fj_hw_at(j, m) >= y ? fj_skin0(j, y, m, hi, n - 1) : fj_skin0(j, y, lo, m, n - 1);
 function fj_skin(j, y) = fj_skin0(j, y, -finger_widest_drop * fj_Re(j), fj_Re(j), 24);
@@ -1182,7 +1198,18 @@ assert(min(dZb) - rt - tendon_d / 2 >= tendon_lip, "tendon lips would touch the 
 assert(tendon_mouth_w < tendon_slot_w, "tendon mouth is not narrower than the slot: tendon_d too large for tendon_hole_d");
 assert(palm_cover_start == 0 || (palm_cover_start >= palm_x0 + rim_round + 2 && palm_cover_start <= cav_end),
        str("palm_cover_start must be 0 (automatic) or between ", palm_x0 + rim_round + 2, " and the end of the limb cavity (", cav_end, ")"));
-assert(cover_lip > cover_fit + 0.1 && cover_lip_h < cover_seat_z && cover_seat_z < palm_cover_t, "palm cover lip or seat out of range");
+assert(palm_cover_t >= 4 * nozzle_d && cover_rib_d >= cover_fit + 0.5 && cover_rib_d + cover_fit * (sqrt(2) - 1) <= palm_cover_t / 2
+       && cover_rib_z >= 0.5 && cover_skirt_h >= cover_rib_z + 2 * cover_rib_d + 1 && cover_skirt_h <= 4.5,
+       "palm cover: thickness, rib or skirt out of range (the rib must engage the skirt by 0.5 mm, its groove leave half the skirt, the skirt reach 1 mm above the rib and stay under the strap slots)");
+assert(cover_ramp_x - (sqrt(2) - 1) * palm_cover_t >= max(cover_x0, cav_end) + palm_cover_t,
+       "palm cover: the rising bottom would reach under the limb cavity (palm_len too short for stump_len)");
+assert(little_mcp_flex_cut >= 0 && little_mcp_flex_cut <= 10 && mcp_flex_max - mcp_rest_ulnar_extra - little_mcp_flex_cut >= 40,
+       "little_mcp_flex_cut must be 0..10 deg and leave the little finger at least 40 deg of base-joint travel");
+for (i = [0:3]) assert(cover_tip_gap(i) >= 0.5, str("closed fingertip of digit ", i, " comes within ", cover_tip_gap(i), " mm of the palm cover (0.5 mm wanted): raise little_mcp_flex_cut"));
+assert(cover_edge_t >= 2 * nozzle_d && cover_edge_t < palm_cover_t && cover_end_gap >= 1 && (!flex || cover_end_gap >= 6.5),
+       "palm cover: the edge must keep two lines and stay thinner than the plate, and end at least 1 mm behind the knuckle shoulders (6.5 mm with flex joints: behind the palm stubs)");
+assert(cover_hole_d >= 2 && cover_hole_pitch - cover_hole_d >= 2 * nozzle_d && cover_hole_margin >= 2,
+       "palm cover holes: diameter below 2 mm, web between holes below two lines, or edge margin below 2 mm");
 // the curl must leave the back of the distal phalanx at least 3 mm over the palmar flat up to the nose
 assert(finger_tip_curl >= 0 && finger_tip_curl <= 25, "finger_tip_curl must be 0..25 deg");
 for (i = [0:4]) assert(dRe[i] * finger_tip_thick - tip_curl(i, 1) + dZb[i] >= 3,
@@ -1200,6 +1227,10 @@ for (i = [0:4]) assert(heel_stop_h(i) >= heel_stop_min,
 assert(pad_rim - pad_fit >= min_wall, "pulp pocket rim at the palmar flat below min_wall");
 assert(pad_pocket >= 0.8 && pad_dome >= 0 && pad_dome <= 1.5 && pad_bond_min >= 30,
        "pad_pocket must be at least 0.8 mm, pad_dome 0..1.5 mm and pad_bond_min at least 30 mm2");
+assert(finger_flat_w >= 0.2 && finger_flat_w <= 0.8 && finger_flat_w_pad >= finger_flat_w && finger_flat_w_pad <= 0.8 && finger_flat_exp >= 2 && finger_flat_exp <= 4.5 && finger_flat_min >= 3,
+       "finger_flat_w must be 0.2..0.8, finger_flat_w_pad finger_flat_w..0.8, finger_flat_exp 2..4.5 and finger_flat_min at least 3 mm");
+for (i = [0:4]) assert(min(prox_flat_w(i)) >= finger_flat_min && min(dist_flat_w(i)) >= finger_flat_min,
+                       str("palmar flat of digit ", i, " narrows to ", min(concat(prox_flat_w(i), dist_flat_w(i))), " mm, below finger_flat_min"));
 for (i = [0:4]) assert(max(pad_hws(i)) >= 2 && pad_area(i) >= pad_bond_min, str("fingertip pad of digit ", i, " has a bond area of ", pad_area(i), " mm2, below pad_bond_min"));
 for (i = [0:4], s = [pad_x0(i) / dL2[i]:0.02:1]) assert(dist_top(i, s) + dZb[i] - pad_pocket >= 2 * min_wall,
     str("pulp pocket of digit ", i, " too deep under the back of the fingertip at s = ", s));
@@ -1363,13 +1394,16 @@ echo(str("Wrist lugs and pin: wrist size factor ", wrist_fit_raw, ", applied ", 
          "; pin diameter ", wrist_pin_d, " mm, lug radius ", lug_r, " mm, lug thickness ", lug_t, " mm"));
 echo(str("Closed tendon bore reaches into each knuckle by (mm): base joints ", [for (i = [0:4]) bore_end_x(dRe[i], dFlex1[i]) + dRe[i] + joint_gap],
          ", middle joints ", [for (i = [0:4]) bore_end_x(dRe[i], dRest2[i] + dFlex2[i]) + dRe[i] + joint_gap]));
-echo(str("Palm cover starts ", cover_x0, " mm from the wrist axis", cover_x0 < cav_end ? str(": it covers ", cav_end - cover_x0, " mm of the limb cavity, which the model assumes to be filled by the residual hand down to ", palm_under, " mm below the cover") : " (end of the limb cavity)"));
+echo(str("Palm cover starts ", cover_x0, " mm from the wrist axis", cover_x0 < cav_end ? str(": it reaches ", palm_under + palm_cover_t, " mm below the palm bed plane, over ", cav_end - cover_x0, " mm of the limb cavity, with ", len(cover_holes), " ventilation holes; its bottom rises from ", cover_ramp_x, " mm to an edge ", cover_fit + cover_edge_t, " mm below the bed plane at ", cover_x_end, " mm") : " (end of the limb cavity)", cover_x0 < palm_strap_x + strap_w ? "; no palmar strap slots (the cover closes the palm)" : ""));
 echo(str("Actuator interface: stroke >= ", travel_max, " mm per tendon, tendon pitch ", act_pitch,
          " mm, tendon line ", act_axis_z, " mm above deck, slider adjustment ", act_adjust, " mm"));
+echo(str("Fingertips to the palm cover's outer face at pose 1 [index..little] mm: ", [for (i = [0:3]) cover_tip_gap(i)]));
 echo(str("Grip aperture, thumb pad to index pad: ", grip_aperture(0), " mm open, ", grip_aperture(0.5),
          " mm at pose 0.5; pads meet (", pinch_min, " mm) at pose ", pinch_pose));
 echo(str("Fingertip to palm underside at pose 1 [index..little] mm: ",
          [for (i = [0:3]) z_cut - xf(Md(i, 1), [dL2[i], 0, -dZb[i]])[2]]));
+echo(str("Palmar flat width, least along the proximal / distal phalanx [index..thumb] mm: ", [for (i = [0:4]) min(prox_flat_w(i))],
+         " / ", [for (i = [0:4]) min(dist_flat_w(i))], "; fingertip pad bond areas mm2: ", [for (i = [0:4]) pad_area(i)]));
 echo(str("Pin lengths mm: knuckle rods ", grp_len, ", middle joints ", dWp,
          ", thumb base ", dW[4]));
 
@@ -1388,15 +1422,26 @@ function ring(x, hy, zt, zb, n, zc = 0, zmin = -1e6, zmax = 1e6, soft = 0) =
 // palmar half below it uses finger_palmar_exp (fuller pulp side) and the dorsal half narrows towards
 // the back by finger_dorsal_narrow (narrower back). Both halves meet at the widest line with the same
 // width, so the section has no step; the top (zc + zt) and the bottom (zc - zb) do not move.
-function dring(x, hy, zt, zb, zc = 0, zmin = -1e6) = let (d = finger_widest_drop * zb)
-    [for (i = [0:NR - 1]) let (a = 360 * i / NR, c = cos(a), s = sin(a), n = s >= 0 ? finger_exp : finger_palmar_exp,
+// With zf (height of the palmar flat, the print bed face) the palmar half ends flat_under below zf instead of at
+// zc - zb: a straight bottom of half-width finger_flat_w * hy with corners of finger_flat_exp running tangentially
+// into it, so the bed cut at zf leaves a flat that blends into the sides. Near the fingertip, where the widest line
+// would drop below the flat, it is held flat_rise above the section bottom (flat_under, flat_rise: DERIVED DIMENSIONS).
+// fw: straight bottom as a fraction of hy (dist_fw on the distal phalanx).
+// [widest line, dorsal height above it, palmar depth below it, half-width of the straight bottom, palmar exponent]
+function dsec(hy, zt, zb, zc, zf, fw) = let (d = finger_widest_drop * zb)
+    is_undef(zf) ? [zc - d, zt + d, zb - d, 0, finger_palmar_exp]
+                 : let (zbot = zf - flat_under, e = max(zc - d, zbot + flat_rise)) [e, zc + zt - e, e - zbot, fw * hy, finger_flat_exp];
+function dring(x, hy, zt, zb, zc = 0, zmin = -1e6, zf = undef, fw = finger_flat_w) = let (q = dsec(hy, zt, zb, zc, zf, fw))
+    [for (i = [0:NR - 1]) let (a = 360 * i / NR, c = cos(a), s = sin(a), n = s >= 0 ? finger_exp : q[4],
                                w = hy * (1 - finger_dorsal_narrow * max(0, s)))
-        [x, w * spow(c, 2 / n), max(zmin, zc - d + (s >= 0 ? zt + d : zb - d) * spow(s, 2 / n))]];
+        s >= 0 ? [x, w * spow(c, 2 / n), max(zmin, q[0] + q[1] * spow(s, 2 / n))]
+               : [x, sign(c) * q[3] + (hy - q[3]) * spow(c, 2 / n), max(zmin, q[0] + q[2] * spow(s, 2 / n))]];
 // Half-width of that section at height z.
-function dring_hw(hy, zt, zb, zc, z) = let (d = finger_widest_drop * zb, e = zc - d)
-    z >= e ? let (u = min(1, (z - e) / (zt + d)), s = pow(u, finger_exp / 2))
+function dring_hw(hy, zt, zb, zc, z, zf = undef, fw = finger_flat_w) = let (q = dsec(hy, zt, zb, zc, zf, fw), e = q[0])
+    z >= e ? let (u = min(1, (z - e) / q[1]), s = pow(u, finger_exp / 2))
                  hy * (1 - finger_dorsal_narrow * s) * pow(1 - pow(u, finger_exp), 1 / finger_exp)
-           : let (u = min(1, (e - z) / (zb - d))) hy * pow(1 - pow(u, finger_palmar_exp), 1 / finger_palmar_exp);
+           : z < e - q[2] ? 0
+           : let (u = min(1, (e - z) / q[2])) q[3] + (hy - q[3]) * pow(1 - pow(u, q[4]), 1 / q[4]);
 
 // Closed solid through a list of rings (stations in increasing X).
 module loft(rings) {
@@ -1536,7 +1581,7 @@ module digit_prox_pin(i) {
             difference() {
                 intersection() {
                     loft([for (k = [0:2 * NS]) let (x = lerp(-Re, L, k / (2 * NS)))   // 2.0: more stations for the rounded segment
-                        dring(x, prox_hy(i, x), Re * (1 + finger_swell_h * prox_seg(i, x)), Re, zmin = -zb - 0.5)]);
+                        dring(x, prox_hy(i, x), Re * (1 + finger_swell_h * prox_seg(i, x)), Re, zmin = -zb - 0.5, zf = -zb)]);
                     xz_extrude(W + 4) ear2d(Re, zb + 0.5, L + Re);
                 }
                 translate([L, 0, 0]) rotate([0, dRest2[i], 0]) shoulder_cut(Re, zb, dFlex2[i], Wp + 4, rest = dRest2[i]);
@@ -1547,7 +1592,7 @@ module digit_prox_pin(i) {
             intersection() {
                 translate([L, 0, 0]) rotate([0, dRest2[i], 0]) tongue(Re, Re + 1, dWt2[i]);
                 translate([0, -W, -2 * Re]) cube([L + 2 * Re, 2 * W, 3 * Re]);
-                loft([for (x = [L - Re - 1, L + 2 * Re]) dring(x, Wp / 2, Re, Re, zmin = -2 * Re)]);   // Wp/2 = prox_hy at L
+                loft([for (x = [L - Re - 1, L + 2 * Re]) dring(x, Wp / 2, Re, Re, zmin = -2 * Re, zf = -zb)]);   // Wp/2 = prox_hy at L
             }
         }
         bed_cut(zb);
@@ -1635,7 +1680,7 @@ module digit_dist_pin(i) {
         intersection() {
             loft([for (k = [0:ns]) let (x = lerp(-Re, L, k / ns), s = max(0, x) / L)
                 dring(x, dist_hy(i, s), dist_top(i, s) - dist_zc(i, s), Re,
-                      zc = dist_zc(i, s), zmin = -zb - 0.5)]);
+                      zc = dist_zc(i, s), zmin = -zb - 0.5, zf = -zb, fw = dist_fw(i, s))]);
             xz_extrude(dWp[i] + 4) ear2d(Re, zb + 0.5, L + Re, dRest2[i]);
         }
         bed_cut(zb);
@@ -1727,15 +1772,19 @@ module anchor_cut() {
     }
 }
 // Optional flexible grip pad bonded to the palmar flat of the distal phalanx.
-pad_t_tpu = 1.6;                                         // palm pad thickness
 function flat_k() = pow(1 - pow(finger_flat_ratio, finger_exp), 1 / finger_exp);
 // Half-width of the palmar flat of the distal phalanx at station s (0 = joint, 1 = tip).
-function pad_hw(i, s, z = 0) = dring_hw(dist_hy(i, s), dist_top(i, s) - dist_zc(i, s), dRe[i], dist_zc(i, s), -dZb[i] + z);
+function pad_hw(i, s, z = 0) = dring_hw(dist_hy(i, s), dist_top(i, s) - dist_zc(i, s), dRe[i], dist_zc(i, s), -dZb[i] + z, -dZb[i], dist_fw(i, s));
+// straight bottom of the distal phalanx: finger_flat_w at the joint, easing to finger_flat_w_pad at the proximal end of the tie bar pocket
+function dist_fw(i, s) = let (u = s * dL2[i] / (knot_x(i) - anchor_len / 2)) lerp(finger_flat_w, finger_flat_w_pad, sstep(u));
+// 2.0: width of the palmar flat (bed face) along the proximal phalanx (joint to joint) and the distal phalanx (joint to the
+// end of the pad)
+function prox_flat_w(i) = [for (k = [0:12]) let (x = dL1[i] * k / 12)
+    2 * dring_hw(prox_hy(i, x), dRe[i] * (1 + finger_swell_h * prox_seg(i, x)), dRe[i], 0, -dZb[i], -dZb[i])];
+function dist_flat_w(i) = [for (k = [0:12]) 2 * pad_hw(i, (dL2[i] - pad_tip) / dL2[i] * k / 12)];
 // Half-width available to the pulp pocket: the narrower of the flat and of the section at the pocket floor
 // (near the nose the flat lies above the widest line, where the section narrows upwards).
 function pocket_hw(i, s) = min(pad_hw(i, s), pad_hw(i, s, pad_pocket));
-pad_margin = 0.4;                                        // pad outline inside the flat's outline, per side
-pad_corner = 1.5;                                        // corner radius of the palm pad outline
 // 2.0: the fingertip pad is a pulp, not a plate: a rounded outline (corner radius pad_round) recessed in a
 // pocket of the distal phalanx's flat, with a domed grip face. It covers the tie bar's opening as before.
 pad_round = 3.5;                                         // corner radius of the fingertip pad outline (at most; see pad_rr)
@@ -1785,11 +1834,11 @@ function palm_ring_o(x, inset = 0) =
     [for (q = ring(x, hyp(x) - inset, h, h, palm_exp, zc = (top + vb) / 2, zmin = z_cut - palm_bed_drop))
         let (z = max(z_cut - palm_bed_drop, smin(zm + k * max(0, q[2] - zm), q[2], edge_round)))
         palm_warp([q[0], q[1] * flare_s(x, z, inset), z], z_cut - palm_bed_drop)];
-function palm_ring_c(x, k) =
+function palm_ring_c(x, k, zlo = z_cut - 1) =
     let (top = zf(x) + palm_facet_depth - palm_dorsal_t, vb = z_cut - palm_under, h = (top - vb) / 2,
          zm = zf(x) - palm_dorsal_t)
     [for (q = ring(x, (hyp(x) - shell_t) * k, h, h, palm_exp, zc = (top + vb) / 2,
-                   zmin = z_cut - 1, zmax = z_cut + (zm - z_cut) * k)) palm_warp([q[0], q[1] * flare_s(x, q[2], shell_t), q[2]], z_cut - 1)];
+                   zmin = zlo, zmax = z_cut + (zm - z_cut) * k)) palm_warp([q[0], q[1] * flare_s(x, q[2], shell_t), q[2]], zlo)];
 
 // The proximal rim is rolled over by rim_round (quarter-circle inset of the first stations).
 module palm_outer() {
@@ -1829,115 +1878,192 @@ module palm_lighten() {
     }
 }
 // ---------------------------------------------------------------------------
-//  Palm cover: a perforated plate that closes the lightening pocket on the palmar side.
-//  Nothing is cut from the thin side walls. Inside the pocket mouth the palm carries a 45 deg
-//  seat (it takes loads that push the cover in) and, at the bed face, a small lip along the
-//  side walls and the distal edge; the cover's stepped edge snaps past the lip. The distal
-//  edge goes in first, then the sides and the wrist-side edge are pressed home. A crossbar on
-//  the bed face carries the seat and lip of the wrist-side edge.
-//  By default the cover ends where the residual hand begins; palm_cover_start moves that edge
-//  towards the wrist for a limb that does not fill the palm.
+//  Palm cover: one solid TPU part that closes the palmar side of the palm. It lies wholly
+//  below the palm's bed plane: a plate whose rim bears on the bed face of the side walls and of
+//  the knuckle block (it takes loads that push the cover in), and a skirt that rides up the
+//  outside of both side walls. The palm narrows towards its bed face, so the skirt alone would
+//  not hold: a rib with two 45 deg flanks along the outside of each side wall snaps into a
+//  matching groove inside the skirt (it holds the cover on; the stretchable TPU skirt passes it,
+//  a rigid one could not). The rib is added to the thin lower wall rather than cut into it, and
+//  its flanks print without support on both parts. Nothing of the cover or its retention reaches
+//  into the limb cavity. The distal edge ends cover_flange onto the knuckle block's bed face.
+//  2.0: the plate runs on under the knuckle block to cover_end_gap behind the knuckle shoulders and
+//  its bottom rises there to an edge of cover_edge_t; at the heel the bottom is bevelled to the same
+//  edge, so that the cover meets the palm and the residual palm without a full-thickness step.
 // ---------------------------------------------------------------------------
-palm_cover_t = 2;                                        // plate thickness
-cover_seat_w = 1;                                        // width of the 45 deg seat, per side
-cover_seat_z = 1;                                        // the seat starts this far above the palmar face
-cover_lip = 0.5;                                         // retaining lip, radial
-cover_lip_h = 0.5;                                       // retaining lip height
-cover_hex = 6;                                           // honeycomb opening across flats
-cover_web = 1.6;                                         // web between openings
-cover_border = 2.4;                                      // solid border inside the bevel
+palm_cover_t = 2.4;                                      // TPU plate and skirt thickness
+cover_skirt_h = 4;                                       // skirt top above the palm bed plane
+cover_rib_z = 1;                                         // rib apex height above the palm bed plane, less cover_rib_d
+cover_rib_d = 1;                                         // rib height out of the palm skin, horizontal
+cover_keep = Re_max + joint_gap + palm_run + lighten_wall;   // the lightening pocket stops this far behind the knuckle axes
+cover_end_gap = 7;                                       // 2.0: the plate ends this far behind the largest knuckle shoulder (behind the flex palm stubs, which start 6 mm behind it)
+cover_flange = cover_keep - (Re_max + joint_gap + cover_end_gap);   // the plate reaches this far onto the knuckle block's bed face
+cover_edge_t = 0.8;                                      // 2.0: TPU left at the distal edge and at the heel (two lines)
 // Proximal edge of the cover: the end of the limb cavity, or palm_cover_start when that is set.
 cover_x0 = palm_cover_start > 0 ? palm_cover_start : cav_end;
-cover_bar_w = 3;                                         // crossbar on the wrist side of the cover
-cover_bar_h = palm_cover_t + 1.2;
-// Outline of the palmar opening distal of the crossbar (pocket, plus the limb cavity when the
-// cover reaches back over it). All four edges are walled: sides, knuckle block, crossbar.
-module pocket_mouth2d() {
-    offset(r = 2) offset(r = -2) intersection() {
-        projection(cut = true) translate([0, 0, -(z_cut + 1)]) { palm_lighten(); if (cover_x0 < cav_end) palm_cavity(); }
-        translate([cover_x0 + cover_bar_w, -500]) square(1000);
-    }
+palm_strap_x = palm_x0 + 15;                             // proximal edge of the palmar strap slots
+cover_zb = z_cut - palm_under - palm_cover_t;            // flat outer bottom: palm_cover_t below the cavity's palmar bottom
+// Ventilation holes over the residual hand only: the part of the cover over the lightening pocket
+// stays closed (it keeps dirt out of the pocket and leaves a closed surface behind the knuckles).
+cover_hole_d = 3;                                        // hole diameter
+cover_hole_pitch = 7.5;                                  // staggered grid pitch
+cover_hole_margin = 3;                                   // solid band between a hole and the cover edge or the side of the cavity
+cover_hole_z = z_cut - palm_under / 2;                   // holes lie inside the cavity section at this height
+// 2.0: points of the cover's sections are taken on the unwarped palm section and then carried through the wrist
+// flare and the drop of the knuckle-line warp (palm_arch_angle) like palm_ring_o, not clamped at the bed plane, so
+// that the skirt, the rib and the outer face follow the v2 palm skin up to the knuckle block. The warp's shift along
+// the palm (knuckle_sweep_angle) runs along the side walls and is left out (it made the lofts' sections non-planar,
+// which left zero-thickness sheets); the distal edge follows the swept knuckle line through cover_zone. d: offset.
+function cover_map(q, d) = let (r = palm_warp([q[0], q[1] * flare_s(q[0], q[2], -d), q[2]], -1e6)) [q[0], r[1], r[2]];
+// Palm outer skin near the bed plane (palm_ring_o below the dorsal crown), grown by d.
+function cover_ring(x, d) =
+    let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2)
+    [for (q = ring(x, hyp(x) + d, h + d, h + d, palm_exp, zc = (top + vb) / 2)) cover_map(q, d)];
+// Below the point where that skin turns flatter than cover_draft (47.7 deg: 45 deg plus a margin
+// for the chords of the ring), the cover's outer face runs on along that tangent down to its
+// flat bottom: the skin's curvature carried on below the bed plane,
+// with the least flat bottom that lets the cover print outer face down without support. Section
+// below the two tangent points (its sides on the tangents, its top just inside the skin), d as
+// cover_ring.
+function cover_tan_ring(x, d) =
+    let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2 + d, zc = (top + vb) / 2,
+         a = hyp(x) + d, n = palm_exp, k = pow(cover_draft * a / h, 1 / (n - 1)),
+         u = pow(1 + pow(k, n), -1 / n), yt = a * u * k, zt = zc - h * u,     // tangent point: slope cover_draft
+         zl = cover_zb - 1, yl = max(1, yt - (zt - zl) / cover_draft))
+    [for (q = [[x, yt + 0.02, zt], [x, yt - 0.5, zt + 0.4], [x, -(yt - 0.5), zt + 0.4], [x, -(yt + 0.02), zt], [x, -yl, zl], [x, yl, zl]]) cover_map(q, d)];
+// Depth of the outer face below the bed plane: full over the cavity and the pocket (the outer face prints flat
+// on the bed), rising at 45 deg along the palm before the distal end, to cover_fit + cover_edge_t (2.0; was
+// palm_cover_t); with heel, also bevelled at 45 deg over the first palm_cover_t - cover_edge_t, to cover_edge_t
+// below the cavity.
+cover_draft = 1.1;                                       // slope of the outer face below the skin (rise per run), >= 1 to print without support
+// Most distal point of the cover (the cover_zone planes, sampled over its width and depth): the
+// bottom has risen to its least depth there, so that no level underside is left at the end.
+function plane_x(M, lx, y, z) = let (nn = [M[0][0], M[1][0], M[2][0]], p0 = xf(M, [lx, 0, 0]))
+    (nn * p0 - nn[1] * y - nn[2] * z) / nn[0];
+cover_x_end = max([for (y = [-50:2:50], z = [cover_zb, z_cut])
+    min(plane_x(M_grp_r, -cover_keep + cover_flange, y, z), plane_x(M_grp_u, -cover_keep + cover_flange, y, z))]);
+cover_rise = palm_under + palm_cover_t - cover_fit - cover_edge_t;
+cover_ramp_x = cover_x_end - cover_rise;                 // the bottom starts to rise here
+cover_heel = palm_cover_t - cover_edge_t;                // 2.0: length (and height) of the heel bevel
+// 2.0: vertical gap from the cover's outer bottom down to the palmar line of a closed distal phalanx (pad dome included)
+// at pose 1, over the length of the cover (negative: the fingertip would reach into the cover)
+function cover_tip_gap(i) = min([for (k = [0:40]) let (x = dL2[i] * k / 40,
+        p = xf(Md(i, 1), [x, 0, -dZb[i] - (x >= pad_x0(i) && x <= dL2[i] - pad_tip ? pad_dome : 0)]))
+    if (p[0] >= cover_x0 && p[0] <= cover_x_end) z_cut - cover_depth(p[0]) - p[2]]);
+function cover_depth(x, heel = false) = palm_under + palm_cover_t - min(cover_rise, max(0, x - cover_ramp_x))
+    - (heel ? min(cover_heel, max(0, cover_x0 + cover_heel - x)) : 0);
+// Everything at or above the outer bottom (off = 0, with the heel bevel), or at or above a surface off from
+// it along its normal (the rise starts (sqrt(2) - 1) * off sooner; no heel bevel: the inner face is the
+// cavity there): piecewise linear along the palm.
+module cover_floor(off = 0) {
+    dx = (sqrt(2) - 1) * off;
+    heel = off == 0;
+    loft([for (x = concat(heel ? [cover_x0 - 3, cover_x0] : [cover_x0 - 3],
+                          [cover_x0 + cover_heel, cover_ramp_x - dx, cover_x_end - dx, palm_len + 3]))
+        let (z = z_cut - cover_depth(x + dx, heel) + off) [[x, 300, z], [x, 300, 300], [x, -300, 300], [x, -300, z]]]);
 }
-module mouth_in2d(a) { offset(delta = -a) pocket_mouth2d(); }
-// Band of width a inside the edges of the mouth, rooted in the wall.
-module mouth_ring2d(a, root = 0.4) {
-    // shrink and grow: drops specks thinner than 0.1 mm left where the outline has a kink
-    offset(delta = 0.05) offset(delta = -0.05) difference() {
-        offset(delta = root) pocket_mouth2d();
-        mouth_in2d(a);
-    }
-}
-// Crossbar: a strip on the bed face from side wall to side wall, at the wrist-side edge of the
-// cover. It gives that edge a seat and a lip and ties the two side walls together.
-module cover_bar() {
-    translate([0, 0, z_cut - 0.5]) linear_extrude(height = cover_bar_h + 0.5) intersection() {
-        translate([cover_x0, -500]) square([cover_bar_w + 0.5, 1000]);
-        offset(delta = -0.2) projection(cut = true) translate([0, 0, -(z_cut + 0.05)]) palm_outer();
-    }
-}
-// Where the lip runs: within 5 mm of the outer skin (side walls), along the distal edge and
-// along the crossbar.
-module cover_lip_zone2d() {
-    translate([cover_x0, -500]) square([cover_bar_w + 3, 1000]);
-    difference() {
-        projection(cut = true) translate([0, 0, -(z_cut + 0.3)]) palm_outer();
-        offset(delta = -5) projection(cut = true) translate([0, 0, -(z_cut + 0.3)]) palm_outer();
-    }
-    kx = Re_max + joint_gap + palm_run + lighten_wall + 3;
-    projection(cut = true) translate([0, 0, -(z_cut + 1)]) {
-        multmatrix(M_grp_r) translate([-kx, -500, -500]) cube(1000);
-        multmatrix(M_grp_u) translate([-kx, -500, -500]) cube(1000);
-    }
-}
-// Seat and lip, added inside the pocket mouth (palm frame; the bed cut trims the underside).
-module palm_cover_seat() {
-    n = 4;
-    render(convexity = 4) {
-        cover_bar();
-        // nested steps, each running up to the top of the seat; root depth, end face and top differ
-        // from step to step so that no two steps share a face
-        for (k = [1:n]) let (z0 = cover_seat_z + (k - 1) * (palm_cover_t - cover_seat_z) / n)
-            translate([0, 0, z_cut + z0]) linear_extrude(height = palm_cover_t + 1 - z0 + 0.03 * k)
-                mouth_ring2d(cover_seat_w * k / n, 0.4 - 0.03 * k);
-        // square lip; the cover's bevelled inner edge is the lead-in
-        translate([0, 0, z_cut - 0.5]) linear_extrude(height = cover_lip_h + 0.5)
-            intersection() { mouth_ring2d(cover_lip, 0.45); cover_lip_zone2d(); }
-    }
-}
-// Stepped body of the cover with edge clearance f, palmar face on Z = 0 (palm XY coordinates).
-module cover_body(f, below = 0) {
-    n = 4;
-    module c2d(a) { mouth_in2d(a); }
-    translate([0, 0, -below]) linear_extrude(height = below + cover_lip_h + 0.06) c2d(f + cover_lip + 0.05);
-    translate([0, 0, cover_lip_h + 0.05]) linear_extrude(height = cover_seat_z - cover_lip_h - 0.04) c2d(f);
-    for (k = [1:n]) translate([0, 0, cover_seat_z + (k - 1) * (palm_cover_t - cover_seat_z) / n])
-        linear_extrude(height = (palm_cover_t - cover_seat_z) / n + (k == n ? 0 : 0.01)) c2d(f + cover_seat_w * k / n);
-}
-// The space the cover needs in the palm: whatever else reaches into the mouth (rib ends, the
-// tilted face of the knuckle block) is trimmed to the cover outline with a small clearance.
-module palm_cover_clear() { render(convexity = 4) translate([0, 0, z_cut]) cover_body(0.05, 1); }
-// Honeycomb openings, shared by the cover and its pad so that their webs lie on each other.
-module cover_holes2d() {
-    p = cover_hex + cover_web;
+// Half-width of the palm outer skin at height z.
+function skin_y(x, z) =
+    let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2, zc = (top + vb) / 2)
+    hyp(x) * pow(1 - pow(min(1, abs(z - zc) / h), palm_exp), 1 / palm_exp);
+cover_xs = [for (k = [0:2 * NS]) lerp(cover_x0 - 2, palm_len, k / (2 * NS))];
+module cover_loft(d) { loft([for (x = cover_xs) cover_ring(x, d)]); }
+// Where the cover lies along the palm: from cover_x0 to cover_flange past the distal end of the
+// lightening pocket (grow lengthens it at both ends).
+module cover_zone(grow = 0, flange = cover_flange) {
     intersection() {
-        mouth_in2d(cover_fit + cover_seat_w + cover_border);
-        for (i = [0:ceil(palm_len / (p * 0.866))], j = [-ceil(palm_width / p):ceil(palm_width / p)])
-            translate([cover_x0 + i * p * 0.866, (j + (i % 2) / 2) * p]) circle(d = cover_hex / cos(30), $fn = 6);
+        translate([cover_x0 - grow, -500, -500]) cube(1000);
+        multmatrix(M_grp_r) translate([-cover_keep + flange + grow - 1000, -500, -500]) cube(1000);
+        multmatrix(M_grp_u) translate([-cover_keep + flange + grow - 1000, -500, -500]) cube(1000);
     }
 }
+// Rib (f = 0) or skirt groove (f = cover_fit: f clear of both flanks) section on the +Y side:
+// two 45 deg flanks meeting cover_rib_d outside the skin. The bases lie well inside the skin
+// (the skin slopes in towards the bed), 4 mm for the rib (then trimmed to 1 mm inside the skin)
+// and 3 mm for the groove, so that they never share a face.
+// 2.0: one loft per side (sy), mapped like cover_ring (the knuckle-line warp is not symmetric); the -Y side is
+// listed in reverse so that both lofts face outwards.
+function cover_snap_ring(x, f, sy = 1) =
+    let (z = z_cut + cover_rib_z + cover_rib_d, s = skin_y(x, z), d = cover_rib_d, g = f * sqrt(2), b = f > 0 ? 3 : 4,
+         r = [for (q = [[x, s - b, z - d - b - g], [x, s + d + g, z], [x, s - b, z + d + b + g]]) cover_map([q[0], sy * q[1], q[2]], d)])
+    sy > 0 ? r : [r[2], r[1], r[0]];
+module cover_snap(f) {
+    for (sy = [-1, 1]) loft([for (x = cover_xs) cover_snap_ring(x, f, sy)]);
+}
+// Half-width of the limb cavity at height z.
+function cav_y(x, z) =
+    let (top = zf(x) + palm_facet_depth - palm_dorsal_t, vb = z_cut - palm_under, h = (top - vb) / 2, zc = (top + vb) / 2)
+    (hyp(x) - shell_t) * pow(1 - pow(min(1, abs(z - zc) / h), palm_exp), 1 / palm_exp);
+// Hole centres: whole holes inside the cavity section at cover_hole_z, from the proximal edge of
+// the cover to the end of the residual hand, cover_hole_margin clear of both.
+cover_holes = let (p = cover_hole_pitch, r = cover_hole_d / 2 + cover_hole_margin, x1 = stump_e - r)
+    [for (i = [0:ceil(palm_len / (p * 0.866))], j = [-ceil(palm_width / p):ceil(palm_width / p)])
+        let (x = cover_x0 + r + i * p * 0.866, y = (j + (i % 2) / 2) * p)
+        if (x <= x1 && abs(y) + r <= cav_y(x, cover_hole_z)) [x, y]];
+// The rib, added to the palm: rooted 1 mm into the wall, so it does not reach into the cavity,
+// and stopped where the cover is cut for the thumb.
+module palm_cover_rib() {
+    render(convexity = 4) difference() { intersection() { cover_snap(0); cover_zone(); } cover_loft(-1); cover_thumb_room(); }
+}
+// Cut from the palm where the skirt wraps it: whatever stands outside the skin surface the skirt
+// is drawn from (near the wrist, the hull of the lug blends out the lower wall), except the rib.
+module palm_cover_trim() {
+    render(convexity = 4) difference() {
+        intersection() { cover_zone(1); translate([-500, -500, z_cut - 1]) cube([1000, 1000, cover_skirt_h + 1.2]); }
+        cover_loft(0);
+        cover_snap(0);
+    }
+}
+// The cover where it sits (palm frame): plate and skirt between the skin grown by cover_fit and
+// by cover_fit + palm_cover_t, less the groove for the rib.
+module palm_cover_body() {
+    intersection() {
+        difference() {
+            intersection() {
+                union() {
+                    cover_loft(cover_fit + palm_cover_t);
+                    loft([for (x = cover_xs) cover_tan_ring(x, cover_fit + palm_cover_t)]);
+                }
+                cover_floor();
+            }
+            intersection() { cover_loft(cover_fit); translate([-500, -500, z_cut - cover_fit]) cube(1000); }
+            cover_snap(cover_fit);
+            for (q = cover_holes) translate([q[0], q[1], cover_zb - 1]) cylinder(d = cover_hole_d, h = cover_hole_z - cover_zb + 1, $fn = 16);
+            // inner face: the limb cavity and the lightening pocket carried on below the bed plane
+            // (the cavity is the residual hand plus pad_t), up to the distal end of the pocket
+            // (over the rising bottom it keeps palm_cover_t from the outer face)
+            intersection() {
+                loft([for (x = cover_xs) palm_ring_c(x, 1, -1e6)]);
+                cover_zone(2, 0);
+                cover_floor(palm_cover_t - 0.05);
+            }
+        }
+        cover_zone();
+        // skirt top, cut by a plane (a ring clamped to a height leaves flaps)
+        translate([-500, -500, cover_zb - 1]) cube([1000, 1000, z_cut + cover_skirt_h - cover_zb + 1]);
+    }
+}
+// Room for the thumb: the hull of each phalanx between neighbouring poses, from open to closed.
+// The cover is cut by the hull of the part of that sweep that lies where the cover is, so the cut
+// is one smooth convex face instead of slivers.
+cover_thumb_n = 8;
+module cover_thumb_sweep() {
+    for (k = [0:cover_thumb_n - 1]) let (c0 = k / cover_thumb_n, c1 = (k + 1) / cover_thumb_n) {
+        hull() { multmatrix(Mp(4, c0)) digit_prox_make(4); multmatrix(Mp(4, c1)) digit_prox_make(4); }
+        hull() { multmatrix(Md(4, c0)) digit_dist_make(4); multmatrix(Md(4, c1)) digit_dist_make(4); }
+    }
+}
+module cover_thumb_room() {
+    render(convexity = 4) hull() intersection() {
+        cover_thumb_sweep();
+        cover_zone(1);
+        translate([-500, -500, cover_zb - 1]) cube([1000, 1000, z_cut + cover_skirt_h + 2 - cover_zb]);
+    }
+}
+palm_cover_col = "#E2B296";                               // presentation colour: TPU in a skin tone
+// Palm cover with the palm's bed plane on Z = 0 (palm XY coordinates).
 module palm_cover_make() {
-    render(convexity = 6) difference() {
-        cover_body(cover_fit);
-        translate([0, 0, -1]) linear_extrude(height = palm_cover_t + 2) cover_holes2d();
-    }
-}
-// Optional flexible grip pad bonded to the palmar face of the (rigid) palm cover, with the same
-// honeycomb openings.
-module palm_pad_make() {
-    render(convexity = 6) linear_extrude(height = pad_t_tpu) difference() {
-        offset(r = pad_corner) offset(delta = -pad_corner - pad_margin) mouth_in2d(cover_fit + cover_lip + 0.05);
-        cover_holes2d();
-    }
+    render(convexity = 6) translate([0, 0, -z_cut]) difference() { palm_cover_body(); cover_thumb_room(); }
 }
 // Shell band behind the wrist rim: the palm's wrist-end section carried back to the pivot inside
 // the side outline of the lugs, so the curved lower lip of the shell runs on into the ears.
@@ -2071,7 +2197,7 @@ module palm_make() {
                     shoulder_cut(dRe[4], dZb[4], dFlex1[4], dW[4] + 1.5, xlen = dL1[4] + dRe[4]);
             }
             if (!flex) for (i = [0:4]) multmatrix(Mf(i)) tongue(dRe[i], dZb[i], dWt1[i]);
-            palm_cover_seat();
+            palm_cover_rib();
         }
         // knuckle rods (retaining fit in the palm) and thumb pin
         if (!flex) multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_hold_d, grp_len[0] + 2);
@@ -2119,9 +2245,10 @@ module palm_make() {
         }
         // nothing may reach below the bed plane (hinge knuckles pitched by the rest flexion)
         translate([-500, -500, z_cut - 1000]) cube(1000);
-        palm_cover_clear();
-        // palmar strap slots through both side walls (not in the elbow variant: no limb in the palm)
-        if (!elbow) translate([palm_x0 + 15, -500, z_cut + 5]) cube([strap_w, 1000, strap_t]);
+        palm_cover_trim();
+        // palmar strap slots through both side walls (not in the elbow variant: no limb in the palm;
+        // not where the palm cover lies under them: the strap would run between the liner and the cover)
+        if (!elbow && cover_x0 >= palm_strap_x + strap_w) translate([palm_strap_x, -500, z_cut + 5]) cube([strap_w, 1000, strap_t]);
     }
 }
 
@@ -2508,7 +2635,7 @@ module fj_dist_env(j) {
     intersection() {
         multmatrix(Rym(-fj_r0(j))) fx_zx() fj_D4(j);
         if (fj_rest(j) > 0) union() {
-            multmatrix(Rym(-fj_rest(j))) loft([for (x = [-30, 30]) dring(x, fj_hw(j), fj_Re(j), fj_Re(j), zmin = -fj_zb(j) - 5)]);
+            multmatrix(Rym(-fj_rest(j))) loft([for (x = [-30, 30]) dring(x, fj_hw(j), fj_Re(j), fj_Re(j), zmin = -fj_zb(j) - 5, zf = -fj_zb(j))]);
             translate([0, -50, -50]) cube(100);
         }
     }
@@ -2546,7 +2673,7 @@ module fx_knot_pocket(zs, zt) {
 module fj_palm_stub(i) {
     Re = dRe[i]; zb = dZb[i];
     intersection() {
-        loft([for (x = [i == 4 ? -1 : -(Re + joint_gap + 6), Re + 1]) dring(x, dW[i] / 2, Re, Re, zmin = -zb - 0.5)]);
+        loft([for (x = [i == 4 ? -1 : -(Re + joint_gap + 6), Re + 1]) dring(x, dW[i] / 2, Re, Re, zmin = -zb - 0.5, zf = -zb)]);
         fj_prox_keep(5 + i);
     }
 }
@@ -2557,7 +2684,7 @@ module digit_prox_flex(i) {
     difference() {
         intersection() {
             loft([for (k = [0:2 * NS]) let (x = lerp(-Re - 1, L + Re + 1, k / (2 * NS)))
-                dring(x, prox_hy(i, x), Re * (1 + finger_swell_h * prox_seg(i, x)), Re, zmin = -zb - 0.5)]);
+                dring(x, prox_hy(i, x), Re * (1 + finger_swell_h * prox_seg(i, x)), Re, zmin = -zb - 0.5, zf = -zb)]);
             fj_dist_env(5 + i);                              // base joint: this phalanx is its distal side
             translate([L, 0, 0]) fj_prox_keep(i);            // middle joint: its proximal side
         }
@@ -2573,7 +2700,7 @@ module digit_dist_flex(i) {
     difference() {
         intersection() {
             loft([for (k = [0:ns]) let (x = lerp(-Re - 1, L, k / ns), s = max(0, x) / L)
-                dring(x, dist_hy(i, s), dist_top(i, s) - dist_zc(i, s), Re, zc = dist_zc(i, s), zmin = -zb - 0.5)]);
+                dring(x, dist_hy(i, s), dist_top(i, s) - dist_zc(i, s), Re, zc = dist_zc(i, s), zmin = -zb - 0.5, zf = -zb, fw = dist_fw(i, s))]);
             fj_dist_env(i);
         }
         bed_cut(zb);
@@ -2669,8 +2796,7 @@ module handed() { if (side == "left") mirror([0, 1, 0]) children(); else childre
 module part_print(id) {
     handed() {
         if (id == "palm") translate([0, 0, -z_cut]) palm_make();
-        if (id == "palm_cover") translate([-cover_x0, 0, 0]) palm_cover_make();
-        if (id == "palm_pad") translate([-cover_x0, 0, 0]) palm_pad_make();
+        if (id == "palm_cover") translate([-cover_x0, 0, -cover_zb + z_cut]) palm_cover_make();
         if (id == "gauntlet") translate([0, 0, -g_zcut]) gauntlet_make();
         if (id == "forearm" && elbow) translate([0, 0, -z_cut]) forearm_make();
         if (id == "servo_tray" && servo_on) translate([0, 0, tr_zax]) rotate([180, 0, 0]) multmatrix(M_tray_inv) servo_tray_make();
@@ -3394,8 +3520,7 @@ module hand_assembly(c = 0, e = 0) {
     color("BurlyWood") palm_make();
     if (!flex) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) elastic_cap_palm(i);
     if (flex && flex_elastic) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) fx_cap_palm(i);
-    color("DimGray") translate([0, 0, z_cut - 1.5 * e]) palm_cover_make();
-    color("DarkSlateGray") translate([0, 0, z_cut - pad_t_tpu - 2 * e]) palm_pad_make();
+    color(palm_cover_col) translate([0, 0, z_cut - 1.5 * e]) palm_cover_make();
     for (i = [0:4]) {
         ex = i == 4 ? xf(M_thumb, [1, 0, 0]) - xf(M_thumb, [0, 0, 0]) : [1, 0, 0];
         translate(e * ex) color("Wheat") multmatrix(Mp(i, c)) digit_prox_make(i);
@@ -3512,7 +3637,9 @@ module interference(c) {
         }
     }
     intersection() { palm_make(); translate([0, 0, z_cut]) palm_cover_make(); }
-    for (i = [0:4]) intersection() { translate([0, 0, z_cut - pad_t_tpu]) palm_pad_make(); union() { dp(i); dd(i); } }
+    for (i = [0:4]) intersection() { translate([0, 0, z_cut]) palm_cover_make(); union() { dp(i); dd(i); } }
+    intersection() { translate([0, 0, z_cut]) palm_cover_make(); multmatrix(M_gauntlet(c)) gauntlet_make(); }
+    if (elbow) intersection() { translate([0, 0, z_cut]) palm_cover_make(); forearm_make(); }
     // 2.0: the elastic caps in their seats (lifted 0.05 mm off the ledge)
     if (!flex) for (i = [0:4]) {
         intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, 0.05]) elastic_cap_dist(i); }
@@ -3553,7 +3680,7 @@ module interference(c) {
 module plate(n) { %translate([n * (build_volume[0] + 20), 0, -0.6]) cube([build_volume[0], build_volume[1], 0.4]); }
 // Colour of a part in the print layout: the colours of the assembled view.
 function ends(id, x) = let (n = len(id), m = len(x)) n >= m && [for (k = [0:m - 1]) id[n - m + k]] == [for (ch = x) ch];
-function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" ? "DimGray" : id == "palm_pad" ? "DarkSlateGray"
+function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" ? palm_cover_col
     : id == "gauntlet" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
     : id == "servo_cover" || id == "act_cover" || id == "forearm_cover" ? "LightSteelBlue"
     : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"
@@ -3568,8 +3695,6 @@ module on_plate(n) {
 module print_layout() {
     on_plate(0) {
         translate([lug_r + 6, 62, 0]) lp("palm");
-        translate([lug_r + 6, 150, 0]) lp("palm_cover");
-        translate([lug_r + 70, 150, 0]) lp("palm_pad");
         for (i = [0:4]) {
             translate([18 + 26 * i, 132, 0]) rotate(90) lp(str(digit_names[i], "_prox"));
             translate([134, 14 + 23 * i, 0]) lp(str(digit_names[i], "_dist"));
@@ -3607,6 +3732,7 @@ module print_layout() {
         } else for (k = [0:19]) translate([66 + 26 * floor(k / 10), 12 + 9 * (k % 10), 0]) lp("flex_strip");   // two strips per joint
         for (k = [0, 1]) translate([70, 116 + 12 * k, 0]) lp("wrist_pin");
         translate([140, 90, 0]) lp("flex_strip_card");
+        translate([150, 168, 0]) lp("palm_cover");                     // TPU, on the flexible plate
         if (!flex || flex_elastic) for (k = [0:9]) translate([110 + 8 * (k % 5), 150 + 8 * floor(k / 5), 0]) lp("elastic_cap");
         if (shoulder) {
             translate([10, 140, 0]) lp("elbow_pin");

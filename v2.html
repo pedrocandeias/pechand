@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.53.0 (2026-11-30) -->
+<!-- pechand-version: 0.54.0 (2026-12-01) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -15,7 +15,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="header wrap">
   <a class="identity" href="index.html"><span class="monogram">PH</span><span>PEC HAND<small>2.0 in development</small></span></a>
-  <nav class="navigation" aria-label="Sections"><a href="#status">Status</a><a href="#changes">What changes</a><a href="#phases">Phases</a><a href="#limits">Limits</a><a href="index.html">PEC HAND 0.52</a></nav>
+  <nav class="navigation" aria-label="Sections"><a href="#status">Status</a><a href="#changes">What changes</a><a href="#phases">Phases</a><a href="#limits">Limits</a><a href="index.html">PEC HAND 0.52</a><a href="#contact">Contact</a></nav>
 </div></header>
 
 <main id="main">
@@ -38,7 +38,7 @@
     <div>
       <p class="eyebrow">01 / STATUS</p>
       <h2>In development.</h2>
-      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Released model</dt><dd><code>openscad/pechand.scad</code> (0.52)</dd><dt>Now</dt><dd>Palm cover in TPU; rounder finger undersides</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
+      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Released model</dt><dd><code>openscad/pechand.scad</code> (0.52)</dd><dt>Now</dt><dd>Palm cover in TPU</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
     </div>
     <div class="prose">
       <p>The hand comes first, then the shoulder variant (its closed upper arm, and an arm split into as many parts as needed to fit any adult), then the FreeCAD port. Until 2.0 is released, the STL files, the documents and the assembly guide describe 0.52.</p>
@@ -57,7 +57,7 @@
           <tr><td>Rest posture</td><td>Fingers nearly parallel</td><td>Flexion grows towards the little finger</td></tr>
           <tr><td>Palm</td><td>Widest at the wrist, five tendon openings on the back</td><td>Narrowest at the wrist, edge along the knuckle line, no openings on the back</td></tr>
           <tr><td>Thumb</td><td>Out to the side</td><td>Lower and turned towards the index</td></tr>
-          <tr><td>Fingers</td><td>Two straight, near-round blocks</td><td>Rounded segments, fuller on the palm side, curled tip</td></tr>
+          <tr><td>Fingers</td><td>Two straight, near-round blocks</td><td>Rounded segments, fuller on the palm side, curled tip; a narrow print flat underneath that runs round into the sides</td></tr>
           <tr><td>Fingertip pads</td><td>Flat plates</td><td>Domed pulps, flush in a pocket</td></tr>
           <tr><td>Joints</td><td>Pins, ears and tongues, elastic cords over the back</td><td>Covered flexure joints: a drum under a hood and two TPU strips; no pins or cords on the outside (pin joints still selectable)</td></tr>
         </tbody>
@@ -67,6 +67,12 @@
       <figure><img src="assets/site/v2/finger.jpg" alt="The index finger in phase 2 and phase 3 from three sides, with sections." width="1400" height="1142" loading="lazy" style="aspect-ratio:auto"><figcaption>Index finger, phase 2 against phase 3.</figcaption></figure>
       <figure><img src="assets/site/v2/compare-radial.jpg" alt="The hand from the thumb side in three versions." width="2000" height="522" loading="lazy" style="aspect-ratio:auto"><figcaption>From the thumb side: 0.50.0, phase 2, phase 3.</figcaption></figure>
     </div>
+    <h3 style="margin:36px 0 16px">On a person</h3>
+    <div class="steps two">
+      <figure><img src="assets/site/v2/person-wrist-front.jpg" alt="Render of a generated person wearing PEC HAND 2.0 with the gauntlet on the right forearm." width="1400" height="1750" loading="lazy" style="aspect-ratio:auto"><figcaption>Render.</figcaption></figure>
+      <figure><img src="assets/site/v2/person-wrist-close.jpg" alt="Render, closer view of the gauntlet on the forearm and the 2.0 hand." width="1400" height="1750" loading="lazy" style="aspect-ratio:auto"><figcaption>Render, closer view.</figcaption></figure>
+    </div>
+    <p class="section-intro" style="margin-top:12px">Render: PEC HAND 2.0, wrist-powered variant, on a generated figure (MakeHuman/MPFB, adult of 1700 mm) with the right hand absent at the wrist; the gauntlet is on the forearm, the hand at a relaxed pose, the straps are illustrative. A computer illustration, not a fitting. The generated forearm is slimmer than the model's default forearm sections, so the gauntlet's side walls stand about 10 mm off the skin; the gauntlet is sized from the person's own measurements.</p>
   </section>
 
   <section class="resources" id="phases"><div class="wrap">
@@ -77,6 +83,8 @@
       <article class="tool-row"><span class="tool-number" aria-hidden="true">02</span><h4>Fingers</h4><p>Asymmetric section, curled fingertip, pulp pads, smoother joints, proportions, and a covered-joint test coupon.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">03</span><h4>Segments and elastics</h4><p>Rounded segments with a crease on the distal part; printed caps over the ten elastic knot pockets.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Covered joints</h4><p>Flexure joints with TPU strips under a continuous skin at every finger and thumb joint; no pins, knuckle rods or elastic cords on the outside. Pin joints remain selectable with <code>joint_type</code>.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">05</span><h4>Rounder finger underside</h4><p>The flat each phalanx prints on is narrower and runs round into the sides, so the fingers read round from below.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">06</span><h4>Palm cover in TPU</h4><p>One TPU piece under the palm, over the pocket and the residual palm, with small ventilation holes.</p><span>in progress</span></article>
     </div>
         <h3 style="margin:36px 0 16px">Covered joints</h3>
     <p class="section-intro">A drum on the proximal part, a socket with a hood on the distal part, and two TPU strips beside the drum that act as hinge and spring. The open hand shows one crease per joint. Whether the strips alone reopen the hand is the first bench question; an optional hidden elastic is the fallback.</p>
@@ -108,7 +116,16 @@
     </ul></div>
   </section>
 
-  <p class="scope wrap"><strong>Experimental, in development.</strong> PEC HAND is not a medical device. Do not use a model generated from it on a person without physical testing and assessment by qualified clinical and engineering professionals. Images labelled design study are renders; colours are presentation choices.</p>
+    <section class="steps-section wrap" id="contact">
+    <p class="eyebrow">05 / CONTACT</p>
+    <h2>Questions, problems, ideas.</h2>
+    <div class="prose">
+      <p>Open an issue on GitHub for a question, a problem with the model or the documents, or a suggestion: <a href="https://github.com/pedrocandeias/pechand/issues/new">open an issue <span aria-hidden="true">↗</span></a> (or <a href="https://github.com/pedrocandeias/pechand/issues">see the existing ones</a>). Issues are public; please do not post personal or medical information there.</p>
+      <p>For anything private, write to <a href="mailto:hello@handfab.pedrocandeias.net">hello@handfab.pedrocandeias.net</a> (HandFab).</p>
+    </div>
+  </section>
+
+<p class="scope wrap"><strong>Experimental, in development.</strong> PEC HAND is not a medical device. Do not use a model generated from it on a person without physical testing and assessment by qualified clinical and engineering professionals. Images labelled design study are renders; colours are presentation choices.</p>
 </main>
 <footer class="wrap"><p>PEC HAND · experimental · created by <a href="https://pedrocandeias.net">Pedro Candeias</a> · used in <a href="https://handfab.pedrocandeias.net">HandFab</a></p><a href="#top">Back to top ↑</a></footer>
 </body>

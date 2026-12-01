@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.53.0 (2026-11-30) -->
+<!-- pechand-version: 0.54.0 (2026-12-01) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -298,6 +298,11 @@ commit:
    document or in `tools/render/` and `tools/site/`, and remake the web copies
    (`tools/site/shoulder_images.sh`, the `assets/site/` copies).
 4. Run `python3 tools/version.py stamp` after writing the changelog entry.
+
+## Contact
+
+Questions, problems and suggestions: [open an issue](https://github.com/pedrocandeias/pechand/issues/new). Issues are public; do not post personal or medical information there. For anything private, write to
+[hello@handfab.pedrocandeias.net](mailto:hello@handfab.pedrocandeias.net) (HandFab).
 
 ## Author
 

@@ -4,6 +4,34 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.54.0] - 2026-12-01
+
+### 2026-12-01
+#### Wrist variant – Palm cover shape and colour
+- update: the outer face of `palm_cover` carries the palm skin on below the bed plane until it turns flatter than `cover_draft` (slope 1.1, 47.7°) and then runs straight down that tangent to the flat bottom, instead of a section stretched to meet a 68 mm wide bottom at 63°; the default flat bottom is 62 mm wide and the cover 15.9 cm³ (was 22.3 cm³)
+- new: over the last 7.8 mm before its distal end the bottom of `palm_cover` rises at 45° along the palm (`cover_depth`, `cover_x_end`, `cover_ramp_x`), so the cover tapers into the knuckle block; an assert keeps the rise clear of the limb cavity
+- update: `palm_cover` is drawn in a skin tone (`palm_cover_col`, `tpu_skin` in `tools/render/render.py` and `tools/render/person.py`) instead of dark grey
+- fix: the reference no longer states a level overhang at the top of the skirt groove (the rib-and-groove retention has 45° flanks there)
+- update: assembly images, stills, GIFs, the shoulder exploded view, the previews and the site copies are rendered again
+- note: the cover still stands 10.4 mm below the palm; a deeper palm with a flat, flush TPU plate is the next change; the person and mannequin renders and the shoulder detail views still show the earlier palm
+
+#### PEC HAND 2.0 – Rounder finger underside (`openscad/pechandv2.scad`)
+- update: the palmar half of the digit sections (`dring()`, `dring_hw()`, new arguments `zf` and `fw`) ends just under the print flat with a straight bottom and elliptical corners (`finger_flat_exp` 2.0) that run tangentially into it, so the flat blends into the sides instead of meeting them at an edge; it applies to both phalanges (pin and flex), the pin knuckle crown, the flex distal envelope and palm stub, the flex strip-room rule and the pulp pocket
+- new: `finger_flat_w` (0.25) sets the straight bottom on the proximal phalanges and the joints; `finger_flat_w_pad` (0.45) widens it on the distal phalanx towards the tendon tie bar (`dist_fw()`), which keeps the pad bond area and the tie-bar pocket walls; `finger_flat_min` (4 mm) is asserted along the proximal phalanx and under the pad
+- note: the proximal flats narrow from 9.7–12.3 to 5.9–7.2 mm and the distal ones from 7.1–9.0 to 4.9–6.0 mm; pad bond areas are 70.6–114.9 mm² (little finger of the small hand 68.3 mm², limit 60); the flex strip room (1.59 mm, 1.41 mm small, for a 1.4 mm strip) limits further rounding
+
+#### PEC HAND 2.0 – TPU palm cover (`openscad/pechandv2.scad`, in progress)
+- update: `palm_cover` is the solid TPU part of 1.x, its sections, rib and skirt following the arch drop of `palm_warp`; its distal edge follows the swept knuckle line and runs under the knuckle block to `cover_end_gap` (7 mm behind the knuckle shoulders), rising at 45° to a `cover_edge_t` (0.8 mm) edge; the heel is bevelled to the same edge; 24 Ø3 ventilation holes over the residual palm; clearance to the residual palm 3.00 mm
+- update: `palm_pad` is removed with `pad_t_tpu`, `pad_margin` and `pad_corner`; the interference view checks the cover against the digits, the gauntlet and the forearm part
+- update: the little finger closes slightly less so that its fingertip clears the cover at pose 1 (0.86 mm); tendon travel of the little finger 12.5 mm
+- note: the cover shape follows the 1.x change to a deeper palm with a flat plate
+
+#### PEC HAND 2.0 – Page and document
+- update: `docs/pechand-v2.md` and `v2.html` describe the rounder finger underside and the palm cover phase, and show two renders of PEC HAND 2.0 on a generated person (`tools/render/person_wrist.py`, new: wrist variant on an MPFB figure with the right hand absent at the wrist, device placed by the model's frames, gauntlet-to-skin distances reported)
+
+#### Pages – Contact
+- new: `index.html`, `shoulder.html`, `v2.html` and `README.md` have a contact section: GitHub issues for public questions and hello@handfab.pedrocandeias.net for private ones
+
 ## [0.53.0] - 2026-11-30
 
 ### 2026-11-30
