@@ -1,4 +1,4 @@
-# pechand-version: 0.53.0 (2026-11-30)
+# pechand-version: 0.55.0 (2026-12-01)
 """Detail views of the shoulder variant for its own page, from a scene made by shoulder_views.sh.
 
 Usage:
@@ -161,7 +161,7 @@ def view_shoulder():
 # Exploded view: groups of parts moved apart (mm, in the upper-arm frame), each with a number.
 GROUPS = [
     ("palm", ["palm"], (60, 0, 0)),
-    ("palm_cover", ["palm_cover"], (60, 0, -55)),
+    ("palm_cover (removable) and palm_plate (glued)", ["palm_cover", "palm_plate"], (60, 0, -55)),
     ("digits: <digit>_prox, <digit>_dist and the middle-joint pins <digit>_pin", [n for n in objs if n.endswith(("_prox", "_dist", "_pinviz"))], (125, 0, 0)),
     ("grip pads <digit>_pad", [n for n in objs if n.endswith("_pad")], (125, 0, -40)),
     ("knuckle_pin_r, knuckle_pin_u, thumb_base_pin", ["pins_knuckle"], (60, 0, 50)),

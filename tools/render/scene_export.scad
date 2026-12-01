@@ -1,4 +1,4 @@
-// pechand-version: 0.53.0 (2026-11-30)
+// pechand-version: 0.55.0 (2026-12-01)
 // Scene export for rendering (tools/render/export_scene.sh appends this file to a temporary
 // copy of openscad/pechand.scad; the model itself never includes it).
 // It emits one part in the frame it moves with, or the frame matrices for a pose sweep.
@@ -8,7 +8,8 @@ scene_part = "none";
 scene_steps = 40;
 module scene_part_make(id) {
     if (id == "palm") palm_make();
-    if (id == "palm_cover") translate([0, 0, z_cut]) palm_cover_make();
+    if (id == "palm_cover") translate([0, 0, z_pb]) palm_cover_make();
+    if (id == "palm_plate") translate([0, 0, z_pb]) palm_plate_make();
     if (id == "forearm" && elbow) forearm_make();
     if (id == "gauntlet") gauntlet_make();
     if (id == "shoulder_cap" && shoulder) multmatrix(M_cap()) shoulder_cap_make();

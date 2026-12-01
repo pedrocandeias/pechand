@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.53.0 (2026-11-30) -->
+<!-- pechand-version: 0.55.0 (2026-12-01) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -137,7 +137,7 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
 - **As modelled:** `forearm` carries a dovetail track with a housing stop, and a lock sector on each
   elbow lug; part `tendon_carriage` holds the five tendon knots and the cable end; `gauntlet`
   loses the tensioner and gains a lock tab on each arm and a housing guide; part `cable_hanger`
-  joins the cable to the harness. 32 parts (no `act_slider`, no `act_cover`).
+  joins the cable to the harness. 33 parts (no `act_slider`, no `act_cover`).
 - **Checked (digital):** export, mesh and interference for the default and left configurations, at
   elbow angles 0°, 60° and 90°; on 0.52.0 also for the default configuration at 0°, 30°, 60° and
   90° (33 parts each, interference 0 mm³ at all five poses).
@@ -205,7 +205,7 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
     through the lock holes of the fork and the tongue.
   - `shoulder_cap`: unchanged in shape, turned with the hinge: its arms lie inside the shell's
     lugs, and `shoulder_flex` swings the arm forward (before 0.47.0 it swung it backward).
-  - 35 parts; six `wrist_pin` (two wrist pivots, two wrist locks, two shoulder pivots).
+  - 36 parts; six `wrist_pin` (two wrist pivots, two wrist locks, two shoulder pivots).
 - **Mass (0.51.0, estimates):** PETG at 1.27 g/cm³ times an assumed print fill of 0.75–0.9, and
   the purchased parts at catalogue masses (micro servo 9 g each, 18650 cell 47 g, board with its
   modules 16 g, button, switch, wires, screws and sleeve 15 g). Upper arm with its contents about
@@ -276,7 +276,7 @@ it is not a body model and says nothing about fit.
 |---|---|---|
 | ![Shoulder variant on a generated person, front three-quarter](../assets/renders/pechand-shoulder-person-front.png) | ![Back three-quarter](../assets/renders/pechand-shoulder-person-back.png) | ![Elbow at 90°](../assets/renders/pechand-shoulder-person-elbow.png) |
 
-Render: a generated 3D model of a person (MakeHuman/MPFB, default macros, 1700 mm, right arm
+Render: a generated 3D model of a person (MakeHuman/MPFB, male macro 1, 1700 mm, right arm
 removed at the shoulder joint) wearing the PEC HAND shoulder device with its default cap, for
 illustration. Not a fitting and not evidence of fit. The device is placed
 as the model exports it, and the body is placed against it: the trunk side (`sh_yw`) at the
@@ -318,7 +318,7 @@ and the upper-arm shell by 34–42 mm. With the closed shells and the 45 mm long
 B2 53.1 / 23.2, B3 88.5 / 67.4, B4 83.3 / 66.3, B5 51.7 / 21.6; the forearm part clears by
 63–87 mm and the upper-arm shell by 34–42 mm. With the elbow at 90° the hand clears by
 118–129 mm. The prosthetic fingertips now hang 10–160 mm above the natural ones (table). The
-images above show the 0.51.0 arm.
+three illustrations above use a separate 1700 mm male figure. On that figure the closed hand clears the trunk by 63.2 mm. The B1 and B4 maps retain the bodies used in the five-body comparison.
 
 These are geometric comparisons with five generated bodies, not evidence of comfort, of how
 well the cap holds the arm, or of load transfer. A real cap still has to be set from

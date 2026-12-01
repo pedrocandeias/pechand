@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.54.0 (2026-12-01) -->
+<!-- pechand-version: 0.55.0 (2026-12-01) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -136,7 +136,8 @@ stop the build with an `assert()` message that names what to change.
 
 ## Producing the parts
 
-Ready-made STL files for the default sizes (right hand), one zip per configuration, are
+Ready-made STL files for v0.52.0 use the earlier palm. The current source exports the two flat TPU plates.
+The v0.52.0 sets (default sizes, right hand), one zip per configuration, are
 attached to the [releases](https://github.com/pedrocandeias/pechand/releases) and listed on the
 [project page](https://pedrocandeias.github.io/pechand/#files); each zip has a `VERSION.txt`
 with the model version it was exported from. For other sizes, export them yourself:
@@ -165,13 +166,13 @@ OPENSCAD=/path/to/openscad tests/export_parts.sh exports-shoulder -D 'arm_style=
 
 Views: `assembled`, `exploded`, `section`, `print_layout`, `part`, `interference`, `none`.
 
-The wrist variant has 31 printed parts, the elbow and transhumeral variants 32, the shoulder
-variant 35. Every part has one flat bed
+The wrist variant has 32 printed parts, the elbow and transhumeral variants 33, the shoulder
+variant 36. Every part has one flat bed
 face and is exported lying on it. Purchased items at the defaults: five M3 × 30 screws and
 nuts, about 0.8 mm braided line, 2 mm elastic cord, 20 mm hook-and-loop strap and 3 mm foam
 liner; metal rods only with `pin_style = "rod"`.
 
-The reference document proposes PETG for rigid parts and TPU for the palm cover and the optional pads, 0.4 mm
+The reference document proposes PETG for rigid parts and TPU for the two palmar plates and the optional pads, 0.4 mm
 nozzle and 0.2 mm layers. These are design assumptions, not validated settings.
 Print the `coupon` part first to check the fits on your printer. Orientation, supports,
 assembly order and tendon threading are in sections 6 to 8 of the reference document.
@@ -191,13 +192,12 @@ PECHAND_STEP=1 PECHAND_IN=exports PECHAND_OUT=exports/freecad freecadcmd tools/f
 These solids come from the meshes: they are faceted and carry no parameters, so sizes are
 still changed in `openscad/pechand.scad`. The generated files are not kept in the repository;
 those of the default hand (right, wrist variant) are attached to the
-[latest release](https://github.com/pedrocandeias/pechand/releases/latest): the FreeCAD document, a zip with one STEP file per part,
+[v0.43.1 release](https://github.com/pedrocandeias/pechand/releases/tag/v0.43.1): the FreeCAD document, a zip with one STEP file per part,
 and `pechand.scad` itself.
 A parametric FreeCAD version of the model, with its measurements as variables in a spreadsheet,
 is in progress (`tools/freecad/build_parametric.py`): all 32 parts of the 0.52 wrist variant are in
-the document; the palm is not yet robust to every change, and a full comparison of every part
-with the OpenSCAD export is running. Its palm, palm cover and palm pad predate the TPU palm cover
-of 0.53.0 and no longer match the model; the port is to be redone at the end of PEC HAND 2.0. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
+the document; the palm is not yet robust to every change, and the full comparison with OpenSCAD has no recorded result yet. Its palm, palm cover and palm pad predate the TPU palmar
+closure of 0.53.0 and no longer match the model; the port is to be redone at the end of PEC HAND 2.0. Details: [FreeCAD](docs/pechand-reference.md#freecad) in the reference.
 
 ## What the checks do and do not show
 

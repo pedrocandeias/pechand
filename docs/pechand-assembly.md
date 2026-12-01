@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.53.0 (2026-11-30) -->
+<!-- pechand-version: 0.55.0 (2026-12-01) -->
 # PEC HAND — visual assembly guide
 
 Step-by-step images of how the printed parts go together, for the four variants selected by
@@ -50,13 +50,16 @@ it at the fingertip anchor. Lead the free ends to the tensioner on the gauntlet.
 
 ![Step 4: tendons](../assets/assembly/pechand-wrist-04-tendons.png)
 
-**Step 5 — palm cover.** With the tendons checked, hold the TPU palm cover under the palm and
-press each side up until its skirt stretches over the rib on the outside of the side wall and
-snaps onto it. In the wrist-powered hand the default cover closes the palm under the residual palm, so it
-comes off again each time the hand is put on: residual palm and liner into the palm shell first,
-then the cover snapped on under it.
+**Step 5 — palmar plates.** With the tendons checked, glue the TPU plate over the lightening
+pocket (`palm_plate`) to the land round the pocket mouth, flush with the palm's underside
+(adhesive assumed in the reference BOM, to be checked on the bench). Then press the removable
+plate (`palm_cover`) up into the mouth over the residual palm until it snaps past the lip onto
+its seat. In the wrist-powered hand the residual palm is wider than the opening between the
+gauntlet's hinge arms, so it goes in from the palmar side: `palm_cover` comes off each time the
+hand is put on, residual palm and liner go into the palm shell, then `palm_cover` is snapped back
+on under it.
 
-![Step 5: palm cover](../assets/assembly/pechand-wrist-05-cover.png)
+![Step 5: palmar plates](../assets/assembly/pechand-wrist-05-cover.png)
 
 **Step 6 — sliders.** Pass each tendon through the distal wall of the tensioner, knot it in
 its slider (with an M3 nut in the slider), drop the slider into its channel and slide it
@@ -91,7 +94,7 @@ part with one pin on each side of the elbow.
 
 ![Upper-arm shell and elbow pins](../assets/assembly/pechand-elbow-04-shell.png)
 
-Tendons, palm cover, sliders, lid and pads follow as in steps 4 to 8 above; the tendons run
+Tendons, palmar plates, sliders, lid and pads follow as in steps 4 to 8 above; the tendons run
 through the duct along the forearm part and across the back of the elbow to the tensioner.
 
 ![Assembled](../assets/assembly/pechand-elbow-10-done.png)
@@ -116,7 +119,7 @@ then goes through the housing stop into the slot of the carriage, and its free e
 
 ![Tendon carriage](../assets/assembly/pechand-humeral-07-carriage.png)
 
-Palm cover and pads follow as in steps 5 and 8 above.
+Palmar plates and pads follow as in steps 5 and 8 above.
 
 ![Assembled](../assets/assembly/pechand-humeral-09-done.png)
 
@@ -168,7 +171,7 @@ In practice this is done in step 4, with the tray still open.
 
 ![Step 7: tendons](../assets/assembly/pechand-shoulder-07-tendons.png)
 
-**Step 8 — palm cover**, as in step 5 of the wrist-powered hand.
+**Step 8 — palmar plates**, as in step 5 of the wrist-powered hand.
 
 **Step 9 — shoulder cap.** Bring the two arms of the cap to the two lugs at the proximal end of
 the upper-arm shell and join them with a wrist pin from outside each lug: this is the free

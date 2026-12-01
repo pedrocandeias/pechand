@@ -1,4 +1,4 @@
-# pechand-version: 0.54.0 (2026-12-01)
+# pechand-version: 0.55.0 (2026-12-01)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -78,7 +78,7 @@ def mat_for(part):
     if part.endswith("_pad"): return MAT["rubber"]
     if part in ("gauntlet", "forearm", "servo_tray"): return MAT["shell"]
     if part == "shoulder_cap": return MAT["cap"]
-    if part == "palm_cover": return MAT["tpu_skin"]
+    if part in ("palm_cover", "palm_plate"): return MAT["tpu_skin"]
     if part == "act_cover": return MAT["dark"]
     if part in ("act_sliders", "tendon_carriage"): return MAT["accent"]
     return MAT["body"]
@@ -353,7 +353,7 @@ if mode == "build":
             + [([o], PZ if SH else side(o), None, "each") for o in (part("pins_elbow") if variant else wristp)], False),
         ("upper", Vector((-0.45, 0.7, -0.6)), [(part(*UPPER), -WZ, 70, "one"), (part("aid_sleeve"), WX, 0, None)] if SH else [], False),
         ("tendons", Vector((0.25, 0.5, 1.0)), [], True),
-        ("cover", Vector((0.4, 0.7, -0.75)), [(part("palm_cover"), -PZ, 30, "one")], True),
+        ("cover", Vector((0.4, 0.7, -0.75)), [(part("palm_plate", "palm_cover"), -PZ, 30, "one")], True),
         ("sliders", Vector((-0.6, 0.6, 0.8)), [([o], WZ, 22, "each") for o in part("act_sliders")], True),
         ("lid", Vector((-0.6, 0.6, 0.8)), [(part("act_cover"), lid_dir, 40, "one")], True),
         ("carriage", Vector((-0.5, 0.7, 0.8)), [(part("tendon_carriage"), PZ, 30, "one")], True),

@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.54.0 (2026-12-01) -->
+<!-- pechand-version: 0.55.0 (2026-12-01) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -22,19 +22,22 @@ Other previews in `assets/previews/`: `pechand-half.png`, `pechand-pinch.png`,
 - **Assumed anatomy:** partial hand / transcarpal absence, with a mobile wrist and a residual
   palm about `stump_len` (42 mm) long that sits inside the palm shell. The user must be able to
   flex the wrist by about 39.6° for full closure with the default geometry.
-- **Palm cover over the residual palm (0.53.0):** the default palm cover closes the whole palmar
-  side (`palm_cover_start = 12`), over the residual palm as well as the lightening pocket. The model
-  assumes the residual palm reaches 5 mm below the palm's bed plane (the limb cavity, which
-  includes the `pad_t` liner, reaches `palm_under` = 8 mm below it), so the cover is a TPU shell
-  whose inner face is the limb cavity carried on below the bed plane: it keeps `pad_t` (3 mm)
-  from the assumed residual palm and reaches 10.4 mm below the bed plane. The cover replaces the
-  palmar strap (its slots are omitted where the cover lies under them), so the cover must be
-  taken off to put the hand on. In wrist flexion the residual palm pushes on the palmar side of
-  the shell, which is now the cover: that reaction is carried by the cover's snap rib, not by a
-  strap. Whether it holds is a bench-test item; with `palm_cover_start = 0` the cover covers the
-  pocket only and the palmar strap returns (section 10, palm cover).
+- **Deeper palm and palmar plates (0.55.0):** the model assumes the residual palm reaches 5 mm
+  below `z_cut` (the limb cavity, which includes the `pad_t` liner, reaches `palm_under` = 8 mm
+  below it). The palm is therefore `palm_deep` = `palm_under + palm_cover_t` = 10.4 mm deeper than
+  `z_cut` from `palm_cover_start` (12 mm) to the knuckle block (bed plane `z_pb`, 23.15 mm below
+  the wrist axis), and two flat TPU plates close its palmar side flush with that underside: the
+  removable `palm_cover` over the residual palm and the glued `palm_plate` over the lightening
+  pocket. Their top faces lie at the bottom of the limb cavity, so they keep `pad_t` (3 mm) from
+  the assumed residual palm. The residual palm (up to 72 mm wide in the model) cannot pass the
+  64 mm between the gauntlet's hinge arms, so it goes in from the palmar side: `palm_cover` comes
+  off to put the hand on. The plates replace the palmar strap (its slots are omitted where the
+  removable plate lies under them). In wrist flexion the residual palm pushes on the palmar side
+  of the shell, which is now `palm_cover`: that reaction is carried by its snap lip, not by a
+  strap. Whether it holds is a bench-test item; with `palm_cover_start = 0` there is no removable
+  plate, the residual palm stays open and the palmar strap returns (section 10, palmar plates).
 - **User without a residual hand:** the intended user may have no residual palm at all. The model
-  then has two open points. (1) The cover: the palm cover closes the whole palm in any case.
+  then has two open points. (1) The plates: they close the whole palm in any case.
   (2) The actuation: the palm shell is driven by the residual
   palm pushing it round the wrist axis, so with nothing inside the shell this wrist-powered
   mechanism has no input and the hand does not close. `stump_len` cannot go below 20 mm and the
@@ -156,7 +159,7 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `palm_back_z` | 13 | 5–30 | mm | height of the back of the hand where the ramp starts |
 | `knuckle_round` | 2.5 | 0–3.5 | mm | round-over of the palm's top edge above the knuckles; shortens the extension stop face |
 | `stump_len` | 42 | 20–70 | mm | sets cavity depth with `pad_t` |
-| `palm_cover_start` | 12 | 0, or 10.5 … `stump_len + pad_t` | mm | proximal edge of the palm cover from the wrist axis; 12 = whole palm, over the residual palm (no palmar strap slots); 0 = automatic: the cover starts at the end of the limb cavity, over the pocket only, and the palmar strap slots return |
+| `palm_cover_start` | 12 | 0, or 10.5 … `stump_len + pad_t` | mm | proximal edge of the palm cover from the wrist axis; 12 = the removable plate covers the residual palm from here to the end of the limb cavity (no palmar strap slots); 0 = no removable plate: the residual palm stays open, the palmar strap slots return and the `palm_cover` part is empty (export it only with a start above 0) |
 | `finger_prox_len` | 42, 46, 43, 34 | ≥ 2.6 × thickness/2 | mm | index, middle, ring, little |
 | `finger_dist_len` | 40, 44, 41, 32 | ≥ 3.4 × thickness/2 | mm | middle joint to tip |
 | `finger_width` | 17, 18, 17, 15 | ≥ 14 | mm | at the knuckle |
@@ -275,7 +278,8 @@ Limits found by running the assertions (`view = "none"`), other values at their 
 | Part ID | Qty | Description |
 |---|---|---|
 | `palm` | 1 | Palm shell, knuckle block, hinge knuckles, thumb base, wrist lugs |
-| `palm_cover` | 1 | Solid TPU shell that closes the palmar side of the palm (residual palm and lightening pocket) and is its grip surface: inner face = limb cavity and pocket carried on below the bed plane, smooth outer face that carries the palm skin on down to a flat bottom with 45°-drafted sides and a 45° rise into the knuckle block, 26 Ø3 mm ventilation holes over the residual palm only; a skirt up the outside of both side walls snaps over a rib on the palm |
+| `palm_cover` | 1 | Removable flat TPU plate under the residual palm, flush with the palm's underside, from `palm_cover_start` to the end of the limb cavity (default 29.6 × 64.0 × 2.4 mm); 20 Ø3 mm ventilation holes; its stepped edge snaps past a lip in the palm mouth onto a 45° seat; off for donning |
+| `palm_plate` | 1 | Flat TPU plate over the lightening pocket, flush with the palm's underside (default 15.9 × 57.6 × 2.4 mm), glued to a land round the pocket mouth |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
 | `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant; `servo_drum` also in the shoulder variant) | Base and cover of the rounded pod (149.5 × 84.9 mm, 26.5 mm above the crown at the defaults) for servos, the 121.5 × 21 mm electronics board with its charger module, and the 18650 cell on the gauntlet, with a USB-C port on top (a vertical-mount breakout in a tower under the roof, with a lead-in for one-handed plugging) and a light hole for the status LED; and the stepped tendon drum. The pod is the same for both hands. They replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
@@ -350,13 +354,11 @@ python3 tools/freecad/check_parametric.py         # compares every part with a f
 All 32 parts of the wrist variant are now in the document: the proximal and distal phalanges,
 the fingertip pads, the nine printed snap pins, the tensioner slider (one object; five are
 printed) and lid, and the calibration coupon with its lid, laid out in rows with the bed face
-on Z = 0, the palm, palm cover and palm pad, and, newest, the gauntlet (`drive = "body"`). A
-full comparison of every part, the gauntlet included, with the OpenSCAD export is running and
-its results are not recorded yet; the results below are those recorded before it.
+on Z = 0, the palm, palm cover and palm pad, and, newest, the gauntlet (`drive = "body"`). The full comparison with the OpenSCAD export, including the gauntlet, has no recorded result yet. The figures below come from earlier checks.
 
-Since 0.53.0 the OpenSCAD palm has the snap rib and no seat, crossbar or palmar strap slots, the
-`palm_cover` is a TPU shell and `palm_pad` is gone, so the document's palm, palm cover and palm pad
-no longer match the model; the port is to be redone at the end of PEC HAND 2.0. The palm, palm
+Since 0.53.0 the OpenSCAD palm and its palmar closure have changed (since 0.55.0 a deeper palm with
+two flat TPU plates, `palm_cover` and `palm_plate`, and no `palm_pad`), so the document's palm, palm
+cover and palm pad no longer match the model; the port is to be redone at the end of PEC HAND 2.0. The palm, palm
 cover and palm pad (0.48.0) matched OpenSCAD 0.48.0 at the default values: palm volume
 −0.68 %, bounding box 0.007 mm, symmetric difference 1.19 %; cover and pad −0.015 % and
 0.05 %. The pin holes have the scad diameters on the frame axes, the cover sits in its seat
@@ -410,9 +412,9 @@ Purchased (default configuration; lengths are echoed by the model):
 | M3 × 30 screw + M3 hex nut | 5 | Tension adjusters |
 | Braided polyethylene line, about 0.8 mm | 5 × 400 mm | Tendons |
 | Round elastic cord, 2 mm | 5 × 150 mm | Return |
-| Hook-and-loop strap, 20 mm wide | 2 (3 with `palm_cover_start = 0`) | Two on the gauntlet; one on the palm only when the palm cover leaves the residual palm open (with the default cover, the cover closes the palm instead) |
+| Hook-and-loop strap, 20 mm wide | 2 (3 with `palm_cover_start = 0`) | Two on the gauntlet; one on the palm only when the residual palm is left open (with the default plates, `palm_cover` closes the palm instead) |
 | Closed-cell foam, 3 mm | as needed | Liner (`pad_t`) |
-| Flexible adhesive | – | Optional TPU grip pads on the digits |
+| Flexible adhesive | – | `palm_plate` to the palm, and the optional TPU grip pads on the digits. Assumed, to be checked on the bench (no strength claim): a flexible cyanoacrylate with a polyolefin primer, or a flexible MS-polymer or polyurethane adhesive, for TPU on PETG or PLA |
 
 ---
 
@@ -472,11 +474,13 @@ Sequence:
    slot is only 1.4 mm wide at the palmar face; steer the line into the next bore through that
    slot with a wire hook or a needle.
 8. (The dorsal runs are closed and the access windows stay open; nothing covers them.)
-9. Put the gauntlet arms inside the palm lugs and join them with the two printed wrist pins. Fit the palm cover after the tendons are
-   threaded and checked: hold it under the palm, its rim against the palm's bed face, and press
-   each side up until the skirt stretches over the rib on the outside of the side wall and the
-   groove inside the skirt snaps onto it. To remove it, pull one side of the skirt outwards off
-   the rib.
+9. Put the gauntlet arms inside the palm lugs and join them with the two printed wrist pins.
+   Glue `palm_plate` into the pocket mouth after the tendons are threaded and checked (the
+   pocket is closed afterwards): adhesive on the land round the mouth, plate pressed up until
+   its outer face is flush with the palm's underside; 0.2 mm per side is left at its edge for
+   squeezed-out adhesive. Fit `palm_cover` from the palmar side: press it up until its stepped
+   edge snaps past the lip along the side walls and both crossbars and sits on the seat. To
+   remove it, lift one side edge past the lip.
 10. Pass each tendon through its hole in the distal wall of the tensioner and pull the end
     back out through the lip-free window at the proximal end of its channel. Put an M3 nut in
     each slider, drop the tendon into the slider slot and knot it in the slider pocket. Drop
@@ -488,10 +492,11 @@ Sequence:
 13. Slide the tensioner lid in from the rear until it stops. The adjuster heads stay exposed, so
     the lid can stay on while they are turned.
 14. Bond the TPU pads to the palmar flats if used. Fit straps and liner.
-15. Putting the hand on (default cover over the residual palm): take the palm cover off, put the
-    forearm in the gauntlet and the residual palm, with its liner, in the palm shell, strap the
-    gauntlet, then snap the palm cover back on under the residual palm. Taking it off is the
-    reverse. With `palm_cover_start = 0` the palm is strapped instead and the cover stays on.
+15. Putting the hand on (default plates): take `palm_cover` off, put the forearm in the gauntlet
+    and the residual palm, with its liner, into the palm shell from the palmar side (it cannot
+    pass between the gauntlet's hinge arms), strap the gauntlet, then snap `palm_cover` back on
+    under the residual palm. Taking it off is the reverse; `palm_plate` stays glued. With
+    `palm_cover_start = 0` the palm is strapped instead.
 
 Maintenance access: tendons are replaced through the dorsal access windows, with the tensioner lid slid out;
 elastics are fully exposed; every pin can be pushed out; each printed part can be reprinted
@@ -570,8 +575,8 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 
 | Part | Orientation / bed contact | Supports | Material (bench) | Proposed slicer settings |
 |---|---|---|---|---|
-| `palm_cover` | Outer (palmar) face down: the flat bottom of the shell; the inner face is an open bowl above it | None (no downward face shallower than 45° on the default hand, checked on the exported mesh; the sides follow a 47.7° draft and the distal end rises at 45°) | TPU 95A | 3 perimeters (1.2 mm), 3 top/bottom, 15–20 % gyroid in the thick side zones; slow (20–30 mm/s), retraction low; the 2.4 mm floor and skirt print as perimeters |
-| `palm` | Palmar rim and knuckle block down (flat cut plane) | Cavity roof and lightening pocket roof; under the four hinge knuckles and the thumb base. All reachable from the open palmar side. | PETG | 4 perimeters, 5 top/bottom, 30–40 % gyroid |
+| `palm_cover`, `palm_plate` | Outer (palmar) face down, flat | None | TPU 95A (PLA or PETG is the builder's option: a rigid `palm_cover` cannot snap past the lip by deforming; it then needs the lip filed off or `cover_lip` set to `cover_fit` and is held by adhesive tape or friction, which is untested) | 100 % (2.4 mm), slow (20–30 mm/s), retraction low |
+| `palm` | Palmar rim and knuckle block down (flat cut plane, `z_pb`) | Cavity roof and lightening pocket roof; under the four hinge knuckles and the thumb base; since 0.55.0 also under the wrist lugs (about 10 mm above the bed, about 80 mm²) and under the glue land round the pocket mouth (2.4 mm above the bed). All reachable from the open palmar side. | PETG | 4 perimeters, 5 top/bottom, 30–40 % gyroid |
 | `gauntlet` | Open rim down (two rim strips and arm undersides); use a brim | Inside the crown of the arch; reachable from both ends and below | PETG | 4 perimeters, 25–30 % |
 | `forearm` | Open rim down, as the gauntlet; use a brim; 209 mm long at the defaults (shoulder variant: 211 mm), close to a 220 mm bed | Inside the crown of the arch; shoulder variant: also the roof of the hollow elbow tongue (a bridge) | PETG | as gauntlet |
 | `forearm_cover`, `upper_cover` | Outer (medial) face down, flat | None | PETG | as gauntlet |
@@ -653,12 +658,12 @@ Do these on the bench, off-body, and record the results with the date and the mo
    visible damage.
 7. **Grip.** Hold reference objects (cylinder, card, small sphere) and note which digits
    contact first; adjust slider tensions.
-8. **Palm cover (TPU).** Off-body first: snap the cover on and off by hand and note whether the
-   skirt passes the rib without tearing and whether it stays on when pulled palmarly at the
-   middle of the palm by a stated load (this is the direction the residual palm pushes in wrist
-   flexion). Check that the inner face stays clear of a liner of `pad_t` thickness, and look at
-   the proximal edge and the ventilation holes for sharp edges. Any on-body check is for a
-   qualified professional.
+8. **Palmar plates (TPU).** Off-body first: snap `palm_cover` in and out by hand and note
+   whether it stays in when pushed palmarly at the middle of the plate by a stated load (this is
+   the direction the residual palm pushes in wrist flexion). Glue `palm_plate` with the chosen
+   adhesive and check the bond after a stated number of flexing cycles. Check that a liner of
+   `pad_t` thickness clears the plates, and look at the plate edges and the ventilation holes
+   for sharp edges. Any on-body check is for a qualified professional.
 
 ---
 
@@ -857,7 +862,7 @@ testing and regulatory assessment. None of that is addressed here.
 - Grip pads (0.14.0): each pad now follows the outline of the distal phalanx's palmar flat, 0.4 mm inside it, from 4 mm behind the knot pocket to the fingertip (index: 21.2 × 7.4 mm, about 142 mm², was 103 mm²). It is still a flat 1.6 mm TPU plate held only by adhesive, it covers the tendon knot pocket, and it does not wrap the tip or the sides. The pads are not part of the interference view; grip friction and bond strength are bench-test items.
 - Tendon guard (0.15.0): under each knuckle the tendon slot is narrowed at the palmar face to a 1.4 mm mouth (`tendon_mouth_w`, tendon 0.8 mm) by two 0.8 mm lips (the Ø4 mm access holes of 0.15.0 were removed in 0.15.2), and the closed bore runs 1.2–3.6 mm further into the knuckle (`bore_end_x()`). Since 0.15.3 the slot has a half-tube roof (an arch of the slot width) instead of a flat one, so it prints without a flat bridge. The slot cannot be closed: the neighbouring phalanx swings through that space and the tendon moves to the palmar side as the joint flexes, so the tendon is still visible through the mouth and exposed in the crease of a flexed joint. Moving the bore end forward shortens the estimated tendon travel (16.5 mm instead of 18.6 mm; 39.6° of wrist flexion instead of 45.7°), which also means a shorter average lever arm at the joints, so more tendon tension for the same joint torque. The 1.4 mm mouth lies on the bed face and may close with first-layer squish (clear it with a blade); lip strength, tendon wear on the lip edges and threading through the 1.4 mm slot are bench-test items.
 - Palm lightening pocket (0.16.0): the block between the limb cavity and the knuckle block is hollowed from the palmar (bed) side with the cavity's own section, leaving the dorsal skin (`palm_dorsal_t`) and side walls (`shell_t`). Kept solid: the knuckle block back to 2 mm behind the level tendon runs, a cylinder of radius thumb hinge radius + 10 mm around the thumb base axis, and a 6 mm rib from each rising tendon passage up to the dorsal skin. Model volume of the default palm drops from 97.0 to 65.4 cm³; the printed mass saving is smaller because the block was infill, not solid (rough estimate about 10 g at 4 perimeters and 35 % infill, not weighed). The palm is now a shell in that region: the knuckle and thumb loads reach the wrist lugs through the dorsal skin, the side walls and the ribs only; stiffness and strength are not analysed or tested. The pocket roof needs support like the cavity roof, and the rib undersides are overhangs of roughly 45°.
-- Palm cover (0.53.0, replaces the PETG honeycomb plate of 0.17.0–0.52.3 and the bonded `palm_pad`): one solid TPU 95A part, below the palm's bed plane, that closes the palmar side from `palm_cover_start` (12 mm) to 3 mm (`cover_flange`) past the distal end of the lightening pocket (default 58.2 × 85.1 × 14.4 mm, 15.9 cm³). Its inner face is the limb cavity and the pocket carried on below the bed plane; the limb cavity includes the `pad_t` liner, so the cover keeps 3.00 mm from the assumed residual palm (measured: cavity minus `pad_t`, sampled surface, default, small and large hand) and does not touch it. Its outer face (0.53.1) is the palm's outer skin carried on below the bed plane until the skin turns flatter than `cover_draft` (slope 1.1, 47.7°: 45° plus a margin for the chords of the mesh), and from there along that tangent down to a flat bottom `palm_cover_t` (2.4 mm) under the cavity, 10.4 mm below the bed plane (default flat bottom 62 mm wide and 50 mm long; 0.53.0 had a section stretched to meet a 68 mm wide bottom at 63°, which read as a box). Over the last 7.8 mm before its distal end the bottom rises at 45° along the palm to `cover_fit + palm_cover_t` below the bed plane, so the cover tapers into the knuckle block instead of ending in a square face; over that rise its inner face keeps `palm_cover_t` from the outer face, measured square to it. With these sides the cover prints outer face down without support: no downward face steeper than 45° on the default and small hands, 2.6 mm² at up to 1.5° beyond 45° along the skirt of the large hand. The 45° draft limits how narrow the flat bottom can be: a narrower one needs a deeper cover. The flat bottom and its sloping sides are the grip surface of the palm, smooth except for 26 Ø3 mm ventilation holes on a 7.5 mm staggered grid (`cover_hole_d`, `cover_hole_pitch`, `cover_hole_margin` 3 mm from the cover edge and the side of the cavity) over the residual palm only; the part over the pocket, behind the knuckles, stays closed (it keeps dirt out of the pocket and leaves a closed surface behind the knuckles). The rim bears on the bed face of the side walls and the knuckle block (`cover_fit` 0.2 mm gap). Retention: the palm narrows towards its bed face, so a skirt alone would slide off; a 1 mm rib with two 45° flanks (`cover_rib_d`, apex 2 mm above the bed plane) runs along the outside of both side walls, and a groove inside the 4 mm skirt (`cover_skirt_h`) snaps onto it (0.8 mm engagement after the fit). The TPU skirt stretches over the rib; a rigid cover could not pass it. The rib is added to the thin lower wall instead of cut into it (a groove left 0.3 mm of wall on the large hand); where the lug blend made the lower wall stand outside the skin the cover is drawn from, the palm is trimmed to that skin within the cover's length. The cover is cut by the hull of the thumb's sweep where the thumb passes it on closing. Thickness 2.4 mm is an assumption, not a tested value: six 0.4 mm lines, thicker than the old flat 1.6 mm pad so that the curved shell keeps its shape, and thin enough that the skirt can be stretched over the rib by hand; both to be checked on the bench. The palm's seat, lip and crossbar of the old cover are removed, so nothing of the palm or the cover reaches into the limb cavity; the palmar strap slots are omitted when the cover lies under them (`palm_cover_start` below 42 mm). Open points, all bench-test items: whether the rib holds the wrist-flexion reaction of the residual palm (the strap used to carry it); the force to snap the cover on and off with the hand inside; how TPU 95A behaves against the liner and the skin at the proximal edge (a square 10.4 mm end face at the wrist crease, not rounded); the mass (about 19 g at 1.2 g/cm³ solid, less with infill); dirt and sweat in the holes. The palm's underside is therefore no longer level with the gauntlet's (0.26.0): the cover stands 10.4 mm below the bed plane. The forearm skin (gauntlet limb sections) does not reach the cover up to pose 1 (checked at 0, 0.5 and 1; default, small and large hand).
+- Palmar plates (0.55.0; replace the TPU cover shell introduced in 0.53.0 and revised in 0.54.0, which stood 10.4 mm below a palm of the old depth and read as a box): the palm is `palm_deep` = `palm_under + palm_cover_t` (10.4 mm) deeper than `z_cut` from `palm_cover_start` to the knuckle block. Only the lower halves of the palm's outer and cavity sections are stretched by that depth (`deep()`), so the back of the hand, the tendon runs and the knuckle axes are unchanged; towards the wrist the extra depth fades out at 45° over 10.4 mm, and the knuckle chins run down to the deeper bed plane. Two flat 2.4 mm TPU plates close the palmar side flush with the underside: `palm_cover` (removable, 29.6 × 64.0 mm, 3.7 cm³, 20 Ø3 mm ventilation holes over the residual palm) and `palm_plate` (glued over the lightening pocket, 15.9 × 57.6 mm, 2.1 cm³). Their top faces lie at the bottom of the limb cavity, so they keep 3.00 mm (= `pad_t`) from the assumed residual palm (measured, default, small and large hand). `palm_cover` is held as the 0.17.0 PETG plate was: a 45° seat 1 mm wide (`cover_seat_w`) takes loads that push it in, a lip 0.8 × 0.6 mm (`cover_lip`, `cover_lip_h`; 0.6 mm engagement after `cover_fit`, more than the 0.3 mm of the PETG plate because the TPU snaps in by deforming) along the side walls and both crossbars holds it; seat, lip and the wrist-side crossbar stay within the plate's thickness. A crossbar at the end of the limb cavity (`cover_xj`) separates the two plates: it carries the removable plate's seat and lip and, being clear of the residual palm by `pad_t`, rises to the glue land. `palm_plate` is glued to a land 3 mm wide and 1.6 mm thick (`plate_land_w`, `plate_land_t`) round the pocket mouth, with 0.1 mm for the adhesive layer (`plate_glue`) and 0.2 mm per side at its edge for squeezed-out adhesive (`plate_gap`); no lip. Consequences: the palm grows from 73.4 to 101.5 cm³ (about +36 g in PETG) and stands 54.0 mm on the bed (was 43.6); from the side it reads about 10 mm thicker, with nothing protruding. Closed-hand clearance at pose 1, distal phalanx to the palm and plates: index 7.5, middle 10.3, ring 8.6, little 3.3 mm, thumb tip 8.2 mm (about 10 mm less than with the 0.52 palm); grip aperture and pinch are unchanged. The wrist lugs and the hinge tongues no longer stand on the bed and need support, and so does the glue land. Open points, all bench-test items: whether the lip holds the wrist-flexion reaction of the residual palm (the strap used to carry it; a soft 64 mm plate may bow and pop out); the snap force with the hand inside; the glue bond (adhesive named in the BOM as an assumption); the plate edges against the liner; dirt and sweat in the holes. A rigid (PLA or PETG) `palm_cover` cannot snap past the lip and needs another retention (section 7). The forearm skin (gauntlet limb sections) does not reach the deeper palm up to pose 1 (checked at 0, 0.5 and 1, default). The gauntlet and the forearm parts keep `z_cut`.
 - Strength, fatigue and creep are not analysed.
 
 ---
@@ -876,9 +881,9 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | `auto_fit = true`: full export, mesh and interference checks | Pass for palm 70 × 78 (`stump_len = 30`), 72 × 82 (34) and 68 × 90; **fail for palm 68 × 78** (`palm` in three bodies, not watertight); pass for palm 100 × 112 with wrist 72 × 50; palm 84 × 100 with thicker digits, wrist 64 × 44, left; servo pod on wrist 72 × 50; elbow variant with wrist 72 × 50; shoulder variant with a larger upper arm (106 mm wide; it failed from 0.47.0 to 0.50.0 because the forearm housing became too short, and passes again since 0.51.0). Default exports are byte-identical to those before the change |
 | Per-digit phalanx check: little finger 28 + 27 mm, others default | Pass (export, mesh, interference) |
 | Visual inspection of assembled (open, half, closed), exploded, section and print-layout renders | Done |
-| Palm cover (0.53.0): export, mesh and interference for right, left, elbow, humeral, shoulder, `drive = "servo"`, small (palm 70 × 78, `stump_len = 30`) and large (palm 100 × 112, wrist 72 × 50) hands; cover against palm, digits, gauntlet and forearm part in the interference view | Pass, 0 mm³ at all five poses; all other parts byte-identical to 0.52.3 except the palm (rib, trim, no seat, crossbar or palmar strap slots); rerun for the 0.53.1 outer shape: only `palm_cover` differs from 0.53.0 |
-| Palm cover against the assumed residual palm (limb cavity minus `pad_t`, sampled surface) and against the forearm skin (gauntlet limb sections) at pose 0, 0.5, 1 (0.53.0; 0.53.1 at pose 0 and 1) | 3.00 mm clearance, no overlap (default, small, large); no overlap with the forearm (default, small, large) |
-| Palm cover overhangs (exported mesh, faces facing down more than 45°), 0.53.1 | None (default, small); 2.6 mm² at up to 1.5° beyond 45° along the skirt (large) |
+| Palmar plates (0.55.0): export, mesh and interference for right, left, elbow, humeral, shoulder, `drive = "servo"`, small (palm 70 × 78, `stump_len = 30`) and large (palm 100 × 112, wrist 72 × 50) hands; both plates against palm and digits in the interference view | Pass, 0 mm³ at all five poses |
+| Plates and palm against the assumed residual palm (limb cavity minus `pad_t`, sampled surface); deeper palm against the forearm skin (gauntlet limb sections) at pose 0, 0.5, 1 | Plates 3.00 mm, no overlap (default, small, large); palm 2.81–2.88 mm at its closest, on the dorsal side of the cavity as before 0.55.0; no overlap with the forearm (default) |
+| Residual palm through the wrist opening (model widths) | Not possible: residual palm up to 72 mm wide, opening between the gauntlet's hinge arms 64 mm |
 | Tendon passage clearances inside the palm (waypoint distances) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
 
 Not part of these checks: slicing; browser/WASM execution (the file uses only native

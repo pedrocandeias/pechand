@@ -1,8 +1,8 @@
-# pechand-version: 0.54.1 (2026-12-01)
+# pechand-version: 0.55.0 (2026-12-01)
 """PEC HAND 2.0, wrist variant, on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage:
-    exports/_person_wrist/export_scene_pw.sh <scene>          (PEC HAND 2.0 snapshot, defaults: wrist variant,
+    tools/render/export_scene.sh <scene> --v2-wrist           (PEC HAND 2.0, defaults: wrist variant,
                                                                body-powered tensioner, joint_type = "flex")
     blender -b -P tools/render/person_wrist.py -- <scene> <out_dir> [front close fitonly]
 Writes <out_dir>/pechand-wrist-person-{front,close}.png (1600 x 2000, Cycles) and the fit numbers to

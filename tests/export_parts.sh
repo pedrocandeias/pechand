@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# pechand-version: 0.53.0 (2026-11-30)
+# pechand-version: 0.55.0 (2026-12-01)
 # Export every printable part of openscad/pechand.scad as STL (export quality,
 # print orientation), then run the mesh checks and the pose interference check.
 # Usage: tests/export_parts.sh [output_dir] [extra openscad args, e.g. -D 'side="left"']
@@ -14,7 +14,7 @@ SCAD=${PECHAND_SCAD:-"$ROOT/openscad/pechand.scad"}   # PECHAND_SCAD selects ano
 # and by the forearm housing with its tray, servo drum and elbow pin, and the upper arm's lid, in the shoulder variant
 ACT="act_slider act_cover"
 case "$*" in *humeral*) ACT="tendon_carriage cable_hanger forearm" ;; *shoulder*) ACT="forearm forearm_cover upper_cover servo_drum elbow_pin shoulder_cap" ;; *elbow*) ACT="$ACT forearm" ;; *servo*) ACT="servo_tray servo_cover servo_drum" ;; esac
-PARTS="palm palm_cover gauntlet $ACT coupon coupon_lid"
+PARTS="palm palm_cover palm_plate gauntlet $ACT coupon coupon_lid"
 for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pin"; done
 PARTS="$PARTS thumb_base_pin knuckle_pin_r knuckle_pin_u wrist_pin"
 mkdir -p "$OUT"

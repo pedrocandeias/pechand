@@ -1,9 +1,9 @@
-<!-- pechand-version: 0.54.1 (2026-12-01) -->
+<!-- pechand-version: 0.55.0 (2026-12-01) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
 `openscad/pechandv2.scad`, a copy of `openscad/pechand.scad` taken at 0.50.0. **It is work in
-progress:** the released model, the STL files and the documents describe `pechand.scad`; nothing
+progress:** the reference model and its assembly guide follow `pechand.scad` on main. The downloadable STL sets use v0.52.0. Nothing
 in 2.0 is final, and its parameters and parts may still change. The FreeCAD port follows at the
 end of 2.0. As for 0.52, the checks below are digital (export, mesh, interference, echoed grip
 metrics); physical status is the author's to record.

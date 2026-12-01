@@ -4,6 +4,15 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.55.0] - 2026-12-01T14:35+00:00
+
+- update: Deepen the reference palm by 10.4 mm and close it with a removable ventilated TPU cover and a bonded distal plate.
+- update: Export both plates and show their assembly on the project and shoulder pages. Refresh the shoulder exploded view and the three shoulder illustrations on a generated male figure.
+- fix: Wrap page navigation and keep model details within the mobile viewport.
+- fix: Identify the v0.52.0 STL downloads and link the faceted FreeCAD and STEP files to v0.43.1. Distinguish the reference source from the 2.0 design study.
+- update: Add the forearm gauntlet and extend the palm geometry and checks in the experimental FreeCAD port of the 0.52 wrist design.
+- new: Export the 2.0 wrist scene from tracked sources and add the Blender studio render script.
+
 ## [0.54.1] - 2026-12-01
 
 ### 2026-12-01

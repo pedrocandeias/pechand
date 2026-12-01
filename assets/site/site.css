@@ -1,4 +1,4 @@
-/* pechand-version: 0.52.2 (2026-11-30) */
+/* pechand-version: 0.55.0 (2026-12-01) */
 /* Identidade visual partilhada. Referência: HandFab, index.html e theme.css.
    Os valores de cor e geometria seguem a aplicação; o texto usa DM Sans e DM Mono, como o HandFab. */
 :root {
@@ -169,13 +169,14 @@ footer p { margin: 0; }
   .archive { gap: 28px; }
 }
 @media (max-width: 700px) {
-  html { scroll-padding-top: 135px; }
+  html { scroll-padding-top: 12px; }
+  .site-header { position: static; }
   .wrap { width: calc(100% - 36px); }
   .header { flex-wrap: wrap; gap: 14px; padding-block: 14px; }
   .identity { flex: 1 1 100%; }
   .identity small { max-width: 260px; }
   .monogram { width: 34px; height: 34px; }
-  .navigation { flex: 1; margin: 0; gap: 18px; }
+  .navigation { flex: 1 1 100%; flex-wrap: wrap; margin: 0; gap: 4px 18px; }
   .languages { gap: 0; font-size: 16px; }
   .languages a { padding: 5px 6px; }
   .hero { grid-template-columns: 1fr; padding-block: 34px; gap: 30px; }
@@ -184,9 +185,9 @@ footer p { margin: 0; }
   .lead { font-size: 18px; }
   .about { grid-template-columns: 1fr; padding-block: 36px; gap: 20px; }
   .about h2 { max-width: none; }
-  dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
-  dt { grid-row: 1; }
-  dd { font-size: 13px; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 18px; }
+  dt { margin: 0; }
+  dd { font-size: 13px; overflow-wrap: anywhere; }
   .features { grid-template-columns: 1fr; }
   .resources { padding: 36px 0; }
   .feature { padding: 24px; }
@@ -201,7 +202,7 @@ footer p { margin: 0; }
   .header { gap: 10px; }
   .identity { gap: 8px; }
   .identity small { max-width: 240px; }
-  .navigation { gap: 12px; }
+  .navigation { column-gap: 12px; }
   .languages { font-size: 16px; }
   h1 { font-size: 35px; }
 }

@@ -1,4 +1,4 @@
-# pechand-version: 0.48.0 (2026-11-29)
+# pechand-version: 0.55.0 (2026-12-01)
 """Build a natively parametric FreeCAD document for PEC HAND parts.
 
 Run with FreeCAD's command-line interpreter from the repository root:
@@ -369,23 +369,30 @@ def outer_rows(tag, x, inset):
     for jj in range(33):
         Q = "%s_q%d" % (tag, jj)
         rows.append((Q, ring_q(tag, jj), ""))
-        rows.append(("%s_z%d" % (tag, jj), "max(z_cut; %s)" % smin_e("%s_zm + %s_kk * max(0; %s - %s_zm)" % (tag, tag, Q, tag), Q), ""))
+        rows.append(("%s_z%d" % (tag, jj), "max(z_cut - bed_dip; %s)" % smin_e("%s_zm + %s_kk * max(0; %s - %s_zm)" % (tag, tag, Q, tag), Q), ""))
     return rows
 
 
-def cavity_rows(tag, x, f):
+def cavity_rows(tag, x, f, inset="0"):
+    """inset: the pocket loft shares its wall and roof law with the cavity where the two overlap
+    (8 mm before cav_end); drawn in by `inset` there is no pair of faces 0 mm apart in their fuse,
+    and the pocket mouth has no corners of 0.01 degrees."""
     X = tag + "_x"
     rows = [(X, x, "palm_cavity() station"), (tag + "_zf", zf_e(X), ""), (tag + "_hyp", hyp_e(X), ""),
-            (tag + "_hy", "(%s_hyp - shell_t) * %s" % (tag, f), "half width"),
+            (tag + "_hy", "(%s_hyp - shell_t) * %s - %s" % (tag, f, inset), "half width"),
             (tag + "_h", "(%s_zf + palm_facet_depth - palm_dorsal_t - z_cut + palm_under) / 2" % tag, ""),
             (tag + "_zc", "(%s_zf + palm_facet_depth - palm_dorsal_t + z_cut - palm_under) / 2" % tag, ""),
-            (tag + "_zmax", "z_cut + (%s_zf - palm_dorsal_t - z_cut) * %s" % (tag, f), "roof")]
+            (tag + "_zmax", "z_cut + (%s_zf - palm_dorsal_t - z_cut) * %s - %s" % (tag, f, inset), "roof")]
     for jj in range(33):
         rows.append(("%s_z%d" % (tag, jj), "max(z_cut - 1; min(%s_zmax; %s))" % (tag, ring_q(tag, jj)), ""))
     return rows
 
 
 PALM = [
+    ("bed_dip", "0.05", "port only: solids end this far under the bed plane; one final cut makes the bed face"),
+    ("bend_back", "0.3", "port only: tendon bores end this far before a bend; the bend ball (bore radius + 0.1) closes it, so no two bores of one radius end on each other"),
+    ("mouth_r", "2", "pocket_mouth2d(): corner radius, offset(r = 2) offset(r = -2)"),
+    ("fuse_in", "0.05", "port only: solids that would lie on the outer skin are drawn in by this much"),
     ("Re_max", "max(dRe_0; dRe_1; dRe_2; dRe_3)", ""),
     ("zfA", "wrist_thick / 2 + pad_t + palm_dorsal_t", "facet height, wrist end"),
     ("zfB", "mcp_axis_z + Re_max + knuckle_cover", "facet height, knuckles"),
@@ -447,12 +454,91 @@ PALM += [
     ("thenar_r0", "4", "radius of the thumb mound at its proximal end"),
     ("thenar_z0", "z_cut + 5 + strap_t + thenar_r0 + 1.5", ""),
     ("thenar_len", "thumb_pos_x + 6 - (palm_x0 + 20)", ""),
-] + [("fc_%d" % j, "cos(%r) ^ (2 / finger_exp)" % (5.625 * j) if j < 16 else "0", "digit ring: |cos|^(2/n) at %g deg" % (5.625 * j)) for j in range(17)]
+]
 for _t, _n in ((0, "a"), (0.5, "b"), (1, "c")):
     PALM += [("th%s_x" % _n, "thumb_pos_x + 6 - thenar_len * %g" % _t, "thumb mound sphere, t = %g" % _t),
-             ("th%s_r" % _n, "dRe_4 + (thenar_r0 - dRe_4) * %g" % (_t * _t), ""),
+             ("th%s_r" % _n, "dRe_4 + (thenar_r0 - dRe_4) * %g - fuse_in" % (_t * _t), "pechand.scad: tangent to the wall from inside; here fuse_in smaller"),
              ("th%s_y" % _n, "%s - th%s_r" % (hyp_e("th%s_x" % _n), _n), ""),
              ("th%s_z" % _n, "thumb_pos_z + 2 + (thenar_z0 - thumb_pos_z - 2) * %g" % _t, "")]
+# thumb_stub() is the hull of the neck loft and the three spheres. Here: the intersection of half-spaces,
+# one per direction u of the thumb frame, each bounded by the plane u.p = support of the hull in u (closed
+# form: superelliptical neck ends, spheres; cells ths_<j>) plus an outward stagger of 0.02..0.05 mm, so that
+# no three planes meet in one point where the support lies on an edge of the neck. The directions are fixed
+# numbers chosen at build time (thumb_dirs()); the support values follow the parameters.
+PALM += [("th_q", "finger_exp / (finger_exp - 1)", "dual exponent of the neck's superellipse (support function)"),
+         ("th_neck_x", "-(dRe_4 + joint_gap + 9)", "rear end of the thumb neck, thumb frame")]
+for _n in "abc":
+    PALM += [("thl%s_%s" % (_n, "xyz"[_r]), "tR1%d * (th%s_x - thumb_pos_x) + tR2%d * (th%s_y - tTy) + tR3%d * (th%s_z - thumb_pos_z)"
+              % (_r + 1, _n, _r + 1, _n, _r + 1, _n), "thumb mound sphere %s in the thumb frame" % _n) for _r in range(3)]
+TH_TARGET = 0.15        # mm: largest distance of a corner of the half-space polytope from the hull, default parameters
+
+
+def th_stagger(j):
+    return 0.02 + 0.01 * (j % 4)
+
+
+def th_support_cell(j, u):
+    ux, uy, uz = u
+    s = " + ".join("(%s * %.9f) ^ th_q" % (h, abs(c)) for h, c in (("dW_4 / 2", uy), ("dRe_4", uz)) if abs(c) > 1e-12)
+    neck = "max(%.9f * th_neck_x; 0)%s" % (ux, " + (%s) ^ (1 / th_q)" % s if s else "")
+    balls = ["%.9f * thl%s_x + %.9f * thl%s_y + %.9f * thl%s_z + th%s_r + fuse_in" % (ux, n, uy, n, uz, n, n) for n in "abc"]
+    return ("ths_%d" % j, "max(%s) + %g" % ("; ".join([neck] + balls), th_stagger(j)),
+            "thumb mound: support in direction %d (%.6f, %.6f, %.6f) + stagger" % (j, ux, uy, uz))
+
+
+def half_space(u, h):
+    """The half-space u.p <= h as a 400 mm box (Part shape, build time only)."""
+    u = App.Vector(*u)
+    ax = App.Vector(0, 0, 1).cross(u)
+    bx = Part.makeBox(400, 400, 400, App.Vector(-200, -200, -400))
+    bx.Placement = App.Placement(u * h, App.Rotation(ax if ax.Length > 1e-9 else App.Vector(1, 0, 0), math.degrees(math.acos(max(-1, min(1, u.z))))))
+    return bx
+
+
+def greedy_dirs(H, target):
+    """Directions for a polytope of half-spaces around a convex body with support function H (numpy, rows of
+    unit vectors): the six axes and eight diagonals, then, one at a time, the direction that cuts off the corner
+    of the polytope farthest outside the body, until no corner is more than `target` outside (measured against
+    20000 directions). Evaluated once at build time, at the default parameters."""
+    import numpy as np
+    N = 20000
+    k = np.arange(N)
+    z = 1 - 2 * (k + 0.5) / N
+    phi = math.pi * (3 - math.sqrt(5)) * k
+    D = np.stack([np.sqrt(1 - z * z) * np.cos(phi), np.sqrt(1 - z * z) * np.sin(phi), z], axis=1)
+    HD = H(D)
+    dirs = [(1., 0., 0.), (-1., 0., 0.), (0., 1., 0.), (0., -1., 0.), (0., 0., 1.), (0., 0., -1.)]
+    dirs += [tuple(float(c) / math.sqrt(3) for c in (s1, s2, s3)) for s1 in (-1, 1) for s2 in (-1, 1) for s3 in (-1, 1)]
+    poly = None
+    for j, u in enumerate(dirs):
+        hb = half_space(u, float(H(np.array([u]))[0]) + th_stagger(j))
+        poly = hb if poly is None else poly.common(hb)
+    while len(dirs) < 600:
+        V = np.array([[v.X, v.Y, v.Z] for v in poly.Vertexes])
+        over = V @ D.T - HD[None, :]
+        w = int(np.argmax(over.max(axis=1)))
+        if over[w].max() < target:
+            break
+        m = int(np.argmax(over[w]))
+        dirs.append(tuple(float(c) for c in D[m]))
+        poly = poly.common(half_space(dirs[-1], float(HD[m]) + th_stagger(len(dirs) - 1))).removeSplitter()
+    return dirs
+
+
+def thumb_dirs(g):
+    """Directions for the thumb mound, thumb frame (g: cell value)."""
+    import numpy as np
+    n = g("finger_exp")
+    q, a, b, nx, fi = n / (n - 1), g("dW_4") / 2, g("dRe_4"), g("th_neck_x"), g("fuse_in")
+    C = np.array([[g("thl%s_%s" % (k, c)) for c in "xyz"] for k in "abc"])
+    R = np.array([g("th%s_r" % k) + fi for k in "abc"])
+
+    def H(U):
+        s = ((a * np.abs(U[:, 1])) ** q + (b * np.abs(U[:, 2])) ** q) ** (1 / q)
+        return np.max(np.stack([np.maximum(U[:, 0] * nx, 0) + s] + [U @ C[k] + R[k] for k in range(3)]), axis=0)
+    return greedy_dirs(H, TH_TARGET)
+
+
 for _i in range(5):
     PALM += [(a.replace("@", str(_i)), f.replace("@", str(_i)), n) for a, f, n in (
         ("ear_X1_@", ("dRe_@ + chin_drop" if _i < 4 else "dL1_@ + dRe_@") + " + joint_gap", "palm shoulder cut: ear length grown by joint_gap"),
@@ -534,7 +620,7 @@ for _i in range(5):
         ("bore_end_x1_@", "max(-(dRe_@ + joint_gap); min(bore_start_x1_@; -rt) - 0.5)", "bore_end_x(Re, dFlex1)")]
     PALM += [(a.replace("@", str(_i)), f.replace("@", str(_i)), n) for a, f, n in _rows]
 for _k2 in range(5):
-    PALM += cavity_rows("pl%d" % _k2, "cav_end - 8 + (palm_len - cav_end + 8) * %d / 4" % _k2, "1")
+    PALM += cavity_rows("pl%d" % _k2, "cav_end - 8 + (palm_len - cav_end + 8) * %d / 4" % _k2, "1", "fuse_in")
 # lug gusset (port): the part of the lug hull that fills in over the side wall, as a ruled loft
 # between two 12 point sections at x = palm_x0 and at the end of the wall patch
 PALM += outer_rows("pw", "palm_x0 + wrist_flare_len", "0")[:9]
@@ -557,6 +643,174 @@ for _k, (_x, _f) in enumerate(_cv):
 sheet = doc.addObject("Spreadsheet::Sheet", "Params")
 ALIASES = []
 row = 1
+
+
+# ---------------------------------------------------------------------------------------
+#  Gauntlet (gauntlet_make; arm_style = "wrist", drive = "body"): the stations of g_loft() and
+#  the section law fsec() as cells; three forearm sections (forearm_sections has three rows).
+# ---------------------------------------------------------------------------------------
+USER += [
+    ("brim_flare", 2, "flare of the proximal rim of the gauntlet"),
+    ("act_deck_offset", 30, "distance of the tensioner block from the wrist axis"),
+    ("act_pitch", 9, "pitch of the slider channels"),
+]
+for _k, _row in enumerate(([12, 58, 40, 2.8], [75, 68, 52, 2.6], [135, 80, 64, 2.5])):
+    USER += [("fs%d_%s" % (_k, _c), _v, "forearm_sections[%d][%d]: %s" % (_k, _j, _t)) for _j, (_c, _v, _t) in enumerate(zip(
+        "dwhe", _row, ("distance from the wrist axis", "width", "thickness", "superellipse exponent")))]
+
+
+def fsec_e(d, col):
+    """fsec(d)[col]: smoothstep interpolation between the three forearm sections."""
+    return "(%s >= fs1_d ? fs1_%s + (fs2_%s - fs1_%s) * %s : fs0_%s + (fs1_%s - fs0_%s) * %s)" % (
+        d, col, col, col, sstep_e("(%s - fs1_d) / (fs2_d - fs1_d)" % d), col, col, col, sstep_e("(%s - fs0_d) / (fs1_d - fs0_d)" % d))
+
+
+def gsec_rows(tag, d, rim=False):
+    """Outer section of the gauntlet shell at distance d: half width _hy and crown height _hz
+    (g_ring(d, pad_t + shell_t, ..), with the rim roll-over if rim)."""
+    D = tag + "_d"
+    rows = [(D, d, "distance from the wrist axis"), (tag + "_w", fsec_e(D, "w"), ""), (tag + "_h", fsec_e(D, "h"), ""),
+            (tag + "_e", fsec_e(D, "e"), ""),
+            (tag + "_fl", "brim_flare * " + sstep_e("(%s - (g_d1 - 12)) / 12" % D), "g_flare(d)"),
+            (tag + "_wd", "g_wide0 * (1 - %s)" % sstep_e("(%s - g_d0) / arm_blend_len" % D), "g_wide(d)")]
+    if rim:
+        rows += [(tag + "_u", "min(1; max(0; 1 - min(%s - g_d0; g_d1 - %s) / rim_e))" % (D, D), ""),
+                 (tag + "_rm", "rim_round * (1 - sqrt(1 - %s_u ^ 2))" % tag, "|g_rim(d)|"),
+                 (tag + "_cy", "%s_w / 2 + pad_t + %s_fl + %s_rm" % (tag, tag, tag), "cavity half width"),
+                 (tag + "_cz", "%s_h / 2 + pad_t + %s_fl + %s_rm" % (tag, tag, tag), "cavity half height")]
+    rm = " - %s_rm" % tag if rim else ""
+    rows += [(tag + "_hy", "%s_w / 2 + pad_t + shell_t + %s_fl + %s_wd%s" % (tag, tag, tag, rm), "outer half width"),
+             (tag + "_hz", "%s_h / 2 + pad_t + shell_t + %s_fl%s" % (tag, tag, rm), "outer half height")]
+    return rows
+
+
+G_U = (0, 0.07, 0.2, 0.4, 0.7)
+G_N = 48                                    # 3 * NS intervals between the rim zones (quality = "export")
+G_ST = (["g_d1 - rim_e * %r" % u for u in G_U]
+        + ["g_d1 - rim_e + (g_d0 - g_d1 + 2 * rim_e) * %d / %d" % (k, G_N) for k in range(G_N + 1)]
+        + ["g_d0 + rim_e * %r" % u for u in reversed(G_U)])
+GAUNT = [
+    ("g_d0", "fs0_d", "distal end of the gauntlet"), ("g_d1", "fs2_d", "proximal end"),
+    ("arm_blend_len", "48", "length over which the hinge arms fade into the shell"),
+    ("g_wide0", "max(0; y_arm0 + arm_t + 0.3 - (fs0_w / 2 + pad_t + shell_t))", "side flare at the distal end"),
+    ("act_off", "act_deck_offset", "auto_fit = false: sec_shift = 0"),
+    ("act_floor", "1.2", ""), ("act_h", "act_floor + act_chan_h", ""), ("act_window", "slider_len + 0.5", "lip-free loading window"),
+    ("act_axis_z", "act_floor + slider_h / 2", ""), ("act_foot", "1.5", ""), ("act_flare", "8", ""), ("act_tail", "14", ""),
+    ("act_top", "act_h + lid_t", "top of the block (deck frame)"), ("rib_round", "1.5", ""), ("adj_head_d", "6.5", ""),
+    ("adj_access", "20", ""), ("ramp_d0", "g_d0 + rim_round + 1", "where the ramp meets the shell"), ("ramp_w", "act_width - 10", ""),
+    ("wrist_cb_d", "wrist_pin_d + 2 * wrist_pin_lip + 0.6", ""), ("lug_swing_r", "sqrt(lug_r ^ 2 + z_cut ^ 2) + 1", ""),
+    ("blk_in", "0.15", "port only: the roots of the arms lie this far under the shell skin"),
+    ("blk_k", "0.95", "port only: a foot point of the block lies within this fraction of the shell's half width (a wide block: "
+     "OpenSCAD's hull is tangent to the flank lower down; here the face meets the skin at this point and crosses it)"),
+    ("blk_ext", "1", "port only: the block's faces run on under the shell skin by this length"),
+    ("blk_z0", "4", "port only: level of the block's flat base inside the shell (the 4 of act_block_hull())"),
+]
+for _k, _d in enumerate(G_ST):
+    GAUNT += gsec_rows("g%d" % _k, _d, rim=True)
+    GAUNT += [("g%d_p%d" % (_k, _j), "cos(%r) ^ (2 / g%d_e)" % (5.625 * _j, _k), "") for _j in range(1, 16)]
+# deck frame: g_top() at five points along the block
+for _k in range(5):
+    GAUNT += gsec_rows("gt%d" % _k, "act_off + act_len * %r" % (_k / 4))
+GAUNT += [
+    ("deck_ang", "atan((gt4_hz - gt0_hz) / act_len) / 1 deg", "tilt of the deck, degrees"),
+    ("z_deck", "(gt0_hz + gt4_hz) / 2 - 1.5 + max(0; gt1_hz - (gt0_hz + (gt4_hz - gt0_hz) * 0.25); gt2_hz - (gt0_hz + gt4_hz) / 2; "
+               "gt3_hz - (gt0_hz + (gt4_hz - gt0_hz) * 0.75))", "deck centre, top face (deck_sink = 1.5)"),
+    ("dk_c", "cos(deck_ang)", ""), ("dk_s", "sin(deck_ang)", ""), ("dk_x0", "-(act_off + act_len / 2)", "deck origin"),
+    ("blk_xr", "-(act_off + act_len + act_tail)", "foot of the block: rear"), ("blk_xf", "-act_off + act_foot", "front corners"),
+    ("blk_xt", "-ramp_d0", "toe"), ("blk_yf", "act_width / 2 + act_flare", "half width of the foot"), ("blk_yt", "ramp_w / 2", "half width of the toe"),
+    ("blk_yc", "0.5 * blk_yf", "port only: the part of the rear foot edge that the straight rear edge of the top is joined to"),
+    ("blk_gr", "1", "port only: spacing exponent of the foot points joined to the rear corners of the top"),
+    ("blk_gf", "0.55", "port only: spacing exponent of the foot points joined to the front corners of the top"),
+]
+# the 64 points of the block's foot on the shell, in the order of the top outline (see block_top())
+BLK_FOOT = ([("blk_xr", "-blk_yc + 2 * blk_yc * %d / 10" % j, "s") for j in range(11)]
+            + [("blk_xr", "blk_yc + (blk_yf - blk_yc) * (%d / 8) ^ blk_gr" % k, "s") for k in range(1, 8)]
+            + [("blk_xr + (blk_xf - blk_xr) * %d / 6" % j, "blk_yf", "s") for j in range(7)]
+            + [("blk_xf + (blk_xt - blk_xf) * (%d / 8) ^ blk_gf" % k, "blk_yf + (blk_yt - blk_yf) * (%d / 8) ^ blk_gf" % k, "d") for k in range(1, 8)]
+            + [("blk_xt", "blk_yt - 2 * blk_yt * %d / 10" % j, "") for j in range(11)]
+            + [("blk_xf + (blk_xt - blk_xf) * (%d / 8) ^ blk_gf" % (8 - k), "-blk_yf - (blk_yt - blk_yf) * (%d / 8) ^ blk_gf" % (8 - k), "d") for k in range(1, 8)]
+            + [("blk_xf + (blk_xr - blk_xf) * %d / 6" % j, "-blk_yf", "s") for j in range(7)]
+            + [("blk_xr", "-blk_yc - (blk_yf - blk_yc) * (%d / 8) ^ blk_gr" % (8 - k), "s") for k in range(1, 8)])
+assert len(BLK_FOOT) == 64
+
+
+def shell_z_rows(tag, x, y, mode):
+    """A point on the outer skin of the gauntlet (rim = 0) at plan position (x, y). A foot wider than
+    blk_k of the shell's half width is drawn in: mode "s" scales y (rear edge and sides), mode "d"
+    scales its distance from the toe corner (the diagonals), "" leaves it (the toe)."""
+    lim = "min(blk_yf; blk_k * %s_hy)" % tag
+    yy = {"s": "%s_yr * %s / blk_yf" % (tag, lim),
+          "d": "(%s_yr < 0 ? -1 : 1) * (blk_yt + (abs(%s_yr) - blk_yt) * (%s - blk_yt) / (blk_yf - blk_yt))" % (tag, tag, lim),
+          "": "%s_yr" % tag}[mode]
+    return ([(tag + "_x", x, ""), (tag + "_yr", y, "")] + gsec_rows(tag, "-%s_x" % tag) + [
+        (tag + "_y", yy, "kept on the crown side of the shell's flank"),
+        (tag + "_z", "%s_hz * (1 - min(1; abs(%s_y) / %s_hy) ^ %s_e) ^ (1 / %s_e)" % (tag, tag, tag, tag, tag), "shell surface")])
+
+
+for _k, (_x, _y, _m) in enumerate(BLK_FOOT):
+    GAUNT += shell_z_rows("bf%d" % _k, _x, _y, _m)
+# roots of the hinge arms: the shell wall at the end of the blend, at four heights
+ROOT_Z = ("-(lug_r - edge_r)", "(lug_r - edge_r)", "(lug_r - 0.05)", "-(lug_r - 0.05)")
+GAUNT += gsec_rows("rt", "g_d0 + arm_blend_len")
+GAUNT += [("rt_y%d" % _k, "rt_hy * (1 - (abs(%s) / rt_hz) ^ rt_e) ^ (1 / rt_e) - blk_in" % _z, "shell wall less blk_in at z = %s" % _z)
+          for _k, _z in enumerate(ROOT_Z)]
+# the wall between its distal end (behind the rim roll) and the end of the blend, at eight heights
+GAUNT += gsec_rows("ra", "g_d0 + rim_e")
+# (the lowest row lies on the bed and rw_in0 under the skin: the hull has nothing to fill at the bed, below
+#  the pivot disc, and the slab comes out of the skin between that row and the next, at the disc's underside)
+GAUNT += [("rw_in0", "0.4", "port only: the root slab's bed row lies this far under the shell skin"),
+          ("rw_z0", "z_cut - bed_dip", ""), ("rw_z1", "max(rw_z0 + 0.5; -lug_r)", "")]
+GAUNT += [("rw_z%d" % _k, "rw_z1 + (lug_r - 0.05 - rw_z1) * %d / 6" % (_k - 1), "") for _k in range(2, 8)]
+for _k in range(8):
+    GAUNT += [("%s_w%d" % (_t, _k), "%s_hy * (1 - (abs(rw_z%d) / %s_hz) ^ %s_e) ^ (1 / %s_e) - %s" % (_t, _k, _t, _t, _t, "rw_in0" if _k == 0 else "0.1"),
+               "shell wall less %s" % ("rw_in0" if _k == 0 else "0.1")) for _t in ("ra", "rt")]
+
+
+def block_top(i):
+    """Outline of the block top drawn in by i (deck frame x, y): rbox([act_len - 2 i, act_width - 2 i], 5 - i)
+    as 64 points: rear edge (11), corner (7), side (7), corner (7), front edge (11), and back."""
+    a, b, r = "(act_len / 2 - %s)" % i, "(act_width / 2 - %s)" % i, "(5 - %s)" % i
+    cs = lambda phi: (repr(round(math.cos(math.radians(phi)), 9)), repr(round(math.sin(math.radians(phi)), 9)))
+    pts = [("-" + a, "-(%s - %s) + 2 * (%s - %s) * %d / 10" % (b, r, b, r, j)) for j in range(11)]
+    pts += [("-(%s - %s) + %s * %s" % (a, r, r, cs(180 - 11.25 * k)[0]), "(%s - %s) + %s * %s" % (b, r, r, cs(180 - 11.25 * k)[1])) for k in range(1, 8)]
+    pts += [("-(%s - %s) + 2 * (%s - %s) * %d / 6" % (a, r, a, r, j), b) for j in range(7)]
+    pts += [("(%s - %s) + %s * %s" % (a, r, r, cs(90 - 11.25 * k)[0]), "(%s - %s) + %s * %s" % (b, r, r, cs(90 - 11.25 * k)[1])) for k in range(1, 8)]
+    pts += [(a, "(%s - %s) - 2 * (%s - %s) * %d / 10" % (b, r, b, r, j)) for j in range(11)]
+    pts += [("(%s - %s) + %s * %s" % (a, r, r, cs(-11.25 * k)[0]), "-(%s - %s) + %s * %s" % (b, r, r, cs(-11.25 * k)[1])) for k in range(1, 8)]
+    pts += [("(%s - %s) - 2 * (%s - %s) * %d / 6" % (a, r, a, r, j), "-" + b) for j in range(7)]
+    pts += [("-(%s - %s) + %s * %s" % (a, r, r, cs(-90 - 11.25 * k)[0]), "-(%s - %s) + %s * %s" % (b, r, r, cs(-90 - 11.25 * k)[1])) for k in range(1, 8)]
+    assert len(pts) == 64
+    return pts
+
+
+# The three levels of the rolled top edge (inset, drop below act_top). A level is part of the hull only
+# where it stands out of the line from the foot to the level above; elsewhere (the shallow front and
+# rear slopes) its point is moved onto that line, at its own height. Deck frame; bt<k>_x<l>, _y<l>.
+BLK_TOP = [block_top(i) for i in ("0", "act_edge * 0.292893219", "act_edge")]
+BLK_DROP = ("act_edge", "act_edge * 0.292893219", "0")
+for _k in range(64):
+    _t = "bt%d" % _k
+    (_x1, _y1), (_x2, _y2), (_x3, _y3) = [lv[_k] for lv in BLK_TOP]
+    _z1, _z2, _z3 = ["(act_top - %s)" % d for d in BLK_DROP]
+    GAUNT += [
+        (_t + "_fx", "(bf%d_x - dk_x0) * dk_c - (bf%d_z - z_deck) * dk_s" % (_k, _k), "foot point %d in the deck frame" % _k),
+        (_t + "_fz", "(bf%d_x - dk_x0) * dk_s + (bf%d_z - z_deck) * dk_c" % (_k, _k), ""),
+        (_t + "_x3", _x3, ""), (_t + "_y3", _y3, ""),
+        (_t + "_t2", "(%s - %s_fz) / (%s - %s_fz)" % (_z2, _t, _z3, _t), ""),
+        (_t + "_p2x", "%s_fx + (%s_x3 - %s_fx) * %s_t2" % (_t, _t, _t, _t), ""), (_t + "_p2y", "bf%d_y + (%s_y3 - bf%d_y) * %s_t2" % (_k, _t, _k, _t), ""),
+        (_t + "_s2", "(%s - %s_p2x) * (%s_fx - %s_x3) + (%s - %s_p2y) * (bf%d_y - %s_y3)" % (_x2, _t, _t, _t, _y2, _t, _k, _t), "> 0: level 2 stands out"),
+        (_t + "_x2", "%s_s2 > 0 ? %s : %s_p2x" % (_t, _x2, _t), ""), (_t + "_y2", "%s_s2 > 0 ? %s : %s_p2y" % (_t, _y2, _t), ""),
+        (_t + "_t1", "(%s - %s_fz) / (%s - %s_fz)" % (_z1, _t, _z2, _t), ""),
+        (_t + "_p1x", "%s_fx + (%s_x2 - %s_fx) * %s_t1" % (_t, _t, _t, _t), ""), (_t + "_p1y", "bf%d_y + (%s_y2 - bf%d_y) * %s_t1" % (_k, _t, _k, _t), ""),
+        (_t + "_s1", "(%s - %s_p1x) * (%s_fx - %s_x2) + (%s - %s_p1y) * (bf%d_y - %s_y2)" % (_x1, _t, _t, _t, _y1, _t, _k, _t), "> 0: level 1 stands out"),
+        (_t + "_x1", "%s_s1 > 0 ? %s : %s_p1x" % (_t, _x1, _t), ""), (_t + "_y1", "%s_s1 > 0 ? %s : %s_p1y" % (_t, _y1, _t), ""),
+        # the line from level 1 through the foot point, carried on under the skin
+        (_t + "_L", "sqrt((%s_fx - %s_x1) ^ 2 + (bf%d_y - %s_y1) ^ 2 + (%s_fz - %s) ^ 2)" % (_t, _t, _k, _t, _t, _z1), ""),
+        (_t + "_gx", "%s_fx + (%s_fx - %s_x1) * blk_ext / %s_L" % (_t, _t, _t, _t), "sunk foot point, deck frame"),
+        (_t + "_gy", "bf%d_y + (bf%d_y - %s_y1) * blk_ext / %s_L" % (_k, _k, _t, _t), ""),
+        (_t + "_gz", "%s_fz + (%s_fz - %s) * blk_ext / %s_L" % (_t, _t, _z1, _t), ""),
+    ]
+
 
 
 def heading(text):
@@ -596,6 +850,17 @@ for i in range(5):
 heading("Palm: derived dimensions and ring points of the outer and cavity sections")
 for a, f, n in PALM:
     put(a, "=" + f, n)
+heading("Gauntlet: derived dimensions, sections of the shell and the foot of the tensioner block")
+for a, f, n in GAUNT:
+    put(a, "=" + f, n)
+TH_DIRS = []
+if not os.environ.get("PECHAND_ONLY") or "palm" in os.environ["PECHAND_ONLY"].split(","):
+    doc.recompute()
+    TH_DIRS = thumb_dirs(lambda a: float(getattr(sheet.get(a), "Value", sheet.get(a))))
+    heading("Thumb mound: support planes of the half-spaces (direction in the thumb frame fixed at build time)")
+    for j, u in enumerate(TH_DIRS):
+        a, f, n = th_support_cell(j, u)
+        put(a, "=" + f, n)
 sheet.setColumnWidth("A", 150)
 sheet.setColumnWidth("B", 90)
 sheet.setColumnWidth("C", 520)
@@ -1195,7 +1460,7 @@ def coupon_make():
     return named("Cut", part, (block, boolean("MultiFuse", "cuts", tools)))
 
 
-def ring_polygon(name, tag, x_expr):
+def ring_polygon(name, tag, x_expr, inside=False):
     """The 64 point ring of station `tag` as a closed Part::Polygon at x. Its node list is ONE
     expression; node i is ring()'s point i (angle 360 i / 64): y = +-hy * pc, z = the station's
     ring-point cell. (A sketch with 128 expression-driven dimensions costs 0.8 s per recompute.)"""
@@ -1205,7 +1470,11 @@ def ring_polygon(name, tag, x_expr):
         jc = m if m <= 16 else 32 - m
         j = i if i <= 16 else (32 - i if i <= 48 else i - 64)
         y = "0" if jc == 16 else "%s%s_hy * pc_%d" % ("" if (i < 16 or i > 48) else "-", tag, jc)
-        nodes.append("vector(%s; %s; %s_z%d)" % (x_expr, y, tag, j + 16))
+        z = "%s_z%d" % (tag, j + 16)
+        if inside:        # drawn in by fuse_in at the sides and on top; the underside stays under the bed plane
+            y = "(%s) * (1 - fuse_in / %s_hy)" % (y, tag)
+            z = "z_cut - bed_dip + (%s - z_cut + bed_dip) * (1 - fuse_in / (2 * %s_h))" % (z, tag)
+        nodes.append("vector(%s; %s; %s)" % (x_expr, y, z))
     pg = add("Part::Polygon", name)
     pg.Close = True
     pg.setExpression("Nodes", E("list(%s)" % "; ".join(nodes)))
@@ -1297,10 +1566,10 @@ def base_late(i, yo):
 PL_D = "placement(vector(palm_x0; 0; zfA); rotation(vector(0; 1; 0); facet_ang))"
 
 
-def ball(name, r, at):
+def ball(name, r, at, rot=App.Rotation()):
     b = add("Part::Sphere", name)
     b.setExpression("Radius", E(r))
-    place(b, at, App.Rotation())
+    place(b, at, rot)
     return b
 
 
@@ -1316,8 +1585,8 @@ def base_tendon(i, yo):
     n = "d%d_" % i
     r = "tendon_hole_d / 2"
     run = "palm_run" if i < 4 else "4"
-    out = [cylinder(n + "tendon_level", "tendon_hole_d", "%s - 0.5" % run, ("tb_x0_@", yo, "-rt"), ROT_X),
-           ball(n + "tendon_ball_b", r + " + 0.02", ("tb_x0_@", yo, "-rt")),
+    out = [cylinder(n + "tendon_level", "tendon_hole_d", "%s - 0.5 - bend_back" % run, ("tb_x0_@ + bend_back", yo, "-rt"), ROT_X),
+           ball(n + "tendon_ball_b", r + " + 0.1", ("tb_x0_@", yo, "-rt")),
            cylinder(n + "tendon_bore", "tendon_hole_d", "bore_end_x1_@ - ts_x0_@ + 0.01", ("ts_x0_@", yo, "-rt"), ROT_X)]
     ts_sec = profile(n + "tendon_slot_section", ("ts_x0_@", yo, "ts_zr + 0.01"), [
         ("-tendon_slot_w / 2", "-dZb_@ - dRe_@"), ("tendon_slot_w / 2", "-dZb_@ - dRe_@"),
@@ -1334,8 +1603,9 @@ def base_tendon(i, yo):
     return out
 
 
-# The balls at the tendon bends are 0.02 mm larger in radius than the bores: with 0.005 mm the
-# boolean features (which run with a fuzzy tolerance) returned an empty palm.
+# The balls at the tendon bends are 0.1 mm larger in radius than the bores: two bores of one
+# radius whose axes meet touch along their intersection, and the boolean features (which run
+# with a fuzzy tolerance) failed with 0.005 mm (empty palm) and with 0.02 mm (palm_len = 80).
 def facet_tendon(i):
     """Dorsal run, access window and fairlead of digit i, dorsal facet frame (u, v, w)."""
     CUR["digit"] = str(i)
@@ -1343,29 +1613,35 @@ def facet_tendon(i):
     r = "tendon_hole_d / 2"
     run = add("Part::Cylinder", n + "tendon_run")
     run.setExpression("Radius", E(r))
-    run.setExpression("Height", E("run_len_@"))
-    aimed(run, "placement(vector(tu_@; tv_@; -run_ctr); rotation(vector(0; 0; 1); run_yaw_@) * rotation(vector(0; 1; 0); 90))")
+    run.setExpression("Height", E("run_len_@ - 2 * bend_back"))
+    aimed(run, "placement(vector(tu_@; tv_@; -run_ctr); rotation(vector(0; 0; 1); run_yaw_@) * rotation(vector(0; 1; 0); 90))"
+               " * placement(vector(0; 0; bend_back); rotation(vector(0; 0; 1); 0))")
     flare = add("Part::Cone", n + "fairlead_flare")
     flare.setExpression("Radius1", E("0.9 * tendon_hole_d"))
-    flare.setExpression("Radius2", E(r))
+    flare.setExpression("Radius2", E(r + " - 0.02"))       # its small end lies inside the fairlead bore, not on it
     flare.Height = math.hypot(3, 0.4)
     aimed(flare, "placement(vector(-1.5; fl_y_@; -run_ctr + 0.4); rotation(vector(0; 1; 0); %.9g))" % (90 + math.degrees(math.atan(0.4 / 3))))
     return boolean("MultiFuse", n + "tendon_dorsal", [
         run, flare,
-        ball(n + "tendon_ball_c", r + " + 0.02", ("tu_@", "tv_@", "-run_ctr")),
-        ball(n + "tendon_ball_fl", r + " + 0.02", ("u_fl", "fl_y_@", "-run_ctr")),
-        cylinder(n + "fairlead", "tendon_hole_d", "u_fl + 3", ("-3", "fl_y_@", "-run_ctr"), ROT_X),
-        ball(n + "flare_ball_in", r, ("1.5", "fl_y_@", "-run_ctr")),
-        ball(n + "flare_ball_out", "0.9 * tendon_hole_d", ("-1.5", "fl_y_@", "-run_ctr + 0.4")),
-        cylinder(n + "access_window", "access_d", "run_depth + 10", ("tu_@", "tv_@", "-run_depth"), App.Rotation())])
+        ball(n + "tendon_ball_c", r + " + 0.1", ("tu_@", "tv_@", "-run_ctr")),
+        # (turned by 90 degrees about Z: a sphere's seam lies on its +X side, where the run arrives; a run
+        #  0.03 degrees off the fairlead axis, palm_arch_angle = 6, then gave an invalid fuse)
+        ball(n + "tendon_ball_fl", r + " + 0.1", ("u_fl", "fl_y_@", "-run_ctr"), App.Rotation(V(0, 0, 1), 90)),
+        cylinder(n + "fairlead", "tendon_hole_d", "u_fl + 3 - bend_back", ("-3", "fl_y_@", "-run_ctr"), ROT_X),
+        # (the inner sphere of the OpenSCAD hull has the bore radius and lies in the bore: not modelled;
+        #  the outer one is 0.02 mm larger, so the end circle of the cone is inside it)
+        ball(n + "flare_ball_out", "0.9 * tendon_hole_d + 0.02", ("-1.5", "fl_y_@", "-run_ctr + 0.4")),
+        # (0.02 mm deeper than the run: its floor would lie on the lowest line of the run)
+        cylinder(n + "access_window", "access_d", "run_depth + 10.02", ("tu_@", "tv_@", "-run_depth - 0.02"), App.Rotation())])
 
 
 def rising_run(i):
     CUR["digit"] = str(i)
     c = add("Part::Cylinder", "d%d_tendon_rise" % i)
     c.setExpression("Radius", E("tendon_hole_d / 2"))
-    c.setExpression("Height", E("rib_len_@"))
-    return aimed(c, "placement(vector(tBx_@; tBy_@; tBz_@); rotation(vector(0; 0; 1); rib_psi_@) * rotation(vector(0; 1; 0); 90 - rib_beta_@))")
+    c.setExpression("Height", E("rib_len_@ - 2 * bend_back"))
+    return aimed(c, "placement(vector(tBx_@; tBy_@; tBz_@); rotation(vector(0; 0; 1); rib_psi_@) * rotation(vector(0; 1; 0); 90 - rib_beta_@))"
+                    " * placement(vector(0; 0; bend_back); rotation(vector(0; 0; 1); 0))")
 
 
 def rib(i):
@@ -1407,8 +1683,10 @@ def offset2d(name, face, value):
 
 
 def mouth_in(name, a):
-    """mouth_in2d(a): the pocket mouth drawn in by a (in the plane z = z_cut + 1)."""
-    return offset2d(name, MOUTH["mouth"], "-(%s)" % a)
+    """mouth_in2d(a): the pocket mouth drawn in by a (in the plane z = z_cut + 1). One offset of the
+    eroded outline (the mouth is that outline grown by mouth_r - 0.01), not an offset of the mouth:
+    for palm_facet_depth 5 / palm_crown 2 the mouth could not be offset again."""
+    return offset2d(name, MOUTH["inner"], "mouth_r - 0.01 - (%s)" % a)
 
 
 def slab(name, face, z0, z1, at="z_cut + 1"):
@@ -1433,9 +1711,29 @@ def cover_body(tag, f, below):
 
 def cover_seat(outer, lighten, cavity, pl_r, pl_u):
     """pocket_mouth2d() and palm_cover_seat(): returns (solids added to the palm, cover clearance cut)."""
-    raw = flat("mouth_raw", boolean("MultiFuse", "mouth_volume", [lighten, cavity]), "z_cut + 1")
+    # pechand.scad takes the section of the pocket and the cavity at z_cut + 1. The section of the
+    # two faceted lofts has a vertex wherever the plane passes from one facet row to the next;
+    # such a vertex 0.06 mm from a station made every offset of the outline fail (palm_facet_depth
+    # 5 / palm_crown 2). Here the outline is built from the wall law itself: the side wall at
+    # z_cut + 1 of the cavity stations up to cav_end - 8 and of the pocket stations after it, as a
+    # 1 mm slab, less the volumes the pocket keeps.
+    st = ["pv%d" % k for k in range(4)] + ["pl%d" % k for k in range(1, 5)]
+    foot = add("Part::Polygon", "mouth_foot_outline")
+    foot.Close = True
+    foot.setExpression("Nodes", E("list(%s)" % "; ".join(
+        ["vector(-lug_r - 2; %s; z_cut + 0.5)" % wall_y("pv0", "(z_cut + 1)")] +           # the cavity runs back through the lugs
+        ["vector(%s_x; %s; z_cut + 0.5)" % (t, wall_y(t, "(z_cut + 1)")) for t in st] +
+        ["vector(%s_x; -(%s); z_cut + 0.5)" % (t, wall_y(t, "(z_cut + 1)")) for t in reversed(st)] +
+        ["vector(-lug_r - 2; -(%s); z_cut + 0.5)" % wall_y("pv0", "(z_cut + 1)")])))
+    vol = add("Part::Extrusion", "mouth_foot")
+    vol.Base = foot
+    vol.DirMode, vol.Dir, vol.Solid, vol.LengthFwd = "Custom", V(0, 0, 1), True, 1
+    for k, keep in enumerate(MOUTH["keeps"]):
+        vol = boolean("Cut", "mouth_volume" if k == len(MOUTH["keeps"]) - 1 else "mouth_volume_%d" % k, (vol, keep))
+    raw = flat("mouth_raw", vol, "z_cut + 1")
     sharp = boolean("Common", "mouth_sharp_2d", (raw, box("mouth_clip", ("cover_x0 + cover_bar_w", "-300", "z_cut - 10"), ("600", "600", "20"))))
-    MOUTH["mouth"] = offset2d("mouth", offset2d("mouth_inner", sharp, "-2"), "2")       # offset(r = 2) offset(r = -2)
+    MOUTH["inner"] = offset2d("mouth_inner", sharp, "-mouth_r")
+    MOUTH["mouth"] = offset2d("mouth", MOUTH["inner"], "mouth_r - 0.01")   # offset(r = 2) offset(r = -2); 0.01 less out than in (the exact pair fails for some outlines)
     bar = boolean("MultiCommon", "cover_bar", [
         slab("cover_bar_prism", flat("bed_outline", outer, "z_cut + 0.05"), "z_cut - 1", "z_cut + cover_bar_h + 1", at="z_cut + 0.05"),
         box("cover_bar_box", ("cover_x0", "-300", "z_cut - 0.5"), ("cover_bar_w + 0.5", "600", "cover_bar_h + 0.5"))])
@@ -1447,7 +1745,7 @@ def cover_seat(outer, lighten, cavity, pl_r, pl_u):
         z0 = "z_cut + cover_seat_z + %d * cover_step - %s" % (k - 1, "0.5" if k == 1 else "0.01")
         z1 = "z_cut + cover_seat_z + %d * cover_step" % k if k < 4 else top + " + 0.5"
         voids.append(slab("seat_opening_%d" % k, mouth_in("seat_outline_%d" % k, "cover_seat_w * %d / 4" % k), z0, z1))
-    seat = boolean("Cut", "cover_seat", (slab("seat_band", offset2d("seat_root", MOUTH["mouth"], "0.4"), "z_cut + cover_seat_z", top),
+    seat = boolean("Cut", "cover_seat", (slab("seat_band", offset2d("seat_root", MOUTH["inner"], "mouth_r - 0.01 + 0.4"), "z_cut + cover_seat_z", top),
                                          boolean("MultiFuse", "seat_openings", voids)))
     # lip: where cover_lip_zone2d() allows it (crossbar, 5 mm band along the outer skin, knuckle block)
     # (Part::Offset2D fails on the section of the outer skin, so the 5 mm band is taken from the
@@ -1467,7 +1765,7 @@ def cover_seat(outer, lighten, cavity, pl_r, pl_u):
                                          core_solid)),
         framed("lip_zone_r", box("lip_zone_r_box", ("-lip_kx", "-300", "-300"), ("600", "600", "600")), pl_r),
         framed("lip_zone_u", box("lip_zone_u_box", ("-lip_kx", "-300", "-300"), ("600", "600", "600")), pl_u)])
-    ring = boolean("Cut", "lip_ring", (slab("lip_band", offset2d("lip_root", MOUTH["mouth"], "0.45"), "z_cut - 0.5", "z_cut + cover_lip_h"),
+    ring = boolean("Cut", "lip_ring", (slab("lip_band", offset2d("lip_root", MOUTH["inner"], "mouth_r - 0.01 + 0.45"), "z_cut - 0.5", "z_cut + cover_lip_h"),
                                        slab("lip_opening", mouth_in("lip_outline", "cover_lip"), "z_cut - 1", "z_cut + cover_lip_h + 0.5")))
     lip = boolean("MultiCommon", "cover_lip", [ring, zone])
     return [bar, seat, lip], cover_body("cover_clear", "0.05", "1")
@@ -1505,40 +1803,31 @@ def palm_pad_make():
     the cover's honeycomb openings."""
     part = "palm_pad"
     begin(part)
-    edge = offset2d("outline", offset2d("outline_inner", mouth_in("cover_outline", "cover_fit + cover_lip + 0.05"),
-                                        "-(pad_corner + pad_margin)"), "pad_corner")
+    mouth_in("cover_outline", "cover_fit + cover_lip + 0.05")      # the cover's palmar outline, for the fit check
+    edge = offset2d("outline", mouth_in("outline_inner", "cover_fit + cover_lip + 0.05 + pad_corner + pad_margin"), "pad_corner")
     return named("Cut", part, (slab("blank", edge, "z_cut", "z_cut + pad_t_tpu"), MOUTH["holes"]))
-
-
-def thumb_ring(name, x, hy, hz, centre=None):
-    """64 point ring in the YZ plane of the thumb frame, as a polygon in the palm frame: the
-    superellipse of ring() (exponent finger_exp) at thumb-frame x, or a circle of radius hy about
-    `centre` (palm frame cells) when that is given."""
-    nodes = []
-    for i in range(64):
-        m = i % 32
-        jc = m if m <= 16 else 32 - m
-        sy, sz = (1 if (i < 16 or i > 48) else -1), (1 if i <= 32 else -1)
-        if centre:
-            a = math.radians(360 * i / 64)
-            ly, lz = "%s * %.12g" % (hy, math.cos(a)), "%s * %.12g" % (hy, math.sin(a))
-            o = centre
-        else:
-            ly = "0" if jc == 16 else "%s%s * fc_%d" % ("" if sy > 0 else "-", hy, jc)
-            lz = "0" if jc == 0 else "%s%s * fc_%d" % ("" if sz > 0 else "-", hz, 16 - jc)
-            o = ("thumb_pos_x", "tTy", "thumb_pos_z")
-        nodes.append("vector(%s)" % "; ".join(
-            "%s + tR%d1 * (%s) + tR%d2 * (%s) + tR%d3 * (%s)" % (o[r - 1], r, x, r, ly, r, lz) for r in (1, 2, 3)))
-    pg = add("Part::Polygon", name)
-    pg.Close = True
-    pg.setExpression("Nodes", E("list(%s)" % "; ".join(nodes)))
-    return pg
 
 
 def ruled(name, sections):
     lf = add("Part::Loft", name)
     lf.Sections, lf.Solid, lf.Ruled = sections, True, True
     return lf
+
+
+def half_spaces(name, dirs, cell, frame):
+    """Common of one half-space per direction (a 400 mm box whose top face is the plane u.p = <cell>_<j>,
+    in the frame given by the placement expression prefix `frame`)."""
+    halves = []
+    for j, (ux, uy, uz) in enumerate(dirs):
+        hb = add("Part::Box", "%s_half_%d" % (name, j))
+        hb.Length = hb.Width = hb.Height = 400
+        ax, ang = (-uy, ux, 0.0), math.degrees(math.acos(max(-1.0, min(1.0, uz))))
+        if math.hypot(ax[0], ax[1]) < 1e-9:
+            ax = (1.0, 0.0, 0.0)
+        aimed(hb, "%splacement(vector(%.9f * %s_%d; %.9f * %s_%d; %.9f * %s_%d); rotation(vector(%.9f; %.9f; 0); %.9f))"
+                  " * placement(vector(-200; -200; -400); rotation(vector(0; 0; 1); 0))" % (frame, ux, cell, j, uy, cell, j, uz, cell, j, ax[0], ax[1], ang))
+        halves.append(hb)
+    return boolean("MultiCommon", name, halves)
 
 
 def palm_make():
@@ -1577,28 +1866,16 @@ def palm_make():
         mr.Source, mr.Normal, mr.Base = src, V(0, 1, 0), V(0, 0, 0)
         mirrored.append(mr)
     # palm_lug_band(): the wrist-end section carried back to the pivot, inside the lug outline
-    back = ruled("back_solid", [ring_polygon("back_s0", "po3", "-lug_r - 1"), ring_polygon("back_s1", "po3", "po3_x + 0.5")])
+    back = ruled("back_solid", [ring_polygon("back_s0", "po3", "-lug_r - 1", inside=True), ring_polygon("back_s1", "po3", "po3_x + 0.5", inside=True)])
     band_p = profile("lug_band_profile", ("0", "0", "0"), [
         ("po3_x", "lg_top"), ("lb_r * cos(lb_a1)", "lb_r * sin(lb_a1)"), ("lb_r * cos(lb_a2)", "lb_r * sin(lb_a2)", "y"),
         ("-lug_r / 3", "z_cut"), ("po3_x + 1", "z_cut"), ("po3_x + 1", "lg_top")], arcs={1: dict(ccw=True)})
     band = boolean("MultiCommon", "lug_band", [back, extrude("lug_band_prism", band_p, "400")])
 
-    # thumb_stub(). pechand.scad: hull of the joint neck and three spheres along the palm wall. Here:
-    # the neck (same rings), ruled lofts from the neck's two rings to circles about the second and
-    # third sphere, and the three spheres.
-    neck_x = "-(dRe_4 + joint_gap + 9)"
-    n0, n1 = thumb_ring("stub_ring_front", "0", "dW_4 / 2", "dRe_4"), thumb_ring("stub_ring_rear", neck_x, "dW_4 / 2", "dRe_4")
-    cb, cc = [thumb_ring("stub_ring_" + k, "0", "th%s_r" % k, "", ("th%s_x" % k, "th%s_y" % k, "th%s_z" % k)) for k in "bc"]
-    # ruled lofts between pairs of rings: each lies inside the hull, together they fill most of it
-    mounds = [ruled("stub_mound_%d" % k, pair) for k, pair in enumerate((
-        [n1, cb, cc], [n0, cc], [n0, cb], [n1, cc]))]          # (four more through a ring about the first sphere made the fuse lose volume)
-    balls = []
-    for k in "abc":
-        b = add("Part::Sphere", "stub_ball_" + k)
-        b.setExpression("Radius", E("th%s_r" % k))
-        place(b, ("th%s_x" % k, "th%s_y" % k, "th%s_z" % k), App.Rotation())
-        balls.append(b)
-    blank = boolean("MultiFuse", "blank", [outer, lug, gusset, band, ruled("stub_neck", [n1, n0])] + mounds + mirrored + balls)
+    # thumb_stub(). pechand.scad: hull of the joint neck and three spheres along the palm wall. Here: the
+    # common of one half-space per direction of TH_DIRS (thumb frame), its face on the support plane ths_<j>.
+    stub = half_spaces("stub", TH_DIRS, "ths", PL_T + " * ")
+    blank = boolean("MultiFuse", "blank", [outer, lug, gusset, band, stub] + mirrored)
 
     # knuckle groups (index + middle, ring + little), modelled in the group frames
     grp = {}
@@ -1606,8 +1883,12 @@ def palm_make():
         k = "01"[g == "u"]
         lo = "min(dRe_%d; dRe_%d)" % digits
         yc = "%sgrp_len_%s / 2" % (sgn, k)
+        # chin2d() has its top at -1 in both group frames; the two tops then cross at a very small angle
+        # where the prisms overlap, and at the default size that left a needle 0.002 mm wide in the
+        # pocket (a face the mesher drops). The ulnar top is 0.03 mm lower.
+        top = "-1" if g == "r" else "-1.03"
         chin_p = profile("chin_%s_profile" % g, ("0", yc, "0"), [
-            ("-(chin_drop + 6)", "-1"), ("0", "-1"), ("0", "-(chin_edge - 6)"), ("-(chin_drop + 6)", "-(chin_edge + chin_drop)")])
+            ("-(chin_drop + 6)", top), ("0", top), ("0", "-(chin_edge - 6)"), ("-(chin_drop + 6)", "-(chin_edge + chin_drop)")])
         late = [cylinder("pin_hole_" + g, "pin_hold_d", "grp_len_%s + 2" % k, ("0", "%s - (grp_len_%s + 2) / 2" % (yc, k), "0"), ROT_Y)]
         for i in digits:
             late += base_late(i, "dyl_%d" % i) + base_tendon(i, "dyl_%d" % i)
@@ -1626,18 +1907,29 @@ def palm_make():
         late=framed("late_t", boolean("MultiFuse", "late_t_local", base_late(4, "0") + base_tendon(4, "0") + [
             cylinder("pin_hole_t", "pin_hold_d", "dW_4 + 4", ("0", "-(dW_4 + 4) / 2", "0"), ROT_Y)]), PL_T))
     # palm_lighten(): the cavity section carried on to the knuckles, less what stays solid
-    lighten = boolean("Cut", "lighten", (
-        ruled("lighten_loft", [ring_polygon("lighten_s%d" % k, "pl%d" % k, "pl%d_x" % k) for k in range(5)]),
-        boolean("MultiFuse", "lighten_keep", [grp["r"]["keep"], grp["u"]["keep"], framed("keep_t", cylinder(
-            "keep_t_round", "2 * (dRe_4 + 10)", "dW_4 + 12", ("0", "-(dW_4 + 12) / 2", "0"), ROT_Y), PL_T)] + [rib(i) for i in range(5)])))
-    dorsal = [framed("tendons_dorsal", boolean("MultiFuse", "tendons_dorsal_local", [facet_tendon(i) for i in range(5)]), PL_D)]
-    dorsal += [rising_run(i) for i in range(5)]
+    # One cut per kept volume: a single cut with the fuse of all of them returned the loft unchanged
+    # for mcp_axis_z = -7 (no error state).
+    keeps = [grp["r"]["keep"], grp["u"]["keep"], framed("keep_t", cylinder(
+        "keep_t_round", "2 * (dRe_4 + 10)", "dW_4 + 12", ("0", "-(dW_4 + 12) / 2", "0"), ROT_Y), PL_T)] + [rib(i) for i in range(5)]
+    MOUTH["keeps"] = keeps
+    lighten = ruled("lighten_loft", [ring_polygon("lighten_s%d" % k, "pl%d" % k, "pl%d_x" % k) for k in range(5)])
+    for k, keep in enumerate(keeps):
+        lighten = boolean("Cut", "lighten" if k == len(keeps) - 1 else "lighten_%d" % k, (lighten, keep))
+    # Tendon tools: the fingers' dorsal runs with their rising runs, and the thumb's on its own. The
+    # thumb's run can lie almost along the index run (palm_len = 80); one fuse of all five was invalid.
+    tendons = [
+        boolean("MultiFuse", "tendon_cuts", [framed("tendons_dorsal", boolean("MultiFuse", "tendons_dorsal_local", [
+            facet_tendon(i) for i in range(4)]), PL_D)] + [rising_run(i) for i in range(4)]),
+        boolean("MultiFuse", "tendon_cuts_thumb", [framed("tendon_dorsal_thumb", facet_tendon(4), PL_D), rising_run(4)])]
     CUR["digit"] = ""
 
-    s1 = boolean("Cut", "shell", (blank, boolean("MultiFuse", "shell_cuts", [
-        cavity, lighten, grp["r"]["trim"], grp["u"]["trim"], box("bed_box", ("-300", "-300", "z_cut - 300"), ("600", "600", "300"))])))
-    chins = boolean("MultiCommon", "chins", [outer, boolean("MultiFuse", "chin_prisms", [grp["r"]["chin"], grp["u"]["chin"]])])
-    s2 = boolean("MultiFuse", "with_chins", [s1, chins])
+    # palm_make(): shell = blank - (cavity, pocket, knuckle trims), then + (chins inside the outer skin).
+    # Here the chins are taken out of the cutting tool instead, which is the same solid as long as no
+    # chin reaches a lug or the thumb mound outside the skin, and needs no common with the outer loft
+    # (that common was invalid for shell_t 4 / pad_t 4.5 / palm_dorsal_t 6).
+    s2 = boolean("Cut", "with_chins", (blank, boolean("Cut", "shell_cuts_less_chins", (
+        boolean("MultiFuse", "shell_cuts", [cavity, lighten, grp["r"]["trim"], grp["u"]["trim"]]),
+        boolean("MultiFuse", "chin_prisms", [grp["r"]["chin"], grp["u"]["chin"]])))))
     s3 = boolean("Cut", "with_seats", (s2, boolean("MultiFuse", "shoulder_cuts", [grp["r"]["shoulder"], grp["u"]["shoulder"], thumb["shoulder"]])))
     seat, cover_clear = cover_seat(outer, lighten, cavity, PL_R, PL_U)
     s4 = boolean("MultiFuse", "with_knuckles", [s3, grp["r"]["tongue"], grp["u"]["tongue"], thumb["tongue"]] + seat)
@@ -1654,10 +1946,156 @@ def palm_make():
             box("strap_slot", ("palm_x0 + 15", "-300", "z_cut + 5"), ("strap_w", "600", "strap_t")), cover_clear]
     # (one fuse of all these tools silently lost its largest members; two cuts instead)
     s5 = boolean("Cut", "with_holes", (s4, boolean("MultiFuse", "late_cuts", late)))
-    s6 = boolean("Cut", "with_tendons", (s5, boolean("MultiFuse", "tendon_cuts", dorsal)))
+    s6 = boolean("Cut", "with_tendons", (boolean("Cut", "with_finger_tendons", (s5, tendons[0])), tendons[1]))
     # nothing may reach below the bed plane; a cut of its own (in one fuse with the other tools the
     # box was lost for palm_cover_start = 0)
     return named("Cut", part, (s6, box("bed_box_2", ("-300", "-300", "z_cut - 300"), ("600", "600", "300"))))
+
+
+# ---------------------------------------------------------------------------------------
+#  gauntlet  (gauntlet_make()), palm frame: origin on the wrist axis, +X distal
+# ---------------------------------------------------------------------------------------
+PL_DECK = "placement(vector(dk_x0; 0; z_deck); rotation(vector(0; 1; 0); deck_ang))"
+
+
+def g_ring_polygon(name, tag, x_expr, cavity=False):
+    """ring() point i of station `tag` (64 points): outer skin, or the cavity section."""
+    hy, hz, zmin = ("_cy", "_cz", "z_cut - 1") if cavity else ("_hy", "_hz", "z_cut - bed_dip")
+    nodes = []
+    for i in range(64):
+        m = i % 32
+        jc = m if m <= 16 else 32 - m
+        P = lambda j: "" if j == 0 else " * %s_p%d" % (tag, j)
+        y = "0" if jc == 16 else "%s%s%s%s" % ("" if (i < 16 or i > 48) else "-", tag, hy, P(jc))
+        z = "0" if jc == 0 else "%s%s%s%s" % ("" if i < 32 else "-", tag, hz, P(16 - jc))
+        nodes.append("vector(%s; %s; max(%s; %s))" % (x_expr, y, zmin, z))
+    pg = add("Part::Polygon", name)
+    pg.Close = True
+    pg.setExpression("Nodes", E("list(%s)" % "; ".join(nodes)))
+    return pg
+
+
+def polygon(name, nodes):
+    pg = add("Part::Polygon", name)
+    pg.Close = True
+    pg.setExpression("Nodes", E("list(%s)" % "; ".join("vector(%s; %s; %s)" % n for n in nodes)))
+    return pg
+
+
+def gauntlet_make():
+    """gauntlet_make() for arm_style = "wrist", drive = "body" (part_print() lowers it by z_cut)."""
+    part = "gauntlet"
+    begin(part)
+    n = len(G_ST)
+    outer = ruled("outer", [g_ring_polygon("outer_s%02d" % k, "g%d" % k, "-g%d_d" % k) for k in range(n)])
+    cavity = ruled("cavity", [g_ring_polygon("cavity_rear", "g0", "-g_d1 - 1", True)] + [
+        g_ring_polygon("cavity_s%02d" % k, "g%d" % k, "-g%d_d" % k, True) for k in range(n)] + [
+        g_ring_polygon("cavity_front", "g%d" % (n - 1), "-g_d0 + 1", True)])
+
+    # act_block_hull(). pechand.scad: hull of the rolled top (three levels) and two patches of the shell
+    # (foot and toe). Here: one ruled loft from a flat base inside the shell to the three levels of the
+    # top. Its faces pass through 64 points on the skin along the outline of the foot and the toe and run
+    # on under the skin (blk_ext), so they cross the skin instead of ending on it; the 64 points of each
+    # ring are joined in order, so the loft lies inside that hull.
+    deck = lambda x, y, z: ("dk_x0 + (%s) * dk_c + (%s) * dk_s" % (x, z), y, "z_deck - (%s) * dk_s + (%s) * dk_c" % (x, z))
+    sunk = [deck("bt%d_gx" % k, "bt%d_gy" % k, "bt%d_gz" % k) for k in range(64)]
+    rings = [polygon("block_base", [(x, y, "blk_z0") for x, y, z in sunk]), polygon("block_foot", sunk)]
+    for lvl in (1, 2, 3):
+        rings.append(polygon("block_top_%d" % lvl, [deck("bt%d_x%d" % (k, lvl), "bt%d_y%d" % (k, lvl), "act_top - %s" % BLK_DROP[lvl - 1]) for k in range(64)]))
+    hull = ruled("block_hull", rings)
+    front = framed("block_front", box("block_front_box", ("act_len / 2", "-200", "-40"), ("act_off + 40", "400", "80")), PL_DECK)
+    block = boolean("Cut", "block", (hull, front))
+
+    # ramp_rib(): six ribs; the top edges are rounded by five levels of the hull lowered in the deck frame
+    # (pechand.scad: the hull of three; the two added levels lie on its chamfers)
+    sw = "(tendon_hole_d + 0.4)"
+    spans = [("%d * act_pitch + %s / 2" % (j, sw), "%d * act_pitch - %s / 2" % (j + 1, sw), 1, 1) for j in range(-2, 2)]
+    spans += [("2 * act_pitch + %s / 2" % sw, "200", 1, 0), ("-200", "-2 * act_pitch - %s / 2" % sw, 0, 1)]
+    levels = []
+    for lvl, (fi, fz) in enumerate(((0, 1), (0.146446609, 0.646446609), (0.292893219, 0.292893219), (0.646446609, 0.146446609), (1, 0))):
+        low = add("App::Link", "ramp_hull_%d" % lvl)
+        low.LinkedObject = hull
+        dz = "(rib_round * %r + 0.02)" % fz
+        low.setExpression("Placement", E("placement(vector(-%s * dk_s; 0; -%s * dk_c); rotation(vector(0; 0; 1); 0))" % (dz, dz)))
+        boxes = [box("rib_%d_slab_%d" % (r, lvl), ("act_len / 2 - 0.3 - %r" % (0.02 * lvl), "%s + %r * rib_round" % (y0, r0 * fi), "-40"),
+                     ("act_off + 40", "(%s) - (%s) - %r * rib_round" % (y1, y0, (r0 + r1) * fi), "80"))
+                 for r, (y0, y1, r0, r1) in enumerate(spans)]
+        slabs = framed("rib_slabs_%d_placed" % lvl, boolean("MultiFuse", "rib_slabs_%d" % lvl, boxes), PL_DECK)
+        levels.append(boolean("Common", "ribs_%d" % lvl, (low, slabs)))
+
+    # hinge arms: hull of two pill_disc(). Five nested plates with the outline drawn in and the thickness
+    # reduced along the edge_r quarter round (steps of 22.5 degrees, as the 16-sided round of pill_disc()).
+    arms = []
+    for side, sy in (("r", ""), ("u", "-")):
+        for lvl, ang in enumerate((0, 22.5, 45, 67.5, 90)):
+            R = "(lug_r - edge_r * %r)" % round(1 - math.cos(math.radians(ang)), 9)
+            t = "(arm_t - 2 * edge_r * %r)" % round(1 - math.sin(math.radians(ang)), 9)
+            pr = profile("arm_%s_profile_%d" % (side, lvl), ("0", "%s(y_arm0 + arm_t / 2)" % sy, "0"), [
+                ("0", R), ("0", "-" + R, "x"), ("-(g_d0 + 8)", "-" + R), ("-(g_d0 + 8)", R, "x")],
+                arcs={0: dict(ccw=False), 2: dict(ccw=False, centre=("-(g_d0 + 8)", "0"))})
+            arms.append(extrude("arm_%s_%d" % (side, lvl), pr, t))
+        # root: the arm fades into the shell wall over arm_blend_len. pechand.scad: hull of the rear disc
+        # and a patch of the wall. Here: a ruled loft from the arm's section at the rear disc to the wall
+        # at the end of the blend, just under the skin.
+        yo, yi = "%s(y_arm0 + arm_t)" % sy, "%s(y_arm0 + 0.3)" % sy
+        zs = ["max(z_cut - bed_dip; %s)" % z for z in ROOT_Z]
+        r1 = polygon("root_%s_arm" % side, [("-(g_d0 + 8)", yo, zs[0]), ("-(g_d0 + 8)", yo, zs[1]),
+                                              ("-(g_d0 + 8)", "%s - %sedge_r" % (yo, sy), zs[2]), ("-(g_d0 + 8)", yi, zs[2]),
+                                              ("-(g_d0 + 8)", yi, zs[3]), ("-(g_d0 + 8)", "%s - %sedge_r" % (yo, sy), zs[3])])
+        x2 = "-(g_d0 + arm_blend_len)"
+        r2 = polygon("root_%s_wall" % side, [(x2, "%srt_y0" % sy, zs[0]), (x2, "%srt_y1" % sy, zs[1]), (x2, "%srt_y2" % sy, zs[2]),
+                                               (x2, "%s(rt_y2 - 2)" % sy, zs[2]), (x2, "%s(rt_y3 - 2)" % sy, zs[3]), (x2, "%srt_y3" % sy, zs[3])])
+        arms.append(ruled("root_" + side, [r1, r2]))
+        # and the wall itself: the hull also fills the hollow of the side flare between the distal end of
+        # the wall and the end of the blend (a ruled slab between those two sections, 0.1 mm under the skin)
+        arms.append(ruled("root_%s_slab" % side, [polygon("root_%s_slab_%s" % (side, t), [
+            (x, "%s%s_w%d" % (sy, t, k), "rw_z%d" % k) for k in range(8)] + [(x, "%s(%s_w%d - 2.5)" % (sy, t, k), "rw_z%d" % k) for k in range(7, -1, -1)])
+            for t, x in (("ra", "-ra_d"), ("rt", "-rt_d"))]))
+    solid = boolean("MultiFuse", "with_block", [outer, block])
+    for lvl, ribs in enumerate(levels):        # one level at a time (one fuse of the five nested levels lost members)
+        solid = boolean("MultiFuse", "with_ribs" if lvl == 4 else "with_ribs_%d" % lvl, [solid, ribs])
+    solid = boolean("MultiFuse", "with_arms", [solid] + arms)
+
+    hollow = boolean("Cut", "hollow", (solid, cavity))
+    # swing clearance between the arms (0.02 mm into their inner faces: no cut face lies on them),
+    # barb counterbores, pin hole, strap slots
+    late = [cylinder("swing_clear", "2 * lug_swing_r", "2 * y_arm0 + 0.04", ("0", "-(y_arm0 + 0.02)", "0"), ROT_Y),
+            cylinder("counterbore_r", "wrist_cb_d", "2 * wrist_cb", ("0", "y_arm0 - wrist_cb", "0"), ROT_Y),
+            cylinder("counterbore_u", "wrist_cb_d", "2 * wrist_cb", ("0", "-y_arm0 - wrist_cb", "0"), ROT_Y),
+            cylinder("wrist_hole", "wrist_hole_d", "4 * y_lug0", ("0", "-2 * y_lug0", "0"), ROT_Y)]
+    late += [box("strap_slot_%d" % k, ("-(g_d0 + (g_d1 - g_d0) * %r) - strap_w / 2" % f, "-300", "z_cut + 5"), ("strap_w", "600", "strap_t"))
+             for k, f in enumerate((0.2, 0.86))]
+    drilled = boolean("Cut", "drilled", (hollow, boolean("MultiFuse", "late_cuts", late)))
+
+    # act_body_cut() and act_lid_cut(), modelled in the deck frame
+    L, cw = "(act_len - 2 * act_wall_end)", "(slider_w + 2 * slide_clear)"
+    channels, holes = [], []
+    for k in range(5):
+        yj = "%d * act_pitch" % (k - 2)
+        ch = box("channel_%d_box" % k, ("-%s / 2" % L, "%s - %s / 2" % (yj, cw), "act_floor"), (L, cw, "act_h"))
+        for m, sg in (("a", ""), ("b", "-")):
+            Y = lambda e: "%s + %s(%s)" % (yj, sg, e)
+            lip = profile("channel_%d_lip_%s_profile" % (k, m), ("-%s / 2 + act_window" % L, "0", "0"), [
+                (Y("%s / 2 - act_lip" % cw), "act_floor + act_chan_h - act_land"),
+                (Y("%s / 2 + 1" % cw), "act_floor + act_chan_h - act_land - act_lip - 1"),
+                (Y("%s / 2 + 1" % cw), "act_floor + act_chan_h + 3"), (Y("%s / 2 - act_lip" % cw), "act_floor + act_chan_h + 3")], rot=ROT_YZ)
+            ch = boolean("Cut", "channel_%d%s" % (k, "" if m == "b" else "_a"), (ch, extrude("channel_%d_lip_%s" % (k, m), lip, L, symmetric=False)))
+        channels.append(ch)
+        holes.append(cylinder("tendon_hole_%d" % k, "tendon_hole_d", "act_wall_end + 12", ("%s / 2 - 1" % L, yj, "act_axis_z"), ROT_X))
+        holes.append(cylinder("adjuster_hole_%d" % k, "screw_clear_d", "act_wall_end + 2", ("-act_len / 2 - 1", yj, "act_axis_z"), ROT_X))
+        gp = profile("adjuster_groove_%d_profile" % k, ("-act_len / 2 - adj_access", "0", "0"), [
+            ("%s - adj_head_d / 2" % yj, "act_axis_z"), ("%s + adj_head_d / 2" % yj, "act_axis_z", "y"),
+            ("%s + adj_head_d / 2" % yj, "act_axis_z + act_h + adj_head_d"), ("%s - adj_head_d / 2" % yj, "act_axis_z + act_h + adj_head_d")],
+            arcs={0: dict(ccw=True, centre=(yj, "act_axis_z"))}, rot=ROT_YZ)
+        holes.append(extrude("adjuster_groove_%d" % k, gp, "adj_access", symmetric=False))
+    lp = profile("lid_pocket_profile", ("-act_len / 2 - adj_access", "0", "0"), [
+        ("-lid_wb / 2", "act_h"), ("lid_wb / 2", "act_h"), ("lid_wb / 2 - lid_t", "act_h + lid_t"), ("lid_wb / 2 - lid_t", "act_h + lid_t + 10"),
+        ("-lid_wb / 2 + lid_t", "act_h + lid_t + 10"), ("-lid_wb / 2 + lid_t", "act_h + lid_t")], rot=ROT_YZ)
+    lid = extrude("lid_pocket", lp, "adj_access + act_len - lid_front", symmetric=False)
+    s1 = boolean("Cut", "with_channels", (drilled, framed("channels_placed", boolean("MultiFuse", "channels", channels), PL_DECK)))
+    s2 = boolean("Cut", "with_lid_pocket", (s1, framed("lid_pocket_placed", lid, PL_DECK)))
+    s3 = boolean("Cut", "with_adjusters", (s2, framed("adjusters_placed", boolean("MultiFuse", "adjusters", holes), PL_DECK)))
+    return named("Cut", part, (s3, box("bed_box", ("-300", "-300", "z_cut - 300"), ("600", "600", "300"))))
 
 
 SNAP = ("pin_d", "snap_lip", "snap_head_h", "snap_barb_len", "snap_slot_w", "pin_t")
@@ -1674,6 +2112,7 @@ BUILDERS["wrist_pin"] = lambda: pin_make("wrist_pin", "wrist_pin_len", "wrist_pi
                                          "wrist_barb_len", "wrist_slot_w", "wrist_pin_t")
 BUILDERS.update(palm=palm_make, palm_cover=palm_cover_make, palm_pad=palm_pad_make)
 BUILDERS.update(act_slider=slider_make, act_cover=cover_make, coupon=coupon_make, coupon_lid=coupon_lid_make)
+BUILDERS.update(gauntlet=gauntlet_make)
 # Print layout: rows of parts, bed face on Z = 0, fixed pitch (the parts keep their own frame;
 # only the Placement of the final object moves them). Row order = order of the kinds below.
 ROWS = [(lambda n: n.endswith("_prox"), 0, 85), (lambda n: n.endswith("_dist"), 45, 85),          # test, y, x pitch
@@ -1698,6 +2137,9 @@ for p in PARTS:                # the prismatic parts: one row (the wrist variant
 if doc.getObject("palm"):          # palm frame -> bed plane on Z = 0
     doc.palm.Placement = App.Placement(V(15, 270, 0), App.Rotation())
     doc.palm.setExpression("Placement.Base.z", "-Params.z_cut")
+if doc.getObject("gauntlet"):      # palm frame -> bed plane on Z = 0
+    doc.gauntlet.Placement = App.Placement(V(160, 420, 0), App.Rotation())
+    doc.gauntlet.setExpression("Placement.Base.z", "-Params.z_cut")
 for n, x in (("palm_cover", 135), ("palm_pad", 215)):      # palm frame -> palmar face on Z = 0, cover_x0 at the part origin
     if doc.getObject(n):
         doc.getObject(n).Placement = App.Placement(V(x, 270, 0), App.Rotation())
@@ -1720,6 +2162,9 @@ for o in doc.Objects:
     if o.TypeId == "Sketcher::SketchObject" and o.solve() != 0:
         print("SKETCH %-28s solve() = %d" % (o.Name, o.solve()))
         bad.append(o.Name)
+for o in doc.Objects:           # solve() marks a sketch touched; saved like that, every sketch (and all that hangs
+    if o.TypeId == "Sketcher::SketchObject" and o.Name not in bad:      # on it) recomputes when the document is opened
+        o.purgeTouched()
 for n in bad[:12]:
     o = doc.getObject(n)
     print("BAD %-28s %s %s" % (n, o.TypeId, "no shape" if not hasattr(o, "Shape") or o.Shape.isNull() else
@@ -1780,19 +2225,38 @@ print("RESULT %s (%d parts, %d objects, %d bytes, %d Bezier span(s) per quadrant
 # - Outer skin and limb cavity: the same 64-point rings as palm_ring_o() / palm_ring_c() at the same
 #   stations; every ring point is a cell of Params and each ring is one Part::Polygon, lofted ruled.
 # - Wrist lugs: one profile extrusion per side with a lofted gusset to the wall instead of the hull
-#   of pill_disc() with the wall patch; the edge_r rounding of the lug rim is not modelled.
-# - Thumb stub: neck and three spheres as in thumb_stub(), joined by four ruled lofts between ring
-#   pairs instead of one hull (the lofts lie inside the hull).
+#   of pill_disc() with the wall patch; the edge_r rounding of the lug rim is not modelled. (The
+#   half-space construction of the thumb stub was tried for the lugs too; its common was in error.)
+# - Thumb stub: the hull of thumb_stub() is an intersection of half-spaces (Part::Box, one
+#   Part::MultiCommon), so it lies OUTSIDE the hull, never inside it. Each plane's offset is a cell: the
+#   support of the hull in that direction (closed form for the spheres and the superelliptical neck)
+#   plus a stagger of 0.02..0.05 mm, so that no three planes pass through one point on an edge of the
+#   neck. The directions are fixed numbers, chosen once at build time (greedy_dirs()) so that at the
+#   default parameters no corner of the polytope lies more than TH_TARGET (0.15 mm) outside the hull;
+#   for other parameters the planes move with the cells but the directions stay, and the corners can
+#   lie further out.
+# - The outer skin's flat ends bed_dip (0.05 mm) under the bed plane and one cut at the very end
+#   makes the bed face (pechand.scad: the flat lies in the bed plane and is cut there twice).
+# - The back solid of the lug band is fuse_in inside the outer skin it copies.
+# - The chins are taken out of the cutting tool (cavity, pocket, knuckle trims) instead of being
+#   intersected with the outer skin and added; the ulnar chin's top is 0.03 mm lower than the radial.
 # - Knuckle seats, chins, tongues and the thumb seat use the closed-form joint profiles of the
 #   proximal phalanges, placed in the joint frames by Placement expressions on App::Link.
 # - Lightening pocket: the ribs around the rising tendon runs are a U section extruded along the
-#   run with posts at both ends instead of the hull of four spheres.
+#   run with posts at both ends instead of the hull of four spheres. The pocket loft is fuse_in
+#   narrower and lower than palm_ring_c(.., 1), which it shares with the cavity where they overlap.
+#   The kept volumes are cut from it one after the other.
 # - Tendon passages are true cylinders, cones and spheres (OpenSCAD: hulls of 12-sided spheres); the
-#   balls at the bends are 0.02 mm larger in radius than the bores.
-# - Pocket mouth: a Part::Common of a plane at z_cut + 1 with the pocket and the cavity, rounded by
-#   two Part::Offset2D (2 mm). Every outline of the seat, the lip, the cover and the pad is a
-#   Part::Offset2D of that one face. All offsets join with arcs: pechand.scad uses offset(delta),
-#   which keeps concave corners sharp where an arc rounds them by the offset distance.
+#   balls at the bends are 0.1 mm larger in radius than the bores and the bores stop bend_back
+#   (0.3 mm) before a bend. The access windows are 0.02 mm deeper than the runs. Fairlead flare: a
+#   cone and its outer sphere (0.02 mm larger); the inner sphere of the hull lies in the bore.
+#   The fingers' passages and the thumb's are cut in two steps.
+# - Pocket mouth: built from the wall law at z_cut + 1 (straight between the stations) less the kept
+#   volumes, not from the section of the faceted lofts; drawn in by mouth_r (2 mm) with one
+#   Part::Offset2D. The mouth and every outline of the seat, the lip, the cover and the pad are one
+#   Part::Offset2D each of that drawn-in face (the mouth: mouth_r - 0.01 out, so 0.01 mm inside the
+#   OpenSCAD mouth). All offsets join with arcs: pechand.scad uses offset(delta), which keeps
+#   concave corners sharp where an arc rounds them by the offset distance.
 # - Cover seat: one band with four nested openings; its top is one level (palm_cover_t + 1.075)
 #   where pechand.scad staggers the four rings by 0.03 mm, and its root is 0.4 mm for all steps.
 # - Crossbar: the strip cut by the prism over the outer skin's outline at the bed, not drawn in by
@@ -1808,4 +2272,31 @@ print("RESULT %s (%d parts, %d objects, %d bytes, %d Bezier span(s) per quadrant
 # - Honeycomb: a fixed grid of 16 columns of 17 openings from cover_x0 (pechand.scad sizes its grid
 #   from palm_len and palm_width). It covers a hole field up to 102 mm long from cover_x0 and
 #   +-61 mm wide; a larger pocket mouth would keep a solid margin beyond that.
+# Gauntlet (gauntlet_make; arm_style = "wrist", drive = "body"):
+# - forearm_sections is the twelve cells fs<row>_<d|w|h|e> (three rows; the port has no other count).
+# - Shell and cavity: the same 64-point rings as g_ring() at the stations of g_loft(), one
+#   Part::Polygon each (node list = one expression), lofted ruled. The outer rings end bed_dip under
+#   the bed plane; one cut at the end makes the bed face.
+# - Tensioner block: pechand.scad takes the hull of the rolled top and two patches of the shell.
+#   Here one ruled loft through five 64-point rings (flat base inside the shell, a ring under the skin
+#   on the lines from the top through 64 points of the foot and toe outline, three levels of the top).
+#   The points are joined in order, so the
+#   loft lies inside the hull; where a level of the top does not stand out of the line from the foot
+#   to the next level (front and rear slopes) its point is moved onto that line. blk_yc, blk_gr and
+#   blk_gf set which foot points the top's edges and corners are joined to (tuned at the default size).
+#   A foot point stays within blk_k = 0.95 of the shell's half width: for act_width above about 56 the
+#   sides of the block meet the flank of the shell higher than the tangent hull of pechand.scad.
+# - Ramp ribs: the common of that loft, lowered in the deck frame, with slabs, at five levels (the
+#   three of pechand.scad and two on the chamfers between them); their union is a stair of at most
+#   0.2 mm under the hull of the levels.
+# - Hinge arms: five nested plates along the edge_r quarter round instead of the hull of two
+#   pill_disc() (steps of at most 0.24 mm on the rims; the flat faces are exact).
+# - Arm roots: two ruled lofts per side (arm section to the wall at the end of the blend; the wall
+#   between its distal end and the end of the blend) instead of the hull of the rear disc and the
+#   wall patch.
+# - The swing clearance between the arms is 0.02 mm longer on each side than 2 yd_arm0, so it cuts
+#   0.02 mm into the inner faces of the arms inside lug_swing_r instead of ending on them.
+# - Slider channels, lid pocket, adjuster grooves and holes are modelled in the deck frame and placed
+#   by one Placement expression; holes are true cylinders (OpenSCAD: 12-sided tendon holes).
+# - Not modelled: the humeral, shoulder and servo branches of gauntlet_make().
 # All: right hand, auto_fit = false, no assert() equivalents.

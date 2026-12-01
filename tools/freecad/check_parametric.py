@@ -1,4 +1,4 @@
-# pechand-version: 0.44.0 (2026-11-29)
+# pechand-version: 0.55.0 (2026-12-01)
 """Check the parametric FreeCAD port against openscad/pechand.scad, part by part, case by case.
 
 Run from the repository root with the system Python (needs trimesh and manifold3d), after
@@ -46,10 +46,12 @@ FDIST = DIST[:4]
 PADS = [d + "_pad" for d in DIGITS]
 PRISM = ["act_slider", "act_cover", "coupon", "coupon_lid"]
 PALM = ["palm", "palm_cover", "palm_pad"]
-ALL = PROX + DIST + PADS + PINS + ["wrist_pin"] + PRISM + PALM
+GAUNT = ["gauntlet"]
+ALL = PROX + DIST + PADS + PINS + ["wrist_pin"] + PRISM + PALM + GAUNT
 # vector parameters of pechand.scad and their defaults; the spreadsheet holds <name>_<index>
 VECTORS = {"finger_prox_len": [42, 46, 43, 34], "finger_dist_len": [40, 44, 41, 32],
            "finger_width": [17, 18, 17, 15], "finger_thick": [14, 14.5, 14, 13]}
+FOREARM_SECTIONS = [[12, 58, 40, 2.8], [75, 68, 52, 2.6], [135, 80, 64, 2.5]]      # the cells fs<row>_<d|w|h|e>
 
 
 def vec(name, values):
@@ -153,6 +155,25 @@ CASES += [(n, c, PALM, x) for n, c, x in [
     ("cover_start_24", {"palm_cover_start": 24}, {}),
     ("cover_fit_0.35", {"cover_fit": 0.35}, {}),
 ]]
+# gauntlet cases: the gauntlet against OpenSCAD; the slider, the lid and the palm are also placed in or
+# against it inside FreeCAD (fit and hinge). forearm_sections is set by the fs<row>_<d|w|h|e> cells.
+CASES += [(n, c, GAUNT, x) for n, c, x in [
+    ("g_wrist_62x44", {"wrist_width": 62, "wrist_thick": 44}, {}),
+    ("g_wrist_54x37", {"wrist_width": 54, "wrist_thick": 37}, {}),
+    ("g_act_wide_long", {"act_width": 56, "act_len": 50}, {}),
+    ("g_act_pitch_9.5", {"act_pitch": 9.5, "act_width": 52}, {}),
+    ("g_act_offset_38", {"act_deck_offset": 38}, {}),
+    ("g_shell_pad", {"shell_t": 4, "pad_t": 4.5}, {}),
+    ("g_rim_flare", {"rim_round": 0.8, "brim_flare": 4}, {}),
+    ("g_sections", {"fs1_w": 72, "fs1_h": 56, "fs2_w": 86, "fs2_h": 68, "fs2_e": 2.3}, {}),
+    ("g_arm_t_7", {"arm_t": 7}, {}),
+    ("g_tendon_slide", {"tendon_hole_d": 2.4, "slide_clear": 0.3}, {"tendon_axis_offset": 4.05, "finger_thick_3": 14, "palm_dorsal_t": 5}),     # (the digits' bore-wall asserts)
+    ("g_strap", {"strap_w": 26, "strap_t": 4.5}, {}),
+    ("g_lid_constants", {"lid_t": 2.0, "lid_clear": 0.3, "lid_front": 3, "lid_guide": 2.4}, {}),
+]]
+G_REGIONS = ["hinge arms: flat faces, pin holes, counterbores", "slider channels, lid pocket and block top", "hinge arms: rims and roots",
+             "tensioner block and ramp", "shell skin, rims, cavity and strap slots"]
+G_TIGHT = (0, 1)        # regions held to the bounding-box limit (0.05 mm) instead of the 0.5 mm band
 MATE = ("default", "palm_len_80", "ramp_axis", "mcp_axis_z_-7", "sweep_8_arch_8", "sweep_0_arch_0", "thumb_pos", "thumb_angles", "palm_thick_20")
 REGIONS = ["bed face, cover seat and lip", "wrist lugs and gussets", "radial flank and thumb stub", "knuckle block", "skin, pocket and tendon runs"]
 
@@ -183,6 +204,15 @@ SWEEPS = [
     (("tendon_hole_d",), [1.4, 1.8, 2.2, 2.6, 3]),
     (("hole_comp",), [0, 0.25, 0.5]),
     (("screw_d",), [2.5, 3, 3.5, 4]),
+    (("wrist_width",), [50, 54, 62, 66]),
+    (("shell_t",), [2, 2.5, 4, 5]),
+    (("pad_t",), [0, 1.5, 4.5, 6]),
+    (("act_deck_offset",), [22, 26, 40, 60]),
+    (("act_pitch",), [8.5, 9.5]),
+    (("brim_flare",), [0, 1, 3.5, 5]),
+    (("rim_round",), [0, 0.5, 1, 2]),
+    (("arm_t",), [3, 4.5, 7, 8]),
+    (("fs1_w",), [62, 72, 78]),
 ]
 if os.environ.get("PECHAND_CASES"):
     CASES = [c for c in CASES if c[0] == "default" or c[0] in os.environ["PECHAND_CASES"].split(",")]
@@ -207,7 +237,12 @@ def errors(doc):
     bad += [o.Name for o in doc.Objects if o.TypeId.startswith("Part::") and (o.Shape.isNull() or not o.Shape.isValid())]
     bad += [o.Name for o in doc.Objects if o.TypeId in SOLIDS and not o.Name.endswith("_2d") and not o.Shape.isNull() and not o.Shape.Solids]
     bad += [o.Name for o in doc.Objects if o.Name.endswith("_2d") and not o.Shape.isNull() and len(o.Shape.Faces) != 1]
-    bad += [o.Name for o in doc.Objects if o.TypeId == "Sketcher::SketchObject" and o.solve() != 0]
+    for o in doc.Objects:               # solve() marks a sketch touched: purge, or the next recompute redoes the document
+        if o.TypeId == "Sketcher::SketchObject":
+            if o.solve() != 0:
+                bad.append(o.Name)
+            else:                       # errors() runs right after a recompute, so nothing else is pending
+                o.purgeTouched()
     import Part
     for o in doc.Objects:               # a fuse that lost one of its members
         if o.TypeId == "Part::MultiFuse" and o.Name not in bad and o.Shape.Volume < 0.999 * max(Part.getShape(c).Volume for c in o.Shapes):
@@ -273,6 +308,52 @@ def palm_measure(doc, sheet, mate, gaps):
     return out
 
 
+def gauntlet_measure(doc, sheet):
+    """Cells for the regions of the comparison, and three checks inside FreeCAD: a slider in a channel,
+    the lid in its pocket, and the palm on the hinge at rest and at full wrist flexion."""
+    import FreeCAD as App
+
+    def cell(a):
+        v = sheet.get(a)
+        return float(getattr(v, "Value", v))
+
+    def bare(name):
+        s = doc.getObject(name).Shape.copy()
+        s.Placement = App.Placement()
+        return s
+
+    out = {"cells": {a: cell(a) for a in ("z_cut", "g_d0", "y_arm0", "arm_t", "lug_r", "edge_r", "wrist_cb_d", "arm_blend_len", "blk_xr",
+                                          "blk_yf", "blk_z0", "ramp_d0", "dk_x0", "z_deck", "dk_c", "dk_s", "act_len", "act_width",
+                                          "act_edge", "act_floor", "act_top", "adj_access", "slide_clear", "lid_clear", "wrist_flex_max",
+                                          "act_pitch", "act_h", "lid_plate_t", "slider_len", "act_wall_end")}}
+    k = out["cells"]
+    g = bare("gauntlet")
+    deck = App.Placement(App.Vector(k["dk_x0"], 0, k["z_deck"]), App.Rotation(App.Vector(0, 1, 0), cell("deck_ang")))
+    if doc.getObject("act_slider"):
+        out["slider"] = []
+        L = k["act_len"] - 2 * k["act_wall_end"]
+        for j in (-2, 0, 2):
+            for where, x in (("loading window", -L / 2 + k["slider_len"] / 2 + 0.25), ("under the lips, front", L / 2 - k["slider_len"] / 2 - 0.25)):
+                sl = bare("act_slider")
+                sl.Placement = deck.multiply(App.Placement(App.Vector(x, j * k["act_pitch"], k["act_floor"]), App.Rotation()))
+                out["slider"].append([j, where, g.common(sl).Volume, g.distToShape(sl)[0]])
+    if doc.getObject("act_cover"):
+        # act_cover is modelled top face down; in the pocket its underside lies on the pocket floor (deck z = act_h)
+        lid = bare("act_cover")
+        lid.Placement = deck.multiply(App.Placement(App.Vector(0, 0, k["act_h"] + k["lid_plate_t"]), App.Rotation(App.Vector(1, 0, 0), 180)))
+        out["lid"] = [g.common(lid).Volume, g.distToShape(lid)[0]]
+        lid.Placement = deck.multiply(App.Placement(App.Vector(0, 0, k["act_h"] + k["lid_plate_t"] + 0.02), App.Rotation(App.Vector(1, 0, 0), 180)))
+        out["lid"] += [g.common(lid).Volume, g.distToShape(lid)[0]]          # lifted 0.02 mm off the pocket floor
+    if doc.getObject("palm"):
+        palm = bare("palm")
+        out["hinge"] = []
+        for a in (0, k["wrist_flex_max"] / 2, k["wrist_flex_max"]):
+            gg = g.copy()
+            gg.Placement = App.Placement(App.Vector(), App.Rotation(App.Vector(0, 1, 0), -a))       # M_gauntlet(): Rym(-wrist angle)
+            out["hinge"].append([a, palm.common(gg).Volume, palm.distToShape(gg)[0]])
+    return out
+
+
 def freecad_stage():
     """Runs inside freecad.cmd: one fresh process, the saved document, one case after another."""
     import FreeCAD as App
@@ -307,15 +388,19 @@ def freecad_stage():
         res = {"errors": errors(doc), "recompute_s": dt, "parts": {}}
         if "palm" in parts:
             res["palm"] = palm_measure(doc, sheet, name in MATE, name == "default")
+        if "gauntlet" in parts:
+            res["gauntlet"] = gauntlet_measure(doc, sheet)
         for part in parts:
             shape = doc.getObject(part).Shape.copy()
             shape.Placement = App.Placement()   # the part's own frame, without its place in the print layout
             if part.endswith("_prox") or part.endswith("_dist"):          # print orientation of part_print()
                 shape.translate(App.Vector(0, 0, float(sheet.get("dZb_%d" % DIGITS.index(part[:-5])))))
+            if part in GAUNT:                   # palm frame -> bed face on Z = 0
+                shape.translate(App.Vector(0, 0, -float(sheet.get("z_cut"))))
             if part in PALM:                    # palm frame -> bed face on Z = 0; cover and pad: cover_x0 at the origin
                 shape.translate(App.Vector(0 if part == "palm" else -float(sheet.get("cover_x0")), 0, -float(sheet.get("z_cut"))))
             bb = shape.optimalBoundingBox(False, False)
-            fine = (0.01, 0.1) if part == "palm" else (0.004, 0.05)
+            fine = (0.01, 0.1) if part in ("palm", "gauntlet") else (0.004, 0.05)
             mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=fine[0], AngularDeflection=fine[1], Relative=False)
             stl = os.path.join(SCRATCH, "fc_%s__%s.stl" % (name, part))
             mesh.write(stl)
@@ -363,6 +448,9 @@ def scad_defines(cells):
         base, _, idx = alias.rpartition("_")
         if base in VECTORS:
             vectors.setdefault(base, list(VECTORS[base]))[int(idx)] = value
+        elif len(alias) == 5 and alias[:2] == "fs" and alias[2] in "012" and alias[3] == "_" and alias[4] in "dwhe":
+            sec = vectors.setdefault("forearm_sections", [list(r) for r in FOREARM_SECTIONS])
+            sec[int(alias[2])]["dwhe".index(alias[4])] = value
         else:
             d += ["-D", "%s=%s" % (alias, value)]
     for base, v in vectors.items():
@@ -381,6 +469,14 @@ def scad_export(job):
     if r.returncode or not os.path.exists(out):
         return name, part, None, "\n".join(l for l in r.stderr.splitlines() if "ERROR" in l or "WARNING" in l)[-600:]
     return name, part, out, ""
+
+
+def scad_accepts(job):
+    """Does pechand.scad accept these values (no assert() fails)? An echo export evaluates the asserts only."""
+    openscad, key, cells = job
+    out = os.path.join(SCRATCH, "assert_%s.echo" % key)
+    subprocess.run([openscad, "-o", out] + scad_defines(cells) + [os.path.join(ROOT, "openscad", "pechand.scad")], capture_output=True)
+    return key, os.path.exists(out) and "Assertion" not in open(out).read()
 
 
 def compare(job):
@@ -418,7 +514,7 @@ def compare(job):
             b = trimesh.Trimesh(*trimesh.remesh.subdivide_to_size(b.vertices, b.faces, 8), process=False)
         dev = max(dev, float(trimesh.proximity.closest_point(b, pts)[1].max()))
     r["dev"] = dev
-    if part in PALM:
+    if part in PALM + GAUNT:
         # 0.5 mm band at a fixed density of one sample per mm2 of surface, both ways, by region; and
         # the area of the outline 0.02 mm above the bed
         k = info["cells"]
@@ -435,6 +531,20 @@ def compare(job):
                 reg[(y > k["wall_min"] + 0.5) & (x > k["pw_x"])] = 2
                 reg[(x < k["pw_x"]) & (abs(y) > k["y_lug0"] - 0.5)] = 1
                 reg[(z < k["palm_cover_t"] + 1.2) & (x >= k["palm_x0"] - 0.01)] = 0
+            elif part == "gauntlet":
+                zp = z + k["z_cut"]                                   # palm frame
+                xd = (x - k["dk_x0"]) * k["dk_c"] - (zp - k["z_deck"]) * k["dk_s"]          # deck frame
+                zd = (x - k["dk_x0"]) * k["dk_s"] + (zp - k["z_deck"]) * k["dk_c"]
+                rr = np.hypot(x, zp)
+                reg = np.full(len(pts), 4)
+                reg[(x > k["blk_xr"] - 1) & (x < -k["ramp_d0"] + 1) & (abs(y) < k["blk_yf"] + 1) & (zp > k["blk_z0"])] = 3
+                reg[(abs(y) > k["y_arm0"] - 0.5) & (x > -(k["g_d0"] + k["arm_blend_len"])) & (abs(zp) < k["lug_r"] + 1)] = 2
+                reg[(x > -k["g_d0"] + 0.5) & (abs(y) > k["y_arm0"] - 0.5)] = 2
+                flat = (abs(abs(y) - k["y_arm0"]) < 0.01) | (abs(abs(y) - k["y_arm0"] - k["arm_t"]) < 0.01)
+                reg[(x > -k["g_d0"] + 0.5) & (rr < k["lug_r"] - k["edge_r"] - 0.3) & flat] = 0
+                reg[(abs(y) > k["y_arm0"] - 0.5) & (rr < k["wrist_cb_d"] / 2 + 0.1)] = 0
+                reg[(abs(xd) < k["act_len"] / 2 - k["act_edge"] - 0.3) & (abs(y) < k["act_width"] / 2 - k["act_edge"] - 0.3)
+                    & (zd > k["act_floor"] - 0.3) & (zd < k["act_top"] + 0.3)] = 1
             else:
                 reg = np.zeros(len(pts), int)
             where.append(reg)
@@ -449,6 +559,8 @@ def compare(job):
         r["outline"] = area
         if max(q[1] for q in r["regions"]) > LIMITS["band"]:
             r["notes"].append("outside the %.1f mm band" % LIMITS["band"])
+        if part == "gauntlet" and any(q[1] > LIMITS["bbox"] for g, q in zip(r["region_ids"], r["regions"]) if g in G_TIGHT):
+            r["why"].append("functional surface beyond %.2f mm" % LIMITS["bbox"])
     if not c["valid"] or c["solids"] != 1:
         r["why"].append("not one valid solid")
     if not c["changed"]:
@@ -478,6 +590,10 @@ def main():
             refs[(name, part)] = path
     if None in refs.values():
         sys.exit("OpenSCAD export failed")
+    # sweep steps that pechand.scad itself rejects: still run, reported, not counted as failures
+    sweep_jobs = [(openscad, "%s_%s" % (aliases[0], v), {a: v for a in aliases}) for aliases, values in SWEEPS for v in values]
+    with Pool(min(8, os.cpu_count() or 2)) as pool:
+        accepted = dict(pool.map(scad_accepts, sweep_jobs))
 
     env = dict(os.environ, PECHAND_FC_STAGE="1", PECHAND_FCSTD=FCSTD, PECHAND_SCRATCH=SCRATCH)
     result = os.path.join(SCRATCH, "check_parametric.json")
@@ -491,7 +607,15 @@ def main():
 
     with Pool(min(8, os.cpu_count() or 2)) as pool:
         cmp = {(n, p): r for n, p, r in pool.map(
-            compare, [(n, p, refs[(n, p)], fc["cases"][n]["parts"][p], fc["cases"][n].get("palm")) for n, _, parts, _ in CASES for p in parts])}
+            compare, [(n, p, refs[(n, p)], fc["cases"][n]["parts"][p], fc["cases"][n].get("gauntlet" if p == "gauntlet" else "palm")) for n, _, parts, _ in CASES for p in parts])}
+
+    # A part that keeps its default shape fails only when the OpenSCAD part did change: several cases
+    # set a parameter that does not act on every part they list.
+    for (n, p), r in cmp.items():
+        d = cmp.get(("default", p))
+        if "shape did not change" in r["why"] and d and abs(r["ref_volume"] - d["ref_volume"]) <= 1e-9 * d["ref_volume"]:
+            r["why"].remove("shape did not change")
+            r["notes"].append("unchanged, as the OpenSCAD part")
 
     print("FreeCAD %s, document %s (%d bytes, %d objects)" % (fc["version"], FCSTD, os.path.getsize(FCSTD), fc["objects"]))
     print("Object types: " + ", ".join(fc["types"]))
@@ -528,7 +652,22 @@ def main():
                     part, r["outline"][0], r["outline"][1], 100 * (r["outline"][0] - r["outline"][1]) / r["outline"][1]))
                 for g, (n, mx, p99, over) in zip(r["region_ids"], r["regions"]):
                     print("      %-34s %6d samples  max %.3f mm  99 %% within %.3f mm  %.2f %% beyond 0.5 mm" % (
-                        REGIONS[g] if part == "palm" else "whole part", n, mx, p99, over))
+                        REGIONS[g] if part == "palm" else G_REGIONS[g] if part == "gauntlet" else "whole part", n, mx, p99, over))
+        if "gauntlet" in c:
+            m = c["gauntlet"]
+            for j, where, vol, gap in m.get("slider", []):
+                print("  slider in channel %+d (%s): overlap %.4f mm3, smallest gap %.4f mm (slide_clear %.2f)" % (j, where, vol, gap, m["cells"]["slide_clear"]))
+                if vol > 0.01:
+                    failed.append("%s/slider overlap" % name)
+            if "lid" in m:
+                print("  lid in its pocket: overlap %.4f mm3, smallest gap %.4f mm; lifted 0.02 mm: overlap %.4f mm3, smallest gap %.4f mm "
+                      "(lid_clear %.2f, horizontal)" % (m["lid"][0], m["lid"][1], m["lid"][2], m["lid"][3], m["cells"]["lid_clear"]))
+                if m["lid"][2] > 0.01:
+                    failed.append("%s/lid overlap" % name)
+            for a, vol, gap in m.get("hinge", []):
+                print("  palm on the hinge, wrist flexed %g deg: overlap %.4f mm3, smallest gap %.4f mm" % (a, vol, gap))
+                if vol > 0.05:
+                    failed.append("%s/hinge overlap" % name)
         if "palm" in c:
             m = c["palm"]
             for label, d, dd, off, tilt in m["holes"]:
@@ -559,11 +698,15 @@ def main():
     print("Worst over all rows: volume %+.3f %%, bounding box %.4f mm, symmetric difference %.3f %%, surface distance %.3f mm." % (
         worst["dvol"], worst["dbb"], worst["symp"], worst["dev"]))
     for sw in fc.get("sweeps", []):
-        errs = [(r["value"], r["errors"]) for r in sw["rows"] if r["errors"]]
+        ok = lambda r: accepted.get("%s_%s" % (sw["aliases"][0], r["value"]), True)
+        errs = [(r["value"], r["errors"]) for r in sw["rows"] if r["errors"] and ok(r)]
+        outside = [(r["value"], r["errors"]) for r in sw["rows"] if r["errors"] and not ok(r)]
         j = max(sw["rows"], key=lambda r: r["jump"][0])
-        print("SWEEP %-36s %2d steps %s: %d with errors%s; largest volume step %.1f %% (%s, at %s)" % (
-            " + ".join(sw["aliases"]), len(sw["rows"]), [r["value"] for r in sw["rows"]], len(errs),
-            " %s" % errs if errs else "", j["jump"][0], j["jump"][1], j["value"]))
+        print("SWEEP %-36s %2d steps %s%s: %d with errors%s%s; largest volume step %.1f %% (%s, at %s)" % (
+            " + ".join(sw["aliases"]), len(sw["rows"]), [r["value"] for r in sw["rows"]],
+            " (rejected by pechand.scad: %s)" % [r["value"] for r in sw["rows"] if not ok(r)] if not all(ok(r) for r in sw["rows"]) else "",
+            len(errs), " %s" % errs if errs else "", "; outside the asserts, with errors (not counted): %s" % outside if outside else "",
+            j["jump"][0], j["jump"][1], j["value"]))
         if errs:
             failed.append("sweep " + sw["aliases"][0])
     print("All cases were set one after another in the spreadsheet of the saved file, opened once in a fresh FreeCAD process; "

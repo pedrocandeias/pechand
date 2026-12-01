@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.52.0 (2026-11-30) -->
+<!-- pechand-version: 0.55.0 (2026-12-01) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -98,6 +98,16 @@ grooves on the back of the hand; hinge pins that do not stand proud; a fuller pa
 studied for a bench coupon, not adopted. No Kwawu mesh, code or dimensions were copied (the Kwawu
 hand parts are imported STLs and were not used). PEC HAND is parametric and wrist-powered, unlike
 the elbow-powered Kwawu, and is not endorsed by or affiliated with the Kwawu project.
+
+## Render assets
+
+The person illustrations use the MakeHuman body and rig through the MPFB Blender extension.
+The studio render script can also load the MakeHuman CC0 system asset pack for clothing and skin
+and Poly Haven textures and HDRIs for materials and lighting. These optional assets are loaded
+from the local render cache. The printable parts come from the PEC HAND OpenSCAD model.
+
+- [MakeHuman and MPFB](https://www.makehumancommunity.org/)
+- [Poly Haven](https://polyhaven.com/)
 
 ## Electronics: boards and firmware
 
