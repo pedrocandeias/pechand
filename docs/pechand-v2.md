@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.57.0 (2026-12-02) -->
+<!-- pechand-version: 0.58.0 (2026-12-02) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -20,8 +20,10 @@ Kwawu geometry, code or dimensions were copied.
 
 Photographic-style renders of 2.0 made with `tools/render/marketing.py` (CC0 lighting, textures
 and MakeHuman assets, listed in `docs/third-party.md`): `assets/site/marketing/pechand-hero.jpg`,
-`pechand-macro.jpg` and `pechand-table.jpg`. The mug scene illustrates the look of the device; they are not
-evidence of grip function.
+`pechand-grip.jpg`, `pechand-macro.jpg` and `pechand-table.jpg`. The grip scene holds a slim 250 ml can
+(Ø 53 mm) at pose 0.60, placed so that no part meets the can; in the exported meshes the pads stand 1.2 mm
+(thumb) to 4.6 mm (middle, little) off its surface. The scenes illustrate the look of the device; they are
+not evidence of grip function.
 
 ## On a person
 

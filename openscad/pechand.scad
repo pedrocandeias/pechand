@@ -1,4 +1,4 @@
-// pechand-version: 0.57.0 (2026-12-02)
+// pechand-version: 0.58.0 (2026-12-02)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -30,7 +30,7 @@
 //
 // Part identifiers (variable `part`): palm, gauntlet, forearm (not in the wrist variant),
 //   tendon_carriage, cable_hanger (humeral variant), shoulder_cap, forearm_cover, upper_cover,
-//   elbow_pin (shoulder variant), servo_tray, servo_cover, button_cap (drive = "servo", wrist variant),
+//   elbow_pin (shoulder variant), servo_tray, servo_cover, button_cap, tendon_comb (drive = "servo", wrist variant),
 //   servo_drum (wrist variant with drive = "servo", and shoulder variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
 //   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin,
@@ -49,7 +49,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, upper_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, button_cap, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
+part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, upper_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, button_cap, tendon_comb, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -369,7 +369,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.57.0";
+pechand_version = "0.58.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -1130,6 +1130,10 @@ assert(!servo_on || (button_travel >= 0.1 && button_cap_gap >= 0.15 && button_ca
                      && btc_pd >= 0.2 && btc_d >= 8
                      && btn_x + btn_ch_r + 1.2 <= tr_x1 - 1.2 - 0.5),
        "button cap: the gap must be 0.15 to 0.6 mm, the cap at most 1.5 mm proud, the lip at least 0.6 mm, the cap's travel at least 0.25 mm more than button_travel, the actuator must reach at least 0.2 mm into the pocket of the cap at rest (button_height), the cap must be at least 8 mm across, and its seat must clear the rib over the distal servo");
+assert(!servo_on || (min([for (i = [0:4]) cb_fz(i) - cb_lip]) >= tr_zax + 0.5 && cb_top - cb_fz(0) - tendon_d >= 0.8
+                     && tr_cov + 1.7 + 1.5 <= cb_x1 && min([for (s = [0:servo_count - 1]) cw_i(s)]) >= abs(pod_yc) + 3.2 + 1.5
+                     && cw_o + cb_fit + 1.2 <= pcb_y0 - 0.2),
+       "tendon comb: the rounded edge of every slot floor must stay 0.5 mm above the split plane, the finger slots must rise 0.8 mm above the tendon, the plate must reach 1.5 mm past the distal cover screw, the slots in the cover must clear its head, and the recess in the base must clear the board groove");
 assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
        "arm_style must be wrist, elbow, humeral or shoulder");
 assert(!shoulder || (g_d1 + sh_off + lug_r + sf_fork_x / cos(carry_angle) - su_zb * tan(carry_angle) <= build_volume[0] && 2 * su_hw <= build_volume[1]
@@ -2126,6 +2130,8 @@ module part_print(id) {
         if (id == "servo_cover" && servo_on) translate([0, 0, -tr_zax]) multmatrix(M_tray_inv) servo_cover_make();
         // the cap prints on the underside of its flange; the pod is not mirrored for a left hand, nor is the cap
         if (id == "button_cap" && servo_on) mirror([0, side == "left" ? 1 : 0, 0]) translate([-btn_x, -btn_y, -btc_z0]) button_cap_shape();
+        // the comb prints on its plate; like the pod it is not mirrored for a left hand, but its slots follow the drums
+        if (id == "tendon_comb" && servo_on) mirror([0, side == "left" ? 1 : 0, 0]) translate([-cb_x0, 0, cb_sink - tr_zax]) tendon_comb_shape();
         if (id == "servo_drum" && (servo_on || shoulder)) servo_drum_make();
         if (id == "forearm_cover" && shoulder) translate([sf_d1 + 14, 0, sf_tray_t - z_cut]) forearm_cover_make();
         if (id == "elbow_pin" && shoulder) elbow_pin_make();
@@ -2682,6 +2688,56 @@ module button_cap_shape() {
     }
 }
 module button_cap_make() { multmatrix(M_pod) button_cap_shape(); }
+// Tendon comb (part tendon_comb): a printed comb in the distal nose of the pod gives each tendon its own slot,
+// open at the top, at the height where the tendon leaves the top of its drum step and in the order of the grooves.
+// The tendons are laid into it before the cover goes on, and the slots in the cover close over it. Its plate lies
+// in a recess in the nose of the base, under the split plane, and the distal cover screw passes through it.
+cb_sw = tendon_d + 0.4;                                  // slot width (0.4 mm diametral clearance round the tendon)
+cb_fin = 1;                                              // wall between two slots
+cb_wall = 1;                                             // least wall outside the outer slots
+cb_p = cb_sw + cb_fin;                                   // slot pitch
+cb_fit = 0.2;                                            // clearance per side round the comb, in the slots of the cover and the recess of the base
+cb_sink = 1.6;                                           // plate thickness under the split plane
+cb_x0 = tr_len / 2 + 0.3;                                // proximal face (the cavity of the base ends at tr_len / 2)
+cb_x1 = tr_cov + 5.3;                                    // distal face
+cb_lip = 2;                                              // radius of the distal edge of each slot floor, where the tendon turns down to the palm
+cw_o = tr_yd - 0.3;                                      // outer face of the slots in the cover
+cw_t = tr_zax + drum_rf + 1.6;                           // their roof
+cb_top = cw_t - cb_fit;
+function cb_n(s) = len([for (i = [0:4]) if (drum_s(i) == s) i]);   // tendons on the side of drum s
+// inner face of the slot in the cover on the side of drum s: as wide as the drum, or wider for more tendons
+function cw_i(s) = min(tr_hb + 1.3, cw_o - (cb_n(s) * cb_p - cb_fin + 2 * cb_wall + 2 * cb_fit));
+// a digit's slot: Y in the pod frame and the height of its floor. The slots keep the order the tendons have at
+// the palm's fairlead, so the tendons do not cross over the wrist; on the thumb's drum the thumb and index lines
+// cross inside the pod instead, where the thumb runs lower, on the small step.
+function cb_key(i) = (drum_s(i) == 0 ? 1 : -1) * (side == "left" ? -1 : 1) * fl_slot[i];
+function cb_y(i) = let (s = drum_s(i), j = len([for (m = [0:4]) if (drum_s(m) == s && cb_key(m) < cb_key(i)) m]))
+    (s == 0 ? 1 : -1) * ((cw_i(s) + cw_o) / 2 + (j - (cb_n(s) - 1) / 2) * cb_p);
+function cb_fz(i) = tr_zax + (i == 4 ? drum_rt : drum_rf) - tendon_d / 2;
+module tendon_comb_shape() {
+    intersection() {
+        pod_loft(0);
+        difference() {
+            union() {
+                translate([cb_x0, -(cw_o - cb_fit), tr_zax - cb_sink]) cube([cb_x1 - cb_x0, 2 * (cw_o - cb_fit), cb_sink + 0.01]);
+                for (s = [0:servo_count - 1]) translate([cb_x0, s == 0 ? cw_i(s) + cb_fit : -(cw_o - cb_fit), tr_zax])
+                    cube([cb_x1 - cb_x0, cw_o - cw_i(s) - 2 * cb_fit, cb_top - tr_zax]);
+            }
+            for (i = [0:4]) translate([0, cb_y(i), 0]) {
+                translate([cb_x0 - 1, -cb_sw / 2, cb_fz(i)]) cube([cb_x1 - cb_x0 + 2, cb_sw, 40]);
+                difference() {                                      // rounded distal edge of the floor
+                    translate([cb_x1 - cb_lip, -cb_sw / 2, cb_fz(i) - cb_lip]) cube([cb_lip + 1, cb_sw, cb_lip + 0.01]);
+                    translate([cb_x1 - cb_lip, 0, cb_fz(i) - cb_lip]) y_cyl(2 * cb_lip, cb_sw + 1, $fn = 32);
+                }
+            }
+            translate([tr_cov, pod_yc, tr_zax - cb_sink - 1]) cylinder(d = 3.4, h = 40, $fn = 24);   // distal cover screw
+            sensor_cut();
+        }
+    }
+}
+module tendon_comb_make() { multmatrix(M_pod) tendon_comb_shape(); }
+// recess for the comb's plate in the nose of the base
+module tendon_comb_recess() { translate([tr_len / 2 - 0.5, -cw_o, tr_zax - cb_sink - 0.1]) cube([cb_x1 + cb_fit - tr_len / 2 + 0.5, 2 * cw_o, 10]); }
 // exit for the sensor cable on the split plane (wrist sensor: distal end; muscle sensor: proximal end)
 module sensor_cut() {
     if (servo_input != "button") translate([(servo_input == "wrist" ? 1 : -1) * (tr_len / 2 + tr_nose / 2), sens_y, tr_zax])
@@ -2773,6 +2829,7 @@ module servo_tray_make() {
             led_cut();
             sensor_cut();
             pcb_groove_cut();
+            tendon_comb_recess();
         }
         g_loft(pad_t + shell_t + 0.15, g_zcut);
     }
@@ -2801,9 +2858,9 @@ module servo_cover_make() {
             // seat for the main switch
             intersection() { pod_loft(tr_wall / 2); translate([sw_x - switch_size[0] / 2 - 1.75, -switch_size[1] / 2 - 1.75, pod_zt - switch_size[2]]) cube([switch_size[0] + 3.5, switch_size[1] + 3.5, 60]); }
         }
-        // tendon exits through the distal end
-        for (sy = servo_count == 2 ? [-1, 1] : [1]) translate([tr_len / 2 - 1, sy > 0 ? tr_hb + 1.3 : -tr_yd + 0.3, tr_zax - 1])
-            cube([tr_nose + 6, drum_w - 0.6, drum_rf + 2.6]);
+        // tendon exits through the distal end, over the tendon comb
+        for (s = [0:servo_count - 1]) translate([tr_len / 2 - 1, s == 0 ? cw_i(s) : -cw_o, tr_zax - 1])
+            cube([tr_nose + 6, cw_o - cw_i(s), cw_t - tr_zax + 1]);
         // screws into the base, heads sunk in the ends
         cell_cut(0.1);
         for (sx = [-1, 1]) translate([sx * tr_cov, pod_yc, 0]) {
@@ -2984,6 +3041,7 @@ module hand_assembly(c = 0, e = 0) {
             color("SteelBlue") servo_tray_make();
             servo_parts_aid(servo_step);
             if (servo_step >= 2) color("Orange") translate([0, 0, e]) servo_drums_place();
+            if (servo_step >= 2) color(part_col("tendon_comb")) translate([0, 0, e]) tendon_comb_make();
             if (servo_step >= 4) {
                 color("LightSteelBlue") translate([0, 0, 2 * e]) servo_cover_make();
                 color(part_col("button_cap")) translate([0, 0, 2 * e]) button_cap_make();
@@ -3011,7 +3069,8 @@ module aids(c = 0) {
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
             shoulder ? [] :
             servo_on ? let (r = i == 4 ? drum_rt : drum_rf) (servo_step < 2 ? [] :
-                       [xf(MG * M_pod, [tr_len / 2 + tr_nose - 2, drum_y(i), tr_zax + r]), xf(MG * M_pod, [drum_x(i), drum_y(i), tr_zax + r])]) :
+                       [xf(MG * M_pod, [cb_x1, cb_y(i), tr_zax + r]), xf(MG * M_pod, [cb_x0, cb_y(i), tr_zax + r]),
+                        xf(MG * M_pod, [drum_x(i), drum_y(i), tr_zax + r])]) :
             carriage ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
                     : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
                        xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
@@ -3078,6 +3137,9 @@ module interference(c) {
         intersection() { gauntlet_make(); servo_cover_make(); }
         // button cap 0.05 mm below its rest place (flange off the roof), in the cover
         intersection() { servo_cover_make(); translate(xf(M_tray, [0, 0, -0.05]) - xf(M_tray, [0, 0, 0])) button_cap_make(); }
+        // tendon comb in the recess of the base, 0.05 mm below the cover
+        intersection() { servo_tray_make(); tendon_comb_make(); }
+        intersection() { servo_cover_make(); translate(xf(M_tray, [0, 0, -0.05]) - xf(M_tray, [0, 0, 0])) tendon_comb_make(); }
     }
     if (!noact) multmatrix(M_gauntlet(c)) intersection() {
         gauntlet_make();
@@ -3098,7 +3160,7 @@ function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" || id ==
     : id == "gauntlet" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
     : id == "servo_cover" || id == "act_cover" || id == "forearm_cover" || id == "upper_cover" ? "LightSteelBlue"
     : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"
-    : id == "button_cap" ? "DarkSlateGray"
+    : id == "button_cap" || id == "tendon_comb" ? "DarkSlateGray"
     : ends(id, "_prox") ? "Wheat" : ends(id, "_dist") ? "Tan" : ends(id, "_pad") ? "DimGray"
     : id == "coupon" || id == "coupon_lid" ? "Gainsboro" : "Silver";
 module lp(id) { color(part_col(id)) part_print(id); }
@@ -3120,6 +3182,7 @@ module print_layout() {
             translate([150, 130, 0]) rotate(90) lp("servo_tray");
             translate([80, 130, 0]) rotate(90) lp("servo_cover");
             translate([150 + 26 * servo_count, 196, 0]) lp("button_cap");
+            translate([110, 204, 0]) rotate(90) lp("tendon_comb");
             for (k = [0:servo_count - 1]) translate([150 + 26 * k, 196, 0]) lp("servo_drum");
         } else if (!humeral) {
             for (j = [0:4]) translate([130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) lp("act_slider");

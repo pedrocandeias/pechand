@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.57.0 (2026-12-02) -->
+<!-- pechand-version: 0.58.0 (2026-12-02) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -360,8 +360,9 @@ wire routes inside the shells are drawn as aids only (`docs/pechand-variants.md`
 | Part | Qty | What it is |
 |---|---|---|
 | `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, two rails up to the split plane under the ends of the USB-C breakout's board, grooves in both end walls and a shallow groove along the floor for the electronics board, a recess and a closed pocket for the charger module, a 2.4 mm light hole over the status LED, two nut traps under the servo seats |
-| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; the USB-C port on top near the proximal end, in a tower under the roof that holds the vertical breakout (the charger module's own USB-C stays behind the proximal end wall); the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof; the button's seat holds the switch under a 0.8 mm ledge with a hole for its actuator, above it a round chamber for the flange of the button cap, which sits in the bore of a guard ring on the roof |
+| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; two slots for the tendons at the distal end, over the tendon comb; the USB-C port on top near the proximal end, in a tower under the roof that holds the vertical breakout (the charger module's own USB-C stays behind the proximal end wall); the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof; the button's seat holds the switch under a 0.8 mm ledge with a hole for its actuator, above it a round chamber for the flange of the button cap, which sits in the bore of a guard ring on the roof |
 | `button_cap` | 1 | Printed cap over the button: an 11.4 mm disc in the 12 mm bore of the guard ring (0.3 mm radial gap per side, `button_cap_gap`), its top 0.5 mm above the roof (`button_cap_proud`) and following the roof's outer face, with a 0.5 mm chamfer; a 14 mm flange under the roof that keeps it from coming out (`button_cap_lip`, 1 mm per side); a 4.2 mm pocket in its underside that sits over the actuator. It moves 0.5 mm (`button_cap_travel`) before its flange lands on the ledge, against an assumed switch travel of 0.25 mm (`button_travel`) plus a 0.1 mm gap at rest |
+| `tendon_comb` | 1 | Printed comb in the distal nose: one slot per tendon (1.2 mm wide, open at the top), at the height where the tendon leaves its drum step and in the order the tendons have at the palm; its plate lies in a recess in the base under the split plane and the distal cover screw passes through it. The tendons are laid in from above; the cover's slots close over it. Its slots follow the drums, so it differs between a right and a left hand |
 | `servo_drum` | 1 per servo | Stepped drum on the servo horn: the large step takes finger tendons, the small step the thumb tendon. The radii are computed from the tendon strokes and `servo_sweep` (7.9 mm and 4.0 mm for 120° at the defaults) |
 | `gauntlet` | 1 | Without the tensioner block, with two 3.4 mm holes for the pod screws |
 
@@ -564,7 +565,7 @@ OPENSCAD=/path/to/openscad tests/export_parts.sh exports-servo -D 'drive="servo"
 ```
 
 `servo_tray` prints upside down on the split plane and `servo_cover` on the split plane, both
-with supports inside; `servo_drum` prints on the face that meets the horn; `button_cap` prints
+with supports inside; `servo_drum` prints on the face that meets the horn; `tendon_comb` prints on its plate without support; `button_cap` prints
 on the underside of its flange without support (the pocket's 4.2 mm ceiling is bridged). PETG assumed. No
 slicer check is recorded.
 
@@ -579,7 +580,8 @@ and single-arm horn supplied with each servo, thin double-sided foam tape.
 | Base on the gauntlet | Two M3 screws from inside the gauntlet into nuts trapped under the servo seats |
 | Servo | Its seat and cradle, its own two screws through the tabs into pilot holes in the cradle, and a rib of the cover over its body |
 | Drum | The servo's horn in the recess of the drum and the horn screw through the drum |
-| Tendon | A knot behind its hole in the drum flange; the groove and the slot in the cover guide it |
+| Tendon | A knot behind its hole in the drum flange; its slot in the tendon comb and the drum groove guide it |
+| Tendon comb | Its plate in the recess of the base, under the cover; the distal cover screw passes through it |
 | Cell | Two saddles in the base, the end walls of the cavity, and two ribs of the cover |
 | Electronics board | Its two ends in grooves in the end walls of the base and the cover, its lower edge in a groove along the floor; the roof of the cover is a few millimetres above its upper edge |
 | Main switch | Its seat under the roof of the cover, lever through a slot; glue behind it (no clip is modelled) |
@@ -668,7 +670,9 @@ tabs into the pilot holes.
 
 **Step 3 — drums and tendons.** Fit a single-arm horn in the recess of each drum and fix it
 with the horn screw. With the servo at its open position, push the drum on the shaft with
-the knot holes on top. Lead each tendon over the top of its drum step, through its own hole
+the knot holes on top. Put the tendon comb into its recess in the distal nose of the base and
+lay each tendon into its own slot from above, in the order the tendons leave the palm (on the
+thumb's side, the thumb's slot is the lower one). Lead each tendon on over the top of its drum step, through its own hole
 in the flange, and knot it with the digit open and the line just taut. There is no screw
 adjuster in this drive: tension is set by the knot and by `SERVO_OPEN_US`.
 
@@ -695,7 +699,7 @@ flange last, so that the flange lies against the roof. Push the button into its 
 top meets the ledge, and fix it and the main switch in their seats under the roof of the
 cover (switch pins bent flat) and plug their leads into the board. Press the wire bundle into line with the
 notches of the two servo ribs.
-Lay the tendons in the two slots at the distal end and close the cover: the tower under its
+Check that each tendon is still in its slot of the comb and close the cover over the comb: the tower under its
 roof drops over the USB-C breakout, whose receptacle must come up into the port (check it from
 above before fixing the cover). Fix the cover with the two M3 × 8 screws. With the hand unloaded, raise `SERVO_CLOSED_US` in small steps until each
 digit just closes. Stop if a servo hums against a stop.
@@ -747,7 +751,7 @@ Still not designed:
 - the mounts of the Hall sensor, the magnet and the electrodes, and clips for the button and the switch.
 
 Known weak points of this geometry: each servo is held by two small screws in printed pilot
-holes, the drum relies on the fit of an assumed horn shape, three tendons share one groove,
+holes, the drum relies on the fit of an assumed horn shape, three tendons share one groove, the comb's walls between slots are 1 mm thick and up to about 9 mm high,
 the pod adds about 121 cm³ of plastic and a cell of about 45–50 g to the gauntlet, is about 150 mm long and overhangs it at the sides, the wires share the cavity with moving
 drums and tendons, the cover screws cut their own thread in printed holes, and the USB-C breakout is held only by printed rims and rails sized from a listing (measure it), with the plug standing straight up from the forearm while it is in. Inside the
 base and the cover, the servo seats and ribs are faces over open space in print orientation

@@ -1,4 +1,4 @@
-# pechand-version: 0.57.0 (2026-12-02)
+# pechand-version: 0.58.0 (2026-12-02)
 """Photographic marketing stills of PEC HAND 2.0 (wrist variant) from an exported scene folder.
 
 Usage (from the repository root):
@@ -13,14 +13,16 @@ Environment: SAMPLES (default 320), PCT (resolution percent, for tests), OUT, WE
 ASSETS (asset cache, default ~/.cache/pechand-render-assets), STATURE (mm, default 1700).
 
 Shots:
-    hero   3:2  the hand and gauntlet alone on a seamless paper backdrop (studio HDRI + softboxes)
-    grip   4:5  the device on the person's forearm, thumb and index pads on the handle of a mug
-    table  3:2  the person at a kitchen counter in a bright interior, the hand resting on the counter
+    hero   3:2  the hand and gauntlet lying on their ulnar side on a seamless paper backdrop
+    grip   4:5  the person holding a plain drink can in front of the body, all digits closed round it
+    table  3:2  the person at a kitchen counter, the hand relaxed on its little-finger side
     macro  4:5  the fingers and flexure joints from close by, shallow depth of field
 The person is a male MPFB body (gender macro 1, other macros at their defaults, scaled to STATURE); the
 right hand is removed and the device placed on the wrist joint as in person_wrist.py (the person,
-residual end and placement code is taken from there). Faces are kept out of frame. The mug pose is
-chosen from the modelled pad spacing. The script reports remaining intersections with the mug.
+residual end and placement code is taken from there). Faces are kept out of frame. The grip pose
+and the can (330 ml or slim 250 ml) are chosen from the exported meshes by plan_grasp: no device
+point inside the can, smallest worst pad-to-surface gap; the gaps and any intersection with the
+device or the person are logged. The picture illustrates the hand closed round a can, nothing more.
 
 Assets (downloaded by hand into ASSETS, never into the repository; licences in docs/third-party.md):
     hdri/studio_small_09_4k.hdr, hdri/lebombo_4k.hdr                       Poly Haven, CC0
@@ -226,7 +228,7 @@ def fabric_tex(name, folder, tint=None, scale=1.0, uv=True, sheen=0.5, extra_nor
     nm = node(nt, "ShaderNodeNormalMap", Strength=0.8); nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
     if extra_normal:
         te = image_tex(nt, extra_normal, tc.outputs["UV"], True)
-        nm2 = node(nt, "ShaderNodeNormalMap", Strength=2.6); nt.links.new(te.outputs["Color"], nm2.inputs["Color"])
+        nm2 = node(nt, "ShaderNodeNormalMap", Strength=1.6); nt.links.new(te.outputs["Color"], nm2.inputs["Color"])
         # combine: detail normal perturbs the fold normal (approximate, by adding the offsets)
         add = node(nt, "ShaderNodeVectorMath"); add.operation = "ADD"
         sub = node(nt, "ShaderNodeVectorMath"); sub.operation = "SUBTRACT"
@@ -420,7 +422,7 @@ def lathe(name, prof, seg=128):
     return me
 
 MUG_R, MUG_H, HANDLE_X, HANDLE_Z = 41.0, 96.0, 30.0, 50.0           # mm; the handle bar's centre line at x = R + HANDLE_X
-def make_mug(mat, thick=7.0, liquid=True, width=5.0):
+def make_mug(mat, thick=7.0, liquid=True):
     """A stoneware mug in mm (axis Z, base on Z = 0, handle on +X); returns the object (unscaled)."""
     R, H, w = MUG_R, MUG_H, 4.0
     prof = [(0, 0.6), (R - 7, 0.6), (R - 5.5, 0), (R - 3.2, 0), (R - 1.2, 1.4), (R - 0.2, 4), (R, 8), (R, H - 3),
@@ -443,7 +445,7 @@ def make_mug(mat, thick=7.0, liquid=True, width=5.0):
     for i, p in enumerate(pts):
         tdir = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
         nrm = Vector((0, 1, 0)).cross(tdir).normalized()
-        rings.append([bm.verts.new(p + Vector((0, 1, 0)) * (thick / 2) * math.sin(2 * math.pi * k / K) + nrm * width * math.cos(2 * math.pi * k / K))
+        rings.append([bm.verts.new(p + Vector((0, 1, 0)) * (thick / 2) * math.sin(2 * math.pi * k / K) + nrm * 5.0 * math.cos(2 * math.pi * k / K))
                       for k in range(K)])
     for a, b_ in zip(rings, rings[1:]):
         for k in range(K):
@@ -793,7 +795,7 @@ def person_scene(UA, FA, back, pose):
         fx = bpy.data.textures.new("folds", "WOOD"); fx.wood_type = "BANDNOISE"; fx.noise_basis_2 = "SIN"
         fx.turbulence = 5.0; fx.noise_scale = 0.25
         m = clothes.modifiers.new("folds", "DISPLACE"); m.texture = fx; m.texture_coords = "OBJECT"; m.texture_coords_object = ax
-        m.strength = 0.003; m.mid_level = 0.5; m.direction = "NORMAL"
+        m.strength = 0.0012; m.mid_level = 0.5; m.direction = "NORMAL"
         m = clothes.modifiers.new("thick", "SOLIDIFY"); m.thickness = 0.0012; m.offset = 1
     D = load_device(M, pose, G)
     straps = [strap(x, G, gV, gT, bvh, M["webbing"]) for x in GF["strap_x"]]
@@ -875,19 +877,6 @@ def strap(xs, G, gV, gT, bvh, mat):
 
 # ---------------------------------------------------------------------------------------------
 # Shots
-def pad_gap(pose):
-    """Closest points of the thumb and index pads at a pose (gauntlet frame, mm)."""
-    F = FR[pose]
-    pts = {}
-    for d in ("thumb", "index"):
-        V, T = PADS[d]
-        Mx = np.array(part_matrix(F, d + "_pad"))
-        pts[d] = (np.c_[V, np.ones(len(V))] @ Mx.T)[:, :3]
-    t, ix = pts["thumb"], pts["index"]
-    D = np.linalg.norm(t[:, None, :] - ix[None, :, :], axis=2)
-    i, j = np.unravel_index(np.argmin(D), D.shape)
-    return D[i, j], Vector(t[i]), Vector(ix[j])
-
 def floor_sweep(mat, w=4.0, depth=3.0, height=2.2, r=0.6):
     """A paper sweep: flat floor running into a curved wall (Y+ at the back)."""
     me = bpy.data.meshes.new("sweep"); verts, faces = [], []
@@ -998,54 +987,135 @@ def person_mats(M):
     M["webbing"] = webbing_mat()
     M["ceramic"] = ceramic_mat()
 
-def shot_grip():
-    new_scene()
-    global PADS
-    PADS = {d: stl_np(os.path.join(scene_dir, d + "_pad.stl")) for d in ("thumb", "index")}
-    # pose: thumb-index pad gap just under the handle thickness (soft pads), handle 7 mm thick
-    gaps = [(abs(pad_gap(k)[0] - 6.6), k) for k in range(10, 34)]
-    pose = min(gaps)[1]
-    gap, pt, pi_ = pad_gap(pose)
-    n = (pt - pi_).normalized()
-    log("grip pose %.3f, pad gap %.1f mm" % (FR[pose]["pose"], gap))
-    FA = Vector((0.25, -1, -0.15)).normalized()
-    X = FA; U = Vector((0, 0, 1)); U = (U - X * U.dot(X)).normalized(); W = U.cross(X)
-    t = math.atan(n.z / n.y) if abs(n.y) > 1e-6 else math.pi / 2       # n horizontal in the world
-    back = U * math.cos(t) + W * math.sin(t)
-    person, G, D, J, M = person_scene((-0.10, -0.12, -1), FA, back, pose)
-    pinch = G @ ((pt + pi_) / 2); nw = (G.to_3x3() @ n).normalized()
-    zb = Vector((0, 0, 1)); zb = (zb - nw * zb.dot(nw)).normalized()
-    mug = make_mug(M["ceramic"], thick=gap + 0.5)
-    parts = {k: bvh_of([o]) for k, o in D.items() if o.type == "MESH" and not k.endswith("_pad")}
-    mug.matrix_world = Matrix.Identity(4); upd()
-    mV, mT = mesh_arrays(mug); mV = np.c_[mV, np.ones(len(mV))]; mT = [tuple(t) for t in mT]
+def nelder_mead(f, x0, step, iters=300):
+    n = len(x0); X = [np.array(x0, float)] + [np.array(x0, float) + np.eye(n)[k] * step[k] for k in range(n)]
+    Fv = [f(x) for x in X]
+    for it in range(iters):
+        o = np.argsort(Fv); X = [X[k] for k in o]; Fv = [Fv[k] for k in o]
+        c = np.mean(X[:-1], 0); xr = c + (c - X[-1]); fr = f(xr)
+        if fr < Fv[0]:
+            xe = c + 2 * (c - X[-1]); fe = f(xe)
+            X[-1], Fv[-1] = (xe, fe) if fe < fr else (xr, fr)
+        elif fr < Fv[-2]: X[-1], Fv[-1] = xr, fr
+        else:
+            xc = c + 0.5 * (X[-1] - c); fc = f(xc)
+            if fc < Fv[-1]: X[-1], Fv[-1] = xc, fc
+            else:
+                X = [X[0]] + [X[0] + 0.5 * (x - X[0]) for x in X[1:]]; Fv = [Fv[0]] + [f(x) for x in X[1:]]
+    k = int(np.argmin(Fv)); return X[k], Fv[k]
+
+CANS = {"330 ml": (33.0, 115.0), "250 ml slim": (26.5, 115.0)}           # radius, height (mm)
+def plan_grasp():
+    """Power grasp round a drink can, from the exported meshes (gauntlet frame, mm). For each can
+    size and each pose from 0.6 to 1, the can (a cylinder, axis free near the palm's width) is placed
+    where no device point is closer than 0.3 mm to its axis than its radius, and where the worst
+    distance from a pad to its surface is smallest. Returns the best (can, pose) with its gaps."""
+    ARR = {fn[:-4]: stl_np(os.path.join(scene_dir, fn)) for fn in os.listdir(scene_dir) if fn.endswith(".stl")}
     best = None
-    for sgn in (1, -1):
-        for tilt in range(-180, 180, 15):
-            for slide in (-10, 0, 10):
-                y = nw * sgn
-                zt = Matrix.Rotation(math.radians(tilt), 3, y) @ zb
-                x = y.cross(zt)
-                R = Matrix((x, y, zt)).transposed().to_4x4()
-                Mw = Matrix.Translation(pinch) @ R @ Matrix.Scale(0.001, 4) @ Matrix.Translation((-(MUG_R + HANDLE_X), 0, -HANDLE_Z - slide))
-                V = (mV @ np.array(Mw).T)[:, :3]
-                mb = BVHTree.FromPolygons([tuple(p) for p in V], mT)
-                hits = {k: len(mb.overlap(b_)) for k, b_ in parts.items()}
-                score = (sum(hits.values()), -round(zt.z, 1), abs(slide))
-                if best is None or score < best[0]: best = (score, Mw, tilt, slide, {k: v for k, v in hits.items() if v})
-    mug.matrix_world = best[1]
-    log("mug: tilt %d deg, slide %d mm, overlapping triangle pairs (pads excluded): %s" % (best[2], best[3], best[4]))
+    for k in range(24, 41, 2):
+        F = FR[k]
+        P = {part: (np.c_[V, np.ones(len(V))] @ np.array(part_matrix(F, part)).T)[:, :3] for part, (V, T) in ARR.items()}
+        allp = np.concatenate(list(P.values()))
+        pads = [P[d + "_pad"] for d in DIGITS]
+        pc = np.mean([q.mean(0) for q in pads], 0)
+        for name, (R, H) in CANS.items():
+            def geom(x):
+                a1, a2, u, v = x
+                ax = np.array([math.sin(a1) * math.cos(a2), math.cos(a1) * math.cos(a2), math.sin(a2)])
+                e1 = np.cross(ax, [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
+                c = pc + e1 * u + e2 * v
+                def rad(Q):
+                    d = Q - c; t = d @ ax
+                    return np.linalg.norm(d - np.outer(t, ax), axis=1), t
+                t0 = float(np.mean([rad(q)[1].mean() for q in pads]))
+                rA, tA = rad(allp); sel = np.abs(tA - t0) < H / 2
+                clear = float(rA[sel].min()) - R                             # >= 0.3: nothing inside
+                gaps = [float(rad(q)[0].min() - R) for q in pads]
+                return clear, gaps, ax, c, t0
+            def obj(x):
+                clear, g, ax, c, t0 = geom(x)
+                return max(g) + 0.2 * float(np.mean(g)) + 60 * max(0.0, 0.3 - clear)
+            bk = None
+            for u0 in (-30, 0, 30):
+                for v0 in (-30, 0, 30):
+                    for a20 in (-0.2, 0.2):
+                        x, fv = nelder_mead(obj, [0, a20, u0, v0], [0.15, 0.15, 8, 8])
+                        if bk is None or fv < bk[1]: bk = (x, fv)
+            clear, g, ax, c, t0 = geom(bk[0])
+            ok = clear >= 0.29
+            log("grasp pose %.3f, can %s: clearance %.2f mm, axis %s, pad gaps (index middle ring little thumb) %s mm%s"
+                % (F["pose"], name, clear, np.round(ax, 2), np.round(g, 2), "" if ok else "  [rejected: intersects]"))
+            if ok and (best is None or max(g) < max(best[3])): best = (k, name, R, g, ax, c, t0, H)
+    return best
+
+def make_can(R, H):
+    """A plain, unbranded drink can (mm, axis Z, base at Z = 0): brushed aluminium, domed base,
+    necked top with a lid and a ring pull."""
+    prof = [(0, 4.5), (R - 9, 2.2), (R - 6, 0.0), (R - 3.5, 0.0), (R - 0.6, 2.5), (R, 7.0), (R, H - 13), (R - 1.5, H - 8),
+            (R - 5.5, H - 2.2), (R - 5.6, H - 0.4), (R - 6.8, H), (R - 7.6, H - 1.2), (R - 8.0, H - 3.0), (0, H - 3.0)]
+    me = lathe("can", prof)
+    o = bpy.data.objects.new("can", me); bpy.context.scene.collection.objects.link(o)
+    m, nt, b = principled("aluminium")
+    b.inputs["Base Color"].default_value = srgb((214, 216, 220)); b.inputs["Metallic"].default_value = 1.0
+    b.inputs["Roughness"].default_value = 0.28; b.inputs["Anisotropic"].default_value = 0.7
+    tg = nt.nodes.new("ShaderNodeTangent"); tg.direction_type = "RADIAL"; tg.axis = "Z"
+    nt.links.new(tg.outputs[0], b.inputs["Tangent"])
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    br = node(nt, "ShaderNodeTexNoise", Detail=4.0); br.inputs["Scale"].default_value = 1.0
+    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.02, 0.02, 30.0)   # streaks round the can
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], br.inputs["Vector"])
+    mr = node(nt, "ShaderNodeMapRange"); mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 0.22, 0.34
+    nt.links.new(br.outputs["Fac"], mr.inputs["Value"]); nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
+    me.materials.append(m)
+    # ring pull: a flat ring on the lid, offset from the centre
+    tab = bpy.data.meshes.new("tab"); bm = bmesh.new()
+    bmesh.ops.create_circle(bm, cap_ends=False, radius=6.5, segments=32)
+    bmesh.ops.create_circle(bm, cap_ends=False, radius=3.8, segments=32)
+    bm.verts.ensure_lookup_table(); outer, inner = bm.verts[:32], bm.verts[32:]
+    for k in range(32): bm.faces.new((outer[k], outer[(k + 1) % 32], inner[(k + 1) % 32], inner[k]))
+    bm.to_mesh(tab); bm.free()
+    t = bpy.data.objects.new("tab", tab); bpy.context.scene.collection.objects.link(t); t.parent = o
+    t.location = (0, R * 0.3, H - 2.6)
+    s_ = t.modifiers.new("t", "SOLIDIFY"); s_.thickness = 0.5
+    tab.materials.append(m)
+    return o
+
+def shot_grip():
+    """Power grasp (all digits closing together) round a plain drink can, as planned by plan_grasp;
+    forearm level in front of the body, elbow about 90 degrees, palm facing the body's midline."""
+    new_scene()
+    k, name, R, gaps, ax, c, t0, H = plan_grasp()
+    log("grip: pose %.3f, can %s (diameter %.0f mm), pad gaps index %.2f, middle %.2f, ring %.2f, little %.2f, thumb %.2f mm"
+        % (FR[k]["pose"], name, 2 * R, *gaps))
+    for o in list(bpy.context.scene.objects): bpy.data.objects.remove(o, do_unlink=True)
+    axv = Vector(ax)
+    pitch = math.asin(max(-0.6, min(0.6, axv.x)))                      # forearm pitched so that the can stands upright
+    h = Vector((0.12, -1, 0)).normalized(); up = Vector((0, 0, 1))
+    FA = h * math.cos(pitch) + up * math.sin(pitch)
+    e1 = Vector((1, 0, 0)); e2 = (axv - e1 * axv.x).normalized(); e3 = e1.cross(e2)
+    f1 = FA; f2 = (up - FA * up.dot(FA)).normalized(); f3 = f1.cross(f2)
+    Z = Vector((0, 0, 1)); back = f1 * Z.dot(e1) + f2 * Z.dot(e2) + f3 * Z.dot(e3)
+    person, G, D, J, M = person_scene((-0.06, -0.10, -1), FA, back, k)
+    zg = axv.normalized(); xg = Vector((1, 0, 0)); xg = (xg - zg * xg.dot(zg)).normalized(); yg = zg.cross(xg)
+    Mg = Matrix.Translation(Vector(c) + zg * (t0 - H / 2)) @ Matrix((xg, yg, zg)).transposed().to_4x4()
+    can = make_can(R, H)
+    can.matrix_world = G @ Mg; upd()
+    cb = bvh_of([can])
+    hits = {kk: len(cb.overlap(bvh_of([o]))) for kk, o in D.items() if o.type == "MESH"}
+    hits["person"] = len(cb.overlap(bvh_of([person])))
+    log("grip: can axis %.1f deg from vertical; intersecting triangle pairs: %s"
+        % (math.degrees((can.matrix_world.to_3x3() @ Vector((0, 0, 1))).angle(up)), {kk: v for kk, v in hits.items() if v} or "none"))
     lp = hdri_peak("lebombo", math.radians(150))
     hdri_world("lebombo", 1.0, math.radians(150))
-    c = pinch
-    view = Vector((-0.75, -0.55, 0.08)).normalized()
-    cam = camera(c + view * 0.6, c, 105, 3.2, aspect=(4, 5))
-    pts = bbox({k: v for k, v in D.items() if not k.startswith("tendon")}) + [mug.matrix_world @ Vector(b) for b in mug.bound_box]
-    d = fit_distance(cam, pts, 1.25)
-    cam.location = c + view * d
-    cam.data.dof.focus_distance = (c - cam.location).length
-    area_light("window", c + lp * 2.5, c, 900, 1.6, 2.2, 6200)
-    area_light("bounce", c + Vector((view.y, -view.x, -0.2)).normalized() * 1.2, c, 60, 1.5, 1.5, 4800)
+    cm = can.matrix_world @ Vector((0, 0, H / 2))
+    view = Vector((-0.55, -1.0, 0.30)).normalized()
+    cam = camera(cm + view * 0.8, cm, 85, 3.5, aspect=(4, 5))
+    pts = bbox({kk: v for kk, v in D.items() if not kk.startswith("tendon")}) + [can.matrix_world @ Vector(b) for b in can.bound_box]
+    d = fit_distance(cam, pts, 1.3)
+    cam.location = cm + view * d
+    cam.data.dof.focus_distance = (cm - cam.location).length
+    area_light("window", cm + lp * 2.5, cm, 900, 1.6, 2.2, 6200)
+    area_light("bounce", cm + Vector((view.y, -view.x, -0.2)).normalized() * 1.2, cm, 60, 1.5, 1.5, 4800)
     shoot("grip")
 
 def shot_table():

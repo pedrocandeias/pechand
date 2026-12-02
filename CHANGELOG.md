@@ -4,6 +4,22 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.58.0] - 2026-12-02
+
+### 2026-12-02
+#### Wrist variant – Servo pod tendon comb
+- new: part `tendon_comb` (`drive = "servo"`), a printed comb in the distal nose of the pod with one slot per tendon, 1.2 mm wide and open at the top, at the height where the tendon leaves the top of its drum step (the thumb's slot lower), in the order the tendons have at the palm so they do not cross over the wrist; the distal edge of each slot floor is rounded (2 mm); 10 × 41.1 × 10.9 mm, prints on its plate without support
+- update: `servo_tray` has a 1.7 mm recess in its distal nose for the comb's plate, under the split plane; the distal cover screw passes through the plate; the slots of `servo_cover` close over the comb with 0.2 mm clearance and widen for five tendons with one servo (`cw_i()`); with two servos the cover's geometry is unchanged
+- update: the comb's slots follow the drums, so the comb differs between a right and a left hand (the pod does not); derived sizes `cb_*` with an assert (slot floors above the split plane, slots above the tendon, plate past the screw, cover slots clear of the screw head, recess clear of the board groove)
+- update: assembly step 3 in `docs/pechand-electronics.md`: the comb goes into its recess and each tendon is laid into its slot before it is knotted to the drum; the tendon aids, the assembled, interference and print-layout views and `tests/export_parts.sh` include the comb; study image `assets/previews/pechand-tendon-comb.png`
+- fix: `tests/export_parts.sh` no longer stops under `set -e` when the model has no `tendon_comb`
+- note: export, mesh and interference pass for the default hand and the servo pod (right, left, one servo), 0 mm³ at all five poses; straight tendon lines from the palm over the comb to the drums meet neither the pod nor the servos, board and cell at pose 0, 0.5 and 1; default exports byte-identical
+- note: the Blender images of the pod do not show the comb yet; the 2.0 model (`pechandv2.scad`) still has the earlier pod without the comb and the button cap
+
+#### PEC HAND 2.0 – Gallery
+- update: the four marketing images in `assets/site/marketing/` are rendered again from the 0.57.0 wrist scene: hero lying on its side, the hand resting at the counter, close-up, and a new grip image holding a plain 250 ml can at pose 0.60 (pads 1.2–4.6 mm off its surface in the meshes, no part meeting it); `v2.html` and `docs/pechand-v2.md` show the grip image again
+- update: `tools/render/marketing.py` has a grasp search over poses and two can sizes, a can model, strap ends folded back, new hero and table poses and fainter layer lines on domed tips
+
 ## [0.57.0] - 2026-12-02
 
 ### 2026-12-02
