@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.55.0 (2026-12-01) -->
+<!-- pechand-version: 0.55.1 (2026-12-02) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -14,7 +14,7 @@ of 0.51.0, an arm split into as many parts as needed to fit any adult), then the
 The ideas learned from the Kwawu arm (Jacquin Buchanan) are listed in `docs/third-party.md`; no
 Kwawu geometry, code or dimensions were copied.
 
-![Back of the hand: 0.50.0, end of phase 2, phase 3](../assets/site/v2/compare-dorsal.jpg)
+![Back of the hand: 0.50.0, 2.0 with pin joints, 2.0 now](../assets/site/v2/compare-dorsal.jpg)
 
 ## On a person
 
@@ -41,9 +41,13 @@ comparison with one generated body, not a fit.
 | Joints | Pins, ears and tongues, proud heels and pin heads | Covered flexure joints (`joint_type = "flex"`): a drum under a hood and two TPU strips, no pins or knuckle rods; with `joint_type = "pin"` the pin joints with rounded heels and sunk wrist-pin heads |
 | Elastics | Open knot pockets and grooves, cords over the back | None with covered joints (optional hidden cord, `flex_elastic`); with pin joints, knot pockets closed by printed caps (`elastic_cap`) and the cord over each joint still visible |
 
-![Fingers close-up: 0.50.0, end of phase 2, phase 3](../assets/site/v2/compare-close-three.jpg)
+![Fingers close-up: 0.50.0, 2.0 with pin joints, 2.0 now](../assets/site/v2/compare-close-three.jpg)
 
-![Index finger: phase 2 against phase 3, with sections](../assets/site/v2/finger.jpg)
+![Index finger open; the fingers closed](../assets/site/v2/finger.jpg)
+
+![Palm side: rounder finger undersides and the TPU palm cover](../assets/site/v2/palmar.jpg)
+
+Animations: [back of the hand](../assets/site/v2/v2-hand.mp4), [palm side](../assets/site/v2/v2-hand-palmar.mp4).
 
 ## Phases
 
@@ -59,8 +63,10 @@ comparison with one generated body, not a fit.
    `joint_type = "pin"` gives the pin joints of 0.52.0 unchanged (byte-identical parts).
 5. **Rounder finger underside** (0.54.0): the flat each phalanx prints on stays, but it is
    narrower and blends into the sides with elliptical corners instead of an edge (see below).
-6. **Palm cover in TPU** (in progress): the one-piece TPU cover of 0.53 over the pocket and the
-   residual palm, adapted to the 2.0 palm; `palm_pad` goes.
+6. **Palm in TPU plates** (in progress): `palm_pad` is gone and the 0.54 TPU cover is in; next,
+   the change of 0.55: a palm 10.4 mm deeper closed by two flat TPU plates flush with its
+   underside, a removable ventilated `palm_cover` over the residual palm and a glued `palm_plate`
+   over the pocket.
 
 ## Rounder finger underside
 

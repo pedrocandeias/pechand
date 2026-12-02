@@ -4,6 +4,20 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.55.1] - 2026-12-02
+
+### 2026-12-02
+#### Renders – Deeper palm
+- update: the assembly images of the wrist, elbow, transhumeral and shoulder variants, the open and closed stills and GIFs of the four variants and their site copies are rendered again with the deeper palm, the removable `palm_cover` and the glued `palm_plate`
+- note: all eight configurations of `tests/export_parts.sh` pass on 0.55.0 (interference 0 mm³); parts other than `palm`, `palm_cover` and `palm_plate` are byte-identical to the 0.53 build; the shoulder detail views still show the earlier palm
+
+#### PEC HAND 2.0 – Page
+- update: `v2.html` and `docs/pechand-v2.md` show new renders of the current 2.0 hand (hero, back and thumb-side comparisons, finger close-up, half-closed comparison), a new palm-side view (`palmar.jpg`) and two looping videos of the hand opening and closing (`v2-hand.mp4`, `v2-hand-palmar.mp4`); the captions no longer call them design study renders
+- update: the palm phase of 2.0 names the next step, the 0.55 deeper palm with two flat TPU plates
+
+#### Repository
+- update: `.gitignore` ignores `exports/` (scratch exports and renders; a release file is added with `git add -f`)
+
 ## [0.55.0] - 2026-12-01T14:35+00:00
 
 - update: Deepen the reference palm by 10.4 mm and close it with a removable ventilated TPU cover and a bonded distal plate.

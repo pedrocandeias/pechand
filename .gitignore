@@ -11,3 +11,6 @@ SKILL.md
 .mcp.json
 __pycache__/
 *.kicad_prl
+
+# generated exports and scratch work: local only (force-add a release file with git add -f)
+exports/

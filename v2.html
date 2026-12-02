@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.55.0 (2026-12-01) -->
+<!-- pechand-version: 0.55.1 (2026-12-02) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -31,14 +31,19 @@
         <a class="text-link" href="index.html">PEC HAND reference model <span aria-hidden="true">←</span></a>
       </div>
     </div>
-    <figure class="hero-image"><img src="assets/site/v2/hero.jpg" alt="PEC HAND 2.0 half closed: rounded finger segments, curled fingertips, a smooth back of the hand." width="1200" height="874" fetchpriority="high"><figcaption>PEC HAND 2.0, phase 3, half closed · design study render</figcaption></figure>
+    <figure class="hero-image"><img src="assets/site/v2/hero.jpg" alt="PEC HAND 2.0 open: rounded finger segments with covered joints, curled fingertips, a smooth back of the hand." width="1200" height="874" fetchpriority="high"><figcaption>PEC HAND 2.0 with covered joints.</figcaption></figure>
+    <div class="steps two" style="margin-top:20px">
+      <figure><video src="assets/site/v2/v2-hand.mp4" autoplay loop muted playsinline width="800" height="500" style="width:100%;height:auto;display:block" aria-label="PEC HAND 2.0 opening and closing, back of the hand."></video><figcaption>Opening and closing.</figcaption></figure>
+      <figure><video src="assets/site/v2/v2-hand-palmar.mp4" autoplay loop muted playsinline width="800" height="500" style="width:100%;height:auto;display:block" aria-label="PEC HAND 2.0 opening and closing, palm side."></video><figcaption>From the palm side.</figcaption></figure>
+    </div>
+    <figure class="hero-image" style="margin-top:20px"><img src="assets/site/v2/palmar.jpg" alt="Palm side of PEC HAND 2.0: rounded finger undersides, domed pulps and the TPU palm cover with ventilation holes." width="1400" height="1094" loading="lazy"><figcaption>Palm side: rounder finger undersides and the TPU palm cover.</figcaption></figure>
   </section>
 
   <section class="about wrap" id="status">
     <div>
       <p class="eyebrow">01 / STATUS</p>
       <h2>In development.</h2>
-      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Reference model</dt><dd><code>openscad/pechand.scad</code></dd><dt>STL release</dt><dd>v0.52.0</dd><dt>Now</dt><dd>Palm cover in TPU</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
+      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Reference model</dt><dd><code>openscad/pechand.scad</code></dd><dt>STL release</dt><dd>v0.52.0</dd><dt>Now</dt><dd>Deeper palm with two flat TPU plates</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
     </div>
     <div class="prose">
       <p>The hand comes first, then the shoulder variant (its closed upper arm, and an arm split into as many parts as needed to fit any adult), then the FreeCAD port. The assembly guide follows the reference model on <code>main</code>. The downloadable STL sets use its earlier v0.52.0 geometry.</p>
@@ -49,7 +54,7 @@
   <section class="steps-section wrap" id="changes">
     <p class="eyebrow">02 / WHAT CHANGES</p>
     <h2>From 0.52 to 2.0.</h2>
-    <figure class="person-figure"><img src="assets/site/v2/compare-dorsal.jpg" alt="Back of the hand in three versions: 0.50.0 with five tendon openings, and 2.0 with a smooth back." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Back of the hand: 0.50.0, end of phase 2, phase 3. Design study renders.</figcaption></figure>
+    <figure class="person-figure"><img src="assets/site/v2/compare-dorsal.jpg" alt="Back of the hand in three versions: 0.50.0 with five tendon openings, and 2.0 with a smooth back." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Back of the hand: 0.50.0, 2.0 with pin joints, 2.0 now.</figcaption></figure>
     <div class="files-wrap" style="margin-top:28px">
       <table class="files-table compare-table">
         <thead><tr><th>Area</th><th>0.52</th><th>2.0</th></tr></thead>
@@ -64,8 +69,8 @@
       </table>
     </div>
     <div class="steps two" style="margin-top:28px">
-      <figure><img src="assets/site/v2/finger.jpg" alt="The index finger in phase 2 and phase 3 from three sides, with sections." width="1400" height="1142" loading="lazy" style="aspect-ratio:auto"><figcaption>Index finger, phase 2 against phase 3.</figcaption></figure>
-      <figure><img src="assets/site/v2/compare-radial.jpg" alt="The hand from the thumb side in three versions." width="2000" height="522" loading="lazy" style="aspect-ratio:auto"><figcaption>From the thumb side: 0.50.0, phase 2, phase 3.</figcaption></figure>
+      <figure><img src="assets/site/v2/finger.jpg" alt="The index finger open from the thumb side, and the closed fingers from the front." width="2000" height="783" loading="lazy" style="aspect-ratio:auto"><figcaption>Index finger open; the fingers closed.</figcaption></figure>
+      <figure><img src="assets/site/v2/compare-radial.jpg" alt="The hand from the thumb side in three versions." width="2000" height="522" loading="lazy" style="aspect-ratio:auto"><figcaption>From the thumb side: 0.50.0, 2.0 with pin joints, 2.0 now.</figcaption></figure>
     </div>
     <h3 style="margin:36px 0 16px">On a person</h3>
     <div class="steps two">
@@ -83,11 +88,11 @@
       <article class="tool-row"><span class="tool-number" aria-hidden="true">03</span><h4>Segments and elastics</h4><p>Rounded segments with a crease on the distal part; printed caps over the ten elastic knot pockets.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Covered joints</h4><p>Flexure joints with TPU strips under a continuous skin at every finger and thumb joint; no pins, knuckle rods or elastic cords on the outside. Pin joints remain selectable with <code>joint_type</code>.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">05</span><h4>Rounder finger underside</h4><p>The flat each phalanx prints on is narrower and runs round into the sides, so the fingers read round from below.</p><span>done</span></article>
-      <article class="tool-row"><span class="tool-number" aria-hidden="true">06</span><h4>Palm cover in TPU</h4><p>One TPU piece under the palm, over the pocket and the residual palm, with small ventilation holes.</p><span>in progress</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">06</span><h4>Palm in TPU plates</h4><p>A deeper palm closed by two flat TPU plates flush with its underside: a removable one with ventilation holes over the residual palm, a glued one over the pocket.</p><span>in progress</span></article>
     </div>
         <h3 style="margin:36px 0 16px">Covered joints</h3>
     <p class="section-intro">A drum on the proximal part, a socket with a hood on the distal part, and two TPU strips beside the drum that act as hinge and spring. The open hand shows one crease per joint. Whether the strips alone reopen the hand is the first bench question; an optional hidden elastic is the fallback.</p>
-    <figure class="person-figure"><img src="assets/site/v2/c8-hand-compare-half.jpg" alt="The hand half closed: 0.50.0, 2.0 with pin joints, 2.0 with covered joints." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Left to right: 0.50.0, 2.0 with pin joints, 2.0 with covered joints. Design study renders.</figcaption></figure>
+    <figure class="person-figure"><img src="assets/site/v2/c8-hand-compare-half.jpg" alt="The hand half closed: 0.50.0, 2.0 with pin joints, 2.0 with covered joints." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Left to right: 0.50.0, 2.0 with pin joints, 2.0 with covered joints.</figcaption></figure>
     <div class="steps two" style="margin-top:20px">
       <figure><img src="assets/site/v2/c7-finger-open.jpg" alt="Index finger with covered joints, open." width="1400" height="933" loading="lazy"><figcaption>Index finger, covered joints, open.</figcaption></figure>
       <figure><img src="assets/site/v2/c7-finger-closed.jpg" alt="Index finger with covered joints, closed." width="1400" height="933" loading="lazy"><figcaption>Closed.</figcaption></figure>
