@@ -1,4 +1,4 @@
-// pechand-version: 0.50.0 (2026-11-30)
+// pechand-version: 0.57.0 (2026-12-02)
 // PEC HAND - wrist variant, motorised module: build configuration.
 // Experimental. No hardware run is recorded yet (docs/pechand-electronics.md).
 #pragma once
@@ -22,7 +22,7 @@
 #endif
 
 // version of this firmware: the newest changelog version that changed it (tools/version.py)
-#define PECHAND_VERSION "0.50.0"
+#define PECHAND_VERSION "0.57.0"
 
 // ---- Input variant: choose exactly one -------------------------------------------------
 #define INPUT_BUTTON 1   // push button
@@ -114,25 +114,48 @@ static const Grip GRIPS[] = {
 
 // ---- Button -------------------------------------------------------------------------------
 // Against accidental presses, a press only counts once it has lasted PRESS_MIN_MS: a brief knock
-// does nothing on its own. The times are starting values to be tuned on the bench.
+// does nothing on its own. The times and the rate are starting values to be tuned on the bench.
+// BUTTON_MODE sets what a press does in the button variant (INPUT_MODE = INPUT_BUTTON):
+#define BUTTON_MODE_TOGGLE       1   // each press toggles the grip between rest and closed
+#define BUTTON_MODE_HOLD         2   // the grip is closed while the button is held, at rest when released
+#define BUTTON_MODE_PROPORTIONAL 3   // hold to close by degrees, release to stop there, short press to open
+#define BUTTON_MODE       BUTTON_MODE_PROPORTIONAL
+// Gestures (all modes):
 //   tap    shorter than PRESS_MIN_MS        counted; each next tap must start within DOUBLE_TAP_MS
 //                                           of the previous one ending. When that window has passed:
 //                                             1 tap   nothing
 //                                             2 taps  lock or unlock the button
 //                                             3 taps  blink the battery charge (BATTERY_SENSE 1 only)
 //                                           A press or long press after taps cancels them.
+// Toggle and hold modes, and the sensor variants:
 //   press  PRESS_MIN_MS .. LONG_PRESS_MS    button variant: operate the hand
 //   long   LONG_PRESS_MS or more            select the next grip (only with the hand at rest)
+// Proportional mode: holding is the closing gesture, so it cannot also select the grip. A short
+// press opens the hand; a short press with the hand already open and still selects the next grip:
+//   short  PRESS_MIN_MS .. HOLD_START_MS    hand not at rest: open fully (at SERVO_SPEED)
+//                                           hand at rest and still: select the next grip
+//   hold   HOLD_START_MS or more            close at HOLD_CLOSE_RATE while held; on release the
+//                                           hand stays where it is; a later hold closes further
+// Nothing moves before a press has lasted HOLD_START_MS or been released, so a short press never
+// starts to close the hand first. Two short presses in a row (open, then next grip) change the grip
+// only if the first one has fully opened the hand and the servos have stopped.
 // While the button is locked, only taps are acted on. In the sensor variants the sensor
 // still operates the hand; the lock stops grip changes.
-// LED (PIN_LED): blinks the grip number; one blink when a press operates the hand; steady on
-// while the button is locked; three blinks for a press or long press made while locked; the
-// battery signals are under "Battery".
-#define BUTTON_TOGGLE     1      // 1: each press toggles rest/closed; 0: closed while held
+// LED (PIN_LED): blinks the grip number; one blink when a press operates the hand (toggle mode) or
+// opens it (proportional mode); steady on while the button is locked; three blinks for a press or
+// long press made while locked; the battery signals are under "Battery".
 #define DEBOUNCE_MS       30
 #define PRESS_MIN_MS      250
 #define DOUBLE_TAP_MS     400
 #define LONG_PRESS_MS     700
+#define HOLD_START_MS     450    // proportional mode: a press held this long starts to close the hand
+#define HOLD_CLOSE_RATE   0.67f  // proportional mode: closing rate while held, grip travel per second (full close in about 1.5 s)
+static_assert(BUTTON_MODE == BUTTON_MODE_TOGGLE || BUTTON_MODE == BUTTON_MODE_HOLD || BUTTON_MODE == BUTTON_MODE_PROPORTIONAL,
+              "BUTTON_MODE must be BUTTON_MODE_TOGGLE, BUTTON_MODE_HOLD or BUTTON_MODE_PROPORTIONAL");
+static_assert(PRESS_MIN_MS < HOLD_START_MS && HOLD_START_MS < LONG_PRESS_MS,
+              "HOLD_START_MS must lie between PRESS_MIN_MS and LONG_PRESS_MS");
+static_assert(HOLD_CLOSE_RATE > 0 && HOLD_CLOSE_RATE <= SERVO_SPEED,
+              "HOLD_CLOSE_RATE must be positive and not above SERVO_SPEED, so that the hand stops where the button is released");
 
 // ---- Wrist and EMG variants ------------------------------------------------------------
 #define FILTER_ALPHA      0.15f  // low-pass on the sensor reading, per 10 ms sample

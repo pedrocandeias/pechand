@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.56.0 (2026-12-02) -->
+<!-- pechand-version: 0.57.0 (2026-12-02) -->
 # PEC HAND 2.0 — assembly guide (in development)
 
 How the parts of `openscad/pechandv2.scad` go together, for the wrist-powered hand with covered
@@ -91,8 +91,12 @@ pocket on the back, closed by an `elastic_cap`, and closed tunnels under the hoo
 cord through the tunnels while the joints are assembled, knot it in the two pockets and press the
 caps in. With `flex_elastic = false` (default) there is no cord.
 
-**Step 3 — gauntlet**, as step 3 of the [1.x guide](pechand-assembly.md#1-wrist-powered-hand-arm_style--wrist-default):
-the gauntlet arms go inside the palm lugs and a wrist pin goes in from outside each lug.
+**Step 3 — gauntlet.** In 2.0 the gauntlet arms go **outside** the palm lugs (the lugs lie at the
+palm wall line, hidden under the arms). Push each wrist pin in from **inside** the palm, through the
+lug and then the arm, until its barbs snap into the counterbore in the arm's outer face; the head
+sits sunk in the lug's inner face. To take a pin out, press the barbs together from outside. (The
+image holds the pins beside their places; the arrows show where they go, not the side they go in
+from.)
 
 ![Step 3: gauntlet and wrist pins](../assets/assembly/pechand-v2-wrist-03-shell.png)
 

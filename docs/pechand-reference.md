@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.55.0 (2026-12-01) -->
+<!-- pechand-version: 0.57.0 (2026-12-02) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -283,6 +283,7 @@ Limits found by running the assertions (`view = "none"`), other values at their 
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
 | `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant; `servo_drum` also in the shoulder variant) | Base and cover of the rounded pod (149.5 × 84.9 mm, 26.5 mm above the crown at the defaults) for servos, the 121.5 × 21 mm electronics board with its charger module, and the 18650 cell on the gauntlet, with a USB-C port on top (a vertical-mount breakout in a tower under the roof, with a lead-in for one-handed plugging) and a light hole for the status LED; and the stepped tendon drum. The pod is the same for both hands. They replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
+| `button_cap` | 1 (`drive = "servo"`, wrist variant) | Printed cap over the pod's tactile switch: an 11.4 mm disc in the bore of the guard ring on the cover's roof (0.3 mm radial gap per side), its top 0.5 mm above the roof and following it, a 14 mm flange under the roof that keeps it in, and a pocket over the switch's actuator; 0.5 mm of free travel before the flange lands on a ledge over the switch (`docs/pechand-electronics.md`, section 8). Sized so that the pad of a fingertip covers it (assumed about 12 mm or wider); no claim is made about how it feels to press |
 | `tendon_carriage` | 1 (transhumeral variant) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
 | `cable_hanger` | 1 (transhumeral variant) | Plate that joins the control cable to the harness strap |
 | `shoulder_cap` | 1 (shoulder variant only) | Saddle over the shoulder: closed lateral cap with a floor and two hinge arms, top band and two wings over the trunk, flat medial rim; 6 `wrist_pin` in this variant |
@@ -421,7 +422,10 @@ Purchased (default configuration; lengths are echoed by the model):
 ## 6. Assembly and tendon threading
 
 A visual step-by-step guide for the four variants is in
-[`pechand-assembly.md`](pechand-assembly.md).
+[`pechand-assembly.md`](pechand-assembly.md). The servo pod (`drive = "servo"`) is assembled as
+described in `docs/pechand-electronics.md`, section 8: the `button_cap` goes into the bore of
+the guard ring from inside the cover, flange last, before the button is fixed in its seat
+under the ledge; once the button is in, the cap cannot come out.
 
 Pin insertion directions and fastener access:
 
@@ -585,6 +589,7 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 | `servo_tray` | Upside down on the split plane | Inside the cavity | PETG | as gauntlet |
 | `servo_cover` | Split plane down | Inside the cavity | PETG | as gauntlet |
 | `servo_drum` | Horn face down | None | PETG | 100 % |
+| `button_cap` | Underside of the flange down (14 mm disc, 3.5 mm high) | None (the 4.2 mm pocket ceiling is bridged) | PETG | 100 % |
 | `tendon_carriage` | Wide face down | None | PETG | 100 % |
 | `cable_hanger` | Flat | None | PETG | 100 % |
 | `shoulder_cap` | Medial rim down (flat C-shaped rim); 113 × 180 × 130 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
@@ -884,6 +889,7 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | Palmar plates (0.55.0): export, mesh and interference for right, left, elbow, humeral, shoulder, `drive = "servo"`, small (palm 70 × 78, `stump_len = 30`) and large (palm 100 × 112, wrist 72 × 50) hands; both plates against palm and digits in the interference view | Pass, 0 mm³ at all five poses |
 | Plates and palm against the assumed residual palm (limb cavity minus `pad_t`, sampled surface); deeper palm against the forearm skin (gauntlet limb sections) at pose 0, 0.5, 1 | Plates 3.00 mm, no overlap (default, small, large); palm 2.81–2.88 mm at its closest, on the dorsal side of the cavity as before 0.55.0; no overlap with the forearm (default) |
 | Residual palm through the wrist opening (model widths) | Not possible: residual palm up to 72 mm wide, opening between the gauntlet's hinge arms 64 mm |
+| Button cap: export, mesh and interference for the default hand and `drive = "servo"`; cap 0.05 mm below its rest place against the cover in the interference view | Pass, 0 mm³ at all five poses; with `drive = "servo"` only `servo_cover` changed and `button_cap` is new, every other STL byte-identical; default exports byte-identical. Before/after study of the pod top: `assets/previews/pechand-button-cap.png` |
 | Tendon passage clearances inside the palm (waypoint distances) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
 
 Not part of these checks: slicing; browser/WASM execution (the file uses only native

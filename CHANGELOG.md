@@ -4,6 +4,35 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.57.0] - 2026-12-02
+
+### 2026-12-02
+#### Firmware – Button
+- new: `BUTTON_MODE` in `config.h` selects `BUTTON_MODE_PROPORTIONAL` (default), `BUTTON_MODE_TOGGLE` or `BUTTON_MODE_HOLD`; it replaces `BUTTON_TOGGLE`
+- new: in the proportional mode a hold of `HOLD_START_MS` (450 ms) or more closes the current grip at `HOLD_CLOSE_RATE` (0.67 of its travel per second) while held, and the hand stays where the button is released; a short press opens the hand
+- update: in the proportional mode a short press with the hand fully open and the servos still selects the next grip, in place of the long press; taps (lock, battery readout), the lock and the LED feedback are unchanged
+- note: ATtiny3224 build 8,962 B flash / 235 B RAM (button, proportional), 9,277 / 227 (wrist), 9,349 / 232 (EMG); XIAO ESP32-S3 and C3 build without warnings; a PC simulation passed 19 proportional and 3 toggle cases
+- note: the hold mode cannot select a grip (the hand is already closing when the long press is reached), as before
+
+#### Wrist variant – Servo pod button cap
+- new: part `button_cap`, a printed cap in the bore of the guard ring of `servo_cover`, top 0.5 mm above the roof and following it, held in by a 14 mm flange under the roof, with a pocket over the switch's actuator; prints flange-down without support
+- new: parameters `button_travel`, `button_cap_gap` (radial, per side), `button_cap_proud`, `button_cap_lip`, `button_cap_travel`, with asserts
+- update: `servo_cover` holds the switch under a 0.8 mm ledge that stops the cap after 0.5 mm; the guard bore runs through the roof; the button moved to x = 2.9 mm, y = −1.25 mm, clear of the main switch and the wire channel (the board is unchanged: the button is wired to header J5)
+- update: `tests/export_parts.sh`, the print layout, the interference view and the render scene include `button_cap`; design study in `assets/previews/pechand-button-cap.png`; `docs/pechand-electronics.md` has a gestures table
+- note: the Blender images of the pod still show the button without the cap; the shoulder variant's button has no cap
+
+#### PEC HAND 2.0 – Wrist and gauntlet (`openscad/pechandv2.scad`)
+- update: sunk wrist hinge: the palm lugs lie at the palm wall line (`y_lug0` = `wrist_width`/2 + `pad_t`) inside the gauntlet arms, so the palm needs no flare and is 72 mm wide at the wrist instead of 84 mm; the same swap applies between the palm and the forearm part in the elbow, transhumeral and shoulder variants
+- update: the wrist pin goes in from inside the palm: its head is sunk in the lug's inner face and its barbs sit in a counterbore in the arm's outer face; lug, arm, pin sizes and bearing lengths are unchanged; the palm's arm pockets become bands outside the lugs (`arm_bands()`)
+- update: slimmer gauntlet: `brim_flare` 0 (was 2), tensioner foot `act_flare` 3 mm (was 8) and tail `act_tail` 8 mm (was 14); new `gauntlet_strap_w` × `gauntlet_strap_t` (16 × 3 mm, for 16 mm hook-and-loop webbing) for the gauntlet's strap slots, with an assert; the palmar strap, the forearm part, the shoulder cap and the cable hanger keep `strap_w` × `strap_t` (20 × 3.5 mm)
+- note: the printed wrist pin and the 84 mm hinge over the arms stay (per side: liner 3 mm, lug 3.9 mm, gap 0.5 mm, arm 5.4 mm); a metal dowel pin (about 77 mm) was considered and not chosen; the moving arm is now 7.5 mm from the residual hand (was 3.0 mm); tendon travel, wrist flexion needed (38.0° of 48°) and the 64 mm donning gap are unchanged
+- note: export, mesh and interference pass for the 12 configurations; against 0.56 only palm, palm_cover, gauntlet, palm_plate (small hands), forearm (elbow, humeral, shoulder), servo_tray and shoulder_cap differ
+- new: `docs/pechand-v2-tests.md`, a bench ergonomic test protocol for the wrist and gauntlet (no results), linked from `docs/pechand-v2.md`; the 2.0 assembly guide's step 3 and its images follow the new hinge; `tools/render/scene_v2_wrist.scad` draws the wrist pins from inside the palm
+
+#### PEC HAND 2.0 – Gallery
+- new: `tools/render/marketing.py`, photographic-style renders with CC0 HDRI lighting, fabric and wood textures and MakeHuman skin and clothes (listed in `docs/third-party.md`); `v2.html` shows three of them in a gallery (`assets/site/marketing/`): the device at a kitchen counter, a studio shot and a close-up of the fingers
+- note: these renders predate the new wrist; they are rendered again
+
 ## [0.56.1] - 2026-12-02
 
 ### 2026-12-02

@@ -1,4 +1,4 @@
-// pechand-version: 0.55.0 (2026-12-01)
+// pechand-version: 0.57.0 (2026-12-02)
 // Scene export for rendering (tools/render/export_scene.sh appends this file to a temporary
 // copy of openscad/pechand.scad; the model itself never includes it).
 // It emits one part in the frame it moves with, or the frame matrices for a pose sweep.
@@ -19,6 +19,7 @@ module scene_part_make(id) {
     if (id == "aid_sleeve" && shoulder) sleeve_aid();                         // palm frame, at the exported elbow angle
     if (id == "servo_tray" && servo_on) servo_tray_make();
     if (id == "servo_cover" && servo_on) servo_cover_make();
+    if (id == "button_cap" && servo_on) button_cap_make();
     for (k = [0:servo_count - 1]) if (id == str("servo_drum", k) && servo_on)
         multmatrix(M_pod) scene_row(k) translate([tr_xs, tr_hb + 1, tr_zax]) rotate([-90, 0, 0]) servo_drum_make();
     for (k = [0:servo_count - 1]) if (id == str("servo_drum", k) && shoulder) translate([sf_dx(k), sf_sy(k), sf_zd0]) servo_drum_make();
@@ -84,7 +85,7 @@ module scene_fasteners(id) {
                 translate([0, -3.4, 0]) y_cyl(2, 8.8, $fn = 12);
                 translate([0, 0.6, 0]) y_cyl(3.8, 1.2, $fn = 16);
             }
-        if (id == "aid_button") { translate([-3, -3, pod_zt - 3.5]) cube([6, 6, 3.5]); translate([0, 0, pod_zt]) cylinder(d = 3.4, h = tr_wall + 2.5, $fn = 16); }
+        if (id == "aid_button") translate([btn_x, btn_y, btn_sz]) { translate([-3, -3, -3.5]) cube([6, 6, 3.5]); cylinder(d = 3.4, h = button_height - btn_h, $fn = 16); }
         if (id == "aid_switch") { translate([sw_x - switch_size[0] / 2, -switch_size[1] / 2, pod_zt - switch_size[2]]) cube(switch_size); translate([sw_x - 2.8, -1, pod_zt]) cube([2.4, 2, tr_wall + 2]); }
         // wires, as drawn for the routing image: w = centre height of the channel over the servos.
         // Every lead runs to a connector on the outer face of the electronics board: over the board's
@@ -97,11 +98,11 @@ module scene_fasteners(id) {
         if (id == "aid_wiren") {      // battery negative, the button's ground and USB ground to the board
             channel(concat([[-battery_size[0] / 2 + 1, -cell_y - 2, cell_z + 6], [xe + 1.6, -cell_y + 6, w - 0.6], [xe + 1.6, ys - 0.6, w - 0.6], [lower(0) + 2.4, ys - 0.6, w - 0.6]], over(lower(0) + 2.4)), 1.4);
             channel(usbl(1.8), 1.2);
-            channel(concat([[1.2, 0, pod_zt - btn_h - 0.5], [1.2, ys - 1.2, w], [lower(2) + 2.4, ys - 1.2, w]], over(lower(2) + 2.4)), 1.2);
+            channel(concat([[btn_x + 1.2, btn_y, btn_sz - btn_h - 0.5], [btn_x + 1.2, ys - 1.2, w], [lower(2) + 2.4, ys - 1.2, w]], over(lower(2) + 2.4)), 1.2);
         }
         if (id == "aid_wires") {      // the button's signal and the USB data lines to the board
             for (d = [-0.6, 0.6]) channel(usbl(d), 1.2);
-            channel(concat([[0, 0, pod_zt - btn_h - 0.5], [0, ys, w + 1.2], [lower(2), ys, w + 1.2]], over(lower(2))), 1.2);
+            channel(concat([[btn_x, btn_y, btn_sz - btn_h - 0.5], [btn_x, ys, w + 1.2], [lower(2), ys, w + 1.2]], over(lower(2))), 1.2);
         }
         if (id == "aid_wirel") {      // the servos' own three-wire leads, into the distal end of the servo plugs (servo 1: J1)
             for (k = [0:servo_count - 1]) let (x0 = (k == 0 ? tr_x1 : -tr_x1) - 6, xc = pcb_x0 + srv_plug_u[k] + conn_hh + plug_size[2] + 1.5)

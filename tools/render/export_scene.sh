@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# pechand-version: 0.56.0 (2026-12-02)
+# pechand-version: 0.57.0 (2026-12-02)
 # Export the parts of openscad/pechand.scad for rendering: one STL per part in the frame it
 # moves with, plus frames.json with the joint matrices of a pose sweep (0 = open, 1 = closed).
 # Usage: tools/render/export_scene.sh <output_dir> [extra openscad args, e.g. -D 'arm_style="elbow"']
@@ -21,7 +21,7 @@ if [ "${1:-}" = "--v2-wrist" ]; then
 else
     cat "${PECHAND_SCAD:-$ROOT/openscad/pechand.scad}" "$ROOT/tools/render/scene_export.scad" >"$SCAD"
     ACT="act_sliders act_cover"
-    SERVO="servo_tray servo_cover servo_drum0 aid_servo aid_shaft aid_pcb aid_board aid_metal aid_pads aid_charger aid_connectors aid_battery aid_tape aid_leadp aid_leadn aid_nut aid_podscrew aid_sscrew0 aid_coverscrew aid_button aid_switch aid_wirep aid_wiren aid_wires aid_wirel"
+    SERVO="servo_tray servo_cover button_cap servo_drum0 aid_servo aid_shaft aid_pcb aid_board aid_metal aid_pads aid_charger aid_connectors aid_battery aid_tape aid_leadp aid_leadn aid_nut aid_podscrew aid_sscrew0 aid_coverscrew aid_button aid_switch aid_wirep aid_wiren aid_wires aid_wirel"
     SHOULDER="forearm forearm_cover upper_cover aid_sleeve shoulder_cap pins_elbow pins_shoulder servo_drum0 aid_servo aid_shaft aid_pcb aid_board aid_metal aid_pads aid_charger aid_connectors aid_battery aid_tape aid_leadp aid_leadn aid_button aid_switch"
     case "$*" in *servo_count=1*) ;; *) SHOULDER="$SHOULDER servo_drum1" ;; esac
     case "$*" in *humeral*) ACT="tendon_carriage forearm pins_elbow" ;; *shoulder*) ACT="$SHOULDER" ;; *elbow*) ACT="$ACT forearm pins_elbow" ;; *servo_count=1*) ACT="$SERVO" ;; *servo*) ACT="$SERVO servo_drum1 aid_sscrew1" ;; esac

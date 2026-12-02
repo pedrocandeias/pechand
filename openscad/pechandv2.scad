@@ -1,4 +1,4 @@
-// pechand-version: 0.56.0 (2026-12-02)
+// pechand-version: 0.57.0 (2026-12-02)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -218,8 +218,8 @@ shoulder_cap_exp = 2; // [2:0.1:4]
 shoulder_wing_drop = 25; // [0:1:80]
 // Radial allowance for a foam liner between limb and shell
 pad_t = 3; // [0:0.5:6]
-// Outward flare of the proximal brim
-brim_flare = 2; // [0:0.5:5]
+// Outward flare of the proximal brim (2.0: 0, the shell ends on the limb's own section; 1.x: 2)
+brim_flare = 0; // [0:0.5:5]
 
 /* [7. Shell and structure (independent of hand size)] */
 // Side-wall thickness of palm and gauntlet
@@ -259,9 +259,12 @@ finger_flat_exp = 2.0; // [2:0.1:4.5]
 finger_flat_min = 4; // [3:0.5:8]
 // Minimum printable wall used by the assertions
 min_wall = 0.8; // [0.6:0.05:2]
-// Strap slot length and height
+// Strap slot length and height (palmar strap, forearm part, shoulder cap; the cable hanger uses strap_t)
 strap_w = 20; // [15:1:40]
 strap_t = 3.5; // [2:0.5:6]
+// 2.0: strap slot length and height of the gauntlet (16 x 3 for 16 mm, 5/8 in, hook-and-loop webbing)
+gauntlet_strap_w = 16; // [12:1:40]
+gauntlet_strap_t = 3; // [2:0.5:6]
 
 /* [8. Hardware (independent of hand size, except the printed finger pins)] */
 // Hinge pin diameter at the reference digit size (printed snap pin), or the rod stock diameter (rod style)
@@ -439,7 +442,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.56.0";
+pechand_version = "0.57.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -510,10 +513,10 @@ wrist_head_h = 1.5 * wrist_fit;                          // elbow pin head (shou
 // 2.0: the wrist pin head is sunk into a counterbore in the outer face of the lug, so no head stands proud
 wrist_head_sunk = 1.0 * wrist_fit;                       // wrist pin head (retaining length)
 pin_cap_gap = 0.1;                                       // a sunk pin head ends at least this far below the face it is sunk in
-wrist_hcb = wrist_head_sunk + snap_play + pin_cap_gap;   // head counterbore depth in the lug's outer face
+wrist_hcb = wrist_head_sunk + snap_play + pin_cap_gap;   // head counterbore depth in the palm lug's inner face (2.0; the pin goes in from inside)
 pin_cap_round = 0.4;                                     // chamfer that rounds the rim of the cap
 wrist_barb_len = 1.8 * wrist_fit;
-wrist_cb = wrist_barb_len + 0.2;                         // counterbore for the barbs in the arm's inner face
+wrist_cb = wrist_barb_len + 0.2;                         // counterbore for the barbs in the arm's outer face (2.0)
 wrist_cb_d = wrist_pin_d + 2 * wrist_pin_lip + 0.6;
 wrist_hole_d = wrist_pin_d + hole_comp + pin_run_clear;  // running fit in arm and lug
 screw_clear_d = screw_d + hole_comp + 0.2;
@@ -626,9 +629,11 @@ function zf(x) = x <= ramp_x0 ? lerp(zfA, palm_back_z, (x - palm_x0) / (ramp_x0 
 // Half-width of the flat dorsal facet at x (where the organic crown rises above the facet plane).
 function facet_half(x) = let (top = zf(x) + palm_facet_depth, vb = z_cut - palm_under, h = (top - vb) / 2,
                               q = 1 - palm_facet_depth / h) hyp(x) * pow(1 - pow(q, palm_exp), 1 / palm_exp);
-y_arm0 = wrist_width / 2 + pad_t;                        // arm inner face: the gauntlet arms run inside the palm lugs
+// 2.0: sunk wrist hinge. The palm lugs lie at the palm wall line, inside the arms of the gauntlet (or of the
+// forearm part), so the palm needs no flare at the wrist and the lugs are hidden under the arms.
 arm_gap = 0.5;
-y_lug0 = y_arm0 + arm_t + arm_gap;                       // lug inner face
+y_lug0 = wrist_width / 2 + pad_t;                        // lug inner face, at the limb envelope (limb + pad_t)
+y_arm0 = y_lug0 + lug_t + arm_gap;                       // arm inner face: the arms run outside the palm lugs
 // Driving joint: the hinge of the shell that carries the tensioner. It is the wrist for the
 // wrist-powered device and the elbow for the elbow-powered one, where that shell is the
 // upper-arm cuff and the forearm part is fixed to the palm.
@@ -660,8 +665,8 @@ function sh_g(y, yl) = cap_f(min(0.985, max(0, (y + sh_yw) / (yl + sh_yw))));
 drive_sections = elbow ? up_sections : fa_sections;
 drive_flex_max = elbow ? elbow_flex_max : wrist_flex_max;
 drive_name = elbow ? "elbow" : "wrist";
-yd_arm0 = (elbow ? elbow_width : wrist_width) / 2 + pad_t;   // inner face of the driving shell's hinge arms
-yd_lug0 = yd_arm0 + arm_t + arm_gap;                     // inner face of the lugs outside them
+yd_arm0 = elbow ? elbow_width / 2 + pad_t : y_arm0;     // inner face of the driving shell's hinge arms (wrist: outside the palm lugs)
+yd_lug0 = yd_arm0 + arm_t + arm_gap;                     // elbow: inner face of the lugs outside them (wrist: a bound past the arms)
 wrist_lock_x = 2 * lug_r + 2;                            // elbow variant: second pin that fixes the forearm part to the palm
 sh_off = lug_r + 20;                                     // shoulder axis to the end of the shell and to the cap's end wall
 // Forearm part of the elbow variant: a shell through forearm_sections, fixed to the palm
@@ -794,8 +799,8 @@ slider_cham = act_lip + act_land - slide_clear - (act_chan_h - slider_h) + 0.3; 
 act_axis_z = act_floor + slider_h / 2;
 act_edge = 1.2;                                          // rounding of the tensioner block's top edge
 act_foot = 1.5;                                          // how far the block's foot spreads on the shell at the front
-act_flare = 8;                                           // how far each side of the block spreads on the shell (sloped sides)
-act_tail = 14;                                           // how far the rear of the block runs down the shell (sloped rear)
+act_flare = 3;                                           // how far each side of the block spreads on the shell (sloped sides; 2.0: 3, was 8)
+act_tail = 8;                                            // how far the rear of the block runs down the shell (sloped rear; 2.0: 8, was 14)
 // Tensioner cover: a flat lid that slides in from the rear between two 45 deg guides and lies
 // flush with the top of the block. It rests on the channel lips and the walls between channels.
 lid_t = 1.6;                                             // depth of the lid pocket; the block is this much taller than the channels
@@ -1270,7 +1275,9 @@ for (i = [0:4]) assert(!snap || (dWp[i] - dWt2[i]) / 2 - side_gap - snap_cb >= 1
 assert(edge_round >= 0 && edge_round <= min(palm_facet_depth, 3), "edge_round must not exceed palm_facet_depth (or 3 mm)");
 assert(rim_round >= 0 && rim_round <= shell_t / 2, "rim_round must leave at least half the shell wall at the proximal rim");
 assert(thenar_len >= 10, "thumb_pos_x too close to the wrist lug for the thumb base blend");
-assert(w_a + 2 <= y_arm0, "fairlead wider than the wrist");
+assert(w_a + 2 <= y_lug0, "fairlead wider than the wrist");
+assert(gauntlet_strap_w >= 12 && gauntlet_strap_w <= 40 && gauntlet_strap_t >= 2 && gauntlet_strap_t <= 6
+       && gauntlet_strap_w / 2 <= 0.14 * (g_d1 - g_d0), "gauntlet_strap_w must be 12..40 mm (and the slots fit the gauntlet), gauntlet_strap_t 2..6 mm");
 assert(g_n >= 2 && len(forearm_sections) >= 2, "forearm_sections and upper_sections need at least two stations");
 for (j = [1:g_n - 1])
     assert(drive_sections[j][0] > drive_sections[j - 1][0], "limb sections must be ordered by distance");
@@ -1753,6 +1760,8 @@ module wrist_pin_make() {
     snap_pin(wrist_pin_len, wrist_pin_d, wrist_pin_lip, wrist_head_sunk, wrist_barb_len,
              2 * wrist_pin_lip + 0.2, wrist_pin_d * pin_flat_ratio, true);
 }
+// 2.0: the bands of the two hinge arms outside the palm lugs, 0.02 mm past their faces.
+module arm_bands() { for (sy = [-1, 1]) translate([-500, sy > 0 ? y_arm0 - 0.02 : -y_arm0 - arm_t - 0.02, -500]) cube([1000, arm_t + 0.04, 1000]); }
 // Counterbore for a sunk wrist pin head, in the lug face at Y = +-yo (pivot on the Y axis).
 module wrist_head_seat(yo) { for (sy = [-1, 1]) translate([0, sy * yo, 0]) y_cyl(wrist_cb_d, 2 * wrist_hcb); }
 
@@ -2065,12 +2074,12 @@ module palm_lug(sy) {
         // the wall patch: the near-vertical band of the side wall, lug_blend_len long
         intersection() {
             palm_outer();
-            translate([palm_x0, sy > 0 ? y_arm0 : -y_arm0 - 500, z_cut]) cube([14 + lug_blend_len, 500, lug_r + 4 - z_cut]);
+            translate([palm_x0, sy > 0 ? y_lug0 : -y_lug0 - 500, z_cut]) cube([14 + lug_blend_len, 500, lug_r + 4 - z_cut]);
         }
         // the bed strip of the shell's lower lip, so lip and lug foot form one face (no groove)
         intersection() {
             union() { palm_outer(); palm_back_solid(); }
-            translate([-lug_r / 3, sy > 0 ? y_arm0 - 8 : -y_arm0 - 492, z_cut]) cube([lug_r / 3 + palm_x0 + 14 + lug_blend_len, 500, 2]);
+            translate([-lug_r / 3, sy > 0 ? y_lug0 - 8 : -y_lug0 - 492, z_cut]) cube([lug_r / 3 + palm_x0 + 14 + lug_blend_len, 500, 2]);
         }
     }
 }
@@ -2188,22 +2197,23 @@ module palm_make() {
                 channel([[-elastic_knot_x(i), 0, fj_re(5 + i)], [0.01, 0, fj_re(5 + i)]], fx_dt);
             }
         }
-        // wrist pivot: running holes for the printed pins, heads sunk in the outer faces of the lugs
-        y_cyl(wrist_hole_d, 4 * y_lug0);
-        wrist_head_seat(y_lug0 + lug_t);
-        if (elbow) translate([wrist_lock_x, 0, 0]) wrist_head_seat(y_lug0 + lug_t);
+        // wrist pivot: running holes for the printed pins, heads sunk in the inner faces of the lugs (2.0: the pin goes
+        // in from inside the palm, the barbs sit in the arms' outer faces)
+        y_cyl(wrist_hole_d, 4 * y_arm0);
+        wrist_head_seat(y_lug0);
+        if (elbow) translate([wrist_lock_x, 0, 0]) wrist_head_seat(y_lug0);
         // elbow variant: lock pin holes, and room for the forearm part's arms between the two pins
         if (elbow) {
-            translate([wrist_lock_x, 0, 0]) y_cyl(wrist_hole_d, 4 * y_lug0);
+            translate([wrist_lock_x, 0, 0]) y_cyl(wrist_hole_d, 4 * y_arm0);
             intersection() {
-                translate([-500, -y_lug0 - 0.02, -500]) cube([1000, 2 * y_lug0 + 0.04, 1000]);
+                arm_bands();
                 hull() for (x = [0, wrist_lock_x]) translate([x, 0, 0]) y_cyl(2 * arm_swing_r, 1000);
             }
         }
-        // pockets for the gauntlet arms inside the lugs: between the lug faces (0.02 mm into the
-        // lugs: no shared faces), the envelope of an arm from the straight wrist to full flexion
+        // room for the gauntlet arms outside the lugs (2.0): in the arms' bands (0.02 mm past their faces: no shared
+        // faces), the envelope of an arm from the straight wrist to full flexion
         intersection() {
-            translate([-500, -y_lug0 - 0.02, -500]) cube([1000, 2 * y_lug0 + 0.04, 1000]);
+            arm_bands();
             union() {
                 y_cyl(2 * arm_swing_r, 1000);
                 intersection() {
@@ -2336,8 +2346,9 @@ module gauntlet_make() {
         g_loft(pad_t, g_zcut - 1, ext = 1, rim = rim_round, wide = 0);
         // swing clearance for the palm lugs, and the bed plane
         y_cyl(2 * lug_swing_r, 2 * yd_arm0);
-        // barb counterbores for the wrist pins, on the inner faces of the arms
-        for (sy = [-1, 1]) translate([0, sy * yd_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
+        // barb counterbores for the wrist pins: on the outer faces of the arms at the wrist (2.0), on the inner faces of
+        // the arms at the elbow
+        for (sy = [-1, 1]) translate([0, sy * (elbow ? yd_arm0 : yd_arm0 + arm_t), 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
         translate([-500, -500, g_zcut - 1000]) cube(1000);
         y_cyl(wrist_hole_d, 4 * yd_lug0);
         if (humeral) {
@@ -2350,8 +2361,8 @@ module gauntlet_make() {
         // servo drive: two M3 holes for the screws that hold the pod, under the servo seats
         if (servo_on) multmatrix(M_pod) for (sx = [-1, 1]) translate([sx * tr_x1, 0, -20]) cylinder(d = 3.4, h = 40, $fn = 24);
         // strap slots through both side walls
-        for (f = [0.2, 0.86]) translate([-lerp(g_d0, g_d1, f) - strap_w / 2, -500, g_zcut + 5])
-            cube([strap_w, 1000, strap_t]);
+        for (f = [0.2, 0.86]) translate([-lerp(g_d0, g_d1, f) - gauntlet_strap_w / 2, -500, g_zcut + 5])
+            cube([gauntlet_strap_w, 1000, gauntlet_strap_t]);
     }
 }
 
@@ -2906,10 +2917,10 @@ module forearm_make() {
         }
         fa_loft(pad_t, z_cut - 1, ext = 1);
         translate([-500, -500, z_cut - 1000]) cube(1000);
-        // wrist pivot and lock pins, with barb counterbores on the inner faces of the arms
+        // wrist pivot and lock pins, with barb counterbores on the outer faces of the arms (2.0)
         for (x = [0, wrist_lock_x]) translate([x, 0, 0]) {
-            y_cyl(wrist_hole_d, 4 * y_lug0);
-            for (sy = [-1, 1]) translate([0, sy * y_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
+            y_cyl(wrist_hole_d, 4 * y_arm0);
+            for (sy = [-1, 1]) translate([0, sy * (y_arm0 + arm_t), 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
         }
         // elbow pivot, pin heads sunk in the outer faces of the lugs
         translate([-elbow_dist, 0, 0]) { y_cyl(wrist_hole_d, 4 * yd_lug0); wrist_head_seat(yd_lug0 + lug_t); }
@@ -3071,10 +3082,10 @@ module forearm_sh_make() {
             }
         }
         translate([-500, -500, z_cut - 1000]) cube(1000);
-        // wrist pivot and lock pins, with barb counterbores on the inner faces of the arms
+        // wrist pivot and lock pins, with barb counterbores on the outer faces of the arms (2.0)
         for (x = [0, wrist_lock_x]) translate([x, 0, 0]) {
-            y_cyl(wrist_hole_d, 4 * y_lug0);
-            for (sy = [-1, 1]) translate([0, sy * y_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
+            y_cyl(wrist_hole_d, 4 * y_arm0);
+            for (sy = [-1, 1]) translate([0, sy * (y_arm0 + arm_t), 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
         }
         // elbow pivot and lock hole through the tongue
         translate([-elbow_dist, 0, 0]) cylinder(d = wrist_hole_d, h = 400, center = true);
@@ -3572,7 +3583,7 @@ module aids(c = 0) {
             multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_d, grp_len[0]);
             multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_d, grp_len[1]);
         }
-        for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0]) translate([x, sy * (y_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
+        for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0]) translate([x, sy * (y_lug0 + (lug_t + arm_gap + arm_t) / 2), 0])
             y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
         if (elbow && !shoulder) for (sy = [-1, 1]) translate([-elbow_dist, sy * (yd_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
             y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);

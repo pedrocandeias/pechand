@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.55.0 (2026-12-01) -->
+<!-- pechand-version: 0.57.0 (2026-12-02) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -108,6 +108,21 @@ from the local render cache. The printable parts come from the PEC HAND OpenSCAD
 
 - [MakeHuman and MPFB](https://www.makehumancommunity.org/)
 - [Poly Haven](https://polyhaven.com/)
+
+Assets used by `tools/render/marketing.py`, kept in `~/.cache/pechand-render-assets/` (not in the
+repository):
+
+| Asset | Used for | Source | Licence |
+|---|---|---|---|
+| MakeHuman system assets (`makehuman_system_assets_cc0.zip`): `clothes/male_casualsuit06` (mesh, normal map, jeans texture) and `skins/young_caucasian_male` (diffuse texture) | T-shirt and jeans, skin colour | https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip | CC0 |
+| Studio Small 09 HDRI (4k), Sergej Majboroda | studio lighting and reflections | https://polyhaven.com/a/studio_small_09 | CC0 |
+| Lebombo HDRI (4k), Greg Zaal | interior lighting and background | https://polyhaven.com/a/lebombo | CC0 |
+| Cotton Jersey texture (2k: diffuse, normal, roughness) | T-shirt fabric | https://polyhaven.com/a/cotton_jersey | CC0 |
+| Denim Fabric texture (2k) | jeans weave | https://polyhaven.com/a/denim_fabric | CC0 |
+| Wood Table 001 texture (2k) | counter top | https://polyhaven.com/a/wood_table_001 | CC0 |
+
+The MakeHuman T-shirt texture (it carries the MakeHuman logo) is not used; the shirt colour and
+weave come from the Cotton Jersey scan.
 
 ## Electronics: boards and firmware
 

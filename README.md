@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.56.0 (2026-12-02) -->
+<!-- pechand-version: 0.57.0 (2026-12-02) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -244,7 +244,8 @@ one electronics board.
 - **Firmware** ([`firmware/pechand_wrist/`](firmware/pechand_wrist/)), set up in `config.h`:
   two servos by default (thumb+index and middle+ring+little; one is an option), a table of
   programmed grips, three inputs (button, wrist-angle sensor, muscle sensor; `servo_input` in the
-  model selects the matching pod), and a button that ignores short knocks, has a double-tap lock
+  model selects the matching pod), and a button that closes the hand by degrees while held and
+  opens it with a short press (toggle and closed-while-held modes are also built in), ignores short knocks, has a double-tap lock
   and blinks the battery charge in tens of percent on three taps (10 blinks = 100 %), with a
   low-battery warning and cut-off.
 - A Seeed XIAO ESP32 alternative, hand-wired or on its own board, is described in

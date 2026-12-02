@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.56.0 (2026-12-02) -->
+<!-- pechand-version: 0.57.0 (2026-12-02) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -15,6 +15,13 @@ The ideas learned from the Kwawu arm (Jacquin Buchanan) are listed in `docs/thir
 Kwawu geometry, code or dimensions were copied.
 
 ![Back of the hand: 0.50.0, 2.0 with pin joints, 2.0 now](../assets/site/v2/compare-dorsal.jpg)
+
+## Gallery
+
+Photographic-style renders of 2.0 made with `tools/render/marketing.py` (CC0 lighting, textures
+and MakeHuman assets, listed in `docs/third-party.md`): `assets/site/marketing/pechand-hero.jpg`,
+`pechand-macro.jpg` and `pechand-table.jpg`. The mug scene illustrates the look of the device; they are not
+evidence of grip function.
 
 ## On a person
 
@@ -39,6 +46,7 @@ comparison with one generated body, not a fit.
 | Finger shape | Two straight blocks | Rounded segments that swell between the joints; the distal part reads as two segments with a crease (`finger_swell_h`, `finger_swell_w`, `finger_crease`) |
 | Fingertip | Straight, flat grey pad plate | Curled towards the palm (`finger_tip_curl`), domed pulp recessed flush in a pocket (`pad_pocket`, `pad_dome`) |
 | Joints | Pins, ears and tongues, proud heels and pin heads | Covered flexure joints (`joint_type = "flex"`): a drum under a hood and two TPU strips, no pins or knuckle rods; with `joint_type = "pin"` the pin joints with rounded heels and sunk wrist-pin heads |
+| Wrist and gauntlet | Palm lugs outside the gauntlet arms; palm flared to 84 mm at the wrist | Palm lugs inside the gauntlet arms at the palm wall line (palm 72 mm at the wrist); no brim flare, smaller tensioner foot and tail, 16 × 3 mm strap slots |
 | Elastics | Open knot pockets and grooves, cords over the back | None with covered joints (optional hidden cord, `flex_elastic`); with pin joints, knot pockets closed by printed caps (`elastic_cap`) and the cord over each joint still visible |
 
 ![Fingers close-up: 0.50.0, 2.0 with pin joints, 2.0 now](../assets/site/v2/compare-close-three.jpg)
@@ -68,8 +76,42 @@ Animations: [back of the hand](../assets/site/v2/v2-hand.mp4), [palm side](../as
    palm (18 Ø3 holes) and a glued `palm_plate` over the pocket, both 3.00 mm from the assumed
    residual palm. The closed fingertips clear the plates by at least 0.86 mm (little finger, which
    closes 4° less: `little_mcp_flex_cut`).
+7. **Wrist and gauntlet** (in progress): sunk wrist hinge and a slimmer gauntlet (see below), with
+   a bench test protocol.
 
 Assembly: [PEC HAND 2.0 assembly guide](pechand-v2-assembly.md).
+
+## Wrist and gauntlet
+
+The palm lugs now lie at the palm wall line, inside the hinge arms of the gauntlet (and of the
+forearm part in the elbow, transhumeral and shoulder variants), so the palm needs no flare at the
+wrist and the lugs are hidden under the arms. The wrist pin goes in from inside the palm: its head
+is sunk in the lug's inner face, its barbs sit in a counterbore in the arm's outer face. The
+gauntlet has no brim flare, a smaller tensioner foot (3 mm instead of 8 mm each side) and tail
+(8 mm instead of 14 mm), and 16 × 3 mm strap slots for 16 mm (5/8 in) hook-and-loop webbing
+(`gauntlet_strap_w`, `gauntlet_strap_t`; the palmar strap, the forearm part, the shoulder cap and
+the cable hanger keep `strap_w` × `strap_t`, 20 × 3.5 mm). The printed wrist pin and the 84 mm
+hinge stay (a metal pin was considered and not chosen).
+
+| | Before (0.56) | Now |
+|---|---|---|
+| Palm width at the wrist rim | 84 mm | 72 mm |
+| Hinge width over the arms | 84 mm | 84 mm |
+| Gauntlet width at its distal end | 75.6 mm | 84.6 mm |
+| Closest moving hinge part to the residual hand (lateral) | 3.0 mm (gauntlet arm) | 7.5 mm (gauntlet arm); the palm lug, which moves with the hand, keeps 3.0 mm |
+| Lug / arm / pin | Ø16 × 4 mm / 5.5 mm / Ø6 | unchanged |
+| Bearing behind the pin head / behind the barbs | 2.6 mm (lug) / 3.5 mm (arm) | unchanged |
+| Wrist flexion needed / range | 38.0° / 48° | unchanged |
+| Donning gap between the innermost hinge parts | 64 mm | 64 mm |
+| Volume: palm + gauntlet + palm_cover | 182.2 cm³ | 185.5 cm³ |
+
+The hinge itself is not narrower: per side it stacks the liner (`pad_t` 3 mm), the lug (at least
+1.4 mm head counterbore + 2.5 mm bearing), `arm_gap` (0.5 mm) and the arm (at least 2.0 mm barb
+counterbore + 3.0 mm bearing at the largest wrist size), 13 mm outside the limb. A metal pin
+without head or barb counterbores (for example a Ø4 steel dowel with flush printed caps) would allow
+3 mm lug and arm and about 77 mm over the arms; it was considered and not chosen.
+
+Bench test protocol: [wrist and gauntlet tests](pechand-v2-tests.md).
 
 ## Rounder finger underside
 

@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.56.1 (2026-12-02) -->
+<!-- pechand-version: 0.57.0 (2026-12-02) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -88,19 +88,46 @@ Each grip is a row of the `GRIPS` table in `config.h`: the closure of each digit
 | `hook` | all open | four fingers closed, thumb stays out | 3 |
 | `tripod` | ring, little tucked | thumb, index and middle meet | 5 |
 
-- A **long press** of the button selects the next grip, and only while the hand is at rest.
-  Grips that need more servos than are fitted are skipped. An optional LED blinks the grip
-  number.
-- **Against accidental presses** (all times in `config.h`, starting values for the bench):
-  - a press only counts once it has lasted `PRESS_MIN_MS` (250 ms); a shorter tap does nothing
-    on its own, so a brief knock does not operate the hand;
-  - two taps in a row (the second starting within `DOUBLE_TAP_MS`, 400 ms) **lock** the button,
-    and two more unlock it. While locked, presses and long presses do nothing; the LED stays on
-    and blinks three times when the button is pressed. In the sensor variants the sensor still
-    operates the hand and the lock only stops grip changes;
-  - the cover has a guard ring round the button whose rim stands `button_recess` (1.5 mm)
-    above the actuator, so a flat surface (table, door, leg) cannot press it; a fingertip can
-    (section 8). Selecting a grip whose rest pose tucks some fingers moves those fingers at once.
+- **One button** does everything. What a press does in the button variant is set by
+  `BUTTON_MODE` in `config.h`: `BUTTON_MODE_PROPORTIONAL` (default), `BUTTON_MODE_TOGGLE` or
+  `BUTTON_MODE_HOLD`. The gestures (all times in `config.h`, starting values for the bench):
+
+  | Gesture | Length | Proportional (default) | Toggle | Hold |
+  |---|---|---|---|---|
+  | Tap | shorter than `PRESS_MIN_MS` (250 ms) | Counted, nothing on its own | as proportional | as proportional |
+  | 2 taps | each starting within `DOUBLE_TAP_MS` (400 ms) of the last | Lock or unlock the button | as proportional | as proportional |
+  | 3 taps | as 2 taps | Blink the battery charge (section 7) | as proportional | as proportional |
+  | Short press | `PRESS_MIN_MS` to `HOLD_START_MS` (450 ms) | Hand not at rest: open fully. Hand at rest and still: next grip | Toggle rest / closed | Closed while held |
+  | Press | `HOLD_START_MS` to `LONG_PRESS_MS` (700 ms) | Close while held (below) | Toggle rest / closed | Closed while held |
+  | Hold | from `HOLD_START_MS` until released | Close at `HOLD_CLOSE_RATE` (0.67 of the grip's travel per second, a full close in about 1.5 s) while held; on release the hand stays where it is; a later hold closes further | Next grip at `LONG_PRESS_MS`, only with the hand at rest | Closed while held (no grip change: the hand is already closing when `LONG_PRESS_MS` is reached) |
+
+- **Why the proportional mode moves grip selection.** Holding the button is its closing
+  gesture, so a long press cannot also mean "next grip". A short press means "open"; with the
+  hand already open there is nothing to open, so the same short press selects the next grip.
+  It does so only when the hand is fully open and the servos have stopped, so a second short
+  press while the hand is still opening does not change the grip. Nothing moves before a press
+  has lasted `HOLD_START_MS` or been released, so a short press never starts to close the hand
+  first. The hand stops within the debounce time (`DEBOUNCE_MS`, 30 ms) of the release, and
+  `HOLD_CLOSE_RATE` may not exceed `SERVO_SPEED` (the firmware checks it), so the servos keep
+  up with the level.
+- In the toggle mode and in the sensor variants a **long press** selects the next grip, and
+  only while the hand is at rest; in the hold mode the hand is closing by then, so that mode
+  keeps the first grip. In every mode grips that need more servos than are
+  fitted are skipped, and an optional LED blinks the grip number.
+- **Against accidental presses:**
+  - a press only counts once it has lasted `PRESS_MIN_MS`; a shorter tap does nothing on its
+    own, so a brief knock does not operate the hand;
+  - two taps in a row **lock** the button, and two more unlock it. While locked, presses,
+    holds and long presses do nothing; the LED stays on and blinks three times when the button
+    is pressed. In the sensor variants the sensor still operates the hand and the lock only
+    stops grip changes;
+  - the cover has a guard ring round the button, which is pressed through a printed cap
+    (`button_cap`); the rim stands `button_recess` (1.5 mm) above the cap, so a flat surface
+    (table, door, leg) cannot press it; a fingertip can (section 8). Selecting a grip whose
+    rest pose tucks some fingers moves those fingers at once.
+- LED feedback: the grip number after a grip change, one blink when a press opens the hand
+  (proportional) or operates it (toggle), steady on while locked, three blinks for a press
+  while locked.
 - The closures (0.8 for the pinches, 1.0 elsewhere) are starting values. Where the thumb and
   index actually meet has to be found on the bench; the model only shows that they meet
   between pose 0.5 and 1.
@@ -117,7 +144,7 @@ All three are selected at build time with `INPUT_MODE` in `firmware/pechand_wris
 |---|---|---|---|
 | `INPUT_MODE` | `INPUT_BUTTON` | `INPUT_WRIST` | `INPUT_EMG` |
 | Sensor | Momentary push button to ground (the same button that selects the grip) | Linear Hall sensor on a gauntlet arm with a magnet in the palm lug, or a potentiometer on the wrist axis | Surface EMG module with an envelope output (MyoWare 2.0 type) |
-| Behaviour | Each press of at least `PRESS_MIN_MS` toggles the current grip between rest and closed, or closed while held (`BUTTON_TOGGLE`); two taps lock the button | Proportional: the current grip follows the wrist angle between two calibrated ends, with a dead band at the open end | The current grip closes while the muscle is contracted above a threshold and opens when it relaxes, or each contraction toggles it (`EMG_LATCH`) |
+| Behaviour | By default the current grip closes by degrees while the button is held and stays where it is released; a short press opens it (`BUTTON_MODE`; toggle and closed-while-held modes also built in); two taps lock the button | Proportional: the current grip follows the wrist angle between two calibrated ends, with a dead band at the open end | The current grip closes while the muscle is contracted above a threshold and opens when it relaxes, or each contraction toggles it (`EMG_LATCH`) |
 | Calibration | None | Hold the button at power-up, move the wrist through its range for 6 s | Hold the button at power-up, relax and contract firmly a few times for 6 s |
 | Extra mass | Lowest | Low | Highest (module, electrodes, cable) |
 | Main unknowns | Where the button sits and what presses it | Sensor placement and magnet distance; whether the wrist range gives a usable signal | Electrode site, skin contact, signal drift and crosstalk; needs the most testing |
@@ -275,9 +302,10 @@ Behaviour:
 - With fewer servos than digits a servo follows the first digit assigned to it. `HAND_LEFT` 1
   swaps the two servos' digits for a left hand (the pod is not mirrored, section 8).
 - The sensor is low-pass filtered; the calibration extremes are stored.
-- Button: minimum press time, lock by two taps and LED feedback, as described in section 2.
-  Taps are acted on only once the tap window (`DOUBLE_TAP_MS`) has passed: one tap does
-  nothing, two lock or unlock the button, three blink the battery charge.
+- Button: the three modes (`BUTTON_MODE`), minimum press time, lock by two taps and LED
+  feedback, as described in section 2. Taps are acted on only once the tap window
+  (`DOUBLE_TAP_MS`) has passed: one tap does nothing, two lock or unlock the button, three
+  blink the battery charge.
 - **Battery readout:** three taps → after a short pause the LED blinks the
   charge in tens of percent, slowly enough to count (10 blinks = 100 %, at least one above the
   cut-off). It works whether the button is locked or not and never moves the hand. The charge
@@ -291,11 +319,18 @@ Behaviour:
 
 Checks recorded (digital only):
 
-- Built with arduino-cli 1.2.0 for the ATtiny3224 (megaTinyCore 2.6.11): 8,854 / 9,455 / 9,527
-  bytes of flash and 227 / 226 / 231 bytes of static RAM for the button / wrist / EMG variants;
-  no warnings with all warnings on; `HAND_LEFT` 0 and 1 both build.
-- A simulation on a PC (the sketch compiled against stub headers, fake clock, button and cell
-  voltage) passed 23 cases: single, double and triple taps, the readout at 4.2, 4.0, 3.8, 3.55
+- Built with arduino-cli 1.2.0 for the ATtiny3224 (megaTinyCore 2.6.11): 8,962 / 9,277 / 9,349
+  bytes of flash and 235 / 227 / 232 bytes of static RAM for the button (proportional mode) /
+  wrist / EMG variants; 8,748 bytes and 228 bytes in the toggle mode, 8,764 and 227 in the hold
+  mode; no warnings with all warnings on; `HAND_LEFT` 0 and 1 both build. Also built without
+  warnings for the XIAO ESP32-S3 and ESP32-C3 (Arduino ESP32 core 3.2.0).
+- A simulation on a PC of the proportional button mode (the sketch compiled for the XIAO
+  build against stub headers, fake clock and button) passed 19 cases: closing while held from
+  450 ms, the level kept on release, closing further, full close, opening by a short press,
+  next grip by a short press only with the hand open and still, no grip change on a long
+  press, the lock (holds and presses ignored) and three taps without motion; three toggle-mode
+  cases (press closes, press opens, long press selects the grip) also passed.
+- An earlier simulation of the same kind (before `BUTTON_MODE`) passed 23 cases: single, double and triple taps, the readout at 4.2, 4.0, 3.8, 3.55
   and 3.35 V (10, 8, 5, 1, 1 blinks, servo outputs unchanged), the readout while locked, taps
   too far apart, a press after taps, press, long press, warning and cut-off levels, and the
   upload reset on avrdude's sync bytes.
@@ -325,9 +360,12 @@ wire routes inside the shells are drawn as aids only (`docs/pechand-variants.md`
 | Part | Qty | What it is |
 |---|---|---|
 | `servo_tray` | 1 | Base of the pod. Its floor follows the crown of the gauntlet and its outside is a rounded superelliptical form that runs out into the shell at both ends. Inside: a seat and a cradle for each servo (lying on its side, shaft sideways), two saddles for the cell, two rails up to the split plane under the ends of the USB-C breakout's board, grooves in both end walls and a shallow groove along the floor for the electronics board, a recess and a closed pocket for the charger module, a 2.4 mm light hole over the status LED, two nut traps under the servo seats |
-| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; the USB-C port on top near the proximal end, in a tower under the roof that holds the vertical breakout (the charger module's own USB-C stays behind the proximal end wall); the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof, the button inside a guard ring |
+| `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; slots for the tendons at the distal end; the USB-C port on top near the proximal end, in a tower under the roof that holds the vertical breakout (the charger module's own USB-C stays behind the proximal end wall); the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof; the button's seat holds the switch under a 0.8 mm ledge with a hole for its actuator, above it a round chamber for the flange of the button cap, which sits in the bore of a guard ring on the roof |
+| `button_cap` | 1 | Printed cap over the button: an 11.4 mm disc in the 12 mm bore of the guard ring (0.3 mm radial gap per side, `button_cap_gap`), its top 0.5 mm above the roof (`button_cap_proud`) and following the roof's outer face, with a 0.5 mm chamfer; a 14 mm flange under the roof that keeps it from coming out (`button_cap_lip`, 1 mm per side); a 4.2 mm pocket in its underside that sits over the actuator. It moves 0.5 mm (`button_cap_travel`) before its flange lands on the ledge, against an assumed switch travel of 0.25 mm (`button_travel`) plus a 0.1 mm gap at rest |
 | `servo_drum` | 1 per servo | Stepped drum on the servo horn: the large step takes finger tendons, the small step the thumb tendon. The radii are computed from the tendon strokes and `servo_sweep` (7.9 mm and 4.0 mm for 120° at the defaults) |
 | `gauntlet` | 1 | Without the tensioner block, with two 3.4 mm holes for the pod screws |
+
+![Button cap: the pod top before and after, outside view and section (design study)](../assets/previews/pechand-button-cap.png)
 
 The pod is 149.5 × 85 mm and rises 26.5 mm above the crown at the defaults (base 75 cm³,
 cover 46 cm³): the cavity is as long as the 121.5 mm board needs (its ends 2 mm into the end
@@ -384,7 +422,7 @@ the mouth is 3.5 mm under the top of the cover. Pushing the plug in loads the ra
 out loads the rims, and neither goes through the solder joints of the receptacle or the
 leads. The four leads leave under the breakout's board between the rails and run across the
 base, past the charger module and over the board's upper edge to J7. The port is near the
-proximal end, on the centre line, 45 mm from the button, so the two are not confused by
+proximal end, on the centre line, about 48 mm from the button, so the two are not confused by
 touch; the tower sits between the muscle-sensor exit and the cell and the proximal servo,
 which the model checks.
 
@@ -489,7 +527,7 @@ same.
 
 | `servo_input` | In the pod | Outside the pod |
 |---|---|---|
-| `button` (default) | A 6 × 6 mm tactile switch under the roof of the cover, between the servos, its actuator through a 3.8 mm hole inside a guard ring (`button_guard_d`, rim `button_recess` above the actuator; the switch height `button_height`, 7 mm, is assumed) | – |
+| `button` (default) | A 6 × 6 mm tactile switch under the roof of the cover, between the servos, pressed through the printed `button_cap` in the bore of a guard ring (`button_guard_d`, rim `button_recess` above the cap; the switch height `button_height`, 7 mm, its round 3.5 mm actuator and its travel `button_travel` are assumed) | – |
 | `wrist` | The same button (grip selection, calibration) and a 4 mm cable exit at the distal end, on the split plane | Linear Hall sensor on the gauntlet near the wrist, magnet on the palm |
 | `emg` | The same button and a 4 mm cable exit at the proximal end | Muscle sensor module and electrodes on the limb, proximal of the gauntlet |
 
@@ -505,7 +543,7 @@ sensor plugs into J6 (section 4).
 Parameters (Customizer section 12): `servo_input`, `servo_count` (1 or 2), `servo_body`,
 `servo_tab`, `servo_shaft_x`, `servo_tab_holes`, `servo_sweep`, `battery_size`,
 `charger_size`, `pcb_size`, `pcb_side_h`, `usb_breakout_size` (shoulder variant), `usb_vert_size`, `usb_plug_size`, `usb_lead`, `switch_size`, `button_height`, `button_recess`,
-`button_guard_d`, `servo_tray_offset`, `servo_fit`, and `servo_step` (which assembly step the
+`button_guard_d`, `button_travel`, `button_cap_gap`, `button_cap_proud`, `button_cap_lip`, `button_cap_travel`, `servo_tray_offset`, `servo_fit`, and `servo_step` (which assembly step the
 assembled view shows). The servo, cell and charger sizes are assumptions: **measure the parts
 you have and set these before printing.** The model stops with a message if the pod does not
 fit the gauntlet, a component does not fit under the cover, or the electronics board or the
@@ -526,7 +564,8 @@ OPENSCAD=/path/to/openscad tests/export_parts.sh exports-servo -D 'drive="servo"
 ```
 
 `servo_tray` prints upside down on the split plane and `servo_cover` on the split plane, both
-with supports inside; `servo_drum` prints on the face that meets the horn. PETG assumed. No
+with supports inside; `servo_drum` prints on the face that meets the horn; `button_cap` prints
+on the underside of its flange without support (the pocket's 4.2 mm ceiling is bridged). PETG assumed. No
 slicer check is recorded.
 
 Purchased for the pod, besides section 5: two M3 × 10 low-head screws and two M3 nuts (pod
@@ -545,7 +584,8 @@ and single-arm horn supplied with each servo, thin double-sided foam tape.
 | Electronics board | Its two ends in grooves in the end walls of the base and the cover, its lower edge in a groove along the floor; the roof of the cover is a few millimetres above its upper edge |
 | Main switch | Its seat under the roof of the cover, lever through a slot; glue behind it (no clip is modelled) |
 | Wires | The notch in each servo rib of the cover, over the servo bodies |
-| Button | Its seat under the roof of the cover; glue or foam behind it (no clip is modelled) |
+| Button | Its seat under the roof of the cover, its top against the underside of the ledge; glue or foam behind it (no clip is modelled) |
+| Button cap | Its flange, under the roof in the chamber of the seat; the switch below keeps it from falling in. It cannot be taken out once the switch is in |
 | USB-C breakout | Its board's two ends between the two rails of the base (below) and the rims of the port tower of the cover (above); the pocket in the tower locates it |
 | Cover | Two M3 screws into the ends of the base |
 
@@ -650,7 +690,9 @@ System integration above: one bundle over the servo bodies, nothing across the t
 |---|---|
 | ![Step 4, electronics, thumb side](../assets/electronics/assembly-step5a.png) | ![Step 4, electronics, other side](../assets/electronics/assembly-step5b.png) |
 
-**Step 5 — cover.** Fix the button and the main switch in their seats under the roof of the
+**Step 5 — cover.** From inside the cover, put the button cap into the bore of the guard ring,
+flange last, so that the flange lies against the roof. Push the button into its seat until its
+top meets the ledge, and fix it and the main switch in their seats under the roof of the
 cover (switch pins bent flat) and plug their leads into the board. Press the wire bundle into line with the
 notches of the two servo ribs.
 Lay the tendons in the two slots at the distal end and close the cover: the tower under its
@@ -671,7 +713,7 @@ end. It charges the cell (through the charger module) and carries uploads and th
 (through the CH340N).
 
 - **With one hand.** Lay the device on the table dorsal side up (pod on top), find the port by
-  feel (the lead-in round it, about 45 mm towards the elbow from the button) and push the plug
+  feel (the lead-in round it, about 48 mm towards the elbow from the button) and push the plug
   straight down: the table takes the push. To unplug, pull the plug up while the thumb presses
   on the cover beside the port. Worn, for uploads or the serial monitor, rest the forearm on the
   lap or a table and plug in the same way; the plug then stands straight up from the forearm,
@@ -719,8 +761,11 @@ and will need supports or a change of shape (not checked by the export).
 - There is no mechanical release. If the electronics stop with the hand closed, the hand
   stays closed until the tendons are slackened by hand. A release has to be designed before
   any use on a person.
-- A toggling input (button toggle, EMG latch) can close or open the hand on an accidental
-  trigger, and a grip change moves fingers when the new grip's rest pose differs. The guard
+- The button (in every mode) and a toggling EMG input (`EMG_LATCH`) can close or open the hand
+  on an accidental trigger, and a grip change moves fingers when the new grip's rest pose
+  differs. In the proportional mode anything that keeps the button pressed (an object, a
+  strap) keeps closing the hand until it is fully closed, and a short knock of more than
+  `PRESS_MIN_MS` opens it or changes the grip. The guard
   ring, the minimum press time and the lock reduce accidental button presses; they do not
   stop a deliberate-looking press by an object or a finger, and their values are untuned.
 - EMG signals vary with skin, sweat, electrode position and fatigue. Thresholds found on the

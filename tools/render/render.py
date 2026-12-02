@@ -1,4 +1,4 @@
-# pechand-version: 0.56.0 (2026-12-02)
+# pechand-version: 0.57.0 (2026-12-02)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -73,7 +73,7 @@ def mat_for(part):
     if part == "aid_electrode": return MAT["floor"]
     if part.startswith("aid_"): return MAT.get({"pads": "tape", "leadp": "tendon", "leadn": "rubber"}.get(part[4:], part[4:]), MAT["steel"])
     if part in ("servo_cover", "forearm_cover", "upper_cover"): return MAT["pod"]
-    if part.startswith("servo_drum"): return MAT["accent"]
+    if part.startswith("servo_drum") or part == "button_cap": return MAT["accent"]
     if "pin" in part: return MAT["steel"]
     if part.endswith("_pad"): return MAT["rubber"]
     if part in ("gauntlet", "forearm", "servo_tray"): return MAT["shell"]
@@ -89,7 +89,7 @@ def frame_of(part):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
     if part == "aid_magnet": return ("palm", 0)
-    if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap", "pins_shoulder") or (part.startswith(("servo_", "aid_")) and not SH): return ("gauntlet", 0)
+    if part in ("gauntlet", "act_sliders", "act_cover", "shoulder_cap", "pins_shoulder", "button_cap") or (part.startswith(("servo_", "aid_")) and not SH): return ("gauntlet", 0)
     # shoulder variant: the upper arm's lid and the board, cell, button and switch in it move with the upper arm
     if SH and (part == "upper_cover" or (part.startswith("aid_") and part not in ("aid_servo", "aid_shaft", "aid_sleeve"))): return ("gauntlet", 0)
     if part == "tendon_carriage": return ("carriage", 0)
@@ -481,7 +481,7 @@ if mode == "assembly":
         [(n, Y if n.endswith("0") else -Y, True) for n in D],
         [("aid_pcb", Z, True), ("aid_board", Z, False), ("aid_metal", Z, False), ("aid_pads", Z, False), ("aid_charger", Z, False), ("aid_connectors", Z, False),
          ("aid_battery", Z, True), ("aid_tape", Z, False), ("aid_leadp", Z, False), ("aid_leadn", Z, False)],
-        [("servo_cover", Z, True), ("aid_button", Z, False), ("aid_switch", Z, False), ("aid_coverscrew", Z, True)],
+        [("servo_cover", Z, True), ("button_cap", Z, False), ("aid_button", Z, False), ("aid_switch", Z, False), ("aid_coverscrew", Z, True)],
     ]
     GAP = 0.2
     bpy.context.view_layer.update()
@@ -522,7 +522,7 @@ if mode == "assembly":
         for o, home in moved: o.matrix_world = home
     if only_closed:
         for n, o in objs.items():
-            if n.startswith(("servo_", "aid_")) and n not in ("aid_sensor", "aid_magnet", "aid_electrode"): o.hide_render = False
+            if n.startswith(("servo_", "aid_", "button_")) and n not in ("aid_sensor", "aid_magnet", "aid_electrode"): o.hide_render = False
         for o in stubs: o.hide_render = False
     WIRES = [objs[n] for n in ("aid_wirep", "aid_wiren", "aid_wires", "aid_wirel")]
     if "only-step" not in sys.argv:

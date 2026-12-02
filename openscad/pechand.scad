@@ -1,4 +1,4 @@
-// pechand-version: 0.55.0 (2026-12-01)
+// pechand-version: 0.57.0 (2026-12-02)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -30,7 +30,7 @@
 //
 // Part identifiers (variable `part`): palm, gauntlet, forearm (not in the wrist variant),
 //   tendon_carriage, cable_hanger (humeral variant), shoulder_cap, forearm_cover, upper_cover,
-//   elbow_pin (shoulder variant), servo_tray, servo_cover (drive = "servo", wrist variant),
+//   elbow_pin (shoulder variant), servo_tray, servo_cover, button_cap (drive = "servo", wrist variant),
 //   servo_drum (wrist variant with drive = "servo", and shoulder variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
 //   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin,
@@ -49,7 +49,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, upper_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
+part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, upper_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, button_cap, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -346,10 +346,20 @@ plug_size = [8.1, 3.2, 14];
 switch_size = [8.6, 4.4, 4.7];
 // Button: total height of the 6 x 6 mm tactile switch, body and actuator (assumed; measure the one used)
 button_height = 7; // [5:0.5:13]
-// Guard ring round the button: its rim stands this far above the top of the actuator, so that a flat surface cannot press it
+// Guard ring round the button: its rim stands this far above the top of the button cap, so that a flat surface cannot press it
 button_recess = 1.5; // [1:0.5:4]
-// Guard ring: inner diameter (room for a fingertip)
+// Guard ring: inner diameter (room for a fingertip); its bore runs through the roof and holds the button cap
 button_guard_d = 12; // [9:0.5:16]
+// Button travel from rest to the click (assumed for a 6 x 6 mm tactile switch; measure the one used)
+button_travel = 0.25; // [0.1:0.05:1]
+// Button cap (part button_cap): clearance between the cap and the bore of the guard ring, radial (per side)
+button_cap_gap = 0.3; // [0.15:0.05:0.6]
+// Button cap: height of its top above the outer face of the roof (0 = flush)
+button_cap_proud = 0.5; // [0:0.25:1.5]
+// Button cap: retaining flange under the roof, radial overlap per side beyond the bore (it cannot be pulled out through the bore)
+button_cap_lip = 1; // [0.6:0.1:2]
+// Button cap: free travel from rest until its flange lands on the ledge over the switch (must exceed button_travel plus a margin)
+button_cap_travel = 0.5; // [0.3:0.05:1.5]
 // Distance from the wrist axis to the distal end of the pod's cavity
 servo_tray_offset = 46; // [28:1:60]
 // Assembly step shown in the assembled view: 0 = base, 1 = + servos, 2 = + drums and tendons, 3 = + board, charger module and cell, 4 = + cover
@@ -359,7 +369,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.55.0";
+pechand_version = "0.57.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -1093,7 +1103,7 @@ assert(!servo_on || (tray_off >= g_d0 + tr_nose && tray_off + tr_len + tr_nose <
        "servo pod does not fit on the gauntlet: change servo_tray_offset or use a longer or wider gauntlet");
 assert(!servo_on || (pod_z(tr_yd) >= tr_zd && battery_size[0] + 2 * servo_fit <= tr_len
                      && min([for (a = [0:15:90]) pod_z(-cell_y - cell_r * sin(a)) - cell_z - cell_r * cos(a)]) >= 0.3
-                     && servo_step >= 0 && servo_step <= 4 && pod_zt - btn_h >= tr_zf + servo_body[1] + 1
+                     && servo_step >= 0 && servo_step <= 4 && btn_sz - btn_h >= tr_zf + servo_body[1] + 1
                      && (servo_input == "button" || servo_input == "wrist" || servo_input == "emg")
                      && pod_zt - switch_size[2] - 1.5 >= tr_zf + servo_body[1] && spine_y + spine_w + 1.5 <= tr_hb - 2),
        "servo pod: the drum, the cell, the switch or the button does not fit under the cover");
@@ -1112,9 +1122,14 @@ assert(!servo_on || (usb_vert_size[0] - 2 * usb_rim >= 9.5 && usb_vert_size[1] >
                      && usb_px + usb_tw[0] / 2 + 1 <= min(-battery_size[0] / 2 - servo_fit, -tr_x1 - tr_cell / 2)
                      && min([for (y = [-1, 1] * (usb_plug_size[0] / 2 + usb_fit + usb_lead)) pod_z(pod_yc + y)]) >= pod_zt - 0.3),
        "USB-C port: the vertical breakout's board must leave 9.5 mm between its two held ends and be 4 mm wide, its receptacle (about 9 x 3.2 mm, assumed) must stand at least 6.5 mm above its board, the lead-in must be 1 to 3 mm, the tower must fit between the sensor exit in the proximal end and the cell and the proximal servo, and the lead-in must lie on the flat top of the cover");
-assert(!servo_on || (button_height >= btn_h + tr_wall && button_recess >= 1 && button_guard_d >= 9
-                     && min([for (y = [-1, 1] * (button_guard_d / 2 + btn_gw + btn_rim_z - pod_zt)) pod_z(y)]) + tr_wall >= pod_zt + 0.3),
-       "button guard: the actuator must reach the outer face of the roof, the rim must stand at least 1 mm above it, and the ring must sit on the roof");
+assert(!servo_on || (button_recess >= 1 && button_guard_d >= 9
+                     && min([for (y = [-1, 1] * (button_guard_d / 2 + btn_gw + btn_rim_z - pod_zt)) pod_z(btn_y + y)]) + tr_wall >= pod_zt + 0.3),
+       "button guard: the rim must stand at least 1 mm above the cap, and the ring must sit on the roof");
+assert(!servo_on || (button_travel >= 0.1 && button_cap_gap >= 0.15 && button_cap_gap <= 0.6 && button_cap_proud >= 0 && button_cap_proud <= 1.5
+                     && button_cap_lip >= 0.6 && button_cap_travel >= button_travel + btn_rest + 0.15
+                     && btc_pd >= 0.2 && btc_d >= 8
+                     && btn_x + btn_ch_r + 1.2 <= tr_x1 - 1.2 - 0.5),
+       "button cap: the gap must be 0.15 to 0.6 mm, the cap at most 1.5 mm proud, the lip at least 0.6 mm, the cap's travel at least 0.25 mm more than button_travel, the actuator must reach at least 0.2 mm into the pocket of the cap at rest (button_height), the cap must be at least 8 mm across, and its seat must clear the rib over the distal servo");
 assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
        "arm_style must be wrist, elbow, humeral or shoulder");
 assert(!shoulder || (g_d1 + sh_off + lug_r + sf_fork_x / cos(carry_angle) - su_zb * tan(carry_angle) <= build_volume[0] && 2 * su_hw <= build_volume[1]
@@ -2109,6 +2124,8 @@ module part_print(id) {
         if (id == "forearm" && elbow) translate([0, 0, -z_cut]) forearm_make();
         if (id == "servo_tray" && servo_on) translate([0, 0, tr_zax]) rotate([180, 0, 0]) multmatrix(M_tray_inv) servo_tray_make();
         if (id == "servo_cover" && servo_on) translate([0, 0, -tr_zax]) multmatrix(M_tray_inv) servo_cover_make();
+        // the cap prints on the underside of its flange; the pod is not mirrored for a left hand, nor is the cap
+        if (id == "button_cap" && servo_on) mirror([0, side == "left" ? 1 : 0, 0]) translate([-btn_x, -btn_y, -btc_z0]) button_cap_shape();
         if (id == "servo_drum" && (servo_on || shoulder)) servo_drum_make();
         if (id == "forearm_cover" && shoulder) translate([sf_d1 + 14, 0, sf_tray_t - z_cut]) forearm_cover_make();
         if (id == "elbow_pin" && shoulder) elbow_pin_make();
@@ -2598,20 +2615,73 @@ module pod_loft(inset) {
 module pod_half(upper) { translate([-200, -200, upper ? tr_zax : tr_zax - 100]) cube([400, 400, 100]); }
 // the two servos: k = 0 distal (drum on +Y), k = 1 proximal (drum on -Y); children are drawn for the first
 module servo_rows() { for (k = [0:servo_count - 1]) translate([k == 0 ? tr_x1 : -tr_x1, 0, 0]) mirror([0, k, 0]) children(); }
-// button in the cover: a 6 x 6 mm tactile switch under the roof, between the two servos, its actuator through the roof
+// button in the cover: a 6 x 6 mm tactile switch under the roof, between the two servos, pressed through a printed
+// cap (button_cap) that fills the bore of the guard ring. From the top down: the cap, its flange under the roof
+// in a round chamber, a ledge over the switch with a hole for the actuator (it holds the switch from above and
+// stops the cap after button_cap_travel), and the switch in its pocket.
 btn_w = 6.3;
 btn_h = 3.6;
-btn_act_z = pod_zt - btn_h + button_height;              // top of the actuator
-btn_rim_z = btn_act_z + button_recess;                   // rim of the guard ring
+btn_act_d = 3.5;                                         // round actuator of the switch (assumed); its holes add 0.7 mm diametral
+btn_ledge = 0.8;                                         // ledge over the switch
+btn_rest = 0.1;                                          // gap between the actuator and the cap at rest, so that a slightly taller switch is not pressed
 btn_gw = 2;                                              // guard ring wall at the rim
+btc_d = button_guard_d - 2 * button_cap_gap;             // cap diameter
+btc_fd = button_guard_d + 2 * button_cap_lip;            // flange diameter
+btc_top = pod_zt + tr_wall + button_cap_proud;           // top of the cap
+btc_pd = button_height - btn_h - btn_ledge - button_cap_travel + btn_rest;   // pocket over the actuator in the cap's underside
+btc_ft = max(1, btc_pd + 1.2 - tr_wall - button_cap_proud);   // flange thickness: at least 1.2 mm of cap over the pocket
+btc_z0 = pod_zt - btc_ft;                                // underside of the cap at rest (its flange against the roof)
+btn_lz = btc_z0 - button_cap_travel;                     // top of the ledge
+btn_sz = btn_lz - btn_ledge;                             // top of the switch body
+btn_rim_z = btc_top + button_recess;                     // rim of the guard ring
+btn_ch_r = btc_fd / 2 + button_cap_gap;                  // chamber of the flange
+// the button sits 1 mm of wall clear of the main switch's pocket, and its switch pocket's wall clear of the wire channel
+btn_x = max(0, sw_x + switch_size[0] / 2 + 0.15 + 1 + btn_ch_r);
+btn_y = min(0, spine_y - btn_w / 2 - 1.6);
 // guard ring: a short cone that widens down to the roof, so it prints without overhang
 module button_guard() {
     hg = btn_rim_z - pod_zt;
-    difference() {
-        translate([0, 0, pod_zt]) cylinder(d1 = button_guard_d + 2 * btn_gw + 2 * hg, d2 = button_guard_d + 2 * btn_gw, h = hg, $fn = 48);
-        translate([0, 0, pod_zt + tr_wall - 0.5]) cylinder(d = button_guard_d, h = hg + 1, $fn = 48);
+    translate([btn_x, btn_y, pod_zt]) cylinder(d1 = button_guard_d + 2 * btn_gw + 2 * hg, d2 = button_guard_d + 2 * btn_gw, h = hg, $fn = 48);
+}
+// seat of the switch under the roof: a block round its pocket and a ring round the chamber of the cap's flange
+module button_seat() {
+    intersection() {
+        pod_loft(tr_wall / 2);
+        translate([btn_x, btn_y, 0]) {
+            translate([-btn_w / 2 - 1.6, -btn_w / 2 - 1.6, btn_sz - btn_h]) cube([btn_w + 3.2, btn_w + 3.2, 60]);
+            translate([0, 0, btn_sz]) cylinder(r = btn_ch_r + 1.2, h = 60, $fn = 48);
+        }
     }
 }
+// pocket of the switch, hole in the ledge for the actuator, chamber of the flange, and the bore of the guard ring
+module button_cut() {
+    translate([btn_x, btn_y, 0]) {
+        translate([-btn_w / 2, -btn_w / 2, btn_sz - btn_h - 1]) cube([btn_w, btn_w, btn_h + 1]);
+        translate([0, 0, btn_sz - 0.5]) cylinder(d = btn_act_d + 0.7, h = btn_ledge + 1, $fn = 24);
+        translate([0, 0, btn_lz]) cylinder(r = btn_ch_r, h = pod_zt - btn_lz, $fn = 48);
+        translate([0, 0, pod_zt - 0.01]) cylinder(d = button_guard_d, h = btn_rim_z - pod_zt + 1, $fn = 48);
+    }
+}
+// Button cap, in the pod frame at rest: a disc that fills the bore of the guard ring, its top following the
+// outer face of the roof button_cap_proud higher, with a 0.5 mm chamfer; a flange under the roof; a pocket in
+// its underside that sits over the actuator. Printed on the underside of the flange.
+module button_cap_shape() {
+    translate([btn_x, btn_y, 0]) difference() {
+        union() {
+            translate([0, 0, btc_z0]) cylinder(d = btc_fd, h = btc_ft + 0.01, $fn = 48);
+            intersection() {
+                translate([0, 0, btc_z0]) cylinder(d = btc_d, h = btc_top - btc_z0 + 2, $fn = 48);
+                translate([-btn_x, -btn_y, button_cap_proud]) pod_loft(0);
+                union() {                                           // 0.5 mm chamfer round the top
+                    translate([0, 0, btc_top - 0.5]) cylinder(d1 = btc_d, d2 = btc_d - 6, h = 3, $fn = 48);
+                    translate([0, 0, btc_z0 - 1]) cylinder(d = btc_d + 1, h = btc_top - 0.5 - btc_z0 + 1.01, $fn = 48);
+                }
+            }
+        }
+        translate([0, 0, btc_z0 - 1]) cylinder(d = btn_act_d + 0.7, h = btc_pd + 1, $fn = 24);
+    }
+}
+module button_cap_make() { multmatrix(M_pod) button_cap_shape(); }
 // exit for the sensor cable on the split plane (wrist sensor: distal end; muscle sensor: proximal end)
 module sensor_cut() {
     if (servo_input != "button") translate([(servo_input == "wrist" ? 1 : -1) * (tr_len / 2 + tr_nose / 2), sens_y, tr_zax])
@@ -2726,8 +2796,8 @@ module servo_cover_make() {
             intersection() { pod_loft(tr_wall / 2); usb_tower(); }
             // guard ring round the button
             button_guard();
-            // seat for the button
-            intersection() { pod_loft(tr_wall / 2); translate([-btn_w / 2 - 1.6, -btn_w / 2 - 1.6, pod_zt - btn_h]) cube([btn_w + 3.2, btn_w + 3.2, 60]); }
+            // seat for the button and the chamber of its cap's flange
+            button_seat();
             // seat for the main switch
             intersection() { pod_loft(tr_wall / 2); translate([sw_x - switch_size[0] / 2 - 1.75, -switch_size[1] / 2 - 1.75, pod_zt - switch_size[2]]) cube([switch_size[0] + 3.5, switch_size[1] + 3.5, 60]); }
         }
@@ -2744,8 +2814,7 @@ module servo_cover_make() {
         usb_port_cut();
         sensor_cut();
         pcb_groove_cut();
-        translate([-btn_w / 2, -btn_w / 2, pod_zt - btn_h - 1]) cube([btn_w, btn_w, btn_h + 1]);
-        translate([0, 0, pod_zt - 1]) cylinder(d = 3.8, h = 20, $fn = 20);
+        button_cut();
         // main switch: body under the roof, lever through a slot
         translate([sw_x - switch_size[0] / 2 - 0.15, -switch_size[1] / 2 - 0.15, pod_zt - switch_size[2] - 1]) cube([switch_size[0] + 0.3, switch_size[1] + 0.3, switch_size[2] + 1]);
         translate([sw_x - 3.4, -1.3, pod_zt - 1]) cube([6.8, 2.6, 20]);
@@ -2915,7 +2984,10 @@ module hand_assembly(c = 0, e = 0) {
             color("SteelBlue") servo_tray_make();
             servo_parts_aid(servo_step);
             if (servo_step >= 2) color("Orange") translate([0, 0, e]) servo_drums_place();
-            if (servo_step >= 4) color("LightSteelBlue") translate([0, 0, 2 * e]) servo_cover_make();
+            if (servo_step >= 4) {
+                color("LightSteelBlue") translate([0, 0, 2 * e]) servo_cover_make();
+                color(part_col("button_cap")) translate([0, 0, 2 * e]) button_cap_make();
+            }
         }
         if (!noact) translate([0, 0, e]) multmatrix(M_deck) {
             for (j = [-2:2]) color("Orange") translate([4, j * act_pitch, act_floor + 0.5 * e]) act_slider_make();
@@ -3004,6 +3076,8 @@ module interference(c) {
         intersection() { union() { servo_tray_make(); servo_cover_make(); } servo_drums_place(); }
         intersection() { servo_tray_make(); translate(xf(M_tray, [0, 0, 0.05]) - xf(M_tray, [0, 0, 0])) servo_cover_make(); }
         intersection() { gauntlet_make(); servo_cover_make(); }
+        // button cap 0.05 mm below its rest place (flange off the roof), in the cover
+        intersection() { servo_cover_make(); translate(xf(M_tray, [0, 0, -0.05]) - xf(M_tray, [0, 0, 0])) button_cap_make(); }
     }
     if (!noact) multmatrix(M_gauntlet(c)) intersection() {
         gauntlet_make();
@@ -3024,6 +3098,7 @@ function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" || id ==
     : id == "gauntlet" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
     : id == "servo_cover" || id == "act_cover" || id == "forearm_cover" || id == "upper_cover" ? "LightSteelBlue"
     : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"
+    : id == "button_cap" ? "DarkSlateGray"
     : ends(id, "_prox") ? "Wheat" : ends(id, "_dist") ? "Tan" : ends(id, "_pad") ? "DimGray"
     : id == "coupon" || id == "coupon_lid" ? "Gainsboro" : "Silver";
 module lp(id) { color(part_col(id)) part_print(id); }
@@ -3044,6 +3119,7 @@ module print_layout() {
         if (servo_on) {
             translate([150, 130, 0]) rotate(90) lp("servo_tray");
             translate([80, 130, 0]) rotate(90) lp("servo_cover");
+            translate([150 + 26 * servo_count, 196, 0]) lp("button_cap");
             for (k = [0:servo_count - 1]) translate([150 + 26 * k, 196, 0]) lp("servo_drum");
         } else if (!humeral) {
             for (j = [0:4]) translate([130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) lp("act_slider");

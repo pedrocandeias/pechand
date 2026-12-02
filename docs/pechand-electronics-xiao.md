@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.51.0 (2026-11-30) -->
+<!-- pechand-version: 0.57.0 (2026-12-02) -->
 # PEC HAND — appendix: the Seeed XIAO ESP32 alternative
 
 The electronics of the wrist variant are described in
@@ -37,7 +37,7 @@ does not check the XIAO board or a hand-wired build against the current pod.
 |---|---|---|
 | `D3`, `D4` (`D5`, `D6`, `D2`) | Servo signals, in servo order: thumb+index and middle+ring+little by default (three servos use `D3`–`D5`; five use all) | 3.3 V logic; most hobby servos accept it, check the one used |
 | `A0` | Wrist sensor or EMG envelope output | 0–3.3 V only |
-| `D7` | Button to GND | Internal pull-up; long press selects the grip; held at power-up it starts calibration in the sensor variants |
+| `D7` | Button to GND | Internal pull-up; operates the hand and selects the grip (gestures in the main document, section 2); held at power-up it starts calibration in the sensor variants |
 | `A1` | Battery through a 1:2 divider (two equal resistors, 100 kΩ or more) | Optional: set `PIN_BATTERY` to `A1` and `BATTERY_SENSE` to 1 in `config.h` |
 | `D10` | Status LED to GND through a resistor (`PIN_LED`) | Optional: grip number, accepted press, steady while the button is locked |
 | `3V3`, `GND` | Sensor supply | Sensors only |

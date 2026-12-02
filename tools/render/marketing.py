@@ -1,4 +1,4 @@
-# pechand-version: 0.55.0 (2026-12-01)
+# pechand-version: 0.57.0 (2026-12-02)
 """Photographic marketing stills of PEC HAND 2.0 (wrist variant) from an exported scene folder.
 
 Usage (from the repository root):
@@ -99,10 +99,17 @@ def fdm(name, rgb, rough, amp=1.0, sss=0.0, sheen=0.0, layer=0.2, spec=0.5):
     ph = math_node(nt, "MULTIPLY", z, math.pi / layer)
     bead = math_node(nt, "ABSOLUTE", math_node(nt, "SINE", ph))
     bead = math_node(nt, "POWER", bead, 0.6)                          # flat bead tops, narrow valleys
-    bev = node(nt, "ShaderNodeBevel"); bev.samples = 8; bev.inputs["Radius"].default_value = 0.00045
+    bev = node(nt, "ShaderNodeBevel"); bev.samples = 8; bev.inputs["Radius"].default_value = 0.4                 # tuned by eye (soft printed edges)
     fine = node(nt, "ShaderNodeTexNoise", Scale=4.0, Detail=6.0); nt.links.new(tc.outputs["Object"], fine.inputs["Vector"])
-    h = math_node(nt, "MULTIPLY_ADD", fine.outputs["Fac"], 0.25, bead)
-    bp = node(nt, "ShaderNodeBump", Strength=0.35 * amp, Distance=0.00004)
+    h = math_node(nt, "MULTIPLY_ADD", fine.outputs["Fac"], 0.1, bead)
+    bp = node(nt, "ShaderNodeBump", Distance=0.006)                   # tuned by eye on test renders
+    # weaker where the surface faces the print axis (domed tops), where the rings spread out
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); vt = nt.nodes.new("ShaderNodeVectorTransform")
+    vt.vector_type = "NORMAL"; vt.convert_from = "WORLD"; vt.convert_to = "OBJECT"
+    nt.links.new(geo.outputs["Normal"], vt.inputs[0])
+    sz = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(vt.outputs[0], sz.inputs[0])
+    nz2 = math_node(nt, "POWER", math_node(nt, "ABSOLUTE", sz.outputs["Z"]), 2.0)
+    nt.links.new(math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY_ADD", nz2, -0.85, 1.0), 0.35 * amp), bp.inputs["Strength"])
     nt.links.new(h, bp.inputs["Height"]); nt.links.new(bev.outputs["Normal"], bp.inputs["Normal"])
     nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
     col = node(nt, "ShaderNodeTexNoise", Scale=0.03, Detail=3.0); nt.links.new(tc.outputs["Object"], col.inputs["Vector"])
@@ -152,16 +159,29 @@ def skin_mat():
     tex = asset("makehuman", "data", "skins", "young_caucasian_male", "young_lightskinned_male_diffuse.png")
     if tex:
         t = image_tex(nt, tex, tc.outputs["UV"])
-        hsv = node(nt, "ShaderNodeHueSaturation", Hue=0.5, Saturation=0.92, Value=0.86)
+        hsv = node(nt, "ShaderNodeHueSaturation", Hue=0.49, Saturation=0.78, Value=0.82)
         nt.links.new(t.outputs["Color"], hsv.inputs["Color"])
         tint = node(nt, "ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"
-        tint.inputs["Factor"].default_value = 1.0; tint.inputs[7].default_value = srgb((236, 214, 198))
-        nt.links.new(hsv.outputs["Color"], tint.inputs[6]); nt.links.new(tint.outputs[2], b.inputs["Base Color"])
+        tint.inputs["Factor"].default_value = 1.0; tint.inputs[7].default_value = srgb((232, 212, 196))
+        nt.links.new(hsv.outputs["Color"], tint.inputs[6])
+        # mottling: blotches a little redder and a little browner, freckles
+        mot = node(nt, "ShaderNodeTexNoise", Scale=60.0, Detail=6.0, Roughness=0.65); nt.links.new(tc.outputs["Object"], mot.inputs["Vector"])
+        ramp = nt.nodes.new("ShaderNodeValToRGB"); E = ramp.color_ramp.elements
+        E[0].position, E[1].position = 0.38, 0.62
+        E[0].color, E[1].color = srgb((255, 236, 232)), srgb((238, 226, 214))
+        nt.links.new(mot.outputs["Fac"], ramp.inputs["Fac"])
+        mx = node(nt, "ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1.0
+        nt.links.new(tint.outputs[2], mx.inputs[6]); nt.links.new(ramp.outputs["Color"], mx.inputs[7])
+        frk = node(nt, "ShaderNodeTexVoronoi", Scale=260.0, Randomness=1.0); nt.links.new(tc.outputs["Object"], frk.inputs["Vector"])
+        fm = math_node(nt, "MULTIPLY", math_node(nt, "LESS_THAN", frk.outputs["Distance"], 0.09), math_node(nt, "GREATER_THAN", frk.outputs["Color"], 0.0))
+        fx = node(nt, "ShaderNodeMix"); fx.data_type = "RGBA"; fx.inputs[7].default_value = srgb((150, 98, 70))
+        nt.links.new(math_node(nt, "MULTIPLY", fm, 0.25), fx.inputs["Factor"])
+        nt.links.new(mx.outputs[2], fx.inputs[6]); nt.links.new(fx.outputs[2], b.inputs["Base Color"])
     else:
         b.inputs["Base Color"].default_value = srgb((190, 140, 112))
     b.inputs["Subsurface Weight"].default_value = 1.0
     b.inputs["Subsurface Radius"].default_value = (1.0, 0.42, 0.25)
-    b.inputs["Subsurface Scale"].default_value = 0.0035
+    b.inputs["Subsurface Scale"].default_value = 0.002
     b.inputs["Specular IOR Level"].default_value = 0.5
     b.inputs["Coat Weight"].default_value = 0.08; b.inputs["Coat Roughness"].default_value = 0.35
     por = node(nt, "ShaderNodeTexVoronoi", Scale=1800.0); por.feature = "F1"
@@ -169,7 +189,7 @@ def skin_mat():
     wr = node(nt, "ShaderNodeTexNoise", Scale=300.0, Detail=10.0, Roughness=0.6)
     nt.links.new(tc.outputs["Object"], wr.inputs["Vector"])
     h = math_node(nt, "MULTIPLY_ADD", wr.outputs["Fac"], 0.6, math_node(nt, "POWER", por.outputs["Distance"], 0.5))
-    bp = node(nt, "ShaderNodeBump", Strength=0.22, Distance=0.0002)
+    bp = node(nt, "ShaderNodeBump", Strength=0.35, Distance=0.0002)
     nt.links.new(h, bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
     big = node(nt, "ShaderNodeTexNoise", Scale=40.0, Detail=4.0); nt.links.new(tc.outputs["Object"], big.inputs["Vector"])
     mr = node(nt, "ShaderNodeMapRange"); mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 0.36, 0.55
@@ -206,7 +226,7 @@ def fabric_tex(name, folder, tint=None, scale=1.0, uv=True, sheen=0.5, extra_nor
     nm = node(nt, "ShaderNodeNormalMap", Strength=0.8); nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
     if extra_normal:
         te = image_tex(nt, extra_normal, tc.outputs["UV"], True)
-        nm2 = node(nt, "ShaderNodeNormalMap", Strength=1.6); nt.links.new(te.outputs["Color"], nm2.inputs["Color"])
+        nm2 = node(nt, "ShaderNodeNormalMap", Strength=2.6); nt.links.new(te.outputs["Color"], nm2.inputs["Color"])
         # combine: detail normal perturbs the fold normal (approximate, by adding the offsets)
         add = node(nt, "ShaderNodeVectorMath"); add.operation = "ADD"
         sub = node(nt, "ShaderNodeVectorMath"); sub.operation = "SUBTRACT"
@@ -291,11 +311,13 @@ def wood_mat():
         return m
     for name, inp, nc in (("Diffuse.jpg", "Base Color", False), ("Rough.jpg", "Roughness", True)):
         t = image_tex(nt, asset("tex", "wood_table_001", name), mp.outputs["Vector"], nc); t.projection = "BOX"; t.projection_blend = 0.2
-        nt.links.new(t.outputs["Color"], b.inputs[inp])
+        if nc: nt.links.new(t.outputs["Color"], b.inputs[inp]); continue
+        hsv = node(nt, "ShaderNodeHueSaturation", Hue=0.52, Saturation=0.7, Value=1.45)    # lighter oak-like tone
+        nt.links.new(t.outputs["Color"], hsv.inputs["Color"]); nt.links.new(hsv.outputs["Color"], b.inputs[inp])
     t = image_tex(nt, asset("tex", "wood_table_001", "nor_gl.jpg"), mp.outputs["Vector"], True); t.projection = "BOX"
     nm = node(nt, "ShaderNodeNormalMap", Strength=0.6); nt.links.new(t.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs[0], b.inputs["Normal"])
-    b.inputs["Coat Weight"].default_value = 0.25; b.inputs["Coat Roughness"].default_value = 0.2
+    b.inputs["Coat Weight"].default_value = 0.15; b.inputs["Coat Roughness"].default_value = 0.3
     return m
 
 def make_mats():
@@ -304,8 +326,8 @@ def make_mats():
         "shell": fdm("shell", (66, 96, 116), 0.38, spec=0.55),         # blue-grey PETG
         "dark": fdm("dark", (52, 54, 58), 0.5),
         "accent": fdm("accent", (238, 200, 62), 0.45, sss=0.1),
-        "tpu_skin": fdm("tpu_skin", (226, 178, 150), 0.72, amp=0.6, sss=0.25, sheen=0.25),
-        "rubber": fdm("rubber", (34, 35, 38), 0.78, amp=0.5, sheen=0.2),
+        "tpu_skin": fdm("tpu_skin", (226, 178, 150), 0.72, amp=0.35, sss=0.25, sheen=0.25),
+        "rubber": fdm("rubber", (34, 35, 38), 0.78, amp=0.2, sheen=0.2),
         "tendon": braided("tendon", (196, 30, 34)),
     }
 
@@ -315,7 +337,7 @@ def dev_mat(M, part):
     if "pin" in part: return M["dark"]                                 # printed pins
     if part.endswith("_pad"): return M["rubber"]
     if part == "gauntlet": return M["shell"]
-    if part == "palm_cover": return M["tpu_skin"]
+    if part in ("palm_cover", "palm_plate"): return M["tpu_skin"]
     return M["hand"]
 
 def frame_of(part):
@@ -398,7 +420,7 @@ def lathe(name, prof, seg=128):
     return me
 
 MUG_R, MUG_H, HANDLE_X, HANDLE_Z = 41.0, 96.0, 30.0, 50.0           # mm; the handle bar's centre line at x = R + HANDLE_X
-def make_mug(mat, thick=7.0, liquid=True):
+def make_mug(mat, thick=7.0, liquid=True, width=5.0):
     """A stoneware mug in mm (axis Z, base on Z = 0, handle on +X); returns the object (unscaled)."""
     R, H, w = MUG_R, MUG_H, 4.0
     prof = [(0, 0.6), (R - 7, 0.6), (R - 5.5, 0), (R - 3.2, 0), (R - 1.2, 1.4), (R - 0.2, 4), (R, 8), (R, H - 3),
@@ -421,7 +443,7 @@ def make_mug(mat, thick=7.0, liquid=True):
     for i, p in enumerate(pts):
         tdir = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
         nrm = Vector((0, 1, 0)).cross(tdir).normalized()
-        rings.append([bm.verts.new(p + Vector((0, 1, 0)) * (thick / 2) * math.sin(2 * math.pi * k / K) + nrm * 6.0 * math.cos(2 * math.pi * k / K))
+        rings.append([bm.verts.new(p + Vector((0, 1, 0)) * (thick / 2) * math.sin(2 * math.pi * k / K) + nrm * width * math.cos(2 * math.pi * k / K))
                       for k in range(K)])
     for a, b_ in zip(rings, rings[1:]):
         for k in range(K):
@@ -761,6 +783,17 @@ def person_scene(UA, FA, back, pose):
             p.material_index = 0 if vm > 0.55 else 1
             p.use_smooth = True
         m = clothes.modifiers.new("sub", "SUBSURF"); m.levels = m.render_levels = 2
+        tx = bpy.data.textures.new("wrinkles", "CLOUDS"); tx.noise_scale = 0.035; tx.noise_depth = 3
+        m = clothes.modifiers.new("wrinkles", "DISPLACE"); m.texture = tx; m.texture_coords = "GLOBAL"
+        m.strength = 0.004; m.mid_level = 0.5; m.direction = "NORMAL"
+        # folds: banded displacement running round the body (wood bands turned to the vertical,
+        # distorted by turbulence), a few millimetres deep
+        ax = bpy.data.objects.new("fold_axis", None); bpy.context.scene.collection.objects.link(ax)
+        ax.rotation_euler = Vector((1, 1, 1)).normalized().rotation_difference(Vector((0, 0, 1))).to_euler()
+        fx = bpy.data.textures.new("folds", "WOOD"); fx.wood_type = "BANDNOISE"; fx.noise_basis_2 = "SIN"
+        fx.turbulence = 5.0; fx.noise_scale = 0.25
+        m = clothes.modifiers.new("folds", "DISPLACE"); m.texture = fx; m.texture_coords = "OBJECT"; m.texture_coords_object = ax
+        m.strength = 0.003; m.mid_level = 0.5; m.direction = "NORMAL"
         m = clothes.modifiers.new("thick", "SOLIDIFY"); m.thickness = 0.0012; m.offset = 1
     D = load_device(M, pose, G)
     straps = [strap(x, G, gV, gT, bvh, M["webbing"]) for x in GF["strap_x"]]
@@ -768,38 +801,57 @@ def person_scene(UA, FA, back, pose):
     return person, G, D, J, M
 
 def strap(xs, G, gV, gT, bvh, mat):
-    """Webbing through the slot in each side wall at a strap station, round the palmar side of the
-    forearm; a tail rises from each slot and ends in a hook-and-loop patch (as person_wrist.py)."""
+    """Webbing round the palmar side of the forearm at a strap station, through the slot in each side
+    wall. On the ulnar side the end comes back out of the slot and is sewn flat onto the strap (a
+    25 mm loop); on the radial side it comes out, folds down the outside of the wall and lies flat
+    on the strap for 60 mm, closed by hook-and-loop (UV y > 0 on its last 40 mm)."""
     Gi = G.inverted()
     GY = (G.to_3x3() @ Vector((0, 1, 0))).normalized()
     GX = (G.to_3x3() @ Vector((1, 0, 0))).normalized()
     STRAP_W, STRAP_T = (GF["strap_w"] - 2) * 0.001, 1.8 * 0.001
+    T = STRAP_T * 1000
     gb = BVHTree.FromPolygons([tuple(G @ Vector(p)) for p in gV], [tuple(t) for t in gT])
     zs = GF["g_zcut"] + 5 + GF["strap_t"] / 2
     def wall(side, z, outer):
         if outer: hit = gb.ray_cast(G @ Vector((xs - GF["strap_w"] / 2 - 3, side * 200, z)), (GY * -side), 1.0)
         else: hit = gb.ray_cast(G @ Vector((xs - GF["strap_w"] / 2 - 3, 0, z)), (GY * side), 1.0)
+        if hit[0] is None: return None
         q = Gi @ hit[0]
-        return Vector((xs, q.y + side * (1 if outer else -1) * (STRAP_T * 500 + 0.3), z))
+        return Vector((xs, q.y + side * (1 if outer else -1) * (T / 2 + 0.3), z))
     def skin(o, d):
         hh = bvh.ray_cast(G @ (o + d * 70), (G.to_3x3() @ -d).normalized(), 0.2)
         return Gi @ hh[0], hh[1]
-    pts = []
-    for z in np.linspace(zs + 30, zs, 7): pts.append(wall(1, z, True))
-    pts.append(wall(1, zs, False))
     ctr = Vector((xs, 0, zs - 8))
-    ang0 = math.atan2(pts[-1].z - ctr.z, pts[-1].y - ctr.y)
-    pu = wall(-1, zs, False)
+    pr, pu = wall(1, zs, False), wall(-1, zs, False)
+    ang0 = math.atan2(pr.z - ctr.z, pr.y - ctr.y)
     ang1 = math.atan2(pu.z - ctr.z, pu.y - ctr.y)
     if ang1 > ang0: ang1 -= 2 * math.pi
-    for k in range(1, 40):
-        a = ang0 + (ang1 - ang0) * k / 40
+    loop = []
+    for k in range(1, 48):
+        a = ang0 + (ang1 - ang0) * k / 48
         p, n = skin(ctr, Vector((0, math.cos(a), math.sin(a))))
-        pts.append(p + Gi.to_3x3().normalized() @ n * (STRAP_T * 500 + 0.6))
-    pts.append(pu)
-    for z in np.linspace(zs, zs + 30, 7): pts.append(wall(-1, z, True))
+        loop.append(p + Gi.to_3x3().normalized() @ n * (T / 2 + 0.6))
+    def out_n(p):
+        d = Vector((0, p.y - ctr.y, p.z - ctr.z)); return d.normalized()
+    def overlay(side, length):
+        """The end folded back: down the outside of the wall, then flat on the strap below it."""
+        seq = loop if side == 1 else loop[::-1]
+        pts = [wall(side, zs, True)]
+        for z in np.linspace(zs - 2, GF["g_zcut"] + 1, 3):
+            w = wall(side, z, True)
+            if w: pts.append(w)
+        run = 0.0; prev = None
+        for p in seq:
+            if p.z > GF["g_zcut"] - 3: continue
+            q = p + out_n(p) * (T + 0.3)
+            if prev is not None: run += (q - prev).length
+            if run > length: break
+            pts.append(q); prev = q
+        return pts
+    o_r, o_u = overlay(1, 60), overlay(-1, 25)
+    pts = o_r[::-1] + [pr] + loop + [pu] + o_u
     P = [G @ p for p in pts]
-    for it in range(4):
+    for it in range(3):
         P = [P[0]] + [(P[i - 1] + 2 * P[i] + P[i + 1]) / 4 for i in range(1, len(P) - 1)] + [P[-1]]
     L = [0.0]
     for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length * 1000)
@@ -813,8 +865,7 @@ def strap(xs, G, gV, gT, bvh, mat):
     for f in me.polygons:
         for li in f.loop_indices:
             vi = me.loops[li].vertex_index; i = vi // 2
-            dist_end = min(L[i], L[-1] - L[i])                            # mm from the nearer tail end
-            uvl.data[li].uv = (vi % 2, (40 - dist_end) if dist_end < 40 else -(dist_end))
+            uvl.data[li].uv = (vi % 2, (40 - L[i]) if L[i] < 40 else -L[i])   # hook-and-loop at the radial end
     o = bpy.data.objects.new("strap", me); bpy.context.scene.collection.objects.link(o)
     for f in me.polygons: f.use_smooth = True
     m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = STRAP_T; m.offset = 0; m.use_even_offset = True
@@ -853,9 +904,10 @@ def floor_sweep(mat, w=4.0, depth=3.0, height=2.2, r=0.6):
     me.materials.append(mat)
     return o
 
-def device_on_floor(M, pose, yaw):
-    """The device lying on its palmar side (dorsal up), rotated by yaw about the vertical, lowest point on Z = 0."""
-    root = Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Scale(0.001, 4)
+def device_upright(M, pose, yaw):
+    """The device standing on the proximal brim of the gauntlet (forearm axis vertical, fingers up),
+    turned by yaw about the vertical, lowest point on Z = 0."""
+    root = Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(-90), 4, "Y") @ Matrix.Scale(0.001, 4)
     D = load_device(M, pose, root)
     zmin = min((o.matrix_world @ v.co).z for o in D.values() if o.type == "MESH" for v in o.data.vertices)
     for o in D.values(): o.matrix_world = Matrix.Translation((0, 0, -zmin)) @ o.matrix_world
@@ -865,9 +917,16 @@ def device_on_floor(M, pose, yaw):
 def bbox(D):
     return [o.matrix_world @ Vector(c) for o in D.values() for c in o.bound_box]
 
+def mid(P):
+    A = np.array([p[:] for p in P]); return Vector((A.min(0) + A.max(0)) / 2)
+
+def mdir(v):
+    """A direction of the model (gauntlet frame) in the studio set."""
+    return (Matrix.Rotation(math.radians(HERO_YAW), 3, "Z") @ Matrix.Rotation(math.radians(-90), 3, "Y") @ Vector(v)).normalized()
+
 def paper_mat():
     m, nt, b = principled("paper")
-    b.inputs["Base Color"].default_value = srgb((206, 202, 196)); b.inputs["Roughness"].default_value = 0.92
+    b.inputs["Base Color"].default_value = srgb((168, 164, 158)); b.inputs["Roughness"].default_value = 0.92
     tc = nt.nodes.new("ShaderNodeTexCoord")
     nz = node(nt, "ShaderNodeTexNoise", Scale=600.0, Detail=6.0); nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     bp = node(nt, "ShaderNodeBump", Strength=0.05, Distance=0.0002)
@@ -877,39 +936,63 @@ def paper_mat():
 def studio_lights(c, key_dir, scale=1.0):
     """Large soft key, a strip rim behind, a white card fill (product photography)."""
     k = Vector(key_dir).normalized()
-    area_light("key", c + k * 1.6 * scale, c, 260 * scale ** 2, 1.4 * scale, 1.0 * scale, 5200)
+    area_light("key", c + k * 1.6 * scale, c, 110 * scale ** 2, 1.4 * scale, 1.0 * scale, 5200)
     rim = Vector((-k.x, -k.y, 0)).normalized() * 1.3 + Vector((0, 0, 0.9))
-    area_light("rim", c + rim * scale, c, 140 * scale ** 2, 0.25 * scale, 1.6 * scale, 6000)
+    area_light("rim", c + rim * scale, c, 70 * scale ** 2, 0.25 * scale, 1.6 * scale, 6000)
     fill = Vector((k.y, -k.x, 0.15)).normalized()
-    area_light("fill", c + fill * 1.4 * scale, c, 35 * scale ** 2, 1.6 * scale, 1.6 * scale, 5600)
+    area_light("fill", c + fill * 1.4 * scale, c, 14 * scale ** 2, 1.6 * scale, 1.6 * scale, 5600)
+
+HERO_POSE, HERO_YAW = 10, 120
+
+def studio_set(M):
+    D = device_upright(M, HERO_POSE, HERO_YAW)
+    floor_sweep(paper_mat()).location = (0, 0.35, 0)
+    hdri_world("studio_small_09", 0.3, math.radians(40))
+    return D
+
+def device_lying(M, pose, yaw, roll):
+    """The device lying on its ulnar side (thumb side up), rolled by roll towards the dorsal side and
+    turned by yaw about the vertical; lowest point on Z = 0."""
+    root = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(90 + roll), 4, "X")
+            @ Matrix.Scale(0.001, 4))
+    D = load_device(M, pose, root)
+    zmin = min((o.matrix_world @ v.co).z for o in D.values() if o.type == "MESH" for v in o.data.vertices)
+    for o in D.values(): o.matrix_world = Matrix.Translation((0, 0, -zmin)) @ o.matrix_world
+    upd()
+    return D, root
 
 def shot_hero():
+    """Product shot: the device lying on its side on the paper, three-quarter view from above,
+    filling about two thirds of the frame width."""
     new_scene(); M = make_mats()
-    D = device_on_floor(M, 8, 205)
-    floor_sweep(paper_mat()).location = (0, 0.25, 0)
-    hdri_world("studio_small_09", 0.55, math.radians(40))
-    P = bbox(D); c = sum(P, Vector()) / len(P)
-    cam = camera(c + Vector((0.55, -0.9, 0.42)), c + Vector((0, 0, -0.005)), 100, 8.0, aspect=(3, 2))
-    d = fit_distance(cam, P, 1.32)
-    f = (c - cam.location).normalized(); cam.location = c - f * d; cam.data.dof.focus_distance = d * 0.98
-    studio_lights(c, (-0.9, -0.6, 1.1))
+    D, root = device_lying(M, 8, -25, -20)
+    floor_sweep(paper_mat()).location = (0, 0.45, 0)
+    hdri_world("studio_small_09", 0.3, math.radians(40))
+    P = bbox(D); c = mid(P)
+    view = Vector((0.05, -1.0, 0.62)).normalized()
+    cam = camera(c + view, c, 90, 7.1, aspect=(3, 2))
+    d = fit_distance(cam, P, 1.42)
+    cam.location = c + view * d; cam.data.dof.focus_distance = d
+    studio_lights(c, (-0.9, -0.5, 1.0))
     shoot("hero")
 
 def shot_macro():
     new_scene(); M = make_mats()
-    D = device_on_floor(M, 8, 205)
-    floor_sweep(paper_mat()).location = (0, 0.25, 0)
-    hdri_world("studio_small_09", 0.55, math.radians(40))
-    tips = [D[d + "_dist"].matrix_world @ Vector((10, 0, 4)) for d in ("index", "middle", "ring")]
-    knu = [D[d + "_prox"].matrix_world @ Vector((0, 0, 4)) for d in ("index", "middle", "ring", "little")]
-    tgt = sum(tips + knu, Vector()) / 7
-    cam = camera(tgt + Vector((0.16, -0.11, 0.13)), tgt, 100, 4.0, focus=sum(knu[:2], Vector()) / 2, aspect=(4, 5))
-    studio_lights(tgt, (-0.9, -0.6, 1.1), 0.6)
+    D = studio_set(M)
+    fing = {k: v for k, v in D.items() if k.startswith(("index", "middle", "ring")) and not k.endswith("_pad")}
+    fing = {k: v for k, v in D.items() if k.startswith(("index", "thumb"))}
+    P = bbox(fing); tgt = mid(P)
+    knu = D["index_prox"].matrix_world @ Vector((30, 9, 0))
+    view = (mdir((0.1, 1, -0.45)) + Vector((0, 0, 0.1))).normalized()
+    cam = camera(tgt + view, tgt, 100, 5.6, aspect=(4, 5))
+    d = fit_distance(cam, P, 1.05)
+    cam.location = tgt + view * d; cam.data.dof.focus_distance = (knu - cam.location).length
+    studio_lights(tgt, (-0.9, -0.7, 0.9), 0.6)
     shoot("macro")
 
 def person_mats(M):
     M["skin"] = skin_mat()
-    M["shirt"] = fabric_tex("shirt", "cotton_jersey", (78, 92, 104), 9.0, True, 0.5,
+    M["shirt"] = fabric_tex("shirt", "cotton_jersey", (52, 58, 66), 9.0, True, 0.5,
                             asset("makehuman", "data", "clothes", "male_casualsuit06", "male_casualsuit06_normal.png"))
     M["jeans"] = jeans_mat()
     M["webbing"] = webbing_mat()
@@ -933,27 +1016,29 @@ def shot_grip():
     pinch = G @ ((pt + pi_) / 2); nw = (G.to_3x3() @ n).normalized()
     zb = Vector((0, 0, 1)); zb = (zb - nw * zb.dot(nw)).normalized()
     mug = make_mug(M["ceramic"], thick=gap + 0.5)
-    coll = bvh_of([o for k, o in D.items() if o.type == "MESH" and not k.endswith("_pad")])
+    parts = {k: bvh_of([o]) for k, o in D.items() if o.type == "MESH" and not k.endswith("_pad")}
+    mug.matrix_world = Matrix.Identity(4); upd()
+    mV, mT = mesh_arrays(mug); mV = np.c_[mV, np.ones(len(mV))]; mT = [tuple(t) for t in mT]
     best = None
     for sgn in (1, -1):
-        for tilt in range(-30, 31, 5):
-            y = nw * sgn
-            zt = Matrix.Rotation(math.radians(tilt), 3, y) @ zb
-            x = y.cross(zt)
-            R = Matrix((x, y, zt)).transposed().to_4x4()
-            Mw = Matrix.Translation(pinch) @ R @ Matrix.Scale(0.001, 4) @ Matrix.Translation((-(MUG_R + HANDLE_X), 0, -HANDLE_Z))
-            mug.matrix_world = Mw; upd()
-            V, T = mesh_arrays(mug)
-            mb = BVHTree.FromPolygons([tuple(p) for p in V], [tuple(tt) for tt in T])
-            hits = len(mb.overlap(coll))
-            score = (hits, abs(tilt))
-            if best is None or score < best[0]: best = (score, Mw)
+        for tilt in range(-180, 180, 15):
+            for slide in (-10, 0, 10):
+                y = nw * sgn
+                zt = Matrix.Rotation(math.radians(tilt), 3, y) @ zb
+                x = y.cross(zt)
+                R = Matrix((x, y, zt)).transposed().to_4x4()
+                Mw = Matrix.Translation(pinch) @ R @ Matrix.Scale(0.001, 4) @ Matrix.Translation((-(MUG_R + HANDLE_X), 0, -HANDLE_Z - slide))
+                V = (mV @ np.array(Mw).T)[:, :3]
+                mb = BVHTree.FromPolygons([tuple(p) for p in V], mT)
+                hits = {k: len(mb.overlap(b_)) for k, b_ in parts.items()}
+                score = (sum(hits.values()), -round(zt.z, 1), abs(slide))
+                if best is None or score < best[0]: best = (score, Mw, tilt, slide, {k: v for k, v in hits.items() if v})
     mug.matrix_world = best[1]
-    log("mug: %d overlapping triangle pairs with the device (pads excluded), tilt %d deg" % best[0])
+    log("mug: tilt %d deg, slide %d mm, overlapping triangle pairs (pads excluded): %s" % (best[2], best[3], best[4]))
     lp = hdri_peak("lebombo", math.radians(150))
     hdri_world("lebombo", 1.0, math.radians(150))
     c = pinch
-    view = Vector((-0.75, -0.55, 0.28)).normalized()
+    view = Vector((-0.75, -0.55, 0.08)).normalized()
     cam = camera(c + view * 0.6, c, 105, 3.2, aspect=(4, 5))
     pts = bbox({k: v for k, v in D.items() if not k.startswith("tendon")}) + [mug.matrix_world @ Vector(b) for b in mug.bound_box]
     d = fit_distance(cam, pts, 1.25)
@@ -965,9 +1050,11 @@ def shot_grip():
 
 def shot_table():
     new_scene()
-    pose = 8
-    FA = Vector((0.18, -1, -0.10)).normalized()
-    person, G, D, J, M = person_scene((-0.10, -0.10, -1), FA, (0, 0, 1), pose)
+    pose = 4
+    # hand relaxed on its ulnar side (thumb up, back of the hand outwards), forearm level, resting on
+    # the counter with the little-finger edge of the hand
+    FA = Vector((0.20, -1, -0.03)).normalized()
+    person, G, D, J, M = person_scene((-0.10, -0.10, -1), FA, (-1, 0, 0), pose)
     # counter: top just under the lowest point of the device and the forearm in front of the body
     devV = np.concatenate([mesh_arrays(o)[0] for k, o in D.items() if o.type == "MESH"])
     Vb = mesh_arrays(person)[0]
@@ -991,16 +1078,17 @@ def shot_table():
     floor.data.materials.append(simple("floor", (150, 118, 88), 0.45))
     hand_c = sum(bbox({k: v for k, v in D.items() if k in ("palm", "middle_dist")}), Vector()) / 16
     mug = make_mug(M["ceramic"])
-    mug.matrix_world = Matrix.Translation((hand_c.x + 0.20, hand_c.y - 0.12, ztop)) @ Matrix.Rotation(math.radians(200), 4, "Z") @ Matrix.Scale(0.001, 4)
+    mug.matrix_world = Matrix.Translation((hand_c.x + 0.16, back_y - 0.13, ztop)) @ Matrix.Rotation(math.radians(200), 4, "Z") @ Matrix.Scale(0.001, 4)
     lp = hdri_peak("lebombo", math.radians(95))
     hdri_world("lebombo", 1.0, math.radians(95))
-    chin = 0.80 * STATURE
-    sel = Vb[(Vb[:, 2] > ztop - 0.05) & (Vb[:, 2] < chin)]
+    chest = 0.74 * STATURE
+    sel = Vb[(Vb[:, 2] > ztop - 0.05) & (Vb[:, 2] < chest)]
     pts = [Vector(p) for p in sel[::9]] + bbox({k: v for k, v in D.items() if not k.startswith("tendon")})
-    view = Vector((-0.85, -1.0, 0.32)).normalized()
-    tgt = sum(pts, Vector()) / len(pts)
-    cam = camera(tgt + view * 2, tgt, 70, 2.8, focus=hand_c, aspect=(3, 2))
-    d = fit_distance(cam, pts, 1.12)
+    pts += [hand_c + Vector((dx, -0.22, -0.03)) for dx in (-0.2, 0.3)]
+    view = Vector((-0.6, -1.0, 0.18)).normalized()
+    tgt = mid(pts)
+    cam = camera(tgt + view * 2, tgt, 85, 2.8, focus=hand_c, aspect=(3, 2))
+    d = fit_distance(cam, pts, 1.08)
     cam.location = tgt + view * d; cam.data.dof.focus_distance = (hand_c - cam.location).length
     area_light("window", hand_c + lp * 3.0, hand_c, 1400, 2.0, 2.6, 6300)
     shoot("table")

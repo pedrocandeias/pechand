@@ -1,4 +1,4 @@
-// pechand-version: 0.50.0 (2026-11-30)
+// pechand-version: 0.57.0 (2026-12-02)
 // PEC HAND - wrist variant, motorised module.
 // An ATtiny3224 (electronics board) or a Seeed XIAO ESP32 (S3 or C3) drives the servos that pull
 // the tendons, plays a set of programmed grips, and reads one of three inputs: a button, a
@@ -113,6 +113,8 @@ static float level = 0;              // input level, 0 = grip at rest, 1 = grip 
 static float filt = 0;               // filtered sensor reading, raw ADC counts
 static int calLo = 0, calHi = 4095;
 static bool latched = false;
+static float holdLevel = 0;          // proportional button mode: level reached by holding the button
+static bool moving = false;          // a servo has not reached its target (previous loop pass)
 static bool locked = false;          // button locked by two taps
 static uint8_t grip = 0;
 static uint8_t blinkLeft = 0;
@@ -146,8 +148,12 @@ static void nextGrip() {
 //              within DOUBLE_TAP_MS of the previous one ending), once that window has passed
 // One tap, or four or more, give no event; a press or long press cancels the taps before it.
 enum { EV_NONE, EV_PRESS, EV_LONG, EV_DOUBLE, EV_TRIPLE };
+// In the proportional button mode a hold closes the hand, so a short press selects the grip instead
+// of a long press (config.h, "Button").
+#define GRIP_BY_SHORT_PRESS (INPUT_MODE == INPUT_BUTTON && BUTTON_MODE == BUTTON_MODE_PROPORTIONAL)
 static bool buttonHeld = false;
 static uint32_t downAt = 0;          // start of the current press (edge time)
+static uint32_t pressMs = 0;         // length of the last press, set when it ends
 static uint8_t buttonEvent() {
   static bool last = false, longSent = false;
   static uint8_t taps = 0;
@@ -172,6 +178,7 @@ static uint8_t buttonEvent() {
     downAt = changed; longSent = false;
     return EV_NONE;
   }
+  pressMs = changed - downAt;
   if (longSent) return EV_NONE;
   if (changed - downAt >= PRESS_MIN_MS) { taps = 0; return EV_PRESS; }
   if (taps < 255) taps++;
@@ -207,24 +214,34 @@ static void calibrate() {
 #endif
 
 // Input level for the current grip. press is true in the loop pass where an operating press
-// (EV_PRESS, button not locked) ended.
-static float readLevel(bool press) {
+// (EV_PRESS, button not locked; in proportional mode only a short press that did not select a
+// grip) ended; dt is the time since the last pass, in seconds.
+static float readLevel(bool press, float dt) {
 #if INPUT_MODE == INPUT_BUTTON
-  if (BUTTON_TOGGLE) {
-    if (press) { latched = !latched; if (blinkLeft == 0) blinkLeft = 1; }
-    return latched ? 1.0f : 0.0f;
-  }
+#if BUTTON_MODE == BUTTON_MODE_TOGGLE
+  (void)dt;
+  if (press) { latched = !latched; if (blinkLeft == 0) blinkLeft = 1; }
+  return latched ? 1.0f : 0.0f;
+#elif BUTTON_MODE == BUTTON_MODE_HOLD
   // closed while held, once the press has lasted PRESS_MIN_MS
+  (void)press; (void)dt;
   return (buttonHeld && !locked && millis() - downAt >= PRESS_MIN_MS) ? 1.0f : 0.0f;
+#else
+  // proportional: a short press opens; a hold of HOLD_START_MS or more closes by degrees while held
+  if (press) { holdLevel = 0; if (blinkLeft == 0) blinkLeft = 1; }
+  else if (buttonHeld && !locked && !cutOff && millis() - downAt >= HOLD_START_MS)
+    holdLevel = min(1.0f, holdLevel + HOLD_CLOSE_RATE * dt);
+  return holdLevel;
+#endif
 
 #elif INPUT_MODE == INPUT_WRIST
   // Proportional: the grip follows the wrist between the two calibrated ends.
-  (void)press;
+  (void)press; (void)dt;
   float x = sensorLevel();
   return x <= WRIST_DEADBAND ? 0.0f : (x - WRIST_DEADBAND) / (1.0f - WRIST_DEADBAND);
 
 #else  // INPUT_EMG
-  (void)press;
+  (void)press; (void)dt;
   static bool active = false;
   static uint32_t since = 0;
   float x = sensorLevel();
@@ -361,15 +378,20 @@ void loop() {
 #endif
   } else if (locked && (ev == EV_PRESS || ev == EV_LONG)) {
     blinkLeft = 3;                                   // tell the user the button is locked
-  } else if (ev == EV_LONG && level < 0.05f) {
+  } else if (ev == EV_LONG && !GRIP_BY_SHORT_PRESS && level < 0.05f) {
     nextGrip();                                      // change grip only with the hand at rest
   }
-  level = readLevel(ev == EV_PRESS && !locked && !cutOff);
-  if (cutOff) { level = 0; latched = false; }
+  bool press = ev == EV_PRESS && !locked && !cutOff;
+#if GRIP_BY_SHORT_PRESS
+  if (press && pressMs >= HOLD_START_MS) press = false;   // the end of a hold: the hand stays where it is
+  if (press && level == 0 && !moving) { nextGrip(); press = false; }   // short press with the hand open and still
+#endif
+  level = readLevel(press, dt);
+  if (cutOff) { level = 0; latched = false; holdLevel = 0; }
 
   // each servo moves towards its target at a limited speed
   float step = SERVO_SPEED * dt;
-  bool moving = false;
+  moving = false;
   for (uint8_t ch = 0; ch < NUM_SERVOS; ch++) {
     float d = servoTarget(ch) - servoPos[ch];
     if (d > 0.001f || d < -0.001f) moving = true;

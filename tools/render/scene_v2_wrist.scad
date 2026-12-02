@@ -1,4 +1,4 @@
-// pechand-version: 0.56.0 (2026-12-02)
+// pechand-version: 0.57.0 (2026-12-02)
 // PEC HAND 2.0 wrist scene for the person and studio illustrations. Appended to the standalone model.
 scene_part = "none";
 scene_steps = 40;
@@ -11,16 +11,17 @@ module scene_part_make(id) {
     if (id == "gauntlet") gauntlet_make();
     if (id == "act_sliders") multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor]) act_slider_make();
     if (id == "act_cover") multmatrix(M_deck) translate([0, 0, act_h]) act_cover_make();
-    if (id == "pins_wrist") for (sy = [-1, 1]) scene_wrist_pin(sy, y_arm0);
+    if (id == "pins_wrist") for (sy = [-1, 1]) scene_wrist_pin_in(sy);
     for (i = [0:4]) {
         if (id == str(digit_names[i], "_prox")) digit_prox_make(i);
         if (id == str(digit_names[i], "_dist")) { digit_dist_make(i); if (flex_elastic) fx_cap_dist(i); }
         if (id == str(digit_names[i], "_pad")) digit_pad_place(i);
     }
 }
-// A wrist-type pin: head outside the lug, shank through lug and arm, barbs in the arm's counterbore.
-module scene_wrist_pin(sy, y0) {
-    translate([0, sy * (y0 + arm_t + arm_gap + lug_t), 0]) rotate([0, 0, -sy * 90]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) wrist_pin_make();
+// A wrist pin of the 2.0 sunk hinge: it goes in from inside the palm, head at the palm lug's inner face, shank
+// through lug and arm, barbs in the arm's outer counterbore.
+module scene_wrist_pin_in(sy) {
+    translate([0, sy * y_lug0, 0]) rotate([0, 0, sy * 90]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) wrist_pin_make();
 }
 // Tendon path of digit i at pose c, in the palm frame (same points as aids()), wrist variant, body drive.
 function scene_tendon(i, c) = let (Re = dRe[i], p = p2uv(i), y_fl = fl_slot[i] * fairlead_pitch,
