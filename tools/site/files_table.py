@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pechand-version: 0.52.1 (2026-11-30)
+# pechand-version: 0.56.1 (2026-12-02)
 """Write the table of the "Files" section of index.html from git.
 
 Usage: python3 tools/site/files_table.py   (from the repository root, after committing)
@@ -24,11 +24,11 @@ GROUPS = [
         ("tests/export_parts.sh", "Exports every part as STL and runs the mesh and interference checks"),
     ]),
     ("Printable parts, STL (default sizes, right hand; every zip has a VERSION.txt)", [
-        ("release:v0.52.0:pechand-0.52.0-stl-wrist.zip", "Wrist-powered variant, body-powered tensioner: 32 parts"),
-        ("release:v0.52.0:pechand-0.52.0-stl-wrist-servo.zip", "Wrist variant with the servo pod: 33 parts (electronics not included)"),
-        ("release:v0.52.0:pechand-0.52.0-stl-elbow.zip", "Elbow-powered variant: 33 parts"),
-        ("release:v0.52.0:pechand-0.52.0-stl-humeral.zip", "Transhumeral variant: 33 parts"),
-        ("release:v0.52.0:pechand-0.52.0-stl-shoulder.zip", "Shoulder variant: closed upper arm with the electronics, servos in the forearm: 36 parts"),
+        ("release:v0.56.0:pechand-0.56.0-stl-wrist.zip", "Wrist-powered variant, body-powered tensioner: 32 parts"),
+        ("release:v0.56.0:pechand-0.56.0-stl-wrist-servo.zip", "Wrist variant with the servo pod: 33 parts (electronics not included)"),
+        ("release:v0.56.0:pechand-0.56.0-stl-elbow.zip", "Elbow-powered variant: 33 parts"),
+        ("release:v0.56.0:pechand-0.56.0-stl-humeral.zip", "Transhumeral variant: 33 parts"),
+        ("release:v0.56.0:pechand-0.56.0-stl-shoulder.zip", "Shoulder variant: closed upper arm with the electronics, servos in the forearm: 36 parts"),
     ]),
     ("Other CAD formats (default hand, right, wrist variant)", [
         ("release:v0.43.1:pechand-0.43.1.FCStd", "FreeCAD document with every part as a solid (faceted, without parameters)"),

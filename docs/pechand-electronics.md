@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.52.2 (2026-11-30) -->
+<!-- pechand-version: 0.56.1 (2026-12-02) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -19,7 +19,7 @@ A Seeed XIAO ESP32 alternative, hand-wired or on its own board
 
 | What | File | Notes |
 |---|---|---|
-| Printable parts of the wrist variant with the servo pod (default sizes, right hand) | [`pechand-0.52.0-stl-wrist-servo.zip`](https://github.com/pedrocandeias/pechand/releases/download/v0.52.0/pechand-0.52.0-stl-wrist-servo.zip) | 33 parts: hand, `gauntlet`, `servo_tray`, `servo_cover`, `servo_drum` and the pins; electronics not included |
+| Printable parts of the wrist variant with the servo pod (default sizes, right hand) | [`pechand-0.56.0-stl-wrist-servo.zip`](https://github.com/pedrocandeias/pechand/releases/download/v0.56.0/pechand-0.56.0-stl-wrist-servo.zip) | 33 parts: hand, `gauntlet`, `servo_tray`, `servo_cover`, `servo_drum` and the pins; electronics not included |
 | The model, for other sizes, a left hand or one servo | [`openscad/pechand.scad`](../openscad/pechand.scad) | Export with `drive = "servo"` (section 8) |
 | Electronics board, files for a PCB maker | [`pechand-0.52.0-board-pcb-maker.zip`](https://github.com/pedrocandeias/pechand/releases/download/v0.52.0/pechand-0.52.0-board-pcb-maker.zip) | Gerbers, drill files, BOM and position file from [`fab/`](../electronics/kicad/pechand-board/fab) |
 | Electronics board, files for milling | [`pechand-0.52.0-board-milling.zip`](https://github.com/pedrocandeias/pechand/releases/download/v0.52.0/pechand-0.52.0-board-milling.zip) | Copper, outline and engraving as Gerber and SVG, drill file, from [`mill/`](../electronics/kicad/pechand-board/mill) |

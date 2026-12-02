@@ -4,6 +4,13 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.56.1] - 2026-12-02
+
+### 2026-12-02
+#### Release – STL files
+- new: release v0.56.0 with one STL zip per configuration (wrist 32 parts, wrist with servo pod 33, elbow 33, transhumeral 33, shoulder 36) of the released model 0.55.0 with the deeper palm and the two TPU plates; every configuration passed `tests/export_parts.sh` before packing
+- update: the "Files" table of `index.html` (`tools/site/files_table.py`), `shoulder.html` and `docs/pechand-electronics.md` link the v0.56.0 STL zips; the board files stay in release v0.52.0
+
 ## [0.56.0] - 2026-12-02
 
 ### 2026-12-02
