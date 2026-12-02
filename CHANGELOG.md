@@ -4,6 +4,23 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.56.0] - 2026-12-02
+
+### 2026-12-02
+#### PEC HAND 2.0 – Palm plates (`openscad/pechandv2.scad`)
+- update: the palm is `palm_deep` (10.4 mm) deeper than `z_cut` from `deep_x1` (12 mm), fading out at 45° towards the wrist; `palm_ring_o` and `palm_ring_c` stretch their lower half by `deep(x)` with the 2.0 knuckle-line warp, wrist flare and `palm_bed_drop` clamp kept; `palm_bed_cut()` replaces the flat bed cuts and `chin_drop` reaches `z_pb`
+- update: the one-piece TPU cover of 0.54.0 is replaced by the two flat TPU plates of 0.55: a removable, ventilated `palm_cover` over the residual palm (seat, 0.8 mm lip, crossbars; 18 Ø3 holes) and a glued `palm_plate` over the pocket (new part, 3 × 1.6 mm glue land); both keep 3.00 mm from the assumed residual palm, and the 2.0 tendon windows stay under `palm_plate`
+- update: the closed fingertips are checked against the plates (`cover_tip_gap()`, assert ≥ 0.5 mm): 1.20 / 3.30 / 2.37 / 0.86 mm at pose 1 with `little_mcp_flex_cut` 4°
+- note: export, mesh and interference pass for right, left, elbow, humeral, servo, shoulder, small and large hands, `joint_type = "pin"` and `flex_elastic`; parts other than `palm`, `palm_cover` and `palm_plate` are byte-identical to 0.54.0
+
+#### PEC HAND 2.0 – Assembly guide
+- new: `docs/pechand-v2-assembly.md`, the 2.0 assembly guide: strip fit test, strips into the joints, base joints on the palm stubs, tendons through the drums, the two palm plates, pulp pads, the optional hidden elastic, elastic caps for pin joints, parts and printing differences; steps shared with 1.x link to `docs/pechand-assembly.md`
+- new: step images `assets/assembly/pechand-v2-wrist-01-finger.png` … `-09-done.png`
+- update: `tools/render/scene_v2_wrist.scad` places `palm_cover` at `z_pb` and adds `palm_plate`, which `tools/render/export_scene.sh --v2-wrist` exports; `tools/render/render.py` reads the carriage frame only for carriage parts, so its `build` mode works on 2.0 scenes
+
+#### PEC HAND 2.0 – Page
+- update: `v2.html` and `docs/pechand-v2.md`: images and videos rendered again with the palm plates, the palm phase marked done, a link to the assembly guide; `README.md` names the guide in the document map
+
 ## [0.55.1] - 2026-12-02
 
 ### 2026-12-02

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.55.1 (2026-12-02) -->
+<!-- pechand-version: 0.56.0 (2026-12-02) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -36,14 +36,14 @@
       <figure><video src="assets/site/v2/v2-hand.mp4" autoplay loop muted playsinline width="800" height="500" style="width:100%;height:auto;display:block" aria-label="PEC HAND 2.0 opening and closing, back of the hand."></video><figcaption>Opening and closing.</figcaption></figure>
       <figure><video src="assets/site/v2/v2-hand-palmar.mp4" autoplay loop muted playsinline width="800" height="500" style="width:100%;height:auto;display:block" aria-label="PEC HAND 2.0 opening and closing, palm side."></video><figcaption>From the palm side.</figcaption></figure>
     </div>
-    <figure class="hero-image" style="margin-top:20px"><img src="assets/site/v2/palmar.jpg" alt="Palm side of PEC HAND 2.0: rounded finger undersides, domed pulps and the TPU palm cover with ventilation holes." width="1400" height="1094" loading="lazy"><figcaption>Palm side: rounder finger undersides and the TPU palm cover.</figcaption></figure>
+    <figure class="hero-image" style="margin-top:20px"><img src="assets/site/v2/palmar.jpg" alt="Palm side of PEC HAND 2.0: rounded finger undersides, domed pulps and the two TPU palm plates, the removable one with ventilation holes." width="1400" height="1094" loading="lazy"><figcaption>Palm side: rounder finger undersides and the two TPU palm plates.</figcaption></figure>
   </section>
 
   <section class="about wrap" id="status">
     <div>
       <p class="eyebrow">01 / STATUS</p>
       <h2>In development.</h2>
-      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Reference model</dt><dd><code>openscad/pechand.scad</code></dd><dt>STL release</dt><dd>v0.52.0</dd><dt>Now</dt><dd>Deeper palm with two flat TPU plates</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
+      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Reference model</dt><dd><code>openscad/pechand.scad</code></dd><dt>STL release</dt><dd>v0.52.0</dd><dt>Now</dt><dd>Assembly guide and bench coupons</dd><dt>Next</dt><dd>The shoulder variant, then the FreeCAD port</dd></dl>
     </div>
     <div class="prose">
       <p>The hand comes first, then the shoulder variant (its closed upper arm, and an arm split into as many parts as needed to fit any adult), then the FreeCAD port. The assembly guide follows the reference model on <code>main</code>. The downloadable STL sets use its earlier v0.52.0 geometry.</p>
@@ -88,8 +88,9 @@
       <article class="tool-row"><span class="tool-number" aria-hidden="true">03</span><h4>Segments and elastics</h4><p>Rounded segments with a crease on the distal part; printed caps over the ten elastic knot pockets.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Covered joints</h4><p>Flexure joints with TPU strips under a continuous skin at every finger and thumb joint; no pins, knuckle rods or elastic cords on the outside. Pin joints remain selectable with <code>joint_type</code>.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">05</span><h4>Rounder finger underside</h4><p>The flat each phalanx prints on is narrower and runs round into the sides, so the fingers read round from below.</p><span>done</span></article>
-      <article class="tool-row"><span class="tool-number" aria-hidden="true">06</span><h4>Palm in TPU plates</h4><p>A deeper palm closed by two flat TPU plates flush with its underside: a removable one with ventilation holes over the residual palm, a glued one over the pocket.</p><span>in progress</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">06</span><h4>Palm in TPU plates</h4><p>A deeper palm closed by two flat TPU plates flush with its underside: a removable one with ventilation holes over the residual palm, a glued one over the pocket.</p><span>done</span></article>
     </div>
+    <p class="section-intro" style="margin-top:20px">How to put 2.0 together: <a href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v2-assembly.md">2.0 assembly guide</a> (covered joints, palm plates, pulp pads).</p>
         <h3 style="margin:36px 0 16px">Covered joints</h3>
     <p class="section-intro">A drum on the proximal part, a socket with a hood on the distal part, and two TPU strips beside the drum that act as hinge and spring. The open hand shows one crease per joint. Whether the strips alone reopen the hand is the first bench question; an optional hidden elastic is the fallback.</p>
     <figure class="person-figure"><img src="assets/site/v2/c8-hand-compare-half.jpg" alt="The hand half closed: 0.50.0, 2.0 with pin joints, 2.0 with covered joints." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Left to right: 0.50.0, 2.0 with pin joints, 2.0 with covered joints.</figcaption></figure>

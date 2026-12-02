@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.55.0 (2026-12-01) -->
+<!-- pechand-version: 0.56.0 (2026-12-02) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -281,7 +281,7 @@ same change.
 | The XIAO ESP32 alternative: hand-wired builds, XIAO board, XIAO pins and builds | `docs/pechand-electronics-xiao.md`, `electronics/kicad/pechand-board-xiao/`, `electronics/kicad/pechand-{button,wrist,emg}.kicad_sch` | `assets/electronics/wiring-*.svg` (`tools/electronics/wiring.py`), the one-line pointers in `docs/pechand-electronics.md`, `README.md` and `index.html` |
 | Assembly order | `docs/pechand-assembly.md` and its images | `index.html` assembly section, `shoulder.html` |
 | What changed | `CHANGELOG.md` | commit message (the same text) |
-| PEC HAND 2.0 in development | `docs/pechand-v2.md` | `v2.html`, `index.html` link |
+| PEC HAND 2.0 in development | `docs/pechand-v2.md`, `docs/pechand-v2-assembly.md` | `v2.html`, `index.html` link |
 | Progress against the brief | `TODO.md` progress section | — |
 | Files to download | `tools/site/files_table.py` | `index.html` "Files" (generated) |
 

@@ -1,4 +1,4 @@
-# pechand-version: 0.55.0 (2026-12-01)
+# pechand-version: 0.56.0 (2026-12-02)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -99,7 +99,7 @@ def world(part, f):
     """The shell that carries the tensioner is held still; everything else moves against it."""
     kind, i = frame_of(part)
     G = Matrix(f["gauntlet"])
-    M = {"palm": Matrix.Identity(4), "gauntlet": G, "carriage": Matrix(f["carriage"])}.get(kind) or Matrix(f[kind][i])
+    M = {"palm": Matrix.Identity(4), "gauntlet": G}.get(kind) or Matrix(f["carriage"] if kind == "carriage" else f[kind][i])
     return Matrix.Scale(SCALE, 4) @ ROOT @ G.inverted() @ M
 
 objs = {}

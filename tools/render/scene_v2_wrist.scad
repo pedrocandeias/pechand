@@ -1,4 +1,4 @@
-// pechand-version: 0.55.0 (2026-12-01)
+// pechand-version: 0.56.0 (2026-12-02)
 // PEC HAND 2.0 wrist scene for the person and studio illustrations. Appended to the standalone model.
 scene_part = "none";
 scene_steps = 40;
@@ -6,7 +6,8 @@ assert(arm_style == "wrist" && side == "right" && drive == "body" && flex,
        "The v2 wrist scene uses the right, body-powered wrist with flexure joints.");
 module scene_part_make(id) {
     if (id == "palm") { palm_make(); if (flex_elastic) for (i = [0:4]) multmatrix(Mf(i)) fx_cap_palm(i); }
-    if (id == "palm_cover") translate([0, 0, z_cut]) palm_cover_make();
+    if (id == "palm_cover") translate([0, 0, z_pb]) palm_cover_make();
+    if (id == "palm_plate") translate([0, 0, z_pb]) palm_plate_make();
     if (id == "gauntlet") gauntlet_make();
     if (id == "act_sliders") multmatrix(M_deck) for (j = [-2:2]) translate([4, j * act_pitch, act_floor]) act_slider_make();
     if (id == "act_cover") multmatrix(M_deck) translate([0, 0, act_h]) act_cover_make();
