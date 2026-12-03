@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.58.0 (2026-12-02) -->
+<!-- pechand-version: 0.59.0 (2026-12-02) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -20,10 +20,9 @@ Kwawu geometry, code or dimensions were copied.
 
 Photographic-style renders of 2.0 made with `tools/render/marketing.py` (CC0 lighting, textures
 and MakeHuman assets, listed in `docs/third-party.md`): `assets/site/marketing/pechand-hero.jpg`,
-`pechand-grip.jpg`, `pechand-macro.jpg` and `pechand-table.jpg`. The grip scene holds a slim 250 ml can
-(Ø 53 mm) at pose 0.60, placed so that no part meets the can; in the exported meshes the pads stand 1.2 mm
-(thumb) to 4.6 mm (middle, little) off its surface. The scenes illustrate the look of the device; they are
-not evidence of grip function.
+`pechand-macro.jpg` and `pechand-table.jpg`. The grip scene (`pechand-grip.jpg`) is off the page: seen from
+the camera the can stood beside the closed fingers instead of inside the hand, and it is to be redone. The
+scenes illustrate the look of the device; they are not evidence of grip function.
 
 ## On a person
 
@@ -46,9 +45,9 @@ comparison with one generated body, not a fit.
 | Thumb | Abducted in the palm plane | Lower and turned towards the index; thumb and index pads meet within 0.40 mm at pose 0.70 (1.26 mm in 0.50.0) |
 | Finger section | Near-round tube | Fuller on the palm side, narrower and flatter on the back (`dring()`); the print flat underneath is narrow and runs into the sides through elliptical corners (`finger_flat_w`, `finger_flat_w_pad`, `finger_flat_exp`) |
 | Finger shape | Two straight blocks | Rounded segments that swell between the joints; the distal part reads as two segments with a crease (`finger_swell_h`, `finger_swell_w`, `finger_crease`) |
-| Fingertip | Straight, flat grey pad plate | Curled towards the palm (`finger_tip_curl`), domed pulp recessed flush in a pocket (`pad_pocket`, `pad_dome`) |
+| Fingertip | Straight, flat grey pad plate | Curled towards the palm (`finger_tip_curl`), domed pulp recessed flush in a pocket (`pad_pocket`, `pad_dome`); a nail outline drawn as a 0.6 × 0.4 mm groove on the back, from the cuticle round to the tip, which is its free edge (`nail_depth`, `nail_w`; 0.59.0) |
 | Joints | Pins, ears and tongues, proud heels and pin heads | Covered flexure joints (`joint_type = "flex"`): a drum under a hood and two TPU strips, no pins or knuckle rods; with `joint_type = "pin"` the pin joints with rounded heels and sunk wrist-pin heads |
-| Wrist and gauntlet | Palm lugs outside the gauntlet arms; palm flared to 84 mm at the wrist | Palm lugs inside the gauntlet arms at the palm wall line (palm 72 mm at the wrist); no brim flare, smaller tensioner foot and tail, 16 × 3 mm strap slots |
+| Wrist and gauntlet | Palm lugs outside the gauntlet arms; palm flared to 84 mm at the wrist | Palm lugs inside the gauntlet arms at the palm wall line (palm 72 mm at the wrist); no brim flare, a rounded tensioner block that blends into the shell (0.59.0), 16 × 3 mm strap slots |
 | Elastics | Open knot pockets and grooves, cords over the back | None with covered joints (optional hidden cord, `flex_elastic`); with pin joints, knot pockets closed by printed caps (`elastic_cap`) and the cord over each joint still visible |
 
 ![Fingers close-up: 0.50.0, 2.0 with pin joints, 2.0 now](../assets/site/v2/compare-close-three.jpg)
@@ -89,8 +88,8 @@ The palm lugs now lie at the palm wall line, inside the hinge arms of the gauntl
 forearm part in the elbow, transhumeral and shoulder variants), so the palm needs no flare at the
 wrist and the lugs are hidden under the arms. The wrist pin goes in from inside the palm: its head
 is sunk in the lug's inner face, its barbs sit in a counterbore in the arm's outer face. The
-gauntlet has no brim flare, a smaller tensioner foot (3 mm instead of 8 mm each side) and tail
-(8 mm instead of 14 mm), and 16 × 3 mm strap slots for 16 mm (5/8 in) hook-and-loop webbing
+gauntlet has no brim flare, a rounded tensioner block that blends into the shell (see below; 0.56–0.58
+had a block with flat sloped sides, a 3 mm foot and an 8 mm tail), and 16 × 3 mm strap slots for 16 mm (5/8 in) hook-and-loop webbing
 (`gauntlet_strap_w`, `gauntlet_strap_t`; the palmar strap, the forearm part, the shoulder cap and
 the cable hanger keep `strap_w` × `strap_t`, 20 × 3.5 mm). The printed wrist pin and the 84 mm
 hinge stay (a metal pin was considered and not chosen).
@@ -105,7 +104,26 @@ hinge stay (a metal pin was considered and not chosen).
 | Bearing behind the pin head / behind the barbs | 2.6 mm (lug) / 3.5 mm (arm) | unchanged |
 | Wrist flexion needed / range | 38.0° / 48° | unchanged |
 | Donning gap between the innermost hinge parts | 64 mm | 64 mm |
-| Volume: palm + gauntlet + palm_cover | 182.2 cm³ | 185.5 cm³ |
+| Volume: palm + gauntlet + palm_cover | 182.2 cm³ | 182.7 cm³ (0.59.0: palm 89.7, gauntlet 90.4, palm_cover 2.7; 185.5 cm³ before) |
+
+**Lower palm, palmar heel and arched tensioner block (0.59.0).** The back of the palm is nearly flat:
+its arch rises 1 mm (`palm_crown`, was 5) and the dorsal wall is 4.4 mm (`palm_dorsal_t`, was 4.6,
+the least the tendon runs allow), so the back is about 3.5 mm lower at its centre line and the palm
+stands 51.2 mm on the bed (was 54.7). The limb cavity keeps its width and height: its top follows
+the dorsal facet less the wall, not the crown, so the residual hand goes in as before. Under the plates the palm is still 10.4 mm deeper than `z_cut`, but
+towards the wrist that depth now runs out on one straight heel slope that reaches `z_cut` at the
+proximal rim (43.4° at the defaults, at most 45°), instead of a vertical step at the rim, and under the
+knuckles it rises in one 45° slope from the bed plane to the knuckle stop faces instead of ending in a
+vertical wall below the chins; the
+removable `palm_cover` therefore starts at 18 mm (`palm_cover_start`, was 12) and is 23.6 mm long
+with 11 holes. The residual palm is assumed to reach `palm_under - pad_t` below `z_cut`, so the
+slope keeps the 3.00 mm (`pad_t`) to it. The tensioner block is one rounded body instead of a box with flat sloped sides: its top is arched with
+the palm's dorsal arch (0.4 mm over its 48.5 mm width), and from a rounded shoulder at the lid guides its
+sides, its rear (over 18 mm) and its front ramp (down to the distal rim, with the five tendon slots) come
+down to the shell in smooth S-curves that end tangent to it, the sides 1 mm inside the shell's widest
+line, so that it reads as a fuller forearm rather than a box on it. Channels, sliders, the lid guides,
+the adjuster holes and the tendon exits are unchanged. The lid (`act_cover`) follows the arch and prints standing on its proximal
+end. A stronger arch on the block needs a stronger palm arch (`palm_crown`) or a wider block.
 
 The hinge itself is not narrower: per side it stacks the liner (`pad_t` 3 mm), the lug (at least
 1.4 mm head counterbore + 2.5 mm bearing), `arm_gap` (0.5 mm) and the arm (at least 2.0 mm barb

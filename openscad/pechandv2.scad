@@ -1,4 +1,4 @@
-// pechand-version: 0.57.0 (2026-12-02)
+// pechand-version: 0.59.0 (2026-12-02)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -97,8 +97,8 @@ palm_back_z = 13; // [5:0.5:30]
 knuckle_round = 2.5; // [0:0.1:3.5]
 // Residual palm length distal of the wrist axis (cavity depth)
 stump_len = 42; // [20:1:70]
-// Proximal edge of the palm cover, distance from the wrist axis. Default 12 = whole palm: the TPU cover closes the palm under the residual hand (its inner face keeps pad_t from it) and replaces the palmar strap, whose slots are then omitted. 0 = automatic: the cover starts at the end of the limb cavity (stump_len + pad_t), covers the lightening pocket only, and the palmar strap slots stay
-palm_cover_start = 12; // [0:1:80]
+// Proximal edge of the palm cover, distance from the wrist axis. Default 18 = whole palm (2.0: was 12; the palmar heel slopes up to the wrist in front of it): the TPU cover closes the palm under the residual hand (its inner face keeps pad_t from it) and replaces the palmar strap, whose slots are then omitted. 0 = automatic: the cover starts at the end of the limb cavity (stump_len + pad_t), covers the lightening pocket only, and the palmar strap slots stay
+palm_cover_start = 18; // [0:1:80]
 
 /* [3. Fingers — user measurements, order: index, middle, ring, little] */
 // Knuckle axis to middle joint axis
@@ -141,6 +141,10 @@ pad_pocket = 1.2; // [0.8:0.1:2]
 pad_dome = 0.6; // [0:0.1:1.5]
 // 2.0: smallest bond area of a fingertip pad on its pocket floor (mm2)
 pad_bond_min = 60; // [30:5:150]
+// 2.0: depth of the nail outline drawn as a groove on the back of each fingertip (0 = no nail)
+nail_depth = 0.4; // [0:0.1:0.8]
+// 2.0: nail plate width as a fraction of the fingertip width there
+nail_w = 0.66; // [0.4:0.01:0.85]
 
 /* [4. Thumb] */
 thumb_prox_len = 36; // [24:1:50]
@@ -225,11 +229,11 @@ brim_flare = 0; // [0:0.5:5]
 // Side-wall thickness of palm and gauntlet
 shell_t = 3; // [2:0.1:5]
 // Palm dorsal wall (houses tendon grooves and cover pocket)
-palm_dorsal_t = 4.6; // [4:0.1:8]
+palm_dorsal_t = 4.4; // [4:0.1:8]
 // Depth of the flat dorsal service facet below the organic crown
 palm_facet_depth = 5; // [1:0.1:5]
 // Rise of the arch across the back of the palm, at its centre line (0 = flat facet, palm_facet_depth = full arch like the gauntlet)
-palm_crown = 5; // [0:0.1:5]
+palm_crown = 1; // [0:0.1:5]
 // Height over which the edge of the flat dorsal faces (palm facet) is rounded (mm)
 edge_round = 3; // [0:0.1:3]
 // Roll-over radius of the palm's proximal rim (mm)
@@ -442,7 +446,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.57.0";
+pechand_version = "0.59.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -572,12 +576,15 @@ cav_end = stump_e + pad_t;
 // Palm depth: the residual palm is assumed to reach palm_under - pad_t below z_cut (the limb
 // cavity, which includes the liner, palm_under). Where the palm cover lies the palm reaches
 // palm_deep below z_cut, so that the flat cover plate, flush with the palm's underside, lies
-// below the cavity. Towards the wrist the extra depth fades out at 45 deg.
+// below the cavity. 2.0: towards the wrist the extra depth runs out on a straight palmar heel slope
+// that reaches z_cut at the proximal rim (palm_x0), so the underside has no step at the rim; the
+// slope is at most 45 deg (palm_cover_start >= palm_x0 + palm_deep).
 palm_cover_t = 2.4;                                      // TPU cover plate thickness
 palm_deep = palm_under + palm_cover_t;
 z_pb = z_cut - palm_deep;                                // palm bed plane (print bed) under the cover
-deep_x1 = palm_cover_start > 0 ? palm_cover_start : palm_x0 + rim_round + 2;   // full depth from here
-function deep(x) = palm_deep * clamp01((x - deep_x1) / palm_deep + 1);
+deep_x1 = palm_cover_start > 0 ? palm_cover_start : palm_x0 + palm_deep;   // full depth from here
+function deep(x) = palm_deep * clamp01((x - palm_x0) / (deep_x1 - palm_x0));
+heel_ang = atan(palm_deep / (deep_x1 - palm_x0));       // palmar heel slope from the bed plane
 thumb_x_e = auto_fit ? max(cav_end + 12, min(palm_len - 20, thumb_pos_x * fit_l)) : thumb_pos_x;
 edge_r = 1.2;                                            // rim radius on lugs and hinge arms (skin-facing edges)
 lug_blend_len = 14;                                      // length over which the wrist lugs fade into the palm wall (2.0: short, so the palm is not widest at the wrist)
@@ -798,9 +805,6 @@ act_window = slider_len + 0.5;                           // lip-free loading win
 slider_cham = act_lip + act_land - slide_clear - (act_chan_h - slider_h) + 0.3;   // slider top chamfer: 0.3 mm lift play under the lips
 act_axis_z = act_floor + slider_h / 2;
 act_edge = 1.2;                                          // rounding of the tensioner block's top edge
-act_foot = 1.5;                                          // how far the block's foot spreads on the shell at the front
-act_flare = 3;                                           // how far each side of the block spreads on the shell (sloped sides; 2.0: 3, was 8)
-act_tail = 8;                                            // how far the rear of the block runs down the shell (sloped rear; 2.0: 8, was 14)
 // Tensioner cover: a flat lid that slides in from the rear between two 45 deg guides and lies
 // flush with the top of the block. It rests on the channel lips and the walls between channels.
 lid_t = 1.6;                                             // depth of the lid pocket; the block is this much taller than the channels
@@ -811,15 +815,36 @@ lid_sink = 0.1;                                          // lid top below the bl
 lid_catch = 0.35;                                        // height of the detent under the lid
 act_top = act_h + lid_t;                                 // top of the block (deck frame)
 lid_wb = act_width - 2 * act_edge - 2 * lid_guide + 2 * lid_t;   // pocket width at its floor
-rib_round = 1.5;                                         // rounding of the front ramp ribs' top edges
+// 2.0: the top of the block is arched across like the back of the palm: a circular arc with the radius
+// of the palm's dorsal arch (palm_crown over the palm's half-width at its proximal rim), level with
+// act_top at the outer edges of the lid guides and act_crown higher on the centre line.
+act_arch_r = palm_crown > 0 ? (pow(hyp(palm_x0), 2) + pow(palm_crown, 2)) / (2 * palm_crown) : 1e4;
+function act_sag(y) = act_arch_r - sqrt(pow(act_arch_r, 2) - y * y);
+act_crown = act_sag(act_width / 2 - act_edge);           // rise of the block top on its centre line
+function act_tz(y) = act_top + act_crown - act_sag(y);  // block top at y (deck frame)
+// height of the shell's outer skin at y across station d (gauntlet frame)
+function g_zy(d, y) = let (s = fsec(d), o = pad_t + shell_t + g_flare(d), hw = s[0] / 2 + o)
+    abs(y) >= hw ? 0 : (s[1] / 2 + o) * pow(1 - pow(abs(y) / hw, s[2]), 1 / s[2]);
+// 2.0: organic block: across the forearm the top runs out of a rounded shoulder at the edge of the lid guides
+// and comes down to the shell in a smooth S-curve (level at the top, tangent to the shell at the foot) that
+// ends act_side_gap inside the shell's widest line, so the block reads as a fuller forearm rather than a box on
+// it; the rear comes down the same way over act_rear. The front ramp is unchanged.
+act_side_gap = 1;                                       // the S-curve ends this far inside the shell's half-width (mm)
+act_rear = 18;                                          // length of the S-curve at the rear (mm; within adj_access)
+function g_hw(d) = fsec(d)[0] / 2 + pad_t + shell_t + g_flare(d);   // half-width of the shell's outer skin
+function act_b(u) = (1 + cos(180 * clamp01(u))) / 2;   // 1 at u = 0 to 0 at u = 1, level at both ends
+// shell skin height at the deck-frame point (x, y), in the deck frame (one fixed-point step for the tilt)
+function act_zs(x, y) = let (a = deck_ang, d0 = act_off + act_len / 2 - x * cos(a),
+                             z0 = (g_zy(d0, y) - z_deck + x * sin(a)) / cos(a), d = d0 - z0 * sin(a))
+    (g_zy(d, y) - z_deck + x * sin(a)) / cos(a);
 adj_head_d = 6.5;                                        // clearance for an M3 adjuster screw head
 act_adjust = act_len - 2 * act_wall_end - slider_len;    // tension adjustment range
 M_deck = Tm([-(act_off + act_len / 2), 0, z_deck]) * Rym(deck_ang);
 
 adj_access = 20;                                         // groove behind the block for the adjuster heads and the driver
-// Front ramp: the block comes down on a diagonal to the distal rim of the gauntlet
+// Front ramp: the block comes down to the distal rim of the gauntlet
 ramp_d0 = g_d0 + rim_round + 1;                          // where the ramp meets the shell
-ramp_w = act_width - 10;                                 // ramp width at the rim
+act_front = (act_off - ramp_d0) / cos(deck_ang);       // front S-curve: from the block face down to the ramp toe at the distal rim (deck x)
 
 // Covered flex joints (joint_type = "flex", 2.0): per-joint sizes; geometry in COVERED FLEX JOINTS below.
 // Joint index j: 0..4 = middle joint of digit j (thumb: tip joint), 5..9 = base joint of digit j - 5.
@@ -1210,8 +1235,8 @@ assert(pin_style == "snap" || pin_style == "rod", "pin_style must be \"snap\" or
 assert(wrist_fit_min > 0.5 && wrist_fit_min <= 1 && wrist_fit_max >= 1 && wrist_fit_max <= 1.4, "wrist_fit_min / wrist_fit_max out of range");
 assert(min(dZb) - rt - tendon_d / 2 >= tendon_lip, "tendon lips would touch the tendon line: raise finger thickness or lower tendon_axis_offset");
 assert(tendon_mouth_w < tendon_slot_w, "tendon mouth is not narrower than the slot: tendon_d too large for tendon_hole_d");
-assert(palm_cover_start == 0 || (palm_cover_start >= palm_x0 + rim_round + 2 && palm_cover_start <= cav_end),
-       str("palm_cover_start must be 0 (automatic) or between ", palm_x0 + rim_round + 2, " and the end of the limb cavity (", cav_end, ")"));
+assert(palm_cover_start == 0 || (palm_cover_start >= palm_x0 + palm_deep && palm_cover_start <= cav_end),
+       str("palm_cover_start must be 0 (automatic) or between ", palm_x0 + palm_deep, " (palmar heel slope at most 45 deg) and the end of the limb cavity (", cav_end, ")"));
 assert(palm_cover_t >= 4 * nozzle_d && cover_lip > cover_fit + 0.3 && cover_lip_h < cover_seat_z && cover_seat_z < palm_cover_t,
        "palm cover: plate thinner than four lines, lip engagement below 0.3 mm, or lip and seat out of order");
 assert(palm_deep == palm_under + palm_cover_t, "palm_deep: the plate's top face must lie at the palmar bottom of the limb cavity");
@@ -1244,6 +1269,10 @@ assert(finger_flat_w >= 0.2 && finger_flat_w <= 0.8 && finger_flat_w_pad >= fing
 for (i = [0:4]) assert(min(prox_flat_w(i)) >= finger_flat_min && min(dist_flat_w(i)) >= finger_flat_min,
                        str("palmar flat of digit ", i, " narrows to ", min(concat(prox_flat_w(i), dist_flat_w(i))), " mm, below finger_flat_min"));
 for (i = [0:4]) assert(max(pad_hws(i)) >= 2 && pad_area(i) >= pad_bond_min, str("fingertip pad of digit ", i, " has a bond area of ", pad_area(i), " mm2, below pad_bond_min"));
+assert(nail_depth >= 0 && nail_depth <= 0.8 && nail_w >= 0.4 && nail_w <= 0.85 && nail_line >= 1.5 * nozzle_d - 1e-6 && nail_s1 - nail_s0 >= 0.2,
+       "nail outline: nail_depth must be 0..0.8 mm, nail_w 0.4..0.85, the line at least 1.5 nozzle widths");
+for (i = [0:4], s = [nail_s0:0.02:min(1, nail_s1)]) assert(dist_top(i, s) - nail_depth + dZb[i] - (s * dL2[i] >= pad_x0(i) && s * dL2[i] <= dL2[i] - pad_tip ? pad_pocket : 0) >= 2 * min_wall,
+    str("nail groove of digit ", i, " leaves less than two walls over the pulp pocket at s = ", s));
 for (i = [0:4], s = [pad_x0(i) / dL2[i]:0.02:1]) assert(dist_top(i, s) + dZb[i] - pad_pocket >= 2 * min_wall,
     str("pulp pocket of digit ", i, " too deep under the back of the fingertip at s = ", s));
 assert(finger_palmar_exp >= 2 && finger_palmar_exp <= 4.5 && finger_dorsal_narrow >= 0 && finger_dorsal_narrow <= 0.3
@@ -1296,8 +1325,12 @@ assert(lid_t - lid_sink >= 1.2 && lid_catch <= act_chan_h - slider_h && lid_guid
 assert(g_zcut <= 0 && -g_zcut <= drive_sections[0][2] / 2,
        "palm bed plane must lie between the wrist axis and the palmar side of the first forearm section, because the gauntlet rim follows it");
 assert(palm_crown >= 0 && palm_crown <= palm_facet_depth, "palm_crown must be between 0 and palm_facet_depth");
-assert(act_tail <= adj_access && act_flare >= act_foot, "tensioner block rear slope longer than the adjuster access, or side slope smaller than the foot");
-assert(act_pitch - adj_head_d >= 2 && act_pitch - tendon_hole_d - 0.4 - 2 * rib_round >= 3 * nozzle_d,
+assert(act_crown >= 0 && act_crown <= 3, "tensioner block arch: crown outside 0..3 mm (palm_crown, act_width)");
+assert(act_tz(lid_wb / 2 - lid_t) - lid_sink - act_h >= lid_t - lid_sink,
+       "tensioner lid: the arched top would be thinner than the lid at its guide slopes");
+assert(act_rear <= adj_access && act_side_gap > 0 && g_hw(act_off + act_len) - act_side_gap > act_width / 2 + 3,
+       "organic tensioner block: rear curve longer than the adjuster access, or no room for the side curve on the shell");
+assert(act_pitch - adj_head_d >= 2 && act_pitch - tendon_hole_d - 0.4 >= 3 * nozzle_d,
        "act_pitch too small for the ribs between the adjuster grooves or between the tendon slots");
 assert(act_floor + shell_t - deck_sink >= 2, "less than 2 mm between the slider channels and the limb cavity");
 assert(act_axis_z - deck_sink >= adj_head_d / 2 - 0.5, "adjuster screw heads would cut too deep into the shell");
@@ -1645,6 +1678,33 @@ function tip_curl(i, s) = s <= curl_s0 ? 0 : dL2[i] * tan(finger_tip_curl) * pow
 function dist_top(i, s) = lerp(-dZb[i] + 3, dRe[i] * (lerp(1, finger_tip_thick, s) + finger_swell_h * dist_seg(i, s)) - tip_curl(i, s), nose(s));
 function dist_zc(i, s) = min(0, dist_top(i, s) - 2);
 function knot_x(i) = dL2[i] * 0.55;
+// 2.0: nail outline on the back of the distal phalanx: a groove nail_line wide and nail_depth deep along the
+// outline of a nail plate from nail_s0 (fraction of the distal length) to the fingertip: rounded at the cuticle,
+// sides following the finger's sides round the tip, where the free edge is the tip itself (the outline runs on past
+// the tip, nail_s1 > 1, so there is no groove across the nail). It lies on the top of the part as printed (the part
+// prints on its palmar flat), so it needs no support.
+nail_s0 = 0.6; nail_s1 = 1.1; nail_line = 0.6;
+function nail_hw(i, s) = nail_w * dist_hy(i, s);
+module nail_outline2d(i) {
+    L = dL2[i]; x0 = nail_s0 * L; x1 = nail_s1 * L; xm = x0 + 0.3 * (x1 - x0); ft = 0.08 * (x1 - x0);
+    n = 12;
+    side = concat([for (k = [0:n]) let (a = 90 * k / n, x = xm - (xm - x0) * cos(a)) [x, nail_hw(i, x / L) * sin(a)]],
+                  [for (k = [1:n]) let (x = lerp(xm, x1 - ft, k / n)) [x, nail_hw(i, x / L)]]);
+    hw1 = nail_hw(i, (x1 - ft) / L);
+    edge = [for (k = [1:n - 1]) let (v = -1 + 2 * k / n) [x1 - ft + ft * (1 - v * v), hw1 * (1 - 2 * k / n)]];
+    polygon(concat(side, edge, [for (k = [len(side) - 1:-1:0]) [side[k][0], -side[k][1]]]));
+}
+module nail_cut(i) if (nail_depth > 0) {
+    L = dL2[i]; Re = dRe[i];
+    intersection() {
+        translate([0, 0, -50]) linear_extrude(height = 100) difference() { nail_outline2d(i); offset(delta = -nail_line) nail_outline2d(i); }
+        difference() {
+            translate([nail_s0 * L - 2, -50, -dZb[i] + 1]) cube([(nail_s1 - nail_s0) * L + 4, 100, 50]);
+            loft([for (k = [0:16]) let (x = lerp(nail_s0 * L - 1, L, k / 16), s = x / L, d = nail_depth)
+                dring(x, dist_hy(i, s) - d, dist_top(i, s) - dist_zc(i, s) - d, Re, zc = dist_zc(i, s), zmin = -dZb[i] - 0.5, zf = -dZb[i], fw = dist_fw(i, s))]);
+        }
+    }
+}
 function elastic_x(i) = dRe[i] + 6.5;
 function elastic_cover_x0(i) = dRe[i] + 1.5;                // the cover starts clear of the joint slot
 function elastic_zs(i) = dist_top(i, elastic_x(i) / dL2[i]);   // back of the distal phalanx at the knot pocket
@@ -1706,6 +1766,7 @@ module digit_dist_pin(i) {
         // 2.0: the tie bar sits pad_pocket higher, so its opening lies in the floor of the pulp pocket under the pad
         translate([knot_x(i), 0, -zb + pad_pocket]) anchor_cut();
         pad_pocket_cut(i);
+        nail_cut(i);
         // elastic groove and dorsal knot pocket (anchor)
         translate([-Re - 1, -elastic_w / 2, zfl]) cube([Re + 1 + elastic_x(i) - elastic_anchor_x0, elastic_w, Re]);
         translate([elastic_x(i), 0, 0]) mirror([1, 0, 0]) elastic_anchor_cut(zfl, elastic_zs(i), Re + 2);
@@ -1865,15 +1926,19 @@ function cav_y(x, z) =
     (hyp(x) - shell_t) * pow(1 - pow(min(1, abs(z - zc) / h), palm_exp), 1 / palm_exp);
 // Everything below the palm's underside (z_cut, falling to z_pb where the palm is deep).
 module palm_bed_cut() {
-    loft([for (x = [-200, deep_x1 - palm_deep, deep_x1, 400]) let (z = z_cut - deep(x))
+    loft([for (x = [-200, palm_x0, deep_x1, 400]) let (z = z_cut - deep(x))
         [[x, 500, -500], [x, 500, z], [x, -500, z], [x, -500, -500]]]);
 }
 
 // The proximal rim is rolled over by rim_round (quarter-circle inset of the first stations).
+// Ascending sort of a short list of stations, without values closer than 0.5 mm to a neighbour.
+function sorted_x(v) = let (u = [for (a = v) a], m = min(u), r = [for (a = u) if (a > m + 0.5) a])
+    len(r) == 0 ? [m] : concat([m], sorted_x(r));
 module palm_outer() {
     loft(concat(
         [for (u = [0, 0.3, 0.65]) palm_ring_o(palm_x0 + rim_round * u, rim_round * (1 - sqrt(1 - pow(1 - u, 2))))],
-        [for (k = [0:NS]) palm_ring_o(lerp(palm_x0 + rim_round, ramp_x0, k / NS))],
+        // stations sorted with deep_x1 added, where the palmar heel slope meets the bed plane
+        [for (x = sorted_x(concat([for (k = [0:NS]) lerp(palm_x0 + rim_round, ramp_x0, k / NS)], deep_x1 > palm_x0 + rim_round + 0.5 && deep_x1 < ramp_x0 - 0.5 ? [deep_x1] : []))) palm_ring_o(x)],
         [for (k = [1:NS / 2]) palm_ring_o(lerp(ramp_x0, ramp_x1, k / (NS / 2)))],
         [for (u = [0, 0.35, 0.6, 0.8, 0.93, 1]) palm_ring_o(knuckle_x0 + knuckle_round * u)],
         [palm_ring_o(palm_len + 0.01)]));
@@ -1883,7 +1948,7 @@ module palm_cavity() {
     loft(concat(
         // the wrist-end section carried back through the lugs, so their inner faces follow it
         [[for (q = palm_ring_c(xa, 1)) [-lug_r - 2, q[1], q[2]]]],
-        [for (k = [0:3]) palm_ring_c(lerp(xa, xb, k / 3), 1)],
+        [for (x = sorted_x(concat([for (k = [0:3]) lerp(xa, xb, k / 3)], deep_x1 > xa + 0.5 && deep_x1 < xb - 0.5 ? [deep_x1] : []))) palm_ring_c(x, 1)],
         [for (u = [0.3, 0.55, 0.75, 0.9, 1]) palm_ring_c(xb + 8 * u, 0.45 + 0.55 * sqrt(1 - u * u))]));
 }
 // Lightening pocket: the limb cavity section carried on distally under the dorsal skin, open to
@@ -2092,6 +2157,12 @@ chin_drop = mcp_axis_z - z_pb + 8;                       // reaches below the pa
 module chin2d() {
     polygon([[-(chin_drop + 6), -1], [0, -1], [0, -(chin_edge - 6)], [-(chin_drop + 6), -(chin_edge + chin_drop)]]);
 }
+// 2.0: what lies under the chin's chamfer line, distal of where it leaves the palm: cut from the palm, so
+// that the palm's underside rises along the chamfer to the stop face instead of ending in a vertical wall
+// at the knuckle trim with the chamfer above it.
+module chin_under2d() {
+    polygon([[-(chin_drop + 6), -(chin_edge + chin_drop)], [0, -(chin_edge - 6)], [50, -(chin_edge - 6)], [50, -200], [-(chin_drop + 6), -200]]);
+}
 module thumb_stub() {
     Re = dRe[4];
     hull() {
@@ -2153,6 +2224,9 @@ module palm_make() {
                         // trim everything distal of the knuckle shoulders
                         multmatrix(M_grp_r) translate([-(min(dRe[0], dRe[1]) + joint_gap + 0.05), -500, -500]) cube(1000);
                         multmatrix(M_grp_u) translate([-(min(dRe[2], dRe[3]) + joint_gap + 0.05), -500, -500]) cube(1000);
+                        // 2.0: the underside under the knuckles slopes up along the chins' chamfer (no step)
+                        multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) xz_extrude(grp_len[0] + 2 * shell_t + 20) chin_under2d();
+                        multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) xz_extrude(grp_len[1] + 2 * shell_t + 20) chin_under2d();
                         palm_bed_cut();
                     }
                     // chins: become the knuckle flexion stops once swept. They follow the palm
@@ -2260,52 +2334,33 @@ module deck_solid(offset, l, w, zt) {
         }
     }
 }
-// Shell with the tensioner block and its front ramp, optionally grown by a clearance.
-// Tensioner block: one convex hull from the rounded top down to the shell. The sides and the rear
-// slope down to a wider foot; the front comes down on a ramp to the distal rim of the gauntlet.
-module act_block_hull() {
-    hull() {
-        // top edge rolled over with radius act_edge (three levels of a quarter-round)
-        multmatrix(M_deck) for (a = [0, 45, 90]) let (i = act_edge * (1 - cos(a)), dz = act_edge * (1 - sin(a)))
-            translate([0, 0, act_top - dz - 0.5])
-                rbox([act_len - 2 * i, act_width - 2 * i, 0.5], 5 - i);
-        // foot on the shell: act_flare wider on each side, act_tail longer at the rear
-        intersection() {
-            g_loft(pad_t + shell_t, g_zcut);
-            translate([-(act_off + act_len + act_tail), -act_width / 2 - act_flare, 4])
-                cube([act_len + act_tail + act_foot, act_width + 2 * act_flare, 200]);
-        }
-        // toe of the front ramp, on the shell at the distal rim
-        intersection() {
-            g_loft(pad_t + shell_t, g_zcut);
-            translate([-act_off, -ramp_w / 2, 4]) cube([act_off - ramp_d0, ramp_w, 200]);
-        }
-    }
-}
-// One rib of the front ramp between y = y0 and y = y1 (deck frame), top edges rounded with
-// rib_round on the sides marked in r (three levels of a quarter-round, as on the block top).
-// Built 0.02 mm under the block surface so that its root overlaps the block without shared faces.
-module ramp_rib(y0, y1, r) {
-    hull() for (a = [0, 45, 90]) let (i = rib_round * (1 - cos(a)), dz = rib_round * (1 - sin(a)))
-        intersection() {
-            multmatrix(M_deck) translate([0, 0, -dz - 0.02]) multmatrix(Rym(-deck_ang) * Tm([act_off + act_len / 2, 0, -z_deck])) act_block_hull();
-            multmatrix(M_deck) translate([act_len / 2 - 0.3, y0 + r[0] * i, -40]) cube([act_off, y1 - y0 - (r[0] + r[1]) * i, 80]);
-        }
+// 2.0: the tensioner block with its front ramp (deck frame): sections from the rear foot to the ramp toe at the
+// distal rim, each a top curve over the shell and a bottom 2 mm under the shell skin (inside the wall), so it
+// merges with the shell without shared faces.
+module act_block_body() {
+    y0 = act_width / 2 - act_edge;
+    xf = act_front;
+    xs = concat([for (k = [0:10]) -act_len / 2 - act_rear * (1 - k / 10)], [for (k = [1:8]) -act_len / 2 + act_len * k / 8],
+                [for (k = [1:12]) act_len / 2 + xf * k / 12]);
+    function Y1(x) = g_hw(act_off + act_len / 2 - x * cos(deck_ang)) - act_side_gap;
+    function ys(x) = let (Y = Y1(x)) concat([for (k = [0:16]) -Y + (Y - y0) * k / 16], [for (k = [1:15]) -y0 + 2 * y0 * k / 16], [for (k = [0:16]) y0 + (Y - y0) * k / 16]);
+    function top(x, y) = let (zs = act_zs(x, y), zt = act_tz(min(abs(y), y0)),
+                              f = act_b((abs(y) - y0) / (Y1(x) - y0)) * (x < -act_len / 2 ? act_b((-act_len / 2 - x) / act_rear)
+                                                                          : x > act_len / 2 ? act_b((x - act_len / 2) / xf) : 1))
+        zs + (zt - zs) * f;
+    loft([for (x = xs) let (Y = ys(x)) concat([for (k = [len(Y) - 1:-1:0]) [x, Y[k], top(x, Y[k])]],
+                                               [for (y = Y) [x, y, act_zs(x, y) - 2]])]);
 }
 module gauntlet_solid() {
     sw = tendon_hole_d + 0.4;                              // tendon slot width
     g_loft(pad_t + shell_t, g_zcut, rim = -rim_round);
     // with an artificial elbow the tensioner is replaced by the carriage on the forearm part
-    if (!noact) difference() {
-        act_block_hull();
-        multmatrix(M_deck) translate([act_len / 2, -200, -40]) cube([act_off, 400, 80]);
-    }
-    // front ramp: six ribs with five open slots between them. The tendons leave the block face
-    // as before and stay free down to the shell when the wrist flexes.
-    if (!noact) {
-        for (j = [-2:1]) ramp_rib(j * act_pitch + sw / 2, (j + 1) * act_pitch - sw / 2, [1, 1]);
-        ramp_rib(2 * act_pitch + sw / 2, 200, [1, 0]);
-        ramp_rib(-200, -2 * act_pitch - sw / 2, [0, 1]);
+    // 2.0: block and front ramp in one body; the ramp runs down to the distal rim in the same S-curve, and five open
+    // slots (one per tendon) run through it from the block face down to the shell, so the tendons leave the block
+    // face as before and stay free down to the shell when the wrist flexes
+    if (!noact) multmatrix(M_deck) difference() {
+        act_block_body();
+        for (j = [-2:2]) translate([act_len / 2 - 0.3, j * act_pitch - sw / 2, -40]) cube([act_front + 5, sw, 80]);
     }
 }
 module gauntlet_make() {
@@ -2379,10 +2434,14 @@ module act_cover_make() {
     t = lid_t - lid_sink; hb = lid_wb / 2 - lid_clear - 0.3;   // 0.3 mm vertical land instead of a knife edge
     x0 = -act_len / 2 + 0.5; x1 = act_len / 2 - lid_front - lid_clear;
     xc = -act_len / 2 + act_wall_end + 0.4;
+    ye = hb - t + 0.3;                                     // where the guide slope meets the arched top
+    function lz(y) = act_tz(y) - lid_sink - act_h;        // lid top: the block's arch, lid_sink lower
     difference() {
         translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = x1 - x0)
-            polygon([[-hb, 0], [hb, 0], [hb, 0.3], [hb - t + 0.3, t], [-hb + t - 0.3, t], [-hb, 0.3]]);
-        translate([x0 + 3, -7, t - 0.6]) cube([1.5, 14, 1]);
+            polygon(concat([[-hb, 0], [hb, 0], [hb, 0.3], [ye, t]],
+                           [for (k = [0:24]) let (y = ye * (1 - 2 * k / 24)) [y, lz(y)]],
+                           [[-ye, t], [-hb, 0.3]]));
+        translate([x0 + 3, -7, lz(0) - 0.6]) cube([1.5, 14, 2]);
     }
     translate([0, 2, 0]) rotate([90, 0, 0]) linear_extrude(height = 4)
         polygon([[xc - 0.3, 0.2], [xc, 0], [xc + 0.6, -lid_catch], [xc + 1.9, -lid_catch], [xc + 2.5, 0], [xc + 2.8, 0.2]]);
@@ -2690,6 +2749,7 @@ module digit_dist_flex(i) {
         translate([0, 0, -rt]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d, h = knot_x(i) - anchor_len / 2 + 0.5, $fn = 16);
         translate([knot_x(i), 0, -zb + pad_pocket]) anchor_cut();
         pad_pocket_cut(i);
+        nail_cut(i);
         if (flex_elastic) {
             fj_elastic_dist(i, [[xe, 0, fj_re(i)]]);
             translate([xe, 0, 0]) fx_knot_pocket(zs, fj_re(i));
@@ -2791,7 +2851,8 @@ module part_print(id) {
         if (id == "shoulder_cap" && shoulder) translate([0, 0, sh_ymed]) rotate([90, 0, 0]) shoulder_cap_make();
         if (id == "act_slider") act_slider_make();
         // the lid prints top face down, so the detent points up
-        if (id == "act_cover") translate([0, 0, lid_t - lid_sink]) rotate([180, 0, 0]) act_cover_make();
+        // 2.0: the arched top leaves no flat face on top: printed standing on its proximal end
+        if (id == "act_cover") translate([0, 0, act_len / 2 - 0.5]) rotate([0, -90, 0]) act_cover_make();
         if (id == "coupon") coupon_make();
         if (id == "coupon_lid") coupon_lid_make();
         if (id == "flex_coupon_prox") translate([0, 0, dZb[0]]) flex_coupon_prox_make();   // palmar flat on the bed

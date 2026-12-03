@@ -1,4 +1,4 @@
-# pechand-version: 0.58.0 (2026-12-02)
+# pechand-version: 0.59.0 (2026-12-02)
 """Photographic marketing stills of PEC HAND 2.0 (wrist variant) from an exported scene folder.
 
 Usage (from the repository root):
@@ -1017,6 +1017,7 @@ def plan_grasp():
         P = {part: (np.c_[V, np.ones(len(V))] @ np.array(part_matrix(F, part)).T)[:, :3] for part, (V, T) in ARR.items()}
         allp = np.concatenate(list(P.values()))
         pads = [P[d + "_pad"] for d in DIGITS]
+        palmar = np.concatenate([P[q] for q in ("palm_cover", "palm_plate") if q in P])   # the palm's underside
         pc = np.mean([q.mean(0) for q in pads], 0)
         for name, (R, H) in CANS.items():
             def geom(x):
@@ -1031,21 +1032,24 @@ def plan_grasp():
                 rA, tA = rad(allp); sel = np.abs(tA - t0) < H / 2
                 clear = float(rA[sel].min()) - R                             # >= 0.3: nothing inside
                 gaps = [float(rad(q)[0].min() - R) for q in pads]
-                return clear, gaps, ax, c, t0
+                rP, tP = rad(palmar); selP = np.abs(tP - t0) < H / 2
+                palm = float(rP[selP].min()) - R if selP.any() else 99.0     # can surface to the palm plates
+                return clear, gaps, ax, c, t0, palm
             def obj(x):
-                clear, g, ax, c, t0 = geom(x)
-                return max(g) + 0.2 * float(np.mean(g)) + 60 * max(0.0, 0.3 - clear)
+                clear, g, ax, c, t0, palm = geom(x)
+                # a power grasp: the can lies in the palm (small palm gap) and the pads close on it
+                return max(g) + 0.2 * float(np.mean(g)) + 0.6 * palm + 60 * max(0.0, 0.3 - clear)
             bk = None
             for u0 in (-30, 0, 30):
                 for v0 in (-30, 0, 30):
                     for a20 in (-0.2, 0.2):
                         x, fv = nelder_mead(obj, [0, a20, u0, v0], [0.15, 0.15, 8, 8])
                         if bk is None or fv < bk[1]: bk = (x, fv)
-            clear, g, ax, c, t0 = geom(bk[0])
+            clear, g, ax, c, t0, palm = geom(bk[0])
             ok = clear >= 0.29
-            log("grasp pose %.3f, can %s: clearance %.2f mm, axis %s, pad gaps (index middle ring little thumb) %s mm%s"
-                % (F["pose"], name, clear, np.round(ax, 2), np.round(g, 2), "" if ok else "  [rejected: intersects]"))
-            if ok and (best is None or max(g) < max(best[3])): best = (k, name, R, g, ax, c, t0, H)
+            log("grasp pose %.3f, can %s: clearance %.2f mm, palm gap %.2f mm, axis %s, pad gaps (index middle ring little thumb) %s mm%s"
+                % (F["pose"], name, clear, palm, np.round(ax, 2), np.round(g, 2), "" if ok else "  [rejected: intersects]"))
+            if ok and (best is None or bk[1] < best[8]): best = (k, name, R, g, ax, c, t0, H, bk[1], palm)
     return best
 
 def make_can(R, H):
@@ -1084,9 +1088,9 @@ def shot_grip():
     """Power grasp (all digits closing together) round a plain drink can, as planned by plan_grasp;
     forearm level in front of the body, elbow about 90 degrees, palm facing the body's midline."""
     new_scene()
-    k, name, R, gaps, ax, c, t0, H = plan_grasp()
-    log("grip: pose %.3f, can %s (diameter %.0f mm), pad gaps index %.2f, middle %.2f, ring %.2f, little %.2f, thumb %.2f mm"
-        % (FR[k]["pose"], name, 2 * R, *gaps))
+    k, name, R, gaps, ax, c, t0, H, _, palm = plan_grasp()
+    log("grip: pose %.3f, can %s (diameter %.0f mm), palm gap %.2f mm, pad gaps index %.2f, middle %.2f, ring %.2f, little %.2f, thumb %.2f mm"
+        % (FR[k]["pose"], name, 2 * R, palm, *gaps))
     for o in list(bpy.context.scene.objects): bpy.data.objects.remove(o, do_unlink=True)
     axv = Vector(ax)
     pitch = math.asin(max(-0.6, min(0.6, axv.x)))                      # forearm pitched so that the can stands upright
@@ -1108,7 +1112,9 @@ def shot_grip():
     lp = hdri_peak("lebombo", math.radians(150))
     hdri_world("lebombo", 1.0, math.radians(150))
     cm = can.matrix_world @ Vector((0, 0, H / 2))
-    view = Vector((-0.55, -1.0, 0.30)).normalized()
+    # from the thumb side and a little above: the thumb lies over the can, which shows above and below the fist
+    radial = (G.to_3x3() @ Vector((0, 1, 0))).normalized()
+    view = (radial * float(os.environ.get("GRIP_RADIAL", "1.0")) + Vector((-0.35, -0.55, 0.35))).normalized()
     cam = camera(cm + view * 0.8, cm, 85, 3.5, aspect=(4, 5))
     pts = bbox({kk: v for kk, v in D.items() if not kk.startswith("tendon")}) + [can.matrix_world @ Vector(b) for b in can.bound_box]
     d = fit_distance(cam, pts, 1.3)
