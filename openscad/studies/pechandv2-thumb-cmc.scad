@@ -1,4 +1,4 @@
-// pechand-version: 0.59.1 (2026-12-03)
+// pechand-version: 0.59.2 (2026-12-03)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -36,7 +36,7 @@
 //   (shoulder variant), servo_tray, servo_cover (drive = "servo", wrist variant),
 //   servo_drum (wrist variant with drive = "servo", and shoulder variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
-//   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u (joint_type = "pin" only), wrist_pin,
+//   <digit>_pin (middle joint), thumb_base_pin, thumb_fork_pin (study: saddle bearing), knuckle_pin_r, knuckle_pin_u (joint_type = "pin" only), wrist_pin,
 //   palm_cover, palm_plate, elastic_cap (x10; flex: only with flex_elastic), coupon, coupon_lid, flex_coupon_prox,
 //   flex_coupon_dist, flex_strip_card, flex_strip (x20, joint_type = "flex")
 //   with <digit> = index | middle | ring | little | thumb
@@ -54,7 +54,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
+part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, thumb_fork_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -170,9 +170,9 @@ mcp_rest_flex = 15; // [0:1:30]
 // Flexion of the finger middle joints at the extension stop
 pip_rest_flex = 25; // [0:1:35]
 // Graded rest cascade: extra knuckle flexion at the extension stop of the ring+little group (they share one knuckle pin, so the pair moves together; the index+middle group keeps mcp_rest_flex)
-mcp_rest_ulnar_extra = 5; // [0:1:12]
+mcp_rest_ulnar_extra = 0; // [0:1:12]
 // Graded rest cascade: extra middle-joint flexion at the extension stop, per finger [index, middle, ring, little], added to pip_rest_flex (0 for the index keeps the pinch tuning)
-pip_rest_extra = [0, 3, 6, 9];
+pip_rest_extra = [0, 0, 0, 0];   // study (2.1): no graded rest cascade, so the open little finger clears a 75 mm glass with the forearm 30 deg down
 // Flexion of the thumb tip joint at the extension stop
 thumb_ip_rest_flex = 15.5; // [0:1:35]
 // Travel from the extension stop to the flexion stop
@@ -192,11 +192,19 @@ cmc_px = 22.1;           // pivot x (mm)
 cmc_pd = -4.3;            // pivot depth inside the radial wall surface (mm, negative: outside)
 cmc_pz = -15.2;          // pivot z (mm)
 cmc_slide = -1;           // bearing centre moved along the saddle axis from the pivot (mm); the motion is unchanged
-cmc_hub_d = 12;          // diameter of the saddle cheeks and of the palm tab round the pin (mm)
+cmc_hub_d = 10;          // diameter of the saddle cheeks and of the palm tab round the pin (mm); 10 leaves room above the tab slot for the thumb tendon bore
 cmc_tab_t = 4;           // palm tab thickness along the axis (mm)
 cmc_cheek_t = 3;         // saddle cheek thickness along the axis (mm), one each side of the tab
 cmc_tab_ang = 157;       // direction of the tab from the axis to the palm shell, about the axis (deg, M_ax frame)
 cmc_tab_len = 12;        // tab length from the axis into the palm shell (mm)
+// thumb tendon route (cmc): saddle bore -> exposed span -> guide on the radial wall -> rib up the wall -> dorsal run
+tt_path = [[20, 35.5, 6], [19, 34.4, 14], [18, 32.2, 18.5]];  // guide entry and the run up the radial wall (mm, palm frame; 0.3 mm inside the wall surface)
+tt_dors_x = 17;          // x where the run turns onto the dorsal facet (mm)
+tt_dors_v = 27;          // facet-frame v (radial) of that bend (mm)
+tt_rib_wall = 1.6;       // wall round the run in the rib on the radial wall (mm)
+saddle_bed_n = [-0.078, 0.383, 0.921];  // outward normal of the saddle's bed face, palm frame at pose 0 (from a search over resting poses: largest contact, least overhang)
+saddle_bed_cut = 0.8;    // material trimmed off the saddle to make its bed face (mm)
+tt_exit_z = 2;           // height of the saddle bore at its exit on the top of the saddle (thumb frame z; it rises from -rt at the base joint, clear of the tab slot)
 // Wrist flexion available to the user for actuation
 wrist_flex_max = 48; // [20:1:70]
 
@@ -471,7 +479,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.59.1";
+pechand_version = "0.59.2";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -788,6 +796,11 @@ run_roof = 1.2;                                          // skin left over the c
 run_depth = run_roof + tendon_hole_d;                    // floor of the dorsal runs below the facet
 run_ctr = run_roof + tendon_hole_d / 2;
 access_d = tendon_hole_d + 2;                            // access window at each tendon bend (palmar side, under the cover)
+tt_a = [-(dRe[4] + joint_gap) + 0.5, 0, -rt];                  // saddle bore start behind the base joint (thumb frame)
+tt_e = [-(dRe[4] + joint_gap + 9), 0, tt_exit_z];               // saddle bore exit on the top of the saddle (thumb frame)
+tt_E = xf(M_thumb, tt_e);                                       // the exit in the palm frame at pose 0 (saddle-fixed)
+tt_D = xf(M_D, [fu(tt_dors_x), tt_dors_v, -run_ctr]);          // bend onto the dorsal facet
+tt_fl = [[u_fl, fl_slot[4] * fairlead_pitch, -run_ctr], [-3, fl_slot[4] * fairlead_pitch, -run_ctr]];   // thumb fairlead (facet frame)
 
 // Forearm / gauntlet functions
 g_n = len(drive_sections);
@@ -1344,6 +1357,13 @@ assert(cmc_flex_max >= 0 && cmc_flex_max <= 45, "cmc_flex_max out of range");
 assert(cmc_el >= 0 && cmc_el <= 60, "cmc_el out of range");
 assert(cmc_pd >= -15 && cmc_pd <= 15, "cmc_pd: the pivot lies within 15 mm of the radial wall surface");
 assert(abs(cmc_slide) <= 25, "cmc_slide out of range (-25 to 25 mm)");
+assert(!snap || cmc_cheek_t >= snap_cb + 1.2, "cmc_cheek_t: the fork pin counterbore leaves 1.2 mm of cheek");
+assert(!snap || cmc_hub_d >= snap_cb_d + 2 * 2, "cmc_hub_d: 2 mm round the fork pin counterbore");
+assert(saddle_bed_cut > 0 && saddle_bed_cut <= 2 && norm(saddle_bed_n) > 0, "saddle_bed_cut 0-2 mm, saddle_bed_n a direction");
+assert(tt_rib_wall >= min_wall, "tt_rib_wall: at least min_wall round the thumb tendon run");
+assert(tt_exit_z >= -rt && tt_exit_z <= dRe[4] - tendon_hole_d, "tt_exit_z: between the tendon line and the top of the saddle neck");
+assert(len(tt_path) >= 1 && tt_path[0][2] > cmc_q[2] + cmc_hub_d / 2, "tt_path: the guide lies above the saddle bearing");
+assert(tt_dors_v > fl_slot[4] * fairlead_pitch, "tt_dors_v: the bend lies radial of the thumb fairlead slot");
 assert(cmc_q[2] - pin_hold_d / 2 - 1.6 >= z_pb, "cmc: the tab keeps 1.6 mm under the pin hole above the palm bed plane (the tab is trimmed at the bed)");
 assert(cmc_tab_t >= 3 && cmc_cheek_t >= 2.4 && cmc_hub_d >= pin_hold_d + 2 * 2.4, "cmc fork: tab 3 mm, cheeks 2.4 mm and 2.4 mm round the pin at least");
 assert(cmc_tab_len > cmc_hub_d / 2 && cmc_tab_len <= 20, "cmc_tab_len: from past the cheeks to at most 20 mm");
@@ -2257,11 +2277,22 @@ module cmc_env(g, dh = 0) { hull() { cmc_hub(cmc_hub_d + 2 * g - dh, -cmc_half -
 // palm side: a solid boss round the socket (inside the shell), then the socket, the swept room and the pin hole
 // palm side: a tab from the palm shell out to the axis, held between the two saddle cheeks (fork), as the
 // e-NABLE thumbs are held on a tab outside the shell; nothing of it enters the limb cavity
-module cmc_tab(g = 0) {
+module cmc_tab(g = 0, gr = undef) {
+    r = cmc_hub_d / 2 + (is_undef(gr) ? g : gr);   // gr: radial growth (the saddle slot clears the cheek rim cleanly)
     multmatrix(M_ax) rotate([0, 0, cmc_tab_ang]) hull() {
-        translate([0, 0, -cmc_tab_t / 2 - g]) cylinder(d = cmc_hub_d + 2 * g, h = cmc_tab_t + 2 * g);
-        translate([cmc_tab_len, 0, -cmc_tab_t / 2 - g]) cylinder(d = cmc_hub_d + 2 * g, h = cmc_tab_t + 2 * g);
+        translate([0, 0, -cmc_tab_t / 2 - g]) cylinder(r = r, h = cmc_tab_t + 2 * g);
+        translate([cmc_tab_len, 0, -cmc_tab_t / 2 - g]) cylinder(r = r, h = cmc_tab_t + 2 * g);
     }
+}
+// the saddle's slot for the tab, swept along the turn: the turn is about the slot's own axis, so the sweep is one
+// 2D union of the turned tab outlines extruded once (hulled 3D steps would share their faces and leave sheets);
+// grown by joint_gap, and 0.6 mm more in radius so it cuts the cheek rim cleanly
+module cmc_tab_slot() {
+    r = cmc_hub_d / 2 + joint_gap + 0.6;
+    multmatrix(M_ax) translate([0, 0, -cmc_tab_t / 2 - joint_gap]) linear_extrude(cmc_tab_t + 2 * joint_gap)
+        for (k = [0:7]) hull() for (j = [k, k + 1]) rotate(-j / 8 * cmc_flex_max + cmc_tab_ang) {
+            circle(r = r); translate([cmc_tab_len, 0]) circle(r = r);
+        }
 }
 module cmc_boss() { difference() { cmc_tab(); palm_cavity(); cmc_hub(pin_hold_d, -cmc_half - 1, cmc_half + 1); translate([-500, -500, z_pb - 1000]) cube(1000); } }
 module cmc_palm_cut() {
@@ -2271,6 +2302,54 @@ module cmc_palm_cut() {
     for (k = [0:7]) hull() for (j = [k, k + 1]) multmatrix(M_cmc(j / 8)) cmc_env(joint_gap, 0.3);
     for (k = [0:15]) hull() for (j = [k, k + 1]) multmatrix(Mp(4, j / 16))
         minkowski() { hull() digit_prox_make(4); cube(2 * joint_gap, center = true); }
+}
+// thumb tendon in the saddle: the slot over the base joint and the straight bore through the knuckle block
+// (the route on to the palm follows; saddle frame = M_thumb at pose 0)
+module thumb_tendon_saddle_cut() {
+    Re = dRe[4];
+    multmatrix(M_thumb) {
+        u = (tt_e - tt_a) / norm(tt_e - tt_a);
+        channel([tt_a, tt_e + 2 * u], tendon_hole_d);
+        hull() {   // flared exit on the top of the saddle
+            translate(tt_e - 1.5 * u) sphere(d = tendon_hole_d, $fn = 12);
+            translate(tt_e + 1 * u) sphere(d = tendon_hole_d * 1.8, $fn = 12);
+        }
+        tendon_slot(Re, dZb[4], 0, dFlex1[4]);
+    }
+}
+// palm side of the thumb tendon route: a rib on the radial wall round the run, and the run itself
+module tt_rib() {
+    difference() {
+        for (k = [0:len(tt_path) - 1]) hull() for (p = [tt_path[k], k + 1 < len(tt_path) ? tt_path[k + 1] : tt_D])
+            translate(p) sphere(r = tendon_hole_d / 2 + tt_rib_wall, $fn = 16);
+        palm_cavity();
+    }
+}
+module tt_palm_cut() {
+    channel(concat(tt_path, [tt_D], [for (q = tt_fl) xf(M_D, q)]), tendon_hole_d);
+    // flared mouth of the guide, towards the saddle exit
+    hull() {
+        translate(tt_path[0]) sphere(d = tendon_hole_d, $fn = 12);
+        translate(tt_path[0] + 1.5 * (tt_E - tt_path[0]) / norm(tt_E - tt_path[0])) sphere(d = tendon_hole_d * 1.8, $fn = 12);
+    }
+    multmatrix(M_D) hull() {   // fairlead mouth, as on the fingers
+        translate([1.5, tt_fl[0][1], -run_ctr]) sphere(d = tendon_hole_d, $fn = 12);
+        translate([-1.5, tt_fl[0][1], -run_ctr + 0.4]) sphere(d = tendon_hole_d * 1.8, $fn = 12);
+    }
+}
+// the saddle in print orientation: its outermost point along saddle_bed_n (support of the hub and of the neck
+// rings, which bound the saddle hull) is trimmed by saddle_bed_cut to a flat face, which goes on the bed
+sd_n = saddle_bed_n / norm(saddle_bed_n);
+sd_hmax = max(max([for (t = [-cmc_half, cmc_half]) (cmc_q + t * cmc_k) * sd_n]) + cmc_hub_d / 2 * sqrt(max(0, 1 - pow(cmc_k * sd_n, 2))),
+              max([for (x = [-(dRe[4] + joint_gap + 9), 0]) for (pt = dring(x, dW[4] / 2, dRe[4], dRe[4])) xf(M_thumb, pt) * sd_n]));
+module thumb_saddle_print() {
+    h = sd_hmax - saddle_bed_cut;
+    ax = cross(sd_n, [0, 0, -1]);
+    translate([0, 0, h]) rotate(a = acos(sd_n * [0, 0, -1]), v = norm(ax) < 1e-9 ? [1, 0, 0] : ax)
+        intersection() {
+            thumb_saddle_make();
+            translate(sd_n * (h - 500)) multmatrix(Tm([0, 0, 0])) rotate(a = acos(sd_n * [0, 0, 1]), v = norm(cross([0, 0, 1], sd_n)) < 1e-9 ? [1, 0, 0] : cross([0, 0, 1], sd_n)) cube(1000, center = true);
+        }
 }
 module thumb_saddle_make() {
     Re = dRe[4];
@@ -2284,12 +2363,18 @@ module thumb_saddle_make() {
         }
         multmatrix(M_thumb) y_cyl(pin_hold_d, dW[4] + 4);
         cmc_hub(pin_run_d, -cmc_half - 1, cmc_half + 1);
+        if (snap) multmatrix(M_ax) rotate([-90, 0, 0]) pin_seat_cut(2 * cmc_half, [-1, 1]);   // fork pin: head and barb seats in the cheek faces
         // slot for the palm tab, swept along the saddle's turn and grown by joint_gap
-        for (k = [0:7]) hull() for (j = [k, k + 1]) multmatrix(M_cmc(-j / 8)) cmc_tab(joint_gap);
+        cmc_tab_slot();
         // the limb cavity as the saddle sees it along its turn, grown by joint_gap: the saddle stays out of
         // the room of the residual hand at every pose
         for (k = [0:7]) hull() for (j = [k, k + 1]) multmatrix(M_cmc(-j / 8)) minkowski() { palm_cavity(); cube(2 * joint_gap, center = true); }
-        palm_tendon_cut(4);
+        thumb_tendon_saddle_cut();
+        // exit mouth opened towards the guide on the palm over the whole turn (the guide as the saddle sees it)
+        hull() {
+            translate(tt_E) sphere(d = tendon_hole_d, $fn = 12);
+            for (c = [0, 0.5, 1]) let (g = xf(M_cmc(-c), tt_path[0])) translate(tt_E + 4 * (g - tt_E) / norm(g - tt_E)) sphere(d = tendon_hole_d * 1.5, $fn = 12);
+        }
         multmatrix(M_thumb) translate([-elastic_knot_x(4), 0, 0]) {
             translate([elastic_anchor_x0 + 3, -elastic_w / 2, dRe[4] - elastic_depth])
                 cube([elastic_knot_x(4) - elastic_anchor_x0 - 3 + dRe[4] + 1, elastic_w, 30]);
@@ -2297,7 +2382,7 @@ module thumb_saddle_make() {
         }
     }
 }
-module palm_make() { union() { palm_body(); if (cmc) cmc_boss(); } }   // the saddle tab is added after the cuts
+module palm_make() { difference() { union() { palm_body(); if (cmc) { cmc_boss(); tt_rib(); } } if (cmc) tt_palm_cut(); } }   // the saddle tab and the thumb tendon rib are added after the cuts
 module palm_body() {
     difference() {
         union() {
@@ -2353,7 +2438,7 @@ module palm_body() {
         if (!flex && !cmc) multmatrix(M_thumb) y_cyl(pin_hold_d, dW[4] + 4);
         if (cmc) cmc_palm_cut();
         for (i = [0:4]) {
-            palm_tendon_cut(i);
+            if (!(cmc && i == 4)) palm_tendon_cut(i);   // cmc: the thumb tendon has its own route
             // dorsal knot pocket (anchor) and elastic channel: 2.0 closes the channel behind the
             // knuckle with a bridge, as on the phalanges, so only the groove over the joint is open
             if (!flex && !(cmc && i == 4)) multmatrix(Mf(i)) translate([-elastic_knot_x(i), 0, 0]) {
@@ -2984,7 +3069,7 @@ module part_print(id) {
         if (id == "act_bar_s") act_bar_make(0, act_pitch);
         if (id == "act_bar_c") act_bar_make(tree_ya, tree_yb);
         if (id == "act_bar_r") act_bar_make(tree_yc, tree_ys[4]);
-        if (id == "thumb_saddle") thumb_saddle_make();
+        if (id == "thumb_saddle") thumb_saddle_print();
         // the lid prints top face down, so the detent points up
         // 2.0: the arched top leaves no flat face on top: printed standing on its proximal end
         if (id == "act_cover") translate([0, 0, act_len / 2 - 0.5]) rotate([0, -90, 0]) act_cover_make();
@@ -3002,6 +3087,7 @@ module part_print(id) {
         }
         if (!flex) {   // flex joints have no pins
             if (id == "thumb_base_pin") pin_make(dW[4]);
+            if (id == "thumb_fork_pin" && cmc) pin_make(2 * cmc_half);   // saddle bearing: through both cheeks and the palm tab
             if (id == "knuckle_pin_r") pin_make(knuckle_span[0]);
             if (id == "knuckle_pin_u") pin_make(knuckle_span[1]);
         }
@@ -3752,8 +3838,10 @@ module aids(c = 0) {
         color("Red") channel(concat([
             xf(Md(i, c), [knot_x(i), 0, -rt]), xf(Md(i, c), [fx2, 0, -rt]),
             xf(Mp(i, c), [dL1[i] + bore_end_x(R2, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx1, 0, -rt]),
-            xf(Mf(i), [bore_end_x(R1, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
-            xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
+            xf(Mfc(i, c), [bore_end_x(R1, dFlex1[i]), 0, -rt])],
+            (i == 4 && cmc) ? concat([xf(M_cmc(c), tt_E)], tt_path, [tt_D, xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])])
+                            : [xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
+                               xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
             shoulder ? (servo_step < 2 ? [] : [[-sf_d0 + 2, y_fl, sf_bore_z], [-(sf_d0 + sf_wall) - 2, y_fl, sf_bore_z], sf_tan(i)]) :
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
             shoulder ? [] :

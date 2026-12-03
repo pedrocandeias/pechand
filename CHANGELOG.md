@@ -4,6 +4,19 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.59.2] - 2026-12-03
+
+### 2026-12-03
+#### PEC HAND 2.1 – Thumb and grasp study
+- new: in `openscad/studies/pechandv2-thumb-cmc.scad`, a route for the thumb tendon: a bore in `thumb_saddle` rising from the palmar side of the thumb's base joint to the top of the saddle (`tt_exit_z`), an open span of about 21 mm to a guide on the radial wall of the palm, a rib up the wall (`tt_path`, `tt_rib_wall`) and a run along the back (`tt_dors_x`, `tt_dors_v`) to the outer fairlead slot; the thumb tendon no longer crosses the palm cavity; the span shortens 2.6 mm over the saddle turn, so the one tendon also turns the saddle; asserts for each new parameter
+- new: a print orientation for `thumb_saddle`: upside down, its top on the bed (`saddle_bed_n`), with a 0.8 mm cut for the bed face (`saddle_bed_cut`, about 182 mm²); about 180 mm² still overhang more than 45°
+- new: part `thumb_fork_pin`, a 10.4 mm snap pin through both saddle cheeks and the palm tab, its head and barbs in counterbores in the cheek faces; asserts for the cheek left under the counterbores and for the bearing round them
+- update: the saddle bearing is Ø10 mm (`cmc_hub_d`, was 12) so the tendon bore stays clear of the tab slot; the tab slot is one extruded 2D sweep (`cmc_tab_slot()`), which leaves no zero-thickness sheets
+- update: in the study copy the graded rest cascade is off (`mcp_rest_ulnar_extra` 0, `pip_rest_extra` all 0): with it the open little finger lay inside the 75 mm glass with the forearm 30° down; now all five digits touch the glass in all 12 cases; the index rest, and so the pinch pair, is unchanged
+- update: `docs/pechand-v2-thumb-grasp.md`: the tendon route, the bed face, the fork pin, the new contact table, the MuJoCo results with the current thumb and the open items; image `assets/studies/thumb-grasp/21-thumb-tendon-route.png`
+- note: a MuJoCo rerun with the current thumb (2.6 mm saddle arm instead of the assumed 4 mm) and friction PLA 0.3 / TPU 0.6 holds the 55 mm glass from 61 N on the cord level, 95 N at 10° and 192 N at 20°, the 65 mm glass from 145 N level and 92 N at 10°, and the 75 mm glass from 266 N at 20°; the other cases are not held up to 400 N
+- note: digital checks of the study copy: `PECHAND_SCAD=openscad/studies/pechandv2-thumb-cmc.scad tests/export_parts.sh -D 'joint_type="pin"'` passes (32 parts watertight as one body each, interference 0 mm³ at all five poses, documents 0 problems); `thumb_saddle`, `thumb_fork_pin` and the three bars, exported separately, are watertight as one body each with their bed face at Z = 0; the 15 part pairs, the thumb tendon span against palm, saddle, thumb and gauntlet, and the rib against the gauntlet are clear at 11 poses from 0 to 1; the saddle is 0 mm³ in the palm cavity, the palm 163 mm³ (unchanged skins), the thumb only at pose 0.8–1 (at most 13 mm³)
+
 ## [0.59.1] - 2026-12-03
 
 ### 2026-12-03

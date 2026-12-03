@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.59.1 (2026-12-03) -->
+<!-- pechand-version: 0.59.2 (2026-12-03) -->
 # PEC HAND 2.1 — thumb and grasp study
 
 A design study for the thumb of PEC HAND 2.1: the new thumb is taken into the model in 2.1, after
@@ -166,14 +166,42 @@ turn, is cut from the saddle.
   skins).
 - The thumb enters the cavity only at the end of an empty-hand closure (pose 0.8–1, at most 13 mm³).
 
-With the real meshes and adaptive closing, all five digits still touch the glass in 11 of 12 cases.
-The table gives the largest angular gap between contacts:
+With the real meshes and adaptive closing, all five digits touched the glass in 11 of 12 cases. The
+75 mm glass with the forearm 30° down failed because the open little finger already lay inside the
+glass: the graded rest cascade (`mcp_rest_ulnar_extra` 5°, `pip_rest_extra` 0/3/6/9°) curls the
+ring and little fingers further at rest. With the cascade off in the study copy (all 0), all five
+digits touch the glass in all 12 cases. The index rest is unchanged, so the pinch pair is too. The
+table gives the largest angular gap between contacts:
 
 | Glass | Level | 10° | 20° | 30° down |
 |---|---|---|---|---|
-| 55 mm | 122° | 124° | 121° | 122° |
-| 65 mm | 123° | 122° | 127° | 143° |
-| 75 mm | 136° | 140° | 146° | not held |
+| 55 mm | 125° | 122° | 121° | 122° |
+| 65 mm | 118° | 121° | 127° | 139° |
+| 75 mm | 135° | 137° | 146° | 158° |
+
+### Thumb tendon, saddle bed face and fork pin
+
+![Thumb tendon route (red), poses 0 and 1](../assets/studies/thumb-grasp/21-thumb-tendon-route.png)
+
+- **Tendon route.** The thumb tendon leaves its proximal phalanx into a bore in the saddle. The
+  bore rises from the palmar side of the joint to the top of the saddle (`tt_exit_z`). From there
+  the cord crosses about 21 mm in the open to a guide on the radial wall of the palm. It then runs
+  up the wall in a rib (`tt_path`, `tt_rib_wall`) and along the back (`tt_dors_x`, `tt_dors_v`) to
+  the outer fairlead slot. The thumb tendon no longer crosses the palm cavity.
+- **Saddle turn.** The saddle exit moves with the saddle, and over its 17.3° turn the open span
+  shortens by 2.6 mm (an arm of about 8.5 mm about the saddle axis). So one tendon turns the
+  saddle as well as flexing the thumb. The force simulation used 4 mm before; it now uses 2.6 mm.
+- **Bearing size.** The bearing is now Ø10 mm (`cmc_hub_d`, was 12) so the tendon bore stays clear
+  of the tab slot.
+- **Print orientation.** The saddle prints upside down: its top, with the tendon exit, goes on the
+  bed (`saddle_bed_n`, chosen from the resting orientations for the largest contact and the least
+  overhang). A 0.8 mm cut (`saddle_bed_cut`) makes the bed face, about 182 mm², 24.5 mm high.
+  About 180 mm² still overhang more than 45° and need supports. The cut stops short of the
+  tendon bore and the pin bore.
+- **Fork pin.** `thumb_fork_pin` is a snap pin across both cheeks and the tab, 10.4 mm long, Ø3.5 mm,
+  with its head and barbs in counterbores in the cheek faces. The pin runs free in the tab and in
+  the cheeks and is held axially. Asserts keep 1.2 mm of cheek under each counterbore and 2 mm of
+  bearing round it.
 
 ## Rigid drive: the little finger touches first
 
@@ -250,13 +278,18 @@ The force check uses MuJoCo (4.1). The model is set up as follows:
 - **Glass:** a free cylinder, standing on a table while the hand closes. The table is then removed;
   the glass is held if it then moves less than 3 mm.
 
-The table gives the cord force needed with the first friction set and the forearm level:
+The first run used the first thumb solution. The run with the current thumb, the 2.6 mm saddle
+arm and the fingers without the rest cascade gives the cord force at which the glass no longer
+slips, with friction PLA 0.3 / TPU 0.6 (thumb 1/2 of it, each finger 1/8):
 
-| Glass | No slip from | Held after about 2 cm of slip from |
-|---|---|---|
-| 55 mm (412 g) | about 75 N (thumb 37 N, each finger 9 N) | — |
-| 65 mm (502 g) | about 350–400 N | about 100 N |
-| 75 mm (607 g) | not held up to 400 N | about 150 N |
+| Glass | Level | 10° | 20° | 30° down |
+|---|---|---|---|---|
+| 55 mm (412 g) | 61 N | 95 N | 192 N | not held up to 400 N |
+| 65 mm (502 g) | 145 N | 92 N | not held | not held |
+| 75 mm (607 g) | not held | not held | 266 N | not held |
+
+With friction PLA 0.2 / TPU 0.4 only the 55 mm glass is held, level (277 N) and at 10° (319 N).
+The first thumb solution needed about 75 N for the 55 mm glass, level.
 
 At 40 N on the cord, each digit presses on the glass with only 0.6–1.6 N. The tendon passes
 3.8 mm from each joint axis, at the wall limit (`tendon_axis_offset`), and gives moment arms of
@@ -264,8 +297,8 @@ about 5 mm at the base joints and 6.7 mm at the middle joints. The contacts are 
 out. Doubling the moment arms halves the cord force for the 55 mm glass (36 N). TPU on the
 proximal phalanges changes nothing, because the contacts are at the fingertips and the palm.
 
-**What the force costs.** The tendons cross the wrist about 26 mm from its axis. So 75 N on the
-cord needs about 2.0 N·m at the wrist, and 150 N about 3.9 N·m. The study does not say whether a
+**What the force costs.** The tendons cross the wrist about 26 mm from its axis. So 61 N on the
+cord needs about 1.6 N·m at the wrist, and 150 N about 3.9 N·m. The study does not say whether a
 user can provide this. The tendons, pins and bars carry tens of newtons, which is unchecked.
 
 **Limits of the simulation.**
@@ -305,18 +338,21 @@ friction, so its turns need pulleys.
 
 ## Open items
 
-- **Thumb tendon:** its path from the saddle to the back of the palm is not designed (it now crosses
-  the palm cavity), and how one tendon turns the saddle as well is unchecked (4 mm assumed).
-- **Saddle print orientation:** the saddle has no flat bed face yet and reaches 12 mm below the
-  palm bed plane.
+- **Thumb tendon span:** about 21 mm of the thumb tendon is in the open between the saddle and the
+  guide on the radial wall.
+- **Saddle supports:** about 180 mm² of the saddle overhang more than 45° in its print orientation.
 - **Thumb near the residual hand:** at the end of an empty-hand closure (pose 0.8–1) the edge of the
   thumb's base knuckle enters the cavity above the plates (0.15 mm³ at pose 0.8, 13 mm³ at pose 1).
   The thumb reaches the glass between pose 0.26 and 0.74.
-- **Force simulation:** the MuJoCo results are for the first thumb solution; they are to be run
-  again with the current one.
+- **Force:** in the simulation the 55 mm glass at 30°, the 65 mm glass at 20–30° and the 75 mm glass
+  level to 10° and at 30° are not held up to 400 N on the cord, although all five digits touch them.
+  The counter-cord and larger moment arms are the next steps.
+- **Rest posture:** the graded rest cascade is off in the study copy; how the open hand looks without
+  it is to be reviewed.
+- **Export script:** `tests/export_parts.sh` does not list the study-only parts (`thumb_saddle`,
+  `thumb_fork_pin`, `act_bar_*`); they are exported and checked separately.
 - **Joint type:** the saddle is built for pin joints only (an assert in the study file).
 - **Tension:** the whiffletree has no adjuster screw; tension is set at the knots.
-- **75 mm glass with the forearm 30° down:** still not held.
 - **Appearance:** the straighter knuckle line and the longer tensioner block (55 mm instead of
   42 mm) are to be reviewed after the function.
 
