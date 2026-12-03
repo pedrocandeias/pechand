@@ -4,6 +4,15 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.59.3] - 2026-12-03
+
+### 2026-12-03
+#### PEC HAND 2.1 – Thumb and grasp study
+- new: two animations of the study copy, `assets/studies/thumb-grasp/22-thumb-section.mp4` (sections across the saddle axis through the palm tab and the fork pin, then in the thumb's flexion plane with the tendon) and `23-assembly-motion.mp4` (the parts put together one by one, then the hand closing and opening with wrist flexion), linked from `docs/pechand-v2-thumb-grasp.md`
+- new: `v2.html` ends with a section "In progress for 2.1" (`#thumb`, in the navigation) that summarises the thumb study from its document and shows the two animations
+- fix: in `openscad/studies/pechandv2-thumb-cmc.scad` the visual aids draw the thumb base pin turning with the saddle and draw the fork pin; the parts are unchanged
+- update: `tmp/` is git-ignored: local working files of the studies (scripts, meshes, images) live there
+
 ## [0.59.2] - 2026-12-03
 
 ### 2026-12-03

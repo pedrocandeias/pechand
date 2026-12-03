@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.59.2 (2026-12-03) -->
+<!-- pechand-version: 0.59.3 (2026-12-03) -->
 # PEC HAND 2.1 — thumb and grasp study
 
 A design study for the thumb of PEC HAND 2.1: the new thumb is taken into the model in 2.1, after
@@ -182,6 +182,12 @@ table gives the largest angular gap between contacts:
 ### Thumb tendon, saddle bed face and fork pin
 
 ![Thumb tendon route (red), poses 0 and 1](../assets/studies/thumb-grasp/21-thumb-tendon-route.png)
+
+Two animations of the study copy (pin joints):
+[sections](../assets/studies/thumb-grasp/22-thumb-section.mp4), first across the saddle axis through
+the palm tab and the fork pin, then in the thumb's flexion plane with the tendon; and
+[assembly and motion](../assets/studies/thumb-grasp/23-assembly-motion.mp4), the parts put
+together one by one, then the hand closing and opening with wrist flexion.
 
 - **Tendon route.** The thumb tendon leaves its proximal phalanx into a bore in the saddle. The
   bore rises from the palmar side of the joint to the top of the saddle (`tt_exit_z`). From there

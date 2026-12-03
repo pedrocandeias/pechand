@@ -14,3 +14,4 @@ __pycache__/
 
 # generated exports and scratch work: local only (force-add a release file with git add -f)
 exports/
+tmp/

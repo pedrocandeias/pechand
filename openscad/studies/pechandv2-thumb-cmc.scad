@@ -1,4 +1,4 @@
-// pechand-version: 0.59.2 (2026-12-03)
+// pechand-version: 0.59.3 (2026-12-03)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -479,7 +479,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.59.2";
+pechand_version = "0.59.3";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -3860,7 +3860,8 @@ module aids(c = 0) {
             xf(Mp(i, c), fx_x3(fj_pe(5 + i))), xf(Mp(i, c), fx_x3(fj_p1(5 + i))), xf(Mp(i, c), [dL1[i], 0, fj_re(i)]),
             xf(Md(i, c), fx_x3(fj_pe(i))), xf(Md(i, c), fx_x3(fj_p1(i))), xf(Md(i, c), [fx_ex(i), 0, fj_re(i)])], elastic_d);
         if (!flex) color("Silver") {
-            if (i == 4) multmatrix(M_thumb) y_cyl(pin_d, dW[4]);
+            if (i == 4) multmatrix(Mfc(4, c)) y_cyl(pin_d, dW[4]);   // turns with the saddle
+            if (i == 4 && cmc) multmatrix(M_ax) cylinder(d = pin_d, h = 2 * cmc_half, center = true);   // fork pin
             multmatrix(Mp(i, c)) translate([dL1[i], 0, 0]) y_cyl(pin_d, dWp[i]);
         }
     }

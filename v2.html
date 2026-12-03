@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.59.0 (2026-12-02) -->
+<!-- pechand-version: 0.59.3 (2026-12-03) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -15,7 +15,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="header wrap">
   <a class="identity" href="index.html"><span class="monogram">PH</span><span>PEC HAND<small>2.0 in development</small></span></a>
-  <nav class="navigation" aria-label="Sections"><a href="#gallery">Gallery</a><a href="#status">Status</a><a href="#changes">What changes</a><a href="#phases">Phases</a><a href="#limits">Limits</a><a href="index.html">PEC HAND reference model</a><a href="#contact">Contact</a></nav>
+  <nav class="navigation" aria-label="Sections"><a href="#gallery">Gallery</a><a href="#status">Status</a><a href="#changes">What changes</a><a href="#phases">Phases</a><a href="#limits">Limits</a><a href="#thumb">2.1 thumb</a><a href="index.html">PEC HAND reference model</a><a href="#contact">Contact</a></nav>
 </div></header>
 
 <main id="main">
@@ -135,6 +135,27 @@
     <div class="prose">
       <p>Open an issue on GitHub for a question, a problem with the model or the documents, or a suggestion: <a href="https://github.com/pedrocandeias/pechand/issues/new">open an issue <span aria-hidden="true">↗</span></a> (or <a href="https://github.com/pedrocandeias/pechand/issues">see the existing ones</a>). Issues are public; please do not post personal or medical information there.</p>
       <p>For anything private, write to <a href="mailto:hello@handfab.pedrocandeias.net">hello@handfab.pedrocandeias.net</a> (HandFab).</p>
+    </div>
+  </section>
+
+  <section class="steps-section wrap" id="thumb">
+    <p class="eyebrow">06 / IN PROGRESS FOR 2.1</p>
+    <h2>A thumb for holding a glass.</h2>
+    <div class="prose">
+      <p>A design study for the thumb of 2.1; 2.0 keeps its current thumb. It starts from one task: pick up an upright glass of 55, 65 or 75&nbsp;mm from a table, thumb up, with the forearm level to 30° down. Grasping ranks above pinch. The work lives in a copy of the model, <code>openscad/studies/pechandv2-thumb-cmc.scad</code>, and is recorded in <a href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v2-thumb-grasp.md">the study document</a>.</p>
+      <ul>
+        <li>The thumb (still 36 + 32&nbsp;mm) sits on a saddle that turns 17.3° about an oblique axis as the hand closes.</li>
+        <li>The saddle is a fork round a tab on the outside of the palm, held by a snap pin, so the bearing stays out of the room of the residual hand.</li>
+        <li>The thumb tendon runs from the saddle up the radial wall of the palm to the back of the hand; the same tendon turns the saddle.</li>
+        <li>A whiffletree in the tensioner block lets each digit stop when it touches the glass while the others close.</li>
+        <li>In the geometric check all five digits touch the glass in all 12 cases (three glasses, four forearm angles).</li>
+        <li>In a MuJoCo simulation with assumed friction, the hand holds the 55&nbsp;mm glass level from about 61&nbsp;N on the cord; several cases are not held up to 400&nbsp;N. Grip force is the open problem; a counter-cord across the wrist is the next step.</li>
+      </ul>
+      <p>All checks are digital: geometry, mesh, interference and simulation. They say nothing about grip on a person.</p>
+    </div>
+    <div class="steps two" style="margin-top:20px">
+      <figure><video src="assets/studies/thumb-grasp/23-assembly-motion.mp4" controls loop muted playsinline preload="metadata" width="1280" height="720" style="width:100%;height:auto;display:block" aria-label="Study hand assembled part by part, then closing and opening with wrist flexion."></video><figcaption>Assembly, then the hand closing with wrist flexion.</figcaption></figure>
+      <figure><video src="assets/studies/thumb-grasp/22-thumb-section.mp4" controls loop muted playsinline preload="metadata" width="1280" height="720" style="width:100%;height:auto;display:block" aria-label="Sections through the thumb saddle: across the saddle axis, then in the thumb flexion plane with the tendon."></video><figcaption>Sections: the fork on the palm tab, then the tendon through the saddle and the thumb.</figcaption></figure>
     </div>
   </section>
 
