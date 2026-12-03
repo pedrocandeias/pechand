@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.59.0 (2026-12-02) -->
+<!-- pechand-version: 0.59.1 (2026-12-03) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -209,6 +209,13 @@ shoulder variants, the servo drive, and an `auto_fit` small (palm 70 × 78 mm) a
 100 × 112 mm) hand: every part exported watertight as one body and the interference was 0 mm³
 at all five poses. Grip metrics at the defaults: pinch 0.40 mm at pose 0.70; fingertip to palm at
 pose 1 11.6 / 13.7 / 12.8 / 9.2 mm; tendon travel up to 17.1 mm of 19.5 mm available.
+
+## Thumb and grasp study
+
+A study for the thumb of 2.1 (not part of 2.0), designed from a user task (an upright glass on a table), is recorded in
+[pechand-v2-thumb-grasp.md](pechand-v2-thumb-grasp.md). It proposes a rotating thumb base on a
+saddle, a whiffletree instead of the five sliders, and a counter-cord at the wrist. It is
+developed in a copy, `openscad/studies/pechandv2-thumb-cmc.scad`; `pechandv2.scad` is unchanged.
 
 ## Known limits so far
 

@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.57.0 (2026-12-02) -->
+<!-- pechand-version: 0.59.1 (2026-12-03) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -98,6 +98,25 @@ grooves on the back of the hand; hinge pins that do not stand proud; a fuller pa
 studied for a bench coupon, not adopted. No Kwawu mesh, code or dimensions were copied (the Kwawu
 hand parts are imported STLs and were not used). PEC HAND is parametric and wrist-powered, unlike
 the elbow-powered Kwawu, and is not endorsed by or affiliated with the Kwawu project.
+
+## Cyborg Beast v7.2 and UnLimbited Phoenix v3 — comparison only (thumb and grasp study)
+
+The 2.0 thumb and grasp study (`docs/pechand-v2-thumb-grasp.md`) compares the PEC HAND with two
+e-NABLE hands. The models were assembled locally for the comparison images (00 and 06 in
+`assets/studies/thumb-grasp/`):
+
+- **Parametric Cyborg Beast v7.2** by MakerBlock (www.thingiverse.com/thing:261462). The local
+  document states Creative Commons Attribution-NonCommercial 4.0 International.
+- **UnLimbited Phoenix Hand v3**, the assembled hand from the HandFab project, which uses the Team
+  UnLimbited Phoenix parts (Creative Commons Attribution-NonCommercial-ShareAlike 4.0, see above).
+
+Ideas taken, implemented as PEC-owned geometry written from scratch:
+
+- the thumb base close to the wrist, with the open thumb hanging below the palm and forming a "C"
+  with the fingers;
+- a thumb that closes across the palm about an oblique axis.
+
+No Cyborg Beast or Phoenix geometry, code or dimensions were copied into the PEC HAND models.
 
 ## Render assets
 
