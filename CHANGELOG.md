@@ -4,6 +4,22 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.60.0] - 2026-12-04
+
+### 2026-12-04
+#### Reference prototype – Thumb (Phoenix principle)
+- update: the thumb of `openscad/pechand.scad` follows the principle of the e-NABLE Phoenix Hand thumb with PEC HAND's own values: one fixed base pin whose axis lies in the palm plane (`thumb_opposition` 0, was 26), low on the radial side near the wrist (`thumb_pos_x` 39, was 60; `thumb_pos_z` −10.5, was −4; `thumb_standoff` 13, was 9), turned by `thumb_abduction` −160° (was 30) and tilted below the palm by `thumb_pitch` 37.5° (was 30); the open thumb hangs below the palm with its tip joint at 50° (`thumb_ip_rest_flex`, was 15) and closes 15° and 17° (`thumb_mcp_flex_max`, `thumb_ip_flex_max`, were 45 and 50)
+- update: the Customizer ranges of the thumb parameters are wider; the two asserts that kept the thumb base on the knuckle block are replaced by asserts that keep it between the wrist lug and the index knuckle, keep its base lug outside the palm wall (`thumb_standoff` ≥ thumb knuckle radius + 2) and bound its height, angles and joint travel; with `auto_fit` `thumb_pos_x` is only scaled with the palm length
+- new: the thumb tendon leaves the base joint through the lug and climbs the outside of the radial palm wall in a rib (`thumb_rib()`, `thumb_route()`, `thumb_rib_wall` 1.6 mm) to the dorsal run, so it does not cross the limb room; the visual aids draw the same route
+- update: with `drive = "servo"` the thumb step of the drum keeps its 3 mm minimum (`drum_rt_min`): the thumb now needs 2.8 mm of tendon (was 8.3), and the extra pull is taken up as slack at the knot
+- update: the grip echo says "pads closest" when the thumb and index pads do not meet
+- update: in the shoulder variant `shoulder_cap_depth` is 147 mm (was 130): the hanging thumb is the most medial point of the arm and lies 16.7 mm further towards the trunk, so the arm hangs about 51 mm off the chest (was 34) and the cap is deeper to stay flush with the upper-arm shell; the cap is 113 × 180 × 147 mm and 160 cm³
+- update: `docs/pechand-reference.md` (thumb, travel table, parameter table, limitations, checks), `docs/pechand-variants.md` (shoulder cap), `docs/pechand-electronics.md` (pinch grips), `docs/third-party.md` (Phoenix thumb principle, no numbers copied), `TODO.md`; new preview `assets/previews/pechand-thumb.png`
+- note: the values come from a search against a geometric grasp model (upright glasses of 55, 65 and 75 mm, forearm level to 30° down): the thumb meets all three glasses with the forearm level and 10° down and none at 20° or 30°; 60–82 % of thumbs varied by ±1 mm and ±2° keep each of those cases; the 0.59 thumb met none of the twelve cases
+- note: pinch is given up: thumb and index pads come closest at pose 0.94, 40 mm apart (they met at pose 0.8 before); the servo firmware's `pinch` and `pinch-t` grips no longer bring the two together with the default thumb; no thumb base near the wrist found in the search meets the glasses and also reaches the index
+- note: the fit of the 147 mm shoulder cap against the five generated bodies was not redone, and the mass estimates are those of the 130 mm cap; the site and assembly images still show the 0.59 thumb, and `assets/previews/pechand-pinch.png` shows the old pinch
+- note: digital checks: `tests/export_parts.sh` passes for right, left, `drive = "servo"`, elbow, humeral and shoulder (all parts watertight as one body, interference 0 mm³ at all five poses); the thumb is clear of the palm, palm plates, gauntlet, fingers and the limb room above the bed plane at all five poses
+
 ## [0.59.3] - 2026-12-03
 
 ### 2026-12-03

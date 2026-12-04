@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.58.0 (2026-12-02) -->
+<!-- pechand-version: 0.60.0 (2026-12-04) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -9,7 +9,7 @@ and assessment by qualified clinical and engineering professionals before any us
 
 ![Open pose](../assets/previews/pechand-open.png)
 
-Other previews in `assets/previews/`: `pechand-half.png`, `pechand-pinch.png`,
+Other previews in `assets/previews/`: `pechand-half.png`, `pechand-thumb.png` (0.60.0 thumb: open, closed, from above),
 `pechand-closed.png`, `pechand-tensioner.png`, `pechand-tensioner-rear.png`, `pechand-wrist-hinge.png`, `pechand-elastic-anchors.png`, `pechand-palm-arch.png`, `pechand-wrist-hinge-top.png`, `pechand-side-level.png`, `pechand-exploded.png`, `pechand-section.png`,
 `pechand-print-layout.png`.
 
@@ -71,26 +71,40 @@ Other previews in `assets/previews/`: `pechand-half.png`, `pechand-pinch.png`,
 | Middle | 80° | 85° | 16.5 mm |
 | Ring | 80° | 85° | 16.4 mm |
 | Little | 80° | 85° | 16.2 mm |
-| Thumb | 45° | 50° | 8.3 mm |
+| Thumb | 15° | 17° | 2.8 mm |
 
 Wrist travel available at 48° flexion: 19.3 mm. Wrist flexion needed for 16.5 mm: 39.6°.
 
 **Rest posture and grip** (geometric, from the model; not a measured grip):
 
 - The extension stops hold the hand slightly cupped: knuckles 12° flexed (`mcp_rest_flex`),
-  finger middle joints 18° (`pip_rest_flex`), thumb tip joint 15° (`thumb_ip_rest_flex`).
+  finger middle joints 18° (`pip_rest_flex`), thumb tip joint 50° (`thumb_ip_rest_flex`).
   The joint travel above is added to these angles.
 - The knuckle axis sits 5 mm below the wrist axis, so the palmar flats of the open fingers lie
   within about 1.5 mm of the palm's underside (one near-flat palmar surface, as on the Phoenix
   Hand palm). The back of the hand keeps its height over the limb and then drops to the
   knuckles over a 24 mm ramp (`knuckle_ramp_len`, `palm_back_z`). The cost: at full closure
   the fingertips now stop 14–21 mm short of the palm underside (was 6–13 mm).
-- The thumb is set under the palm edge (`thumb_abduction` 30°, `thumb_pitch` 30°,
-  `thumb_opposition` 26°). Thumb pad to index pad distance is 64 mm open and 22 mm at half
-  closure; the pads meet at about pose 0.8, and the thumb and index bodies first touch between
-  pose 0.6 and 0.7. Beyond that the two digits overlap in the model: in use they stop on each
-  other or on the held object, so the thumb/index pair is excluded from the interference
-  check above pose 0.5.
+- The thumb (0.60.0) follows the principle of the e-NABLE Phoenix Hand thumb, with PEC HAND's
+  own values: one fixed base pin whose axis lies in the palm plane (`thumb_opposition` 0), low
+  on the radial side near the wrist (`thumb_pos_x` 39 mm, `thumb_pos_z` −10.5 mm,
+  `thumb_standoff` 13 mm), turned by `thumb_abduction` −160° and tilted below the palm by
+  `thumb_pitch` 37.5°. The open thumb hangs below the palm, its tip joint bent 50°, and takes an
+  upright glass from the wrist side while the fingers take it from the other side. It closes
+  15° at the base joint and 17° at the tip joint.
+- The values come from a search over thumb base position and angles against a geometric grasp
+  model (upright glasses of 55, 65 and 75 mm with the forearm level, 10°, 20° and 30° down; the
+  thumb pad and at least two fingertips on the glass before the stops; the base lug outside the
+  limb room). The chosen thumb meets all three glasses with the forearm level and 10° down, and
+  none at 20° or 30°. With every value varied at random (±1 mm, ±0.5 mm on the stand-off and
+  height, ±2°) 60–82 % of the variants still meet each of those six cases. No thumb base near
+  the wrist meets the glasses and also reaches the index pad.
+- **Pinch is given up.** Thumb pad to index pad is 139 mm open and 75 mm at half closure; the
+  pads come closest at pose 0.94, still 40 mm apart. The 0.59 thumb (`thumb_abduction` 30°,
+  `thumb_pitch` 30°, `thumb_opposition` 26°, base at 60 mm) met the index pad at pose 0.8 and
+  met none of the twelve glass cases. The interference view still leaves the thumb/index pair
+  out above pose 0.5; checked separately, the thumb is clear of all four fingers at all five
+  poses.
 
 Simplifying assumptions: at each joint the tendon is a straight chord between the end of the
 closed bore in the proximal part and the start of the bore in the distal part; across the
@@ -107,7 +121,10 @@ surface carries `joint_gap`, each stop engages about 3° beyond its nominal angl
 
 **Thumb opposition** is a design-time setting: `thumb_abduction`, `thumb_pitch` and
 `thumb_opposition` orient the thumb base hinge, which is part of the palm print. It is not
-adjustable after printing.
+adjustable after printing. The hinge stands on a lug outside the radial palm wall; the thumb
+tendon leaves the base joint through the lug and climbs the outside of the wall in a rib
+(`thumb_rib()`, wall `thumb_rib_wall` 1.6 mm round the bore, route `thumb_route()`) to the
+dorsal run, so it does not cross the limb room.
 The hinge neck is blended into the radial palm wall by a tapered mound that runs back
 towards the wrist lug and passes above the palmar strap slot (derived `thenar_len`,
 `thenar_r0`, `thenar_z0`). This is a styling blend; whether it stiffens the thumb root has
@@ -169,12 +186,12 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `finger_tip_thick` | 0.55 | 0.3–1 | – | tip height ratio |
 | `thumb_prox_len`, `thumb_dist_len` | 36, 32 | 24–50, 20–45 | mm | |
 | `thumb_width`, `thumb_thick` | 19, 15 | 14–26, 12–20 | mm | |
-| `thumb_pos_x` | 60 | ≥ `stump_len + pad_t + 12` | mm | must sit on the solid block |
-| `thumb_pos_z`, `thumb_standoff` | −4, 9 | −12–12, 4–12 | mm | |
-| `thumb_abduction`, `thumb_pitch`, `thumb_opposition` | 30, 30, 26 | 10–70, −10–30, 0–90 | deg | |
-| `mcp_rest_flex`, `pip_rest_flex`, `thumb_ip_rest_flex` | 12, 18, 15 | 0–30, 0–35, 0–35 | deg | flexion at the extension stop |
+| `thumb_pos_x` | 39 | 20–90; between the wrist lug + 20 and `palm_len` − 20 | mm | base pin near the wrist |
+| `thumb_pos_z`, `thumb_standoff` | −10.5, 13 | −16–12, 4–18 (≥ thumb knuckle radius + 2) | mm | base lug outside the palm wall |
+| `thumb_abduction`, `thumb_pitch`, `thumb_opposition` | −160, 37.5, 0 | −180–180, −10–60, 0–90 | deg | opposition 0 keeps the base pin in the palm plane |
+| `mcp_rest_flex`, `pip_rest_flex`, `thumb_ip_rest_flex` | 12, 18, 50 | 0–30, 0–35, 0–60 | deg | flexion at the extension stop |
 | `mcp_flex_max`, `pip_flex_max` | 80, 85 | 40–90 | deg | finger travel from rest |
-| `thumb_mcp_flex_max`, `thumb_ip_flex_max` | 45, 50 | 20–90 | deg | thumb travel from rest |
+| `thumb_mcp_flex_max`, `thumb_ip_flex_max` | 15, 17 | 10–90 | deg | thumb travel from rest |
 | `wrist_flex_max` | 48 | 20–70 | deg | must deliver the required travel |
 | `wrist_width`, `wrist_thick` | 58, 40 | 40–80, 28–60 | mm | limb at the hinge |
 | `forearm_sections` | [12,58,40,2.8], [75,68,52,2.6], [135,80,64,2.5] | ≥ 2 stations | mm | [distance, width, thickness, exponent] |
@@ -187,7 +204,7 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `carry_angle` | 12 | 0–15 | deg | Shoulder variant: carrying angle — the forearm angles outwards by this much with the elbow straight (elbow axis tilted in the upper-arm shell, whose medial fork plate is a wedge); it vanishes at 90° of flexion. The tilted fork lengthens the upper-arm shell: with `upper_arm_ext` 45 it fits a 220 mm bed up to 13° |
 | `upper_arm_ext` | 45 | 0–60 | mm | Shoulder variant: the upper-arm shell is this much longer than `upper_sections` (its sections after the first move proximally), so the 121.5 mm electronics board fits inside (it needs about 45) and the hand hangs lower; the shell must fit `build_volume[0]` (217 mm long at the defaults) |
 | `shoulder_shell_t` | 2.4 | 2–`shell_t` | mm | Shoulder variant: wall of the closed forearm housing and upper-arm shell (no limb inside; the outer surface is unchanged). Strength is not assessed |
-| `shoulder_cap_ap`, `shoulder_cap_depth` | 180, 130 | 80–200, 120–240 | mm | Shoulder variant: anterior-posterior size of the cap, and its depth from the medial rim to the lateral end (assumed; to be set from measurements). Defaults since 0.49.0: the wings clear five generated MPFB bodies of 1600–1800 mm by at least `pad_t`; the lateral end is flush with the upper-arm shell |
+| `shoulder_cap_ap`, `shoulder_cap_depth` | 180, 147 | 80–200, 120–240 | mm | Shoulder variant: anterior-posterior size of the cap, and its depth from the medial rim to the lateral end (assumed; to be set from measurements). Defaults since 0.49.0: the wings clear five generated MPFB bodies of 1600–1800 mm by at least `pad_t`; the lateral end is flush with the upper-arm shell. The depth is 147 since 0.60.0 (was 130): the new thumb hangs 16.7 mm further towards the trunk; the body check was not redone |
 | `shoulder_cap_len` | 65 | 60–140 | mm | Shoulder variant: height of the cap above its floor at the side of the trunk (assumed; to be set from measurements; 90 before 0.49.0). Each millimetre less lifts the arm by one, because the body rests on the top band |
 | `shoulder_cap_reach` | 25 | 20–80 | mm | Shoulder variant: how far the top band and the wings reach over the trunk (assumed; to be set from measurements; 45 before 0.49.0: further medially the trunk is deeper and the wings met the generated bodies) |
 | `shoulder_slope` | 25 | 0–30 | deg | Shoulder variant: rise of the top band towards the neck, over the trunk only (assumed; to be set from measurements; 15 before 0.49.0, when it also tilted the lateral part) |
@@ -244,7 +261,7 @@ scaling rules are geometric assumptions, not anthropometric data.
 |---|---|
 | `finger_width`, `thumb_width` | Taken as proportions: the four fingers fill `palm_width` less the gaps; a finger that would fall below 14 mm stays at 14 mm |
 | `palm_thick` | Multiplied by (thickest digit / 15), never reduced |
-| `thumb_pos_x` | Multiplied by `palm_len` / 90 and kept on the knuckle block (between the cavity end + 12 and `palm_len` − 20) |
+| `thumb_pos_x` | Multiplied by `palm_len` / 90 (the assert keeps it between the wrist lug + 20 and `palm_len` − 20) |
 | `forearm_sections`, `upper_sections`, `act_deck_offset`, `servo_tray_offset` | Moved proximally by 1.5 × the growth of the wrist lug radius over `lug_r_ref` |
 | `shoulder_cap_ap`, `shoulder_cap_depth` | Multiplied by (thickness of the last upper-arm section / 92), never reduced; the depth is limited to the build height |
 
@@ -596,7 +613,7 @@ Design assumptions, not validated settings: FDM, 0.4 mm nozzle, 0.2 mm layers,
 | `tendon_comb` | Plate down | None (slots open at the top) | PETG | 100 % |
 | `tendon_carriage` | Wide face down | None | PETG | 100 % |
 | `cable_hanger` | Flat | None | PETG | 100 % |
-| `shoulder_cap` | Medial rim down (flat C-shaped rim); 113 × 180 × 130 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
+| `shoulder_cap` | Medial rim down (flat C-shaped rim); 113 × 180 × 147 mm at the defaults | Under the medial hinge arm and the floor edge, and inside the lateral end | PETG | as gauntlet |
 | `<digit>_prox`, `<digit>_dist` | Palmar flat down | None expected (3 mm horizontal pin holes; 2 mm bores) | PETG | 4 perimeters, 40 % or solid |
 | `act_slider` | Nut slot up | None | PETG | 100 % |
 | `act_cover` | Top face down (detent up) | None | PETG or PLA | 100 % (1.5 mm plate) |
@@ -714,8 +731,17 @@ testing and regulatory assessment. None of that is addressed here.
 - Thumb opposition is fixed at print time.
 - Grip is described by geometry only (apertures and clearances in section 1). Whether the
   hand holds a given object depends on friction, tendon force and compliance, none of which
-  is modelled or tested. The fist closes to within 14–21 mm of the palm, so thin objects are
-  held by the thumb/index pinch, not by the fist.
+  is modelled or tested. The fist closes to within 14–21 mm of the palm. Since 0.60.0 the
+  thumb does not reach the index (pads 40 mm apart at their closest), so there is no pinch:
+  thin and small objects are not held between thumb and index.
+- The 0.60.0 thumb is set for an upright glass with the forearm level or up to about 10° down;
+  in the grasp model it meets none of the glasses at 20° or 30°. The grasp model is geometric
+  (contacts before the stops, no forces or friction).
+- The thumb travel is short (2.8 mm of tendon). With the wrist drive every tendon is pulled
+  the same amount, so the thumb reaches its stops early and its tendon then carries the full
+  wrist pull; with `drive = "servo"` the thumb step of the drum stays at its 3 mm minimum
+  (`drum_rt_min`) and pulls 6.3 mm, about 3.5 mm more than the thumb needs, taken up as slack
+  at the knot.
 - The tensioner block with its cover stands about 9 mm above the shell crown and remains a
   visible step on the forearm; only its front comes down on a ramp. The adjuster screw heads and
   their grooves behind the block are exposed and can catch on clothing.
@@ -806,13 +832,13 @@ testing and regulatory assessment. None of that is addressed here.
     the floor. The trunk passes through the open underside. Strap slots are in both wings.
   - Since 0.47.0 the side of the trunk is placed 3 mm medial of the fingertips of the open
     hand, the most medial point of the hanging arm, so the hand clears the hip; the arm then
-    hangs about 34 mm off the chest. Since 0.50.0 the forearm has a carrying angle
+    hangs about 51 mm off the chest (34 mm before the 0.60.0 thumb). Since 0.50.0 the forearm has a carrying angle
     (`carry_angle`, 12°) that takes the hanging hand clear of the hip.
   - Assumed anatomy: a shoulder with a rounded end, a top that slopes up to the neck, and the
     same shape front and back. Sections are superellipses; the front and the back of a real
     trunk differ (chest, scapula, clavicle) and none of that is modelled. All six sizes are
     assumptions to be replaced by measurements, and a real fit still needs a cast or a scan.
-  - 113 × 180 × 130 mm and 144 cm³ at the defaults (0.49.0; fitted against five generated bodies, see `docs/pechand-variants.md` section 8). Where it bears on the body, whether the
+  - 113 × 180 × 147 mm and 160 cm³ at the defaults (0.60.0; the 130 mm depth of 0.49.0 was fitted against five generated bodies and the fit was not redone for 147 mm, see `docs/pechand-variants.md` section 8). Where it bears on the body, whether the
     wings hold the arm, and the pressure under the top band are not assessed. The hinge allows
     flexion only, has no friction or lock, and is checked for overlap at 0°, 20°, 30° and 50°
     (`shoulder_flex` is limited to 50°; the cap meets the upper-arm shell between 52° and 54°).
@@ -842,7 +868,7 @@ testing and regulatory assessment. None of that is addressed here.
     mass about 99 mm below the shoulder axis; forearm with servos about 145 g at about 270 mm;
     hand about 121 g at about 443 mm; the arm about 523 g, centre of mass about 226 mm below the
     shoulder axis, about 1.2 N·m about the shoulder hinge with the arm held horizontal. The cap
-    (about 155 g) rests on the body. These are estimates, not weighed parts; the load on the
+    (about 155 g, estimated for the 130 mm cap) rests on the body. These are estimates, not weighed parts; the load on the
     hinge and on the harness is not assessed.
 - Harness and control cable (0.32.0): not printed parts, described in section 6 as an
   arrangement to be built and adjusted on the person by someone qualified. The model provides
@@ -895,7 +921,8 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | Residual palm through the wrist opening (model widths) | Not possible: residual palm up to 72 mm wide, opening between the gauntlet's hinge arms 64 mm |
 | Button cap: export, mesh and interference for the default hand and `drive = "servo"`; cap 0.05 mm below its rest place against the cover in the interference view | Pass, 0 mm³ at all five poses; with `drive = "servo"` only `servo_cover` changed and `button_cap` is new, every other STL byte-identical; default exports byte-identical. Before/after study of the pod top: `assets/previews/pechand-button-cap.png` |
 | Tendon comb (0.58.0): export, mesh and interference for the default hand and `drive = "servo"` (right, left, one servo); comb against the base as placed (0.1 mm under its plate) and 0.05 mm below the cover in the interference view; straight tendon lines from the palm fairlead over the comb to the drums against the base, the cover, the servos, board and cell at pose 0, 0.5 and 1 | Pass, 0 mm³ at all five poses in each; no tendon line meets the base, the cover or the servos, board and cell. Against 0.57.0 only `servo_tray` changed (the recess: 74.61 → 73.88 cm³); `servo_cover` has the same geometry (volume and faces equal; the STL differs only by rounding); `tendon_comb` is new; default exports byte-identical. Study: `assets/previews/pechand-tendon-comb.png` |
-| Tendon passage clearances inside the palm (waypoint distances) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
+| Tendon passage clearances inside the palm (waypoint distances; before 0.60.0) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
+| Phoenix-principle thumb (0.60.0): export, mesh and interference for right, left, `drive = "servo"`, elbow, humeral and shoulder (`shoulder_cap_depth` 147); thumb against palm, palm plates, gauntlet and fingers, and against the limb room above the bed plane, at pose 0, 0.25, 0.5, 0.75, 1; the thumb rib against the limb room; geometric grasp model with ±1 mm / ±2° random variation | Pass, all parts watertight as one body, interference 0 mm³ at all five poses in each; every thumb pair empty at all five poses; the rib meets the limb room at its dorsal end only, 3.4 mm³ where it joins the dorsal run under the back of the palm (the cavity cut removes that part of the rib); the palm against the limb room is unchanged (85.1 mm³ in the thumb region, as before). Grasp model: glasses 55, 65, 75 mm with the forearm level and 10° down, none at 20° or 30°; 60–82 % of the varied thumbs keep each of those cases |
 
 Not part of these checks: slicing; browser/WASM execution (the file uses only native
 features); the legacy CGAL backend. Physical prints, fitting, mechanical and clinical tests

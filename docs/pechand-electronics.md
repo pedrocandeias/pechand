@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.58.0 (2026-12-02) -->
+<!-- pechand-version: 0.60.0 (2026-12-04) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -128,9 +128,11 @@ Each grip is a row of the `GRIPS` table in `config.h`: the closure of each digit
 - LED feedback: the grip number after a grip change, one blink when a press opens the hand
   (proportional) or operates it (toggle), steady on while locked, three blinks for a press
   while locked.
-- The closures (0.8 for the pinches, 1.0 elsewhere) are starting values. Where the thumb and
-  index actually meet has to be found on the bench; the model only shows that they meet
-  between pose 0.5 and 1.
+- The closures (0.8 for the pinches, 1.0 elsewhere) are starting values. Since 0.60.0 the
+  default thumb of `openscad/pechand.scad` is set for grasping an upright glass and does not
+  reach the index (pads 40 mm apart at their closest), so `pinch` and `pinch-t` close the thumb
+  and index without meeting; they need a thumb set for pinch (for example the 0.59 values,
+  listed in `docs/pechand-reference.md`, section 1).
 - These are common grip patterns of multi-grip prosthetic hands. Whether this hand holds
   anything with them is a bench-test item.
 - Selecting grips from the muscle signal (for example by a double contraction) is not

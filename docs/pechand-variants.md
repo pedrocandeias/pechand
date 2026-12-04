@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.55.0 (2026-12-01) -->
+<!-- pechand-version: 0.60.0 (2026-12-04) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -212,11 +212,12 @@ calibration coupon, `auto_fit` sizes, the experimental servo pod (`drive = "serv
   256 g, centre of mass about 99 mm below the shoulder axis; forearm with the servos about 145 g
   at about 270 mm; hand about 121 g at about 443 mm. The arm: about 523 g, centre of mass about
   226 mm below the shoulder axis (about 1.2 N·m about the shoulder hinge with the arm held
-  horizontal). The cap (about 155 g) rests on the body. Estimates, not weighed parts.
+  horizontal). The cap (about 155 g, estimated for the 130 mm cap) rests on the body. Estimates, not weighed parts.
 - **Placement against the body:** the cap's assumed side of the trunk is 3 mm medial of the
   most medial point of the arm, the fingertips of the open hand at rest, so the hanging hand
-  clears the hip. The arm therefore hangs about 34 mm off the chest at the upper arm. The
-  default `shoulder_cap_depth` is 130 mm (0.49.0), so the lateral end of the cap is flush with
+  clears the hip. Since the 0.60.0 thumb, which hangs below the palm, that point is the thumb tip
+  and the arm hangs about 51 mm off the chest at the upper arm (34 mm before). The
+  default `shoulder_cap_depth` is 147 mm (130 mm from 0.49.0 to 0.59.3), so the lateral end of the cap is flush with
   the upper-arm shell's lateral face. With the shorter `shoulder_cap_reach` (25 mm), that is all the cap must
   cover where no limb is.
 - **Carrying angle (0.50.0):** with the elbow straight the forearm angles outwards by
@@ -286,7 +287,7 @@ not designed. Made with `tools/render/person.py` (needs the MPFB extension in Bl
 
 **Cap defaults (0.49.0).** The defaults `shoulder_cap_ap` 180, `shoulder_cap_reach` 25,
 `shoulder_wing_drop` 25, `shoulder_cap_len` 65, `shoulder_slope` 25, `shoulder_cap_exp` 2 and
-`shoulder_cap_depth` 130 mm were chosen against five generated bodies. Until 0.48.0 they were
+`shoulder_cap_depth` 130 mm were chosen against five generated bodies (0.60.0 raised the depth to 147 mm for the new thumb; the body check was not redone). Until 0.48.0 they were
 120, 45, 40, 90, 15, 2.5 (fixed) and 175. All bodies are MPFB, placed by the same rules:
 
 | Body | MPFB macros, stature | Wings, smallest clearance (0.48.0) | Wings, smallest clearance (0.49.0) | Top band min / median | Lateral part median / max | Prosthetic fingertips above the natural ones (0.49.0 / 0.51.0) |
