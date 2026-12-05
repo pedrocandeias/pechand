@@ -4,6 +4,19 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.60.1] - 2026-12-04
+
+### 2026-12-04
+#### Images – 0.60 thumb
+- update: the Blender stills and animations of the wrist, elbow, transhumeral and shoulder variants (`assets/renders/pechand-{wrist,elbow,humeral,shoulder}-{open,closed}.png` and `.gif`), all build steps that show the hand (`assets/assembly/pechand-{wrist,elbow,humeral,shoulder}-*.png`, except the single finger of step 1), the shoulder mannequin, detail and exploded views, and the input and servo-drive views of `docs/pechand-electronics.md` (`assets/electronics/input-{button,wrist,emg}.png`, `servo-drive-hand.png`) show the 0.60 thumb and the 147 mm shoulder cap
+- update: the person renders and both fit maps of the shoulder variant are re-made with `tools/render/person.py`; the first fit map now shows the 1700 mm male figure of the illustrations instead of B1
+- update: the OpenSCAD previews `assets/previews/pechand-{open,half,closed,side-level,exploded,print-layout,thumb-base}.png` are re-rendered from the current model
+- update: the web copies in `assets/site/` (variant cards, build steps, person images) and `assets/site/shoulder/` (`tools/site/shoulder_images.sh`) are made from the new renders
+- update: `docs/pechand-variants.md` section 8, `docs/pechand-reference.md` and `shoulder.html` give the fit numbers of the 147 mm cap on the two re-run bodies; the five-body table stays the 130 mm record
+- update: `docs/pechand-assembly.md` step 4 and the limitations in `docs/pechand-reference.md` describe the thumb tendon route down the rib outside the radial wall
+- note: with the 147 mm cap the cap stays outside the male figure and B4 (wings at least 10.0 and 6.5 mm, top band 3.0 mm minimum, lateral part median 67–68 mm, at most 120 mm); the hand clears the body by 70.2 / 71.4 mm (open / closed) on the figure and 72.6 / 72.2 mm on B4; B1, B2, B3 and B5 were not re-run
+- note: older study previews in `assets/previews/` (for example `pechand-pinch.png`, `pechand-palm-arch.png`, `pechand-wrist-hinge.png`) still show the thumb of their time; they record earlier versions and are not re-rendered
+
 ## [0.60.0] - 2026-12-04
 
 ### 2026-12-04

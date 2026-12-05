@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.60.0 (2026-12-04) -->
+<!-- pechand-version: 0.60.1 (2026-12-04) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -745,8 +745,9 @@ testing and regulatory assessment. None of that is addressed here.
 - The tensioner block with its cover stands about 9 mm above the shell crown and remains a
   visible step on the forearm; only its front comes down on a ramp. The adjuster screw heads and
   their grooves behind the block are exposed and can catch on clothing.
-- The palm tendon passages have one bend each (two straight segments); friction there is
-  unmeasured. The thumb passage is the longest and steepest.
+- The finger tendon passages in the palm have one bend each (two straight segments); the thumb
+  passage (0.60.0) runs through the base lug and up the rib outside the radial wall in four
+  straight segments, so it has three bends more. Friction there is unmeasured.
 - The fairlead mouths and bore mouths are flared but are still printed plastic edges; tendon
   wear there is expected and is a bench-test item.
 - The tendon stands slightly proud of the palmar surface at the joints when flexed
@@ -838,7 +839,7 @@ testing and regulatory assessment. None of that is addressed here.
     same shape front and back. Sections are superellipses; the front and the back of a real
     trunk differ (chest, scapula, clavicle) and none of that is modelled. All six sizes are
     assumptions to be replaced by measurements, and a real fit still needs a cast or a scan.
-  - 113 × 180 × 147 mm and 160 cm³ at the defaults (0.60.0; the 130 mm depth of 0.49.0 was fitted against five generated bodies and the fit was not redone for 147 mm, see `docs/pechand-variants.md` section 8). Where it bears on the body, whether the
+  - 113 × 180 × 147 mm and 160 cm³ at the defaults (0.60.0; the 130 mm depth of 0.49.0 was fitted against five generated bodies; for 147 mm the fit was re-run on one of them (B4) and on the male figure of the illustrations, see `docs/pechand-variants.md` section 8). Where it bears on the body, whether the
     wings hold the arm, and the pressure under the top band are not assessed. The hinge allows
     flexion only, has no friction or lock, and is checked for overlap at 0°, 20°, 30° and 50°
     (`shoulder_flex` is limited to 50°; the cap meets the upper-arm shell between 52° and 54°).

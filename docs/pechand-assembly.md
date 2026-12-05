@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.55.0 (2026-12-01) -->
+<!-- pechand-version: 0.60.1 (2026-12-04) -->
 # PEC HAND — visual assembly guide
 
 Step-by-step images of how the printed parts go together, for the four variants selected by
@@ -46,7 +46,8 @@ in from outside each lug.
 
 **Step 4 — tendons.** Thread one tendon per digit: in at the fairlead at the palm's proximal
 rim, along the back of the hand, down through the knuckle, through both phalanges, and tie
-it at the fingertip anchor. Lead the free ends to the tensioner on the gauntlet.
+it at the fingertip anchor. The thumb tendon leaves the back of the hand at the radial edge and
+runs down the rib on the outside of the radial wall to the thumb's base joint. Lead the free ends to the tensioner on the gauntlet.
 
 ![Step 4: tendons](../assets/assembly/pechand-wrist-04-tendons.png)
 

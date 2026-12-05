@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.60.0 (2026-12-04) -->
+<!-- pechand-version: 0.60.1 (2026-12-04) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -287,7 +287,7 @@ not designed. Made with `tools/render/person.py` (needs the MPFB extension in Bl
 
 **Cap defaults (0.49.0).** The defaults `shoulder_cap_ap` 180, `shoulder_cap_reach` 25,
 `shoulder_wing_drop` 25, `shoulder_cap_len` 65, `shoulder_slope` 25, `shoulder_cap_exp` 2 and
-`shoulder_cap_depth` 130 mm were chosen against five generated bodies (0.60.0 raised the depth to 147 mm for the new thumb; the body check was not redone). Until 0.48.0 they were
+`shoulder_cap_depth` 130 mm were chosen against five generated bodies (0.60.0 raised the depth to 147 mm for the new thumb; the body check was re-run on B4 and on the male illustration figure only, see below). Until 0.48.0 they were
 120, 45, 40, 90, 15, 2.5 (fixed) and 175. All bodies are MPFB, placed by the same rules:
 
 | Body | MPFB macros, stature | Wings, smallest clearance (0.48.0) | Wings, smallest clearance (0.49.0) | Top band min / median | Lateral part median / max | Prosthetic fingertips above the natural ones (0.49.0 / 0.51.0) |
@@ -301,8 +301,8 @@ not designed. Made with `tools/render/person.py` (needs the MPFB extension in Bl
 The distance is signed, from the cap's inner face to the skin; a negative value means the cap
 is inside the body. With the 0.48.0 defaults the wings reached into every body at their medial
 rim. The 0.49.0 cap clears all five by at least `pad_t`; B4 limits the front-to-back size. The
-fit maps show B1 ([fit map](../assets/renders/pechand-shoulder-person-fit.png)) and B4
-([fit map](../assets/renders/pechand-shoulder-person-fit-body2.png)).
+fit maps of that comparison showed B1 and B4; since 0.60.0 they show the male figure and B4
+(see below).
 
 The cap is a low dome: its top is 93 mm above the shoulder axis at the side of the trunk
 (118 mm up to 0.48.0). It cannot come lower without lifting the arm, because the body rests on
@@ -319,7 +319,17 @@ and the upper-arm shell by 34–42 mm. With the closed shells and the 45 mm long
 B2 53.1 / 23.2, B3 88.5 / 67.4, B4 83.3 / 66.3, B5 51.7 / 21.6; the forearm part clears by
 63–87 mm and the upper-arm shell by 34–42 mm. With the elbow at 90° the hand clears by
 118–129 mm. The prosthetic fingertips now hang 10–160 mm above the natural ones (table). The
-three illustrations above use a separate 1700 mm male figure. On that figure the closed hand clears the trunk by 63.2 mm. The B1 and B4 maps retain the bodies used in the five-body comparison.
+three illustrations above use a separate 1700 mm male figure. On that figure the closed hand cleared the trunk by 63.2 mm (0.59).
+
+**With the 0.60.0 thumb and the 147 mm cap** (`tools/render/person.py`, re-run on two bodies
+only): on the 1700 mm male figure of the illustrations the hand clears the body by 70.2 mm open
+and 71.4 mm closed, the upper-arm shell by 52.0 mm and the forearm by 99.5 mm; on B4 by 72.6 /
+72.2, 50.6 and 97.7 mm. The cap stays outside both bodies: wings at least 10.0 mm (figure) and
+6.5 mm (B4), top band 3.0 mm minimum (median 14.5 / 15.2 mm), lateral part median 67–68 mm and
+at most 120 mm off the shoulder (it is 17 mm deeper). B1, B2, B3 and B5 were not re-run. The
+first fit map now shows the 1700 mm male figure
+([fit map](../assets/renders/pechand-shoulder-person-fit.png)), the second B4
+([fit map](../assets/renders/pechand-shoulder-person-fit-body2.png)).
 
 These are geometric comparisons with five generated bodies, not evidence of comfort, of how
 well the cap holds the arm, or of load transfer. A real cap still has to be set from
