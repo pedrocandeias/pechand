@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.60.1 (2026-12-04) -->
+<!-- pechand-version: 0.61.0 (2026-12-06) -->
 # PEC HAND — visual assembly guide
 
 Step-by-step images of how the printed parts go together, for the four variants selected by
@@ -32,7 +32,8 @@ joint moves freely between its stops.
 
 **Step 2 — digits to the palm.** Bring the four fingers and the thumb to their knuckles.
 Push the index+middle pin in from the thumb side, the ring+little pin from the other side,
-and the thumb pin from the side of the thumb hinge that faces away from the palm.
+and pin the thumb to its swivel, then slide the swivel's fork onto the palm's swivel tongue and pin it
+(the pin goes in from either side).
 
 ![Step 2: digits and knuckle pins](../assets/assembly/pechand-wrist-02-digits.png)
 
@@ -47,7 +48,8 @@ in from outside each lug.
 **Step 4 — tendons.** Thread one tendon per digit: in at the fairlead at the palm's proximal
 rim, along the back of the hand, down through the knuckle, through both phalanges, and tie
 it at the fingertip anchor. The thumb tendon leaves the back of the hand at the radial edge and
-runs down the rib on the outside of the radial wall to the thumb's base joint. Lead the free ends to the tensioner on the gauntlet.
+runs down the rib on the outside of the radial wall to a guide beside the swivel, round the
+swivel's boss and along its link to the thumb's base joint. Lead the free ends to the tensioner on the gauntlet.
 
 ![Step 4: tendons](../assets/assembly/pechand-wrist-04-tendons.png)
 

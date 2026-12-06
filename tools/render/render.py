@@ -1,4 +1,4 @@
-# pechand-version: 0.57.0 (2026-12-02)
+# pechand-version: 0.61.0 (2026-12-06)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -85,6 +85,7 @@ def mat_for(part):
 
 def frame_of(part):
     """Which frame the part moves with: ('palm'|'gauntlet'|'prox'|'dist', digit index)."""
+    if part in ("thumb_swivel", "pins_thumb"): return ("swivel", 0)
     for i, d in enumerate(DIGITS):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
@@ -345,7 +346,8 @@ if mode == "build":
         ("finger", Vector((0.5, 0.75, 0.6)), [(part("index_prox"), PX, 0, None),  # offset 0 = stays, None = its own length plus a gap
             (part("index_dist"), axis_of(objs["index_dist"], 0), 22, "one"), (part("index_pinviz"), PY, None, "each")], False),
         ("digits", Vector((0.7, 0.6, 0.7)), [(part("palm"), PX, 0, None)]
-            + [(finger(d), PX, 32, "one") for d in DIGITS[:4]] + [(finger("thumb"), axis_of(objs["thumb_prox"], 0), 32, "one")]
+            + [(finger(d), PX, 32, "one") for d in DIGITS[:4]] + ([(finger("thumb") + part("pins_thumb"), side(objs["thumb_swivel"]), 58, None), (part("thumb_swivel"), side(objs["thumb_swivel"]), 58, "each")] if "thumb_swivel" in objs   # thumb pinned to its swivel; the fork slides onto the palm's tongue
+               else [(finger("thumb"), axis_of(objs["thumb_prox"], 0), 32, "one")])
             + [([o], outward(o, pc), None, "each") for o in part("pins_knuckle")], False),
         ("tray", Vector((-0.4, 0.6, 0.9)), [(part("forearm_cover"), PX, 0, None)] + [(part(*g), PZ, 40, "one") for g in TRAY] if SH else [], False),
         ("forearm", Vector((-0.3, 0.9, 0.6)), [(part("forearm"), PZ if SH else -PX, 60 if SH else 45, "one")] + [([o], side(o), None, "each") for o in (wristp if variant else [])], False),

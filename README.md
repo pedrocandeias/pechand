@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.57.0 (2026-12-02) -->
+<!-- pechand-version: 0.61.0 (2026-12-06) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -118,7 +118,7 @@ All lengths are millimetres, angles degrees. The main groups:
 | 1. View and export | What is shown or exported | `view`, `part`, `pose` (0 open … 1 closed), `quality`, `arm_style` |
 | 2. Hand | Palm size and shape, left or right | `side`, `palm_len`, `palm_width`, `palm_thick`, `stump_len` |
 | 3. Fingers | Per-finger lengths and sections (index, middle, ring, little) | `finger_prox_len`, `finger_dist_len`, `finger_width`, `finger_thick` |
-| 4. Thumb | Thumb size, position and angles | `thumb_prox_len`, `thumb_dist_len`, `thumb_pos_x`, `thumb_abduction`, `thumb_opposition` |
+| 4. Thumb | Thumb size, swivel position, link and angles | `thumb_prox_len`, `thumb_dist_len`, `thumb_pos_x`, `thumb_link_len`, `thumb_swing_max`, `thumb_pitch` |
 | 5. Rest posture and joint travel | Joint limits and the flexion available for actuation | `mcp_rest_flex`, `*_flex_max`, `wrist_flex_max` |
 | 6. Wrist and forearm | Limb measurements behind the hand | `wrist_width`, `wrist_thick`, `forearm_sections`, `pad_t`; elbow variant: `elbow_dist`, `elbow_width`, `elbow_flex_max`, `upper_sections`; artificial elbow and shoulder: `elbow_angle`, `carry_angle`, `upper_arm_ext`, `shoulder_shell_t`, `shoulder_cap_len`, `shoulder_cap_ap`, `shoulder_cap_depth`, `shoulder_cap_reach`, `shoulder_slope`, `shoulder_wing_drop` |
 | 7. Shell and structure | Wall thicknesses and shell shape, independent of hand size | `shell_t`, `palm_crown`, `lug_t_ref`, `arm_t` |
@@ -230,7 +230,7 @@ joint matrices the model uses; it is a kinematic illustration, not a simulation.
 
 An experimental motorised control for the wrist variant is described in
 [`docs/pechand-electronics.md`](docs/pechand-electronics.md). `drive = "servo"` in the model
-replaces the tensioner by a covered, rounded pod (149.5 × 85 mm, 26.5 mm above the gauntlet at
+replaces the tensioner by a covered, rounded pod (149.5 × 82 mm, 28.7 mm above the gauntlet at
 the defaults; the gauntlet grows to carry it) with two servos, stepped drums, an 18650 cell and
 one electronics board.
 

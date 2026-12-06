@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.60.1 (2026-12-04) -->
+<!-- pechand-version: 0.61.0 (2026-12-06) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -9,7 +9,7 @@ and assessment by qualified clinical and engineering professionals before any us
 
 ![Open pose](../assets/previews/pechand-open.png)
 
-Other previews in `assets/previews/`: `pechand-half.png`, `pechand-thumb.png` (0.60.0 thumb: open, closed, from above),
+Other previews in `assets/previews/`: `pechand-half.png`, `pechand-thumb.png` (0.61.0 thumb, from the palmar side: open, after the swivel at pose 0.58, closed),
 `pechand-closed.png`, `pechand-tensioner.png`, `pechand-tensioner-rear.png`, `pechand-wrist-hinge.png`, `pechand-elastic-anchors.png`, `pechand-palm-arch.png`, `pechand-wrist-hinge-top.png`, `pechand-side-level.png`, `pechand-exploded.png`, `pechand-section.png`,
 `pechand-print-layout.png`.
 
@@ -71,40 +71,53 @@ Other previews in `assets/previews/`: `pechand-half.png`, `pechand-thumb.png` (0
 | Middle | 80° | 85° | 16.5 mm |
 | Ring | 80° | 85° | 16.4 mm |
 | Little | 80° | 85° | 16.2 mm |
-| Thumb | 15° | 17° | 2.8 mm |
+| Thumb | swivel 94°, then base joint 84° | 10° | 18.7 mm (swivel 10.4 mm) |
 
-Wrist travel available at 48° flexion: 19.3 mm. Wrist flexion needed for 16.5 mm: 39.6°.
+Wrist travel available at 48° flexion: 19.5 mm. Wrist flexion needed for full closure (the thumb's 18.7 mm): 45.7°.
 
 **Rest posture and grip** (geometric, from the model; not a measured grip):
 
 - The extension stops hold the hand slightly cupped: knuckles 12° flexed (`mcp_rest_flex`),
-  finger middle joints 18° (`pip_rest_flex`), thumb tip joint 50° (`thumb_ip_rest_flex`).
+  finger middle joints 18° (`pip_rest_flex`), thumb tip joint 10° (`thumb_ip_rest_flex`).
   The joint travel above is added to these angles.
 - The knuckle axis sits 5 mm below the wrist axis, so the palmar flats of the open fingers lie
   within about 1.5 mm of the palm's underside (one near-flat palmar surface, as on the Phoenix
   Hand palm). The back of the hand keeps its height over the limb and then drops to the
   knuckles over a 24 mm ramp (`knuckle_ramp_len`, `palm_back_z`). The cost: at full closure
   the fingertips now stop 14–21 mm short of the palm underside (was 6–13 mm).
-- The thumb (0.60.0) follows the principle of the e-NABLE Phoenix Hand thumb, with PEC HAND's
-  own values: one fixed base pin whose axis lies in the palm plane (`thumb_opposition` 0), low
-  on the radial side near the wrist (`thumb_pos_x` 39 mm, `thumb_pos_z` −10.5 mm,
-  `thumb_standoff` 13 mm), turned by `thumb_abduction` −160° and tilted below the palm by
-  `thumb_pitch` 37.5°. The open thumb hangs below the palm, its tip joint bent 50°, and takes an
-  upright glass from the wrist side while the fingers take it from the other side. It closes
-  15° at the base joint and 17° at the tip joint.
-- The values come from a search over thumb base position and angles against a geometric grasp
-  model (upright glasses of 55, 65 and 75 mm with the forearm level, 10°, 20° and 30° down; the
-  thumb pad and at least two fingertips on the glass before the stops; the base lug outside the
-  limb room). The chosen thumb meets all three glasses with the forearm level and 10° down, and
-  none at 20° or 30°. With every value varied at random (±1 mm, ±0.5 mm on the stand-off and
-  height, ±2°) 60–82 % of the variants still meet each of those six cases. No thumb base near
-  the wrist meets the glasses and also reaches the index pad.
-- **Pinch is given up.** Thumb pad to index pad is 139 mm open and 75 mm at half closure; the
-  pads come closest at pose 0.94, still 40 mm apart. The 0.59 thumb (`thumb_abduction` 30°,
-  `thumb_pitch` 30°, `thumb_opposition` 26°, base at 60 mm) met the index pad at pose 0.8 and
-  met none of the twelve glass cases. The interference view still leaves the thumb/index pair
-  out above pose 0.5; checked separately, the thumb is clear of all four fingers at all five
-  poses.
+- **Two-motion thumb (0.61.0).** At rest the thumb lies straight beside the index, pointing
+  distally and tilted 38° below the palm plane (`thumb_pitch`). It closes in two motions, one
+  after the other, driven by its one tendon:
+  1. **Swivel:** the part `thumb_swivel` turns about a pin normal to the palm
+     (`thumb_pos_x` 72 mm, `thumb_pos_z` −13.5 mm, `thumb_standoff` 10 mm off the radial wall)
+     until the thumb points radially, against a stop after `thumb_swing_max` 94°.
+  2. **Fold:** the thumb then flexes over the palm about its base joint, at the end of the
+     20 mm swivel link (`thumb_link_len`), whose axis is then roughly parallel to the fingers:
+     84° at the base joint (`thumb_mcp_flex_max`) and 10° at the tip joint (`thumb_ip_flex_max`).
+
+  `thumb_seq` (0.58) is the share of the closing stroke given to the swivel in the model's pose
+  (the views and checks). In the hand the order comes from the lever arms: one return elastic
+  serves both motions, and the tendon turns the swivel at a lower pull than it folds the thumb
+  (ratio `sw_seq_ratio` 0.58, asserted below 1). So the swivel moves first when closing and
+  returns last when opening. Friction and elastic preload are not in this estimate.
+- **Task: a ring with the little finger.** The values come from a search for a thumb that,
+  with the little finger, forms a ring under the palm, closed or open as a C, so that an
+  object passing through it is held (`tmp/thumb-05/search09.py`; geometric model). In the
+  search each digit closes at its own pace: the thumb pad comes to 51 mm from the little-finger
+  pad, 29 mm below the palm plates. With every digit at the same pose, as in the model, the
+  closest is 55.8 mm at pose 1 (echoed). The search also requires:
+  - the thumb clear of the palm, its own swivel and the closing fingers over the whole stroke;
+  - its tendon travel within the wrist stroke;
+  - the swivel's palm tongue above the bed plane.
+
+  The geometric ball test (65 and 97 mm balls in front of the palm, thumb pad opposite the
+  fingertips) passes. The upright-glass test of 0.60.0 is no longer the target: it does not
+  pass.
+- **Pinch is not a target.** Thumb pad to index pad is 37.7 mm open and 79.6 mm at half
+  closure; the pads come closest at pose 1, 24.1 mm apart. The interference view still leaves
+  the thumb/index pair out above pose 0.5. Checked separately with every digit at the same pose,
+  the thumb is clear of all four fingers up to pose 0.95; at pose 1 its distal phalanx presses
+  into the radial side of the closed index (23.4 mm³ of modelled overlap, a contact, not a pinch).
 
 Simplifying assumptions: at each joint the tendon is a straight chord between the end of the
 closed bore in the proximal part and the start of the bore in the distal part; across the
@@ -119,16 +132,35 @@ proximal shoulder (extension stop, 0°) and a palmar flat that meets a chin left
 part by the swept clearance cut (flexion stop after `*_flex_max` of travel). Because every swept
 surface carries `joint_gap`, each stop engages about 3° beyond its nominal angle.
 
-**Thumb opposition** is a design-time setting: `thumb_abduction`, `thumb_pitch` and
-`thumb_opposition` orient the thumb base hinge, which is part of the palm print. It is not
-adjustable after printing. The hinge stands on a lug outside the radial palm wall; the thumb
-tendon leaves the base joint through the lug and climbs the outside of the wall in a rib
-(`thumb_rib()`, wall `thumb_rib_wall` 1.6 mm round the bore, route `thumb_route()`) to the
-dorsal run, so it does not cross the limb room.
-The hinge neck is blended into the radial palm wall by a tapered mound that runs back
-towards the wrist lug and passes above the palmar strap slot (derived `thenar_len`,
-`thenar_r0`, `thenar_z0`). This is a styling blend; whether it stiffens the thumb root has
-not been analysed or tested.
+**Thumb swivel.** The palm carries a tongue at the swivel pin; `thumb_swivel` has a fork
+(ears above and below the tongue, 19 mm high, boss radius 7.5 mm) and, at the end of its link,
+the tongue of the thumb's base joint. The stops come from the swept cuts, as at every other
+joint: extension against the palm's shoulder, the swing limited to `thumb_swing_max` by the
+fork's heel.
+
+The thumb tendon runs as follows:
+- it leaves the base joint through the swivel;
+- it runs back along an open groove on the radial face of the link, in the lower fork plate;
+- it wraps the proximal side of the boss (lever arm 6.5 mm, `sw_rg`);
+- it reaches a guide on the palm, from which a rib on the outside of the radial wall
+  (`thumb_rib()`, wall `thumb_rib_wall` 1.6 mm round the bore, route `thumb_route()`) takes it
+  to the dorsal run.
+
+Towards the stop the tendon leaves the boss; its lever arm there is 5.0 mm (`sw_arm`,
+asserted ≥ 2 mm at rest and at the stop). The swivel adds 10.4 mm to the thumb's tendon
+travel.
+
+The single return elastic runs:
+- from the thumb's distal phalanx over the base joint;
+- along a groove on the link's dorsal face;
+- to a knot post on the radial wall above the link (`sw_post()`).
+
+Its turning moment returns the swivel at rest and at the stop (lever arms 6.5 and 2.1 mm,
+`sw_el_arm`, asserted ≥ 1 mm).
+
+The swivel's palm tongue is blended into the radial palm wall by a tapered mound that runs
+back towards the wrist lug (derived `thenar_len`, `thenar_r0`, `thenar_z0`). This is a styling
+blend; whether it stiffens the thumb root has not been analysed or tested.
 
 **Coordinates.** Origin on the wrist axis; +X distal, +Y radial (thumb side of a right hand),
 +Z dorsal. Every joint axis is the local Y axis of its joint frame; flexion is a positive
@@ -186,12 +218,14 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `finger_tip_thick` | 0.55 | 0.3–1 | – | tip height ratio |
 | `thumb_prox_len`, `thumb_dist_len` | 36, 32 | 24–50, 20–45 | mm | |
 | `thumb_width`, `thumb_thick` | 19, 15 | 14–26, 12–20 | mm | |
-| `thumb_pos_x` | 39 | 20–90; between the wrist lug + 20 and `palm_len` − 20 | mm | base pin near the wrist |
-| `thumb_pos_z`, `thumb_standoff` | −10.5, 13 | −16–12, 4–18 (≥ thumb knuckle radius + 2) | mm | base lug outside the palm wall |
-| `thumb_abduction`, `thumb_pitch`, `thumb_opposition` | −160, 37.5, 0 | −180–180, −10–60, 0–90 | deg | opposition 0 keeps the base pin in the palm plane |
-| `mcp_rest_flex`, `pip_rest_flex`, `thumb_ip_rest_flex` | 12, 18, 50 | 0–30, 0–35, 0–60 | deg | flexion at the extension stop |
+| `thumb_pos_x` | 72 | 20–90; between the wrist lug + 20 and `palm_len` − 7.5 (swivel boss radius) | mm | swivel pin, from the wrist axis |
+| `thumb_pos_z`, `thumb_standoff` | −13.5, 10 | −16–12 (the swivel's palm tongue at least 1.6 mm above the bed plane), 4–18 (≥ swivel boss radius + 2) | mm | swivel pin height and its stand-off from the radial wall |
+| `thumb_link_len` | 20 | 14–30 (≥ boss radius + `joint_gap` + thumb joint radius + 2) | mm | swivel pin to the thumb's base joint |
+| `thumb_swing_max`, `thumb_pitch` | 94, 38 | 45–100 (the tendon must still turn the swivel at the stop), −10–45 | deg | motion 1: swing to the stop; tilt of the thumb below the palm plane at its base joint |
+| `thumb_seq` | 0.58 | 0.1–0.7 | – | share of the model's closing stroke given to the swivel (views and checks) |
+| `mcp_rest_flex`, `pip_rest_flex`, `thumb_ip_rest_flex` | 12, 18, 10 | 0–30, 0–35, 0–60 | deg | flexion at the extension stop |
 | `mcp_flex_max`, `pip_flex_max` | 80, 85 | 40–90 | deg | finger travel from rest |
-| `thumb_mcp_flex_max`, `thumb_ip_flex_max` | 15, 17 | 10–90 | deg | thumb travel from rest |
+| `thumb_mcp_flex_max`, `thumb_ip_flex_max` | 84, 10 | 10–150, 10–90 | deg | motion 2: thumb travel from rest |
 | `wrist_flex_max` | 48 | 20–70 | deg | must deliver the required travel |
 | `wrist_width`, `wrist_thick` | 58, 40 | 40–80, 28–60 | mm | limb at the hinge |
 | `forearm_sections` | [12,58,40,2.8], [75,68,52,2.6], [135,80,64,2.5] | ≥ 2 stations | mm | [distance, width, thickness, exponent] |
@@ -294,12 +328,12 @@ Limits found by running the assertions (`view = "none"`), other values at their 
 
 | Part ID | Qty | Description |
 |---|---|---|
-| `palm` | 1 | Palm shell, knuckle block, hinge knuckles, thumb base, wrist lugs |
+| `palm` | 1 | Palm shell, knuckle block, hinge knuckles, swivel tongue and elastic post of the thumb, wrist lugs |
 | `palm_cover` | 1 | Removable flat TPU plate under the residual palm, flush with the palm's underside, from `palm_cover_start` to the end of the limb cavity (default 29.6 × 64.0 × 2.4 mm); 20 Ø3 mm ventilation holes; its stepped edge snaps past a lip in the palm mouth onto a 45° seat; off for donning |
 | `palm_plate` | 1 | Flat TPU plate over the lightening pocket, flush with the palm's underside (default 15.9 × 57.6 × 2.4 mm), glued to a land round the pocket mouth |
 | `gauntlet` | 1 | Forearm shell, hinge arms, integrated tensioner body (slider channels) |
 | `forearm` | 1 (elbow variant only) | Forearm shell fixed to the palm by two pins per side, elbow lugs, covered five-bore tendon duct along the crown; in this variant `gauntlet` is the upper-arm cuff and 6 `wrist_pin` are needed |
-| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant; `servo_drum` also in the shoulder variant) | Base and cover of the rounded pod (149.5 × 84.9 mm, 26.5 mm above the crown at the defaults) for servos, the 121.5 × 21 mm electronics board with its charger module, and the 18650 cell on the gauntlet, with a USB-C port on top (a vertical-mount breakout in a tower under the roof, with a lead-in for one-handed plugging) and a light hole for the status LED; and the stepped tendon drum. The pod is the same for both hands. They replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
+| `servo_tray`, `servo_cover`, `servo_drum` | 1, 1, and 1 per servo (`drive = "servo"`, wrist variant; `servo_drum` also in the shoulder variant) | Base and cover of the rounded pod (149.5 × 81.9 mm, 28.7 mm above the crown at the defaults; 26.5 mm before the 0.61.0 thumb) for servos, the 121.5 × 21 mm electronics board with its charger module, and the 18650 cell on the gauntlet, with a USB-C port on top (a vertical-mount breakout in a tower under the roof, with a lead-in for one-handed plugging) and a light hole for the status LED; and the stepped tendon drum. The pod is the same for both hands. They replace the five `act_slider` and the `act_cover` (`docs/pechand-electronics.md`) |
 | `button_cap` | 1 (`drive = "servo"`, wrist variant) | Printed cap over the pod's tactile switch: an 11.4 mm disc in the bore of the guard ring on the cover's roof (0.3 mm radial gap per side), its top 0.5 mm above the roof and following it, a 14 mm flange under the roof that keeps it in, and a pocket over the switch's actuator; 0.5 mm of free travel before the flange lands on a ledge over the switch (`docs/pechand-electronics.md`, section 8). Sized so that the pad of a fingertip covers it (assumed about 12 mm or wider); no claim is made about how it feels to press |
 | `tendon_comb` | 1 (`drive = "servo"`, wrist variant) | Printed comb in the distal nose of the pod (10 × 41.1 mm, 10.9 mm high at the defaults): one slot per tendon, 1.2 mm wide (0.4 mm diametral clearance round a 0.8 mm tendon), open at the top, at the height where the tendon leaves the top of its drum step (the thumb's slot lower), in the order the tendons have at the palm, so they do not cross over the wrist. The tendons are laid in from above before the cover goes on; the cover's two slots close over it with 0.2 mm clearance. Its 1.6 mm plate lies in a recess in the nose of `servo_tray`, and the distal cover screw passes through it. The distal edge of each slot floor is rounded (2 mm radius) where the tendon turns down to the palm. Handed: its slots follow the drums, which change sides on a left hand |
 | `tendon_carriage` | 1 (transhumeral variant) | Dovetail slider on the forearm part that holds the five tendon knots and the end of the control cable; replaces the five `act_slider` and the `act_cover` |
@@ -316,7 +350,9 @@ Limits found by running the assertions (`view = "none"`), other values at their 
 | `<digit>_dist` | 1 each | Distal phalanx |
 | `<digit>_pad` | 1 each | Optional flexible grip pad (print separately in TPU); follows the outline of the palmar flat of the distal phalanx up to the fingertip |
 | `<digit>_pin` | 1 each | Printed pin for the middle joint of that digit |
-| `thumb_base_pin` | 1 | Printed pin for the thumb base hinge |
+| `thumb_swivel` | 1 | Thumb swivel (motion 1): fork round the palm's swivel tongue, 20 mm link, tongue of the thumb's base joint; tendon groove round its boss. Prints on the underside of the fork (35.0 × 15.0 × 19.0 mm, 4.2 cm³); the base-joint tongue is tilted 38° and its underside overhangs |
+| `thumb_swivel_pin` | 1 | Printed pin for the swivel (19 mm across the fork) |
+| `thumb_base_pin` | 1 | Printed pin for the thumb's base joint, in the swivel |
 | `wrist_pin` | 2 | Printed Ø6 mm snap pin for each wrist pivot |
 | `knuckle_pin_r`, `knuckle_pin_u` | 1 each | Printed knuckle pins (index+middle, ring+little) |
 | `coupon`, `coupon_lid` | 1 each | Calibration coupon |
@@ -427,7 +463,7 @@ Purchased (default configuration; lengths are echoed by the model):
 |---|---|---|
 | *Only with `pin_style = "rod"` (set `pin_d_ref` to the stock, e.g. 3):* Ø3 mm stainless rod or dowel, about 36.5 mm and 33.5 mm | 1 each | Knuckle rods (index+middle, ring+little) |
 | *Rod style only:* Ø3 mm rod, about 14.6 / 15.4 / 14.6 / 12.8 / 16.2 mm | 1 each | Middle joints (index … thumb) |
-| *Rod style only:* Ø3 mm rod, 19 mm | 1 | Thumb base |
+| *Rod style only:* Ø3 mm rod, 19 mm | 2 | Thumb swivel and thumb base joint |
 | M3 × 30 screw + M3 hex nut | 5 | Tension adjusters |
 | Braided polyethylene line, about 0.8 mm | 5 × 400 mm | Tendons |
 | Round elastic cord, 2 mm | 5 × 150 mm | Return |
@@ -458,8 +494,8 @@ idea follows the snap pins of the e-NABLE Phoenix Hand; the geometry is this pro
   index+middle pin from the radial side, the ring+little pin from the ulnar side, until the
   barb clicks into the seat on the far finger.
 - **Middle-joint pins** push in from either side of the finger.
-- **Thumb base pin** goes in from the side of the thumb hinge that faces away from the palm
-  (the other side is blocked by the palm; checked in the model).
+- **Thumb swivel pin** goes in from either side through the fork and the palm's swivel tongue (snap seats at both ends).
+- **Thumb base pin** goes in from either side of the thumb's base joint on the swivel.
 - **Removal:** squeeze the two legs of the tip together and push the pin back. The knuckle
   tips face each other across the 1.5 mm gap between middle and ring finger, and the thumb
   tip faces the palm relief, so there the pin may have to be cut or drilled out. Print spares.
@@ -480,11 +516,14 @@ Sequence:
 3. (No inserts: the design no longer uses heat-set inserts.)
 4. Join each distal phalanx to its proximal phalanx with a middle-joint pin. Check free travel
    between the stops.
-5. Fit the fingers to the palm with the two knuckle rods, and the thumb with its pin.
+5. Fit the fingers to the palm with the two knuckle rods. Pin the thumb to the swivel, then the swivel to the palm's swivel tongue.
 6. Elastic: knot one end and seat the knot in the palm's dorsal pocket behind the knuckle. Lay the
    cord over the knuckle, pull it through the covered channel of the proximal phalanx with a wire
    hook, lay it over the middle joint, thread it through the short tunnel in the distal phalanx
-   and knot it in the dorsal pocket beyond the tunnel with light preload. Repeat for each digit.
+   and knot it in the dorsal pocket beyond the tunnel with light preload. Repeat for each finger.
+   Thumb: knot one end on top of the post on the palm's radial wall, pass the cord down through
+   the post, along the groove on the swivel link's dorsal face and over the thumb's base joint,
+   then on as for a finger. Its preload sets both returns (swivel and fold).
 7. Tendon, for each digit: feed the line into the fairlead hole at the palm's proximal rim and
    push it along the closed straight run (about 45 mm) until it shows in the round access window
    on the back of the hand. Pick it up there with tweezers, turn it down into the passage through
@@ -496,7 +535,10 @@ Sequence:
    Trim the end and tuck the knot into the pocket; the turn under the bar lies in a 1.4 mm
    recess, below the grip pad. Under each knuckle the
    slot is only 1.4 mm wide at the palmar face; steer the line into the next bore through that
-   slot with a wire hook or a needle.
+   slot with a wire hook or a needle. Thumb: from the access window the passage runs down the rib
+   on the outside of the radial wall to a guide beside the swivel. From there lay the line round
+   the proximal side of the swivel boss in its groove, along the open groove on the link's radial
+   face, and into the bore under the thumb's base joint.
 8. (The dorsal runs are closed and the access windows stay open; nothing covers them.)
 9. Put the gauntlet arms inside the palm lugs and join them with the two printed wrist pins.
    Glue `palm_plate` into the pocket mouth after the tendons are threaded and checked (the
@@ -728,26 +770,32 @@ testing and regulatory assessment. None of that is addressed here.
   slicer is part of them).
 - Two segments per digit (the distal part stands for the middle and distal phalanges).
 - No differential between tendons; digits reach their stops at different wrist angles.
-- Thumb opposition is fixed at print time.
+- The thumb's swivel position, link and tilt are fixed at print time.
 - Grip is described by geometry only (apertures and clearances in section 1). Whether the
   hand holds a given object depends on friction, tendon force and compliance, none of which
-  is modelled or tested. The fist closes to within 14–21 mm of the palm. Since 0.60.0 the
-  thumb does not reach the index (pads 40 mm apart at their closest), so there is no pinch:
+  is modelled or tested. The fist closes to within 14–21 mm of the palm. The thumb and the
+  little finger form an open ring: their pads come no closer than 51 mm, and 55.8 mm when
+  every digit is at the same pose. Thumb and index pads stay 24 mm apart, so there is no pinch;
   thin and small objects are not held between thumb and index.
-- The 0.60.0 thumb is set for an upright glass with the forearm level or up to about 10° down;
-  in the grasp model it meets none of the glasses at 20° or 30°. The grasp model is geometric
-  (contacts before the stops, no forces or friction).
-- The thumb travel is short (2.8 mm of tendon). With the wrist drive every tendon is pulled
-  the same amount, so the thumb reaches its stops early and its tendon then carries the full
-  wrist pull; with `drive = "servo"` the thumb step of the drum stays at its 3 mm minimum
-  (`drum_rt_min`) and pulls 6.3 mm, about 3.5 mm more than the thumb needs, taken up as slack
-  at the knot.
+- The 0.61.0 thumb is set for a ring with the little finger and for balls in front of the palm
+  (geometric tests, no forces or friction). It does not meet the upright-glass cases of 0.60.0.
+- The order of the two thumb motions depends on lever arms only: one tendon, one return
+  elastic, no latch. The swivel starts at about 0.58 of the tendon pull that starts the fold.
+  Friction in the swivel, the elastic's preload and the thumb's own weight are not in this
+  estimate; the two motions may overlap. This is a bench-test item. The swivel has no lock:
+  a side load on the swung thumb is held by the tendon and the stop only.
+- The thumb tendon travel is now the largest (18.7 mm, swivel 10.4 mm). With the wrist drive the
+  default needs 45.7° of the 48° wrist flexion for full closure. A smaller wrist range will not
+  close the thumb fully: `wrist_flex_max` is checked against it by an assert.
+- The thumb tendon lies in open grooves on the swivel (along the link and round the boss); a
+  slack tendon can leave them. It turns about 90° round the boss and then runs free to the guide
+  on the palm. Friction and wear there are bench-test items.
 - The tensioner block with its cover stands about 9 mm above the shell crown and remains a
   visible step on the forearm; only its front comes down on a ramp. The adjuster screw heads and
   their grooves behind the block are exposed and can catch on clothing.
 - The finger tendon passages in the palm have one bend each (two straight segments); the thumb
-  passage (0.60.0) runs through the base lug and up the rib outside the radial wall in four
-  straight segments, so it has three bends more. Friction there is unmeasured.
+  passage (0.61.0) runs from the guide beside the swivel up the rib outside the radial wall in
+  three straight segments, after the turn round the swivel boss. Friction there is unmeasured.
 - The fairlead mouths and bore mouths are flared but are still printed plastic edges; tendon
   wear there is expected and is a bench-test item.
 - The tendon stands slightly proud of the palmar surface at the joints when flexed
@@ -758,8 +806,9 @@ testing and regulatory assessment. None of that is addressed here.
 - Wrist pins (0.11.0): the wrist pivots are printed Ø6 mm snap pins (legs 2.3 mm wide, barbs 0.6 mm) instead of M4 screws. They carry the whole reaction of the tendon pull in shear across the 0.5 mm gap between arm and lug, and nothing clamps the arm to the lug any more, so the arms can spread sideways until the head or the barbs stop them. Shear strength, wear of the running fit and barb retention are bench-test items; this is the most loaded joint in the device. The barbs sit recessed 0.2 mm in counterbores on the inner lug faces, next to the limb; the heads stand 1.5 mm proud of the gauntlet arms. A metal pivot is no longer modelled; if bench tests show the printed pin is not enough, the wrist needs a metal pin or screw again.
 - The interference check covers listed neighbouring pairs at fixed poses with all joints
   moving in proportion; it is not a tolerance or collision analysis. The thumb/index pair is
-  only checked up to pose 0.5 because those digits meet by design. Other thumb contacts
-  (for example thumb against middle finger) are not in the pair list.
+  only checked up to pose 0.5 (a rule from the earlier pinch thumb). With the pair included the
+  thumb tip meets the side of the closed index between pose 0.95 and 1 (23.4 mm³ at pose 1). The thumb against the middle, ring and little fingers is
+  not in the pair list; the thumb search checked it with capsule models over the whole stroke.
 - Printed snap pins are bench-test items: leg strength at insertion, wear, and creep of the barbs are unknown. The legs are 1.25 mm wide by default.
 - The small test hand (14 mm little finger) leaves too little ear for the snap-pin counterbore and needs `pin_style = "rod"`.
 - The knuckle flexion stop is the palm's distal palmar face; its lowest 3–4 mm is chamfered back to the bed plane, so the stop bears on the upper part of that face only. Its load capacity is a bench-test item.
@@ -833,7 +882,7 @@ testing and regulatory assessment. None of that is addressed here.
     the floor. The trunk passes through the open underside. Strap slots are in both wings.
   - Since 0.47.0 the side of the trunk is placed 3 mm medial of the fingertips of the open
     hand, the most medial point of the hanging arm, so the hand clears the hip; the arm then
-    hangs about 51 mm off the chest (34 mm before the 0.60.0 thumb). Since 0.50.0 the forearm has a carrying angle
+    hangs about 51 mm off the chest (34 mm before the 0.60.0 thumb; 0.8 mm less with the 0.61.0 thumb; body check re-run on two bodies, `docs/pechand-variants.md` section 8). Since 0.50.0 the forearm has a carrying angle
     (`carry_angle`, 12°) that takes the hanging hand clear of the hip.
   - Assumed anatomy: a shoulder with a rounded end, a top that slopes up to the neck, and the
     same shape front and back. Sections are superellipses; the front and the back of a real
@@ -924,6 +973,7 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | Tendon comb (0.58.0): export, mesh and interference for the default hand and `drive = "servo"` (right, left, one servo); comb against the base as placed (0.1 mm under its plate) and 0.05 mm below the cover in the interference view; straight tendon lines from the palm fairlead over the comb to the drums against the base, the cover, the servos, board and cell at pose 0, 0.5 and 1 | Pass, 0 mm³ at all five poses in each; no tendon line meets the base, the cover or the servos, board and cell. Against 0.57.0 only `servo_tray` changed (the recess: 74.61 → 73.88 cm³); `servo_cover` has the same geometry (volume and faces equal; the STL differs only by rounding); `tendon_comb` is new; default exports byte-identical. Study: `assets/previews/pechand-tendon-comb.png` |
 | Tendon passage clearances inside the palm (waypoint distances; before 0.60.0) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
 | Phoenix-principle thumb (0.60.0): export, mesh and interference for right, left, `drive = "servo"`, elbow, humeral and shoulder (`shoulder_cap_depth` 147); thumb against palm, palm plates, gauntlet and fingers, and against the limb room above the bed plane, at pose 0, 0.25, 0.5, 0.75, 1; the thumb rib against the limb room; geometric grasp model with ±1 mm / ±2° random variation | Pass, all parts watertight as one body, interference 0 mm³ at all five poses in each; every thumb pair empty at all five poses; the rib meets the limb room at its dorsal end only, 3.4 mm³ where it joins the dorsal run under the back of the palm (the cavity cut removes that part of the rib); the palm against the limb room is unchanged (85.1 mm³ in the thumb region, as before). Grasp model: glasses 55, 65, 75 mm with the forearm level and 10° down, none at 20° or 30°; 60–82 % of the varied thumbs keep each of those cases |
+| Two-motion thumb (0.61.0): export, mesh and interference for right, left, `drive = "servo"`, elbow, humeral and shoulder; swivel against palm, palm plates and thumb at pose 0, 0.25, 0.5, 0.75, 1; thumb against each finger at pose 0, 0.25, 0.5, 0.6, 0.75, 0.8, 0.85, 0.9, 0.95, 1; thumb search model (ring with the little finger, swivel and finger collisions over the stroke, travel within the wrist stroke, ball test) | Pass, all parts (with `thumb_swivel` and `thumb_swivel_pin`) watertight as one body, interference 0 mm³ at all five poses in each. The first servo run showed 0.5 mm³ between the thumb drum flange and the pod cover (the thumb step had become the larger one); fixed with `drum_rmax`, re-run passes. Thumb against the fingers: 0 mm³ up to pose 0.95; at pose 1 the thumb's distal phalanx meets the side of the index, 23.4 mm³ (middle, ring, little clear). Ring: thumb pad 51 mm from the little-finger pad in the search (digits at their own pace), 55.8 mm at the same pose (model echo). The upright-glass cases of 0.60.0 are not met |
 
 Not part of these checks: slicing; browser/WASM execution (the file uses only native
 features); the legacy CGAL backend. Physical prints, fitting, mechanical and clinical tests

@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.60.0 (2026-12-04) -->
+<!-- pechand-version: 0.61.0 (2026-12-06) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -129,8 +129,8 @@ Each grip is a row of the `GRIPS` table in `config.h`: the closure of each digit
   (proportional) or operates it (toggle), steady on while locked, three blinks for a press
   while locked.
 - The closures (0.8 for the pinches, 1.0 elsewhere) are starting values. Since 0.60.0 the
-  default thumb of `openscad/pechand.scad` is set for grasping an upright glass and does not
-  reach the index (pads 40 mm apart at their closest), so `pinch` and `pinch-t` close the thumb
+  default thumb of `openscad/pechand.scad` is not set for pinch; since 0.61.0 it forms an open
+  ring with the little finger and does not reach the index (pads 24 mm apart at their closest), so `pinch` and `pinch-t` close the thumb
   and index without meeting; they need a thumb set for pinch (for example the 0.59 values,
   listed in `docs/pechand-reference.md`, section 1).
 - These are common grip patterns of multi-grip prosthetic hands. Whether this hand holds
@@ -365,13 +365,13 @@ wire routes inside the shells are drawn as aids only (`docs/pechand-variants.md`
 | `servo_cover` | 1 | Upper half of the pod, split from the base on a flat plane through the servo shafts and the axis of the cell. Two screws in the ends; two slots for the tendons at the distal end, over the tendon comb; the USB-C port on top near the proximal end, in a tower under the roof that holds the vertical breakout (the charger module's own USB-C stays behind the proximal end wall); the upper half of the board grooves; a rib over each servo, notched for the wires, and two over the cell; seats for the button and the main switch under the roof; the button's seat holds the switch under a 0.8 mm ledge with a hole for its actuator, above it a round chamber for the flange of the button cap, which sits in the bore of a guard ring on the roof |
 | `button_cap` | 1 | Printed cap over the button: an 11.4 mm disc in the 12 mm bore of the guard ring (0.3 mm radial gap per side, `button_cap_gap`), its top 0.5 mm above the roof (`button_cap_proud`) and following the roof's outer face, with a 0.5 mm chamfer; a 14 mm flange under the roof that keeps it from coming out (`button_cap_lip`, 1 mm per side); a 4.2 mm pocket in its underside that sits over the actuator. It moves 0.5 mm (`button_cap_travel`) before its flange lands on the ledge, against an assumed switch travel of 0.25 mm (`button_travel`) plus a 0.1 mm gap at rest |
 | `tendon_comb` | 1 | Printed comb in the distal nose: one slot per tendon (1.2 mm wide, open at the top), at the height where the tendon leaves its drum step and in the order the tendons have at the palm; its plate lies in a recess in the base under the split plane and the distal cover screw passes through it. The tendons are laid in from above; the cover's slots close over it. Its slots follow the drums, so it differs between a right and a left hand |
-| `servo_drum` | 1 per servo | Stepped drum on the servo horn: the large step takes finger tendons, the small step the thumb tendon. The radii are computed from the tendon strokes and `servo_sweep` (7.9 mm and 4.0 mm for 120° at the defaults) |
+| `servo_drum` | 1 per servo | Stepped drum on the servo horn: one step takes the finger tendons, the other the thumb tendon. The radii are computed from the tendon strokes and `servo_sweep` (7.9 mm and 8.9 mm for 120° at the defaults; since 0.61.0 the thumb needs the longer stroke, so its step is the larger one and sets the pod's height) |
 | `gauntlet` | 1 | Without the tensioner block, with two 3.4 mm holes for the pod screws |
 
 ![Button cap: the pod top before and after, outside view and section (design study)](../assets/previews/pechand-button-cap.png)
 
-The pod is 149.5 × 85 mm and rises 26.5 mm above the crown at the defaults (base 75 cm³,
-cover 46 cm³): the cavity is as long as the 121.5 mm board needs (its ends 2 mm into the end
+The pod is 149.5 × 82 mm and rises 28.7 mm above the crown at the defaults (base 76 cm³,
+cover 47 cm³; 26.5 mm high before the 0.61.0 thumb): the cavity is as long as the 121.5 mm board needs (its ends 2 mm into the end
 walls), and its height is set by the drums as before. The extra length is on both sides of
 the two servo rows. It is centred on the gauntlet and up to about 5 mm wider than the
 gauntlet on each side (6 mm at most is allowed). That is why it sits further from the wrist

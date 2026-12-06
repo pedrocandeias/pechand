@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.60.0 (2026-12-04) -->
+<!-- pechand-version: 0.61.0 (2026-12-06) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -115,10 +115,13 @@ Ideas taken, implemented as PEC-owned geometry written from scratch:
 - the thumb base close to the wrist, with the open thumb hanging below the palm and forming a "C"
   with the fingers;
 - a thumb that closes across the palm about an oblique axis;
-- for the 0.5x thumb of `openscad/pechand.scad` (0.60.0), the Phoenix thumb principle: one fixed
+- for the 0.5x thumb of `openscad/pechand.scad` in 0.60.0, the Phoenix thumb principle: one fixed
   base pin whose axis lies in the palm plane, low on the radial side near the wrist, on a lug
-  outside the limb room, with two phalanges. Position and angles come from PEC HAND's own grasp
-  search, not from the Phoenix parts.
+  outside the limb room, with two phalanges. Position and angles came from PEC HAND's own grasp
+  search, not from the Phoenix parts. Since 0.61.0 the 0.5x thumb is a two-motion design of this
+  project (a swivel normal to the palm, then a fold at the end of the swivel link), specified by
+  the project's author; it takes no idea from the Phoenix beyond the photographs used to check
+  that the grasp test is realistic (a bottle and a ball held by e-NABLE hands).
 
 No Cyborg Beast or Phoenix geometry, code or dimensions were copied into the PEC HAND models.
 

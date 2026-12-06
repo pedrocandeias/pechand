@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.60.0 (2026-12-04) -->
+<!-- pechand-version: 0.61.0 (2026-12-06) -->
 # TODO — PEC HAND reference prototype
 
 This file holds the design brief for the standalone reference prototype
@@ -35,8 +35,9 @@ author's to record.
 - [~] Thumb opposition is configurable at design time only
 - [x] Cupped rest posture, knuckles level with the palm's bed plane (near-flat palmar surface when open;
       since 0.55.0 the palm itself is 10.4 mm deeper behind the knuckles, closed by flat TPU plates),
-      and, since 0.60.0, a thumb set for grasping an upright glass (Phoenix principle: fixed base pin in the
-      palm plane near the wrist); it no longer meets the index, so there is no pinch
+      and, since 0.61.0, a two-motion thumb (a swivel normal to the palm, then a fold over the palm, one
+      tendon, sequenced by lever arms) set to form an open ring with the little finger; it does not meet
+      the index, so there is no pinch; the order of the two motions is a bench-test item
 - [~] Grip is assessed by geometry only (apertures, clearances); object and force tests are bench-test items
 - [x] Elbow-powered architecture as a separate variant (`arm_style = "elbow"`, 0.31.0; see section 7, limb-level variants)
 - [ ] Differential / whippletree between tendons
@@ -45,7 +46,7 @@ author's to record.
 - [x] Superelliptical lofts for palm, digits and forearm shell; tapered digits; local hulls
 - [x] Flat faces integrated for printing (digit palmar flats, palm service facet, deck)
 - [~] Fingertips round down to the pad; the dorsal fairing that replaced the box-shaped module envelope was removed in 0.23.0, since 0.24.0 the tensioner block's sides, rear and front slope down to the shell, and since 0.25.0 it has a flush sliding lid
-- [x] Thumb base blends into the radial palm wall through a tapered mound
+- [x] Thumb swivel tongue blends into the radial palm wall through a tapered mound
 - [~] Palm wrist lugs blend out of the side walls; since 0.27.0 they stand outside the gauntlet arms (4 mm thick since 0.27.1), and since 0.28.0 the palm flares at the wrist so they lie in the wall again; lug and hinge-arm rims rounded (1.2 mm)
 - [ ] Thumb base, palmar side: the relief cut for the thumb leaves a pointed corner at the bed plane
 - [ ] Edge audit of every skin-facing edge (gauntlet end rims are now rolled; strap slots, bed-face edges, the rear fins and the foot line of the tensioner block are still sharp)

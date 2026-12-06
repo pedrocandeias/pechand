@@ -1,4 +1,4 @@
-# pechand-version: 0.54.1 (2026-12-01)
+# pechand-version: 0.61.0 (2026-12-06)
 """PEC HAND shoulder variant on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage (OPENSCAD=/path/to/openscad if tools/bin/openscad is not available):
@@ -68,6 +68,7 @@ A = Matrix(((0, 0, -1, 0), (0, -1, 0, 0), (-1, 0, 0, 0), (0, 0, 0, 1))) @ Matrix
 DIGITS = ["index", "middle", "ring", "little", "thumb"]
 
 def frame_of(part):
+    if part in ("thumb_swivel", "pins_thumb"): return ("swivel", 0)
     for i, d in enumerate(DIGITS):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# pechand-version: 0.57.0 (2026-12-02)
+# pechand-version: 0.61.0 (2026-12-06)
 # Export the parts of openscad/pechand.scad for rendering: one STL per part in the frame it
 # moves with, plus frames.json with the joint matrices of a pose sweep (0 = open, 1 = closed).
 # Usage: tools/render/export_scene.sh <output_dir> [extra openscad args, e.g. -D 'arm_style="elbow"']
@@ -25,7 +25,7 @@ else
     SHOULDER="forearm forearm_cover upper_cover aid_sleeve shoulder_cap pins_elbow pins_shoulder servo_drum0 aid_servo aid_shaft aid_pcb aid_board aid_metal aid_pads aid_charger aid_connectors aid_battery aid_tape aid_leadp aid_leadn aid_button aid_switch"
     case "$*" in *servo_count=1*) ;; *) SHOULDER="$SHOULDER servo_drum1" ;; esac
     case "$*" in *humeral*) ACT="tendon_carriage forearm pins_elbow" ;; *shoulder*) ACT="$SHOULDER" ;; *elbow*) ACT="$ACT forearm pins_elbow" ;; *servo_count=1*) ACT="$SERVO" ;; *servo*) ACT="$SERVO servo_drum1 aid_sscrew1" ;; esac
-    PARTS="palm palm_cover palm_plate gauntlet $ACT pins_knuckle pins_wrist"
+    PARTS="palm palm_cover palm_plate gauntlet $ACT pins_knuckle pins_wrist thumb_swivel pins_thumb"
     case "$*" in *'servo_input="wrist"'*) PARTS="$PARTS aid_sensor aid_magnet aid_cable" ;; *'servo_input="emg"'*) PARTS="$PARTS aid_sensor aid_electrode aid_cable" ;; esac
     for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad ${d}_pinviz"; done
 fi
@@ -54,7 +54,7 @@ if "GFACTS" in values:
     with open(out + "/gauntlet.json", "w") as stream:
         json.dump(dict(zip(facts, values["GFACTS"], strict=True)), stream)
 else:
-    keys.extend(["carriage", "pod", "trunk"])
+    keys.extend(["carriage", "pod", "trunk", "swivel"])
 with open(out + "/frames.json", "w") as stream:
     json.dump([dict(zip(keys, frame, strict=True)) for frame in frames], stream)
 print(len(frames), "frames")

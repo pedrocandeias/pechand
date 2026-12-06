@@ -1,4 +1,4 @@
-# pechand-version: 0.55.0 (2026-12-01)
+# pechand-version: 0.61.0 (2026-12-06)
 """Detail views of the shoulder variant for its own page, from a scene made by shoulder_views.sh.
 
 Usage:
@@ -101,7 +101,7 @@ def shot(tag, res=(1600, 1000), samples=96):
 def box(x0, x1, y0, y1, z0, z1):
     return [mm((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
 
-HAND = [n for n in objs if n.startswith(("palm", "index", "middle", "ring", "little", "thumb", "pins_knuckle", "pins_wrist"))]
+HAND = [n for n in objs if n.startswith(("palm", "index", "middle", "ring", "little", "thumb", "pins_knuckle", "pins_wrist", "pins_thumb"))]
 INSIDE = [n for n in objs if n.startswith(("aid_servo", "aid_shaft", "servo_drum"))]           # forearm: servos and drums
 UPPER = [n for n in objs if n.startswith("aid_") and n not in INSIDE and n != "aid_sleeve"]   # upper arm: board, cell, button, switch
 ARM = list(objs)

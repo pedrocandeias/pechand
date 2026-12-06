@@ -1,4 +1,4 @@
-// pechand-version: 0.57.0 (2026-12-02)
+// pechand-version: 0.61.0 (2026-12-06)
 // Scene export for rendering (tools/render/export_scene.sh appends this file to a temporary
 // copy of openscad/pechand.scad; the model itself never includes it).
 // It emits one part in the frame it moves with, or the frame matrices for a pose sweep.
@@ -35,7 +35,7 @@ module scene_part_make(id) {
     if (id == "act_cover") multmatrix(M_deck) translate([0, 0, act_h]) act_cover_make();
     // the printed pins themselves (snap pins, or plain rod with pin_style = "rod"), in their places
     if (id == "pins_knuckle") {
-        multmatrix(M_thumb) scene_pin(dW[4], thumb_pin_side);
+        multmatrix(M_swj) scene_pin(sw_W, 1);                              // thumb swivel pin
         multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) scene_pin(knuckle_span[0], 1);
         multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) scene_pin(knuckle_span[1], -1);
     }
@@ -45,6 +45,9 @@ module scene_part_make(id) {
     if (id == "pins_elbow" && shoulder) translate([-elbow_dist, 0, su_zt]) rotate([0, 90, 0]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) elbow_pin_make();
     if (id == "pins_shoulder" && shoulder) for (sz = [-1, 1]) translate([-g_d1 - sh_off, 0, sz > 0 ? su_ztop : g_zcut])
         rotate([0, sz * 90, 0]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) wrist_pin_make();
+    // the thumb swivel and its base-joint pin move with the swivel (frame M_sw)
+    if (id == "thumb_swivel") thumb_swivel_make();
+    if (id == "pins_thumb") multmatrix(Tm([thumb_link_len, 0, 0]) * Rym(thumb_pitch)) scene_pin(dW[4], thumb_pin_side);
     for (i = [0:4]) {
         if (id == str(digit_names[i], "_prox")) digit_prox_make(i);
         if (id == str(digit_names[i], "_dist")) digit_dist_make(i);
@@ -59,7 +62,7 @@ module scene_wrist_pin(sy, y0) {
     translate([0, sy * (y0 + arm_t + arm_gap + lug_t), 0]) rotate([0, 0, -sy * 90]) translate([0, 0, -wrist_pin_d * pin_flat_ratio / 2]) wrist_pin_make();
 }
 // the thumb pin goes in from the side of the thumb hinge that faces away from the palm
-thumb_pin_side = [M_thumb[0][1], M_thumb[1][1], M_thumb[2][1]] * (xf(M_thumb, [0, 0, 0]) - [palm_len / 2, 0, 0]) > 0 ? 1 : -1;
+thumb_pin_side = let (M = M_thumb(0)) [M[0][1], M[1][1], M[2][1]] * (xf(M, [0, 0, 0]) - [palm_len / 2, 0, 0]) > 0 ? 1 : -1;
 module scene_row(k) { translate([k == 0 ? tr_x1 : -tr_x1, 0, 0]) mirror([0, k, 0]) children(); }
 // Fasteners of the servo pod as plain cylinders (illustration only).
 module scene_fasteners(id) {
@@ -140,8 +143,9 @@ function scene_tendon(i, c) = let (Re = dRe[i], p = p2uv(i), y_fl = fl_slot[i] *
         fx = sqrt(pow(Re + 1, 2) - rt * rt), MG = M_gauntlet(c)) concat([
     xf(Md(i, c), [knot_x(i), 0, -rt]), xf(Md(i, c), [fx, 0, -rt]),
     xf(Mp(i, c), [dL1[i] + bore_end_x(Re, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx, 0, -rt]),
-    xf(Mf(i), [bore_end_x(Re, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
-    xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
+    xf(Mf(i, c), [bore_end_x(Re, dFlex1[i]), 0, -rt]),
+    each (i == 4 ? concat(sw_path(c), thumb_route()) : [xf(Mf(i), [-(Re + joint_gap + palm_run), 0, -rt]), xf(M_D, [p[0], p[1], -run_ctr])]),
+    xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
     shoulder ? [[-sf_d0 + 2, y_fl, sf_bore_z], [-(sf_d0 + sf_wall) - 2, y_fl, sf_bore_z], sf_tan(i)] :
     elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
     shoulder ? [] :
@@ -153,5 +157,5 @@ function scene_tendon(i, c) = let (Re = dRe[i], p = p2uv(i), y_fl = fl_slot[i] *
 if (scene_part == "frames")
     echo(SCENE = [for (k = [0:scene_steps]) let (c = k / scene_steps)
         [c, M_gauntlet(c), [for (i = [0:4]) Mp(i, c)], [for (i = [0:4]) Md(i, c)], [for (i = [0:4]) scene_tendon(i, c)], tendon_d, M_trk * Tm([car_u(c), 0, 0]), servo_on ? M_pod : Tm([0, 0, 0]),
-         shoulder ? sh_zc - sh_yw : 0]]);
+         shoulder ? sh_zc - sh_yw : 0, [M_sw(c)]]]);
 else if (scene_part != "none") scene_part_make(scene_part);   // right hand only: frames are not mirrored

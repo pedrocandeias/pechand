@@ -4,6 +4,33 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.61.0] - 2026-12-06
+
+### 2026-12-06
+#### Thumb – two motions, one tendon
+- new: the thumb closes in two motions in sequence. At rest it lies straight beside the index, pointing distally. A new part, `thumb_swivel`, turns about a pin normal to the palm until the thumb points radially (`thumb_swing_max` 94°). The thumb then folds over the palm about its base joint at the end of the swivel link (`thumb_link_len` 20 mm), 84° at the base joint and 10° at the tip joint
+- new: parts `thumb_swivel` (fork round the palm's swivel tongue, link, tongue of the thumb's base joint) and `thumb_swivel_pin`; `thumb_base_pin` now joins the thumb to the swivel
+- new: parameters `thumb_link_len`, `thumb_swing_max` and `thumb_seq` (the share of the model's closing stroke given to the swivel), each with asserts. Further asserts: the tendon's and the elastic's lever arms about the swivel pin at rest and at the stop (`sw_arm`, `sw_el_arm`), the ratio that makes the swivel move first (`sw_seq_ratio` < 1), the swivel tongue above the bed plane, and the room in the fork
+- new: the thumb tendon runs along an open groove on the swivel link and round the swivel boss, then to a guide on the palm and up the rib (`thumb_route()`) to the dorsal run; the swivel adds 10.4 mm to the thumb's travel (18.7 mm in all; the wrist gives 19.5 mm at 48°)
+- new: one return elastic for both motions, from a knot post on the radial palm wall (`sw_post()`) along the link's dorsal face to the thumb tip
+- new: echo of the thumb-pad to little-finger-pad distance over the stroke (81.5 mm open, 55.8 mm closest at pose 1)
+- update: `thumb_pos_x` 72, `thumb_pos_z` −13.5, `thumb_standoff` 10, `thumb_pitch` 38, `thumb_ip_rest_flex` 10, `thumb_mcp_flex_max` 84 (range up to 150), `thumb_ip_flex_max` 10. The values come from a geometric search for an open ring between the thumb and the little finger (`tmp/thumb-05/search09.py`, local), with no collision over the stroke and within the wrist travel
+- update: `thumb_abduction` and `thumb_opposition` are removed; `M_thumb` is now a function of the pose (`M_thumb(c)`), with `M_sw(c)` and `M_swj` for the swivel
+- fix: with `drive = "servo"` the thumb now needs a longer stroke than the fingers, so the thumb step of the drum (`drum_rt` 8.9 mm) is larger than the finger step (7.9 mm). The pod was still sized from the finger step, and the thumb flange met the cover (0.5 mm³ in the interference view). The new derived `drum_rmax` (the larger step) now sets the servo seat, the drum room, the comb roof and the shoulder variant's drum check. The pod rises 28.7 mm above the crown (was 26.5) and is 81.9 mm wide (was 84.9)
+- update: `tests/export_parts.sh` exports `thumb_swivel` and `thumb_swivel_pin`; the interference view checks the swivel against the palm, the palm plates and the thumb
+- update: `tools/render/export_scene.sh`, `scene_export.scad`, `render.py`, `person.py` and `shoulder_views.py` export the swivel and its pins and move them with the swivel frame
+- update: `docs/pechand-reference.md` (thumb, travel table, swivel, parameter table, parts, BOM, pins, threading, limitations, checks), `docs/pechand-assembly.md`, `docs/pechand-variants.md`, `docs/pechand-electronics.md` (pinch note, drum, pod size), `docs/third-party.md`, `README.md`, `TODO.md`
+- note: the order of the two motions relies on lever arms only (one tendon, one elastic, no latch); friction, elastic preload and the thumb's weight are not in the estimate. The ring is open: the pads come no closer than about 51 mm. The upright-glass test of 0.60.0 no longer passes, and there is no pinch. At full closure the thumb tip meets the side of the closed index (23.4 mm³ of modelled overlap at pose 1, none up to 0.95); the interference view still checks that pair only up to pose 0.5.
+
+#### Images – 0.61 thumb
+- update: the Blender stills and animations of the wrist, elbow, transhumeral and shoulder variants (`assets/renders/pechand-{wrist,elbow,humeral,shoulder}-{open,closed}.png` and `.gif`), the build steps that show the hand (`assets/assembly/pechand-{wrist,elbow,humeral,shoulder}-*.png`, except the single finger of step 1), the shoulder mannequin, detail, exploded, housing and hinge views, and the person renders and both fit maps show the two-motion thumb
+- update: the servo pod images of `docs/pechand-electronics.md` (`assets/electronics/assembly-*.png`, `pod-{wrist,emg}-closed-*.png`, `input-{button,wrist,emg}.png`, `servo-drive-hand.png`) show the taller pod
+- update: the OpenSCAD previews `assets/previews/pechand-{open,half,closed,side-level,exploded,print-layout,thumb-base}.png` are re-rendered; `pechand-thumb.png` now shows the thumb from the palmar side open, after the swivel (pose 0.58) and closed
+- update: `tools/render/render.py` build step "digits": the thumb comes in pinned to its swivel, and the swivel slides radially onto the palm's tongue with an arrow; the swivel pin is drawn with the knuckle pins
+- update: the web copies in `assets/site/` and `assets/site/shoulder/` (`tools/site/shoulder_images.sh`) are made from the new renders
+- update: `docs/pechand-variants.md` section 8 gives the arm clearances re-measured on the two bodies (`tools/render/person.py`): hand 84.1 / 74.0 mm open / closed on the 1700 mm figure, 84.4 / 75.9 mm on B4; the cap's distances are unchanged
+- update: `docs/pechand-assembly.md` and `docs/pechand-reference.md`: the swivel pin goes in from either side (snap seats at both ends)
+
 ## [0.60.1] - 2026-12-04
 
 ### 2026-12-04
