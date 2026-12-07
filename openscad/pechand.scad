@@ -1,4 +1,4 @@
-// pechand-version: 0.61.0 (2026-12-06)
+// pechand-version: 0.61.1 (2026-12-06)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -114,8 +114,8 @@ finger_tip_thick = 0.55; // [0.3:0.01:1]
 finger_exp = 2.6; // [2:0.1:4]
 
 /* [4. Thumb] */
-thumb_prox_len = 36; // [24:1:50]
-thumb_dist_len = 32; // [20:1:45]
+thumb_prox_len = 32; // [24:1:50]
+thumb_dist_len = 28; // [20:1:45]
 thumb_width = 19; // [14:0.5:26]
 thumb_thick = 15; // [12:0.5:20]
 // Thumb base: two motions in sequence. At rest the thumb lies straight beside the fingers, pointing
@@ -124,7 +124,7 @@ thumb_thick = 15; // [12:0.5:20]
 // (axis parallel to the fingers), the tip joint flexing too. One tendon drives both. Values from the
 // search for an open ring with the little finger (docs/pechand-reference.md, section 1).
 // Swivel pin position along the palm, from the wrist axis
-thumb_pos_x = 72; // [20:1:90]
+thumb_pos_x = 38; // [20:1:90]
 // Swivel pin: height of the swivel link's mid-plane relative to the wrist axis
 thumb_pos_z = -13.5; // [-16:0.5:12]
 // Stand-off of the swivel pin from the palm side
@@ -376,7 +376,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.61.0";
+pechand_version = "0.61.1";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -1855,7 +1855,7 @@ module chin2d() {
 module thumb_stub() {
     // support of the swivel tongue: from behind the pin to the radial wall, blended down to the wrist
     hull() {
-        multmatrix(M_tsw) translate([-(sw_Re + joint_gap + 3), 0, 0]) cylinder(r = sw_Re, h = sw_W, center = true);
+        multmatrix(M_tsw) translate([-(sw_Re + joint_gap + 3), 0, 0]) cylinder(r = sw_Re + 0.3, h = sw_W, center = true);   // 0.3 proud of the tongue flat: no coincident faces
         for (t = [0, 0.5, 1]) let (x = thumb_x_e - 4 - thenar_len * t, r = lerp(sw_Re, thenar_r0, t * t))
             translate([x, hyp(x) - r, lerp(thumb_pos_z, thenar_z0, t)]) sphere(r = r);
     }
@@ -1948,7 +1948,7 @@ module palm_make() {
                             sw_post();
                             // elbow variant: bosses for the pins that fix the forearm part to the palm
                             if (elbow) for (sy = [-1, 1])
-                                translate([wrist_lock_x, sy * (y_lug0 + lug_t / 2), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);
+                                translate([wrist_lock_x, sy * (y_lug0 + lug_t / 2 - 0.05), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);   // 0.05 inside the lug plane: no coincident faces
                         }
                         palm_cavity();
                         palm_lighten();

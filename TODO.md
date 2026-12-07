@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.61.0 (2026-12-06) -->
+<!-- pechand-version: 0.61.1 (2026-12-06) -->
 # TODO — PEC HAND reference prototype
 
 This file holds the design brief for the standalone reference prototype
@@ -37,7 +37,8 @@ author's to record.
       since 0.55.0 the palm itself is 10.4 mm deeper behind the knuckles, closed by flat TPU plates),
       and, since 0.61.0, a two-motion thumb (a swivel normal to the palm, then a fold over the palm, one
       tendon, sequenced by lever arms) set to form an open ring with the little finger; it does not meet
-      the index, so there is no pinch; the order of the two motions is a bench-test item
+      the index, so there is no pinch; the order of the two motions is a bench-test item; since 0.61.1
+      the thumb's base sits two thirds of the way from the wrist to the knuckles, with shorter phalanges
 - [~] Grip is assessed by geometry only (apertures, clearances); object and force tests are bench-test items
 - [x] Elbow-powered architecture as a separate variant (`arm_style = "elbow"`, 0.31.0; see section 7, limb-level variants)
 - [ ] Differential / whippletree between tendons

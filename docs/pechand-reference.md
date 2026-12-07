@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.61.0 (2026-12-06) -->
+<!-- pechand-version: 0.61.1 (2026-12-06) -->
 # PEC HAND reference prototype — design notes
 
 Source: `openscad/pechand.scad` (standalone, no includes). Brief and progress: `TODO.md`.
@@ -85,11 +85,15 @@ Wrist travel available at 48° flexion: 19.5 mm. Wrist flexion needed for full c
   Hand palm). The back of the hand keeps its height over the limb and then drops to the
   knuckles over a 24 mm ramp (`knuckle_ramp_len`, `palm_back_z`). The cost: at full closure
   the fingertips now stop 14–21 mm short of the palm underside (was 6–13 mm).
-- **Two-motion thumb (0.61.0).** At rest the thumb lies straight beside the index, pointing
-  distally and tilted 38° below the palm plane (`thumb_pitch`). It closes in two motions, one
+- **Two-motion thumb (0.61.0; base moved towards the wrist in 0.61.1).** At rest the thumb lies
+  straight beside the palm, pointing distally and tilted 38° below the palm plane (`thumb_pitch`).
+  Its base joint is at 58 mm from the wrist axis, about two thirds of the way to the index
+  knuckle (90 mm), and its tip reaches 100 mm, along the index's proximal phalanx (the index's
+  middle joint is at 131 mm). In 0.61.0 the base joint sat at the knuckles (92 mm) and the tip
+  reached 142 mm. It closes in two motions, one
   after the other, driven by its one tendon:
   1. **Swivel:** the part `thumb_swivel` turns about a pin normal to the palm
-     (`thumb_pos_x` 72 mm, `thumb_pos_z` −13.5 mm, `thumb_standoff` 10 mm off the radial wall)
+     (`thumb_pos_x` 38 mm, `thumb_pos_z` −13.5 mm, `thumb_standoff` 10 mm off the radial wall)
      until the thumb points radially, against a stop after `thumb_swing_max` 94°.
   2. **Fold:** the thumb then flexes over the palm about its base joint, at the end of the
      20 mm swivel link (`thumb_link_len`), whose axis is then roughly parallel to the fingers:
@@ -104,8 +108,7 @@ Wrist travel available at 48° flexion: 19.5 mm. Wrist flexion needed for full c
   with the little finger, forms a ring under the palm, closed or open as a C, so that an
   object passing through it is held (`tmp/thumb-05/search09.py`; geometric model). In the
   search each digit closes at its own pace: the thumb pad comes to 51 mm from the little-finger
-  pad, 29 mm below the palm plates. With every digit at the same pose, as in the model, the
-  closest is 55.8 mm at pose 1 (echoed). The search also requires:
+  pad, 29 mm below the palm plates. The search also requires:
   - the thumb clear of the palm, its own swivel and the closing fingers over the whole stroke;
   - its tendon travel within the wrist stroke;
   - the swivel's palm tongue above the bed plane.
@@ -113,11 +116,17 @@ Wrist travel available at 48° flexion: 19.5 mm. Wrist flexion needed for full c
   The geometric ball test (65 and 97 mm balls in front of the palm, thumb pad opposite the
   fingertips) passes. The upright-glass test of 0.60.0 is no longer the target: it does not
   pass.
-- **Pinch is not a target.** Thumb pad to index pad is 37.7 mm open and 79.6 mm at half
-  closure; the pads come closest at pose 1, 24.1 mm apart. The interference view still leaves
+
+  0.61.1 leaves the search result: the swivel pin moves from 72 to 38 mm (`thumb_pos_x`) and the
+  phalanges shorten from 36 and 32 mm to 32 and 28 mm (`thumb_prox_len`, `thumb_dist_len`), so
+  that the thumb no longer starts at the finger knuckles. The search was not re-run with these
+  values. With every digit at the same pose, as in the model, the thumb pad comes closest to the
+  little-finger pad at pose 1, 63.2 mm apart (echoed; 55.8 mm in 0.61.0).
+- **Pinch is not a target.** Thumb pad to index pad is 67.3 mm open and 90.1 mm at half
+  closure; the pads come closest at pose 1, 26.7 mm apart. The interference view still leaves
   the thumb/index pair out above pose 0.5. Checked separately with every digit at the same pose,
-  the thumb is clear of all four fingers up to pose 0.95; at pose 1 its distal phalanx presses
-  into the radial side of the closed index (23.4 mm³ of modelled overlap, a contact, not a pinch).
+  the thumb is clear of all four fingers at every pose checked (0 to 1; in 0.61.0 its distal
+  phalanx pressed into the side of the closed index at pose 1).
 
 Simplifying assumptions: at each joint the tendon is a straight chord between the end of the
 closed bore in the proximal part and the start of the bore in the distal part; across the
@@ -216,9 +225,9 @@ Three configurations were exported and checked (see section 11): the default, a 
 | `finger_gap` | 1.5 | 0.8–4 | mm | spacing at the knuckles |
 | `finger_taper` | 0.72 | 0.5–1 | – | tip width / knuckle width |
 | `finger_tip_thick` | 0.55 | 0.3–1 | – | tip height ratio |
-| `thumb_prox_len`, `thumb_dist_len` | 36, 32 | 24–50, 20–45 | mm | |
+| `thumb_prox_len`, `thumb_dist_len` | 32, 28 | 24–50, 20–45 | mm | |
 | `thumb_width`, `thumb_thick` | 19, 15 | 14–26, 12–20 | mm | |
-| `thumb_pos_x` | 72 | 20–90; between the wrist lug + 20 and `palm_len` − 7.5 (swivel boss radius) | mm | swivel pin, from the wrist axis |
+| `thumb_pos_x` | 38 | 20–90; between the wrist lug + 20 and `palm_len` − 7.5 (swivel boss radius) | mm | swivel pin, from the wrist axis |
 | `thumb_pos_z`, `thumb_standoff` | −13.5, 10 | −16–12 (the swivel's palm tongue at least 1.6 mm above the bed plane), 4–18 (≥ swivel boss radius + 2) | mm | swivel pin height and its stand-off from the radial wall |
 | `thumb_link_len` | 20 | 14–30 (≥ boss radius + `joint_gap` + thumb joint radius + 2) | mm | swivel pin to the thumb's base joint |
 | `thumb_swing_max`, `thumb_pitch` | 94, 38 | 45–100 (the tendon must still turn the swivel at the stop), −10–45 | deg | motion 1: swing to the stop; tilt of the thumb below the palm plane at its base joint |
@@ -774,8 +783,8 @@ testing and regulatory assessment. None of that is addressed here.
 - Grip is described by geometry only (apertures and clearances in section 1). Whether the
   hand holds a given object depends on friction, tendon force and compliance, none of which
   is modelled or tested. The fist closes to within 14–21 mm of the palm. The thumb and the
-  little finger form an open ring: their pads come no closer than 51 mm, and 55.8 mm when
-  every digit is at the same pose. Thumb and index pads stay 24 mm apart, so there is no pinch;
+  little finger form an open ring: with every digit at the same pose their pads come no closer
+  than 63.2 mm (0.61.1). Thumb and index pads stay 27 mm apart, so there is no pinch;
   thin and small objects are not held between thumb and index.
 - The 0.61.0 thumb is set for a ring with the little finger and for balls in front of the palm
   (geometric tests, no forces or friction). It does not meet the upright-glass cases of 0.60.0.
@@ -807,7 +816,7 @@ testing and regulatory assessment. None of that is addressed here.
 - The interference check covers listed neighbouring pairs at fixed poses with all joints
   moving in proportion; it is not a tolerance or collision analysis. The thumb/index pair is
   only checked up to pose 0.5 (a rule from the earlier pinch thumb). With the pair included the
-  thumb tip meets the side of the closed index between pose 0.95 and 1 (23.4 mm³ at pose 1). The thumb against the middle, ring and little fingers is
+  thumb is clear of the index at every pose since 0.61.1 (in 0.61.0 its tip met the side of the closed index at pose 1, 23.4 mm³). The thumb against the middle, ring and little fingers is
   not in the pair list; the thumb search checked it with capsule models over the whole stroke.
 - Printed snap pins are bench-test items: leg strength at insertion, wear, and creep of the barbs are unknown. The legs are 1.25 mm wide by default.
 - The small test hand (14 mm little finger) leaves too little ear for the snap-pin counterbore and needs `pin_style = "rod"`.
@@ -882,7 +891,7 @@ testing and regulatory assessment. None of that is addressed here.
     the floor. The trunk passes through the open underside. Strap slots are in both wings.
   - Since 0.47.0 the side of the trunk is placed 3 mm medial of the fingertips of the open
     hand, the most medial point of the hanging arm, so the hand clears the hip; the arm then
-    hangs about 51 mm off the chest (34 mm before the 0.60.0 thumb; 0.8 mm less with the 0.61.0 thumb; body check re-run on two bodies, `docs/pechand-variants.md` section 8). Since 0.50.0 the forearm has a carrying angle
+    hangs about 46 mm off the chest (34 mm before the 0.60.0 thumb, 52 mm with it, 51 mm with the 0.61.0 thumb; body check re-run on two bodies, `docs/pechand-variants.md` section 8). Since 0.50.0 the forearm has a carrying angle
     (`carry_angle`, 12°) that takes the hanging hand clear of the hip.
   - Assumed anatomy: a shoulder with a rounded end, a top that slopes up to the neck, and the
     same shape front and back. Sections are superellipses; the front and the back of a real
@@ -974,6 +983,7 @@ Software: OpenSCAD 2026.04.26 (Manifold backend) on Linux, command line; trimesh
 | Tendon passage clearances inside the palm (waypoint distances; before 0.60.0) | Default configuration only: closest pair is thumb/index at 4.9 mm between centres (2.9 mm wall); every passage stays at least 5.7 mm distal of the cavity end |
 | Phoenix-principle thumb (0.60.0): export, mesh and interference for right, left, `drive = "servo"`, elbow, humeral and shoulder (`shoulder_cap_depth` 147); thumb against palm, palm plates, gauntlet and fingers, and against the limb room above the bed plane, at pose 0, 0.25, 0.5, 0.75, 1; the thumb rib against the limb room; geometric grasp model with ±1 mm / ±2° random variation | Pass, all parts watertight as one body, interference 0 mm³ at all five poses in each; every thumb pair empty at all five poses; the rib meets the limb room at its dorsal end only, 3.4 mm³ where it joins the dorsal run under the back of the palm (the cavity cut removes that part of the rib); the palm against the limb room is unchanged (85.1 mm³ in the thumb region, as before). Grasp model: glasses 55, 65, 75 mm with the forearm level and 10° down, none at 20° or 30°; 60–82 % of the varied thumbs keep each of those cases |
 | Two-motion thumb (0.61.0): export, mesh and interference for right, left, `drive = "servo"`, elbow, humeral and shoulder; swivel against palm, palm plates and thumb at pose 0, 0.25, 0.5, 0.75, 1; thumb against each finger at pose 0, 0.25, 0.5, 0.6, 0.75, 0.8, 0.85, 0.9, 0.95, 1; thumb search model (ring with the little finger, swivel and finger collisions over the stroke, travel within the wrist stroke, ball test) | Pass, all parts (with `thumb_swivel` and `thumb_swivel_pin`) watertight as one body, interference 0 mm³ at all five poses in each. The first servo run showed 0.5 mm³ between the thumb drum flange and the pod cover (the thumb step had become the larger one); fixed with `drum_rmax`, re-run passes. Thumb against the fingers: 0 mm³ up to pose 0.95; at pose 1 the thumb's distal phalanx meets the side of the index, 23.4 mm³ (middle, ring, little clear). Ring: thumb pad 51 mm from the little-finger pad in the search (digits at their own pace), 55.8 mm at the same pose (model echo). The upright-glass cases of 0.60.0 are not met |
+| Thumb base towards the wrist (0.61.1): export, mesh and interference for right, left, `drive = "servo"`, elbow, humeral and shoulder; thumb against each finger, and thumb and swivel against the palm, at pose 0, 0.25, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1 (export quality); person fit on two bodies | Pass, all parts watertight as one body, interference 0 mm³ at all five poses in each. The first runs showed a zero-thickness sheet in the palm (swivel stub tangent to the tongue flat) and, in the elbow variants, a degenerate sliver at the forearm lock boss; both fixed, re-runs pass. Thumb against the fingers: 0 mm³ at every pose. Swivel against the palm: 0.34 mm³ from pose 0.6 (the swivel on its stop; the same in 0.61.0, below the 0.5 mm³ limit of `tests/check_interference.py`). Ring: thumb pad 63.2 mm from the little-finger pad at pose 1 (echo). Arm clearances in `docs/pechand-variants.md` section 8; cap distances unchanged. The thumb search was not re-run |
 
 Not part of these checks: slicing; browser/WASM execution (the file uses only native
 features); the legacy CGAL backend. Physical prints, fitting, mechanical and clinical tests

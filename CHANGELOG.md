@@ -4,6 +4,20 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.61.1] - 2026-12-06
+
+### 2026-12-06
+#### Thumb – base towards the wrist, shorter phalanges
+- update: `thumb_pos_x` 38 (was 72), `thumb_prox_len` 32 (was 36), `thumb_dist_len` 28 (was 32). The thumb's base joint moves from the finger knuckles (92 mm from the wrist axis) to 58 mm, about two thirds of the way to the index knuckle; at rest the thumb tip reaches 100 mm (was 142 mm), along the index's proximal phalanx instead of past its middle joint
+- update: grip echoes: thumb pad to little-finger pad 92.8 mm open, closest 63.2 mm at pose 1 (was 81.5 and 55.8); thumb pad to index pad 67.3 mm open, 90.1 mm at pose 0.5, closest 26.7 mm at pose 1 (was 37.7, 79.6 and 24.1). The thumb tendon travel is unchanged (18.7 mm), so the servo drums and pod do not change
+- fix: the stub that carries the palm's swivel tongue (`thumb_stub()`) was tangent to the tongue's outer flat; at some `thumb_pos_x` values the palm exported with a zero-thickness sheet. Its rear cylinder is now 0.3 mm larger
+- fix: the elbow-variant bosses for the forearm lock pins lay in the plane of the wrist lug faces; with the new thumb tendon rib the palm exported with a degenerate sliver. The bosses now stand 0.05 mm inside that plane
+- note: the new values leave the 0.61.0 search result; the search (and its ball test) was not re-run. With every digit at the same pose the thumb is clear of all four fingers at pose 0 to 1 (0.61.0: it met the side of the closed index at pose 1)
+
+#### Images – 0.61.1 thumb
+- update: the Blender stills, animations, build steps, shoulder views, person renders and fit maps (`assets/renders/`, `assets/assembly/`), the servo pod images (`assets/electronics/`), the OpenSCAD previews (`assets/previews/pechand-{open,half,closed,side-level,exploded,print-layout,thumb-base,thumb}.png`, `assets/electronics/servo-drive-hand.png`) and the web copies in `assets/site/` show the thumb in its new place
+- update: `docs/pechand-variants.md` section 8 and `docs/pechand-reference.md`: the person fit re-run on the 1700 mm figure and B4 gives hand clearances of 80.9 / 71.5 mm and 78.7 / 73.4 mm (open / closed), upper-arm shell 45.8 and 44.4 mm, forearm 93.3 and 91.5 mm; the trunk is placed from the open hand, so these follow the thumb. The cap distances are unchanged
+
 ## [0.61.0] - 2026-12-06
 
 ### 2026-12-06
