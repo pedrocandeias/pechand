@@ -4,6 +4,26 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.62.0] - 2026-12-07
+
+### 2026-12-07
+#### PEC HAND 2.0 – Two-motion thumb
+- new: `openscad/pechandv2.scad` takes the two-motion thumb of `pechand.scad` 0.61.1: the parts `thumb_swivel` and `thumb_swivel_pin`, the parameters `thumb_link_len`, `thumb_swing_max`, `thumb_seq` and the 0.61.1 values (`thumb_pos_x` 38, `thumb_pos_z` −13.5, `thumb_standoff` 10, `thumb_pitch` 38, `thumb_prox_len` 32, `thumb_dist_len` 28, `thumb_mcp_flex_max` 84, `thumb_ip_flex_max` 10), the swivel frames (`M_tsw`, `M_swj`, `M_sw(c)`, `M_thumb(c)`), the tendon route over the swivel and the rib (`thumb_route()`, `sw_path()`), the knot post and the sequencing asserts; `thumb_abduction` and `thumb_opposition` are removed. The saddle thumb studied for 2.1 is dropped
+- new: with `joint_type = "flex"` (default) the thumb's base joint is a covered joint whose stub is on the swivel; with `joint_type = "pin"` it is the pin joint of `pechand.scad`. The swivel pin's heads are sunk in counterbores of the fork (`pin_seat_cut`), as the wrist pins are
+- new: the thumb's base joint always has the hidden elastic cord of `flex_elastic` (`fx_elj()`), from a knot pocket in the thumb's proximal phalanx, closed by an `elastic_cap` (`fx_cap_prox()`), through a tunnel in the swivel to the knot post; the strips alone give 0.13 N·mm at the extension stop, too little to hold the thumb while the swivel turns. With the default joints one `elastic_cap` is exported (`elastic_cap_n`)
+- update: the swivel's knot post (`sw_ep`) is 9 mm more distal than in `pechand.scad`, so that with the smaller cord radius of the covered joint the swivel still turns first: `sw_seq_ratio` is about 0.74 (the assert requires < 1). For the ratio the base joint's arms come from the covered joint (`fj_re(9)`, `fj_Rk(9)`)
+- update: with `drive = "servo"` the thumb's longer stroke sets the servo seat, the drum room and the comb roof through `drum_rmax`, as in `pechand.scad` 0.61.0
+- update: the interference view checks the swivel against the palm, the plates and the thumb, and the thumb base strips against the swivel; the print layout and the part list include `thumb_swivel` and `thumb_swivel_pin`; echo of the thumb-pad to little-finger-pad distance
+- update: grip echoes at the defaults: thumb pad to little-finger pad 84.1 mm open, closest 63.3 mm at pose 1; thumb pad to index pad 61.5 mm open, 85.8 mm at pose 0.5, closest 30.0 mm at pose 1 (was: pads within 0.40 mm at pose 0.70); thumb tendon travel 18.6 mm, wrist flexion for full closure 45.9° of 48°
+- update: `docs/pechand-v2.md` (new section "Two-motion thumb", what changes, phases, checks, limits; the thumb and grasp study is marked superseded), `docs/pechand-v2-thumb-grasp.md` (superseded), `docs/pechand-v2-assembly.md` (swivel, cord and cap in step 2, parts table), `v2.html`
+- update: `tools/render/export_scene.sh --v2-wrist`, `tools/render/scene_v2_wrist.scad`, `person_wrist.py` and `marketing.py` export the swivel and its pin and move them with the swivel frame
+- note: checked with a copy of `tests/export_parts.sh` that adds the 2.0 thumb parts, for the default, `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small hand: every part watertight as one body, 0 mm³ interference at all five poses; the thumb does not overlap any finger from pose 0.6 to 1 (14.5 mm from the index at pose 1). The `auto_fit` large hand fails the mesh check: its palm export carries two loose degenerate triangles (zero area) at the distal underside near the finger stubs, already present in 0.61.1 and not caused by the thumb
+- note: whether the swivel turns before the thumb folds depends on elastic forces and friction, which are assumed
+
+#### Images – 2.0 thumb
+- update: the 2.0 page images and animations (`assets/site/v2/`: hero, dorsal, radial, half, close-up, finger, palmar, `v2-hand.mp4`, `v2-hand-palmar.mp4`), the two images on a person (`person-wrist-front.jpg`, `person-wrist-close.jpg`, at pose 0.25, with the swivel turned about 40°) and the nine 2.0 assembly images (`assets/assembly/pechand-v2-wrist-*.png`) show the two-motion thumb
+- note: the marketing images (`assets/site/marketing/`) still show the earlier 2.0 thumb
+
 ## [0.61.1] - 2026-12-06
 
 ### 2026-12-06

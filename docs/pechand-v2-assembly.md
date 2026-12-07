@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.57.0 (2026-12-02) -->
+<!-- pechand-version: 0.62.0 (2026-12-07) -->
 # PEC HAND 2.0 — assembly guide (in development)
 
 How the parts of `openscad/pechandv2.scad` go together, for the wrist-powered hand with covered
@@ -25,6 +25,7 @@ are presentation choices. The images show a right hand; a left hand is the mirro
 |---|---|---|
 | Finger and thumb joints | Printed snap pins (`<digit>_pin`, `thumb_base_pin`) and two knuckle rods (`knuckle_pin_r`, `knuckle_pin_u`) | No pins or rods. Each joint is a drum on its proximal part in a socket of its distal part, held by two TPU strips (`flex_strip`, 2 per joint, 20 per hand) |
 | Finger base joints | Fingers hinge on the shared knuckle rods | Each finger slides onto its own stub on the palm |
+| Thumb (0.62.0) | Two-motion thumb: `thumb_swivel` on `thumb_swivel_pin`, thumb pinned to the swivel with `thumb_base_pin` | The same swivel and swivel pin, with the pin heads sunk in the fork; the thumb slides onto a stub on the swivel; its base joint always has a hidden elastic cord |
 | Return force | Elastic cord over the back of each digit | The strips (whether they reopen the hand alone is a bench question); optional hidden cord in closed tunnels (`flex_elastic`) |
 | Grip pads | Flat pad bonded to the palmar flat | Domed pulp pad bonded into a pocket of the fingertip, flush with the flat; it covers the opening of the tendon tie bar |
 | Palm underside | Two flat TPU plates (0.55.0) | The same two plates on the 2.0 palm: glued `palm_plate` over the pocket, removable `palm_cover` over the residual palm |
@@ -44,10 +45,11 @@ the [1.x guide](pechand-assembly.md#1-wrist-powered-hand-arm_style--wrist-defaul
 | `flex_coupon_prox`, `flex_coupon_dist` | 1 each | As the digits | On their palmar flat | Fit test of one real joint |
 | `<digit>_prox`, `<digit>_dist` | 5 each | As 1.x | On the palmar flat | Drums and sockets print with the part; no support inside the strip slots |
 | `<digit>_pad` | 5 | TPU 95A | Bond face down, domed face up | Pulp pads |
-| `palm` | 1 | As 1.x | On the palm's underside (`z_pb`) | Carries the five base-joint stubs |
+| `palm` | 1 | As 1.x | On the palm's underside (`z_pb`) | Carries the four finger base-joint stubs, the swivel tongue and the knot post |
+| `thumb_swivel`, `thumb_swivel_pin` | 1 each | As the digits | As exported | Carries the thumb's base-joint stub; the pin's heads sit sunk in the fork |
 | `palm_plate`, `palm_cover` | 1 each | TPU 95A | Flat, as exported | As in 0.55.0 |
-| `elastic_cap` | 10 | As the digits | As exported | Only with `joint_type = "pin"` or `flex_elastic = true` |
-| Pins and knuckle rods | — | — | — | Not used with covered joints; `wrist_pin` ×2 as in 1.x |
+| `elastic_cap` | 1 (9 with `joint_type = "pin"` or `flex_elastic = true`) | As the digits | As exported | The one cap closes the knot pocket of the thumb's proximal phalanx |
+| Pins and knuckle rods | — | — | — | Not used with covered joints, except `thumb_swivel_pin`; `wrist_pin` ×2 as in 1.x |
 
 Materials are those assumed in the reference BOM; the TPU grade, the strip fit and the adhesive are
 bench-test items (no strength claim).
@@ -81,8 +83,13 @@ the strip heads. Check that the joint moves freely between its stops. Repeat for
 
 **Step 2 — digits to the palm (base joints).** Each finger's base joint is a stub on the palm with
 the same drum and strip slots. Lay two strips into the slots of each stub, then slide the finger's
-proximal phalanx onto its stub along the stub's axis; the thumb goes onto its stub at the thumb base
-the same way. There are no knuckle rods or pins to fit. Check each joint between its stops.
+proximal phalanx onto its stub along the stub's axis. The thumb's base-joint stub is on
+`thumb_swivel`: lay its two strips in, then thread the elastic cord (2.0 keeps it on this joint even
+with `flex_elastic = false`) through the tunnel of the swivel, slide the thumb's proximal phalanx onto
+the stub, knot the cord in the pocket on the back of the phalanx and press its `elastic_cap` in. Slide
+the swivel's fork onto the palm's swivel tongue and push `thumb_swivel_pin` through until both heads
+sit sunk in the fork; tie the cord's other end at the knot post on the radial palm wall. There are no
+knuckle rods to fit. Check each joint between its stops, and that the swivel turns freely.
 
 ![Step 2: digits to the palm](../assets/assembly/pechand-v2-wrist-02-digits.png)
 
@@ -139,7 +146,8 @@ drawn).
 
 The digits are assembled with pins and knuckle rods as in steps 1 and 2 of the 1.x guide. The
 elastic cord runs over the back of each digit as in 1.x, but its knot pockets on the palm and on
-each fingertip are closed by printed caps (`elastic_cap`, 10): knot the cord in the pocket, then
+each fingertip are closed by printed caps (`elastic_cap`, 9; the thumb's cord ends at the knot post
+on the palm): knot the cord in the pocket, then
 press the cap in until it sits on its ledge. Tendons, plates, sliders, lid and pads follow steps 4
 to 8 above.
 

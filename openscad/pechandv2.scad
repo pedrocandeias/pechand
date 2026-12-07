@@ -1,4 +1,4 @@
-// pechand-version: 0.59.0 (2026-12-02)
+// pechand-version: 0.62.0 (2026-12-07)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -36,8 +36,9 @@
 //   (shoulder variant), servo_tray, servo_cover (drive = "servo", wrist variant),
 //   servo_drum (wrist variant with drive = "servo", and shoulder variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
-//   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u (joint_type = "pin" only), wrist_pin,
-//   palm_cover, palm_plate, elastic_cap (x10; flex: only with flex_elastic), coupon, coupon_lid, flex_coupon_prox,
+//   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u (joint_type = "pin" only), thumb_swivel,
+//   thumb_swivel_pin, wrist_pin, palm_cover, palm_plate, elastic_cap (x9; flex: x1 for the thumb, x9 with flex_elastic),
+//   coupon, coupon_lid, flex_coupon_prox,
 //   flex_coupon_dist, flex_strip_card, flex_strip (x20, joint_type = "flex")
 //   with <digit> = index | middle | ring | little | thumb
 //
@@ -54,7 +55,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
+part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_swivel, thumb_swivel_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -147,22 +148,28 @@ nail_depth = 0.4; // [0:0.1:0.8]
 nail_w = 0.66; // [0.4:0.01:0.85]
 
 /* [4. Thumb] */
-thumb_prox_len = 36; // [24:1:50]
-thumb_dist_len = 32; // [20:1:45]
+thumb_prox_len = 32; // [24:1:50]
+thumb_dist_len = 28; // [20:1:45]
 thumb_width = 19; // [14:0.5:26]
 thumb_thick = 15; // [12:0.5:20]
-// Thumb base position along the palm (must sit on the solid knuckle block)
-thumb_pos_x = 58; // [40:1:90]
-// Thumb base height relative to the wrist axis
-thumb_pos_z = -8; // [-12:0.5:12]
-// Stand-off of the thumb axis from the palm side
-thumb_standoff = 10; // [4:0.5:12]
-// Abduction: thumb swung away from the index in the palm plane
-thumb_abduction = 25; // [10:1:70]
-// Palmar tilt of the thumb
-thumb_pitch = 27; // [-10:1:30]
-// Opposition: roll of the thumb flexion plane towards the palm
-thumb_opposition = 33; // [0:1:90]
+// Thumb base: two motions in sequence (as pechand.scad 0.61). At rest the thumb lies straight beside the
+// palm, pointing distally. Motion 1 swings it about a pin normal to the palm (swivel) until it points
+// radially, against a stop; motion 2 then folds it over the palm about its base joint at the end of the
+// swivel link (axis parallel to the fingers), the tip joint flexing too. One tendon drives both.
+// Swivel pin position along the palm, from the wrist axis
+thumb_pos_x = 38; // [20:1:90]
+// Swivel pin: height of the swivel link's mid-plane relative to the wrist axis
+thumb_pos_z = -13.5; // [-16:0.5:12]
+// Stand-off of the swivel pin from the palm side
+thumb_standoff = 10; // [4:0.5:18]
+// Swivel link: swivel pin to the thumb's base joint
+thumb_link_len = 20; // [14:0.5:30]
+// Motion 1: swing of the thumb about the swivel pin, from pointing distally (0) to its stop (90 = radially)
+thumb_swing_max = 94; // [45:1:100]
+// Palmar tilt of the thumb at its base joint (0 = in the palm plane at rest)
+thumb_pitch = 38; // [-10:0.5:45]
+// Share of the closing stroke taken by motion 1 (the pose at which the swivel reaches its stop)
+thumb_seq = 0.58; // [0.1:0.01:0.7]
 
 /* [5. Rest posture and joint travel (degrees)] */
 // Flexion of the knuckles at the extension stop (relaxed, slightly cupped hand)
@@ -174,14 +181,14 @@ mcp_rest_ulnar_extra = 5; // [0:1:12]
 // Graded rest cascade: extra middle-joint flexion at the extension stop, per finger [index, middle, ring, little], added to pip_rest_flex (0 for the index keeps the pinch tuning)
 pip_rest_extra = [0, 3, 6, 9];
 // Flexion of the thumb tip joint at the extension stop
-thumb_ip_rest_flex = 20; // [0:1:35]
+thumb_ip_rest_flex = 10; // [0:1:35]
 // Travel from the extension stop to the flexion stop
 mcp_flex_max = 80; // [40:1:90]
 // 2.0: less base-joint flexion for the little finger only (deg off its flexion stop), so that its closed fingertip clears the palm's underside (plates)
 little_mcp_flex_cut = 4; // [0:0.5:10]
 pip_flex_max = 85; // [40:1:90]
-thumb_mcp_flex_max = 45; // [20:1:90]
-thumb_ip_flex_max = 50; // [20:1:90]
+thumb_mcp_flex_max = 84; // [20:1:150]
+thumb_ip_flex_max = 10; // [10:1:90]
 // Wrist flexion available to the user for actuation
 wrist_flex_max = 48; // [20:1:70]
 
@@ -446,7 +453,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.59.0";
+pechand_version = "0.62.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -585,7 +592,7 @@ z_pb = z_cut - palm_deep;                                // palm bed plane (prin
 deep_x1 = palm_cover_start > 0 ? palm_cover_start : palm_x0 + palm_deep;   // full depth from here
 function deep(x) = palm_deep * clamp01((x - palm_x0) / (deep_x1 - palm_x0));
 heel_ang = atan(palm_deep / (deep_x1 - palm_x0));       // palmar heel slope from the bed plane
-thumb_x_e = auto_fit ? max(cav_end + 12, min(palm_len - 20, thumb_pos_x * fit_l)) : thumb_pos_x;
+thumb_x_e = auto_fit ? thumb_pos_x * fit_l : thumb_pos_x;
 edge_r = 1.2;                                            // rim radius on lugs and hinge arms (skin-facing edges)
 lug_blend_len = 14;                                      // length over which the wrist lugs fade into the palm wall (2.0: short, so the palm is not widest at the wrist)
 thenar_r0 = 4;                                           // radius of the thumb mound at its proximal end
@@ -734,17 +741,80 @@ function palm_warp(q, zmin) = let (w = warp_w(q[0]), d = warp_d(q[1]))
 M_knuckle = Tm([palm_len, y_split, mcp_axis_z]);
 M_grp_r = M_knuckle * Rym(mcp_rest_flex);
 M_grp_u = M_knuckle * Rzm(-knuckle_sweep_angle) * Rxm(palm_arch_angle) * Rym(mcp_rest_flex + mcp_rest_ulnar_extra);
-M_thumb = Tm([thumb_x_e, hyp(thumb_x_e) + thumb_standoff, thumb_pos_z])
-          * Rzm(thumb_abduction) * Rym(thumb_pitch) * Rxm(-thumb_opposition);
+// Thumb: the swivel pin is normal to the palm (palm-plane frame M_tsw, +X along the link at rest).
+// M_swj is the swivel's joint frame for the joint primitives: its local Y is the palm normal, so a
+// positive turn swings the link radially and the primitives' palmar side (-Z) faces radially.
+// The closing stroke c is split: motion 1 (swivel) takes 0..thumb_seq, motion 2 (fold) the rest.
+M_tsw = Tm([thumb_x_e, hyp(thumb_x_e) + thumb_standoff, thumb_pos_z]);
+M_swj = M_tsw * Rxm(90);
+function tc1(c) = min(1, c / thumb_seq);
+function tc2(c) = max(0, (c - thumb_seq) / (1 - thumb_seq));
+function M_sw(c) = M_tsw * Rzm(tc1(c) * thumb_swing_max);
+function M_thumb(c = 0) = M_sw(c) * Tm([thumb_link_len, 0, 0]) * Rym(thumb_pitch);
 M_D = Tm([palm_x0, 0, zfA]) * Rym(facet_ang);            // dorsal facet frame
-function Mf(i) = i == 4 ? M_thumb : (i < 2 ? M_grp_r : M_grp_u) * Tm([0, dyl[i], 0]);
-function Mp(i, c) = Mf(i) * Rym(c * dFlex1[i]);
-function Md(i, c) = Mp(i, c) * Tm([dL1[i], 0, 0]) * Rym(dRest2[i] + c * dFlex2[i]);
+function dcl(i, c) = i == 4 ? tc2(c) : c;                // share of the stroke at the digit's own joints
+function Mf(i, c = 0) = i == 4 ? M_thumb(c) : (i < 2 ? M_grp_r : M_grp_u) * Tm([0, dyl[i], 0]);
+function Mp(i, c) = Mf(i, c) * Rym(dcl(i, c) * dFlex1[i]);
+function Md(i, c) = Mp(i, c) * Tm([dL1[i], 0, 0]) * Rym(dRest2[i] + dcl(i, c) * dFlex2[i]);
 
+// Thumb swivel (motion 1). The swivel part has a fork (ears above and below) round the palm's swivel
+// tongue at the pin and, at the end of its link, the tongue of the thumb's base joint. Its boss is round
+// (no flat: its bed face is the underside of the fork). Built in the M_tsw frame, placed by M_sw(c).
+sw_Re = dRe[4];                                          // boss radius (as the thumb's base joint)
+sw_W = dW[4];                                            // height of the fork along the pin
+sw_tg = dWt1[4];                                         // thickness of the palm's swivel tongue
+// The thumb tendon leaves the thumb's base joint, runs back along the link in an open groove on its
+// radial face, in the lower fork plate, and round the proximal side of the boss to a guide on the palm
+// (thumb_gd), from where the rib takes it to the dorsal run. Pulling it turns the swivel radially: at
+// rest it wraps the boss (lever arm sw_rg); towards the stop it leaves the boss (see sw_arm).
+sw_zg = -(sw_tg / 2 + side_gap + tendon_hole_d / 2 + 1.2);   // groove level below the link's mid-plane
+sw_rg = sw_Re - tendon_hole_d / 2;                       // tendon radius round the boss
+thumb_gd = [-(sw_Re + joint_gap + 4.5), -(thumb_standoff - 1.5), sw_zg];   // guide, M_tsw frame
+thumb_gp = xf(M_tsw, thumb_gd);                          // guide, palm frame
+sw_ag = atan2(thumb_gd[1], thumb_gd[0]) + 360;           // direction of the guide from the pin (deg, 180..270)
+sw_at = sw_ag - acos(sw_rg / norm([thumb_gd[0], thumb_gd[1]]));   // where the tendon leaves the boss towards the guide
+// Tendon lever arm about the swivel pin at swing a, and the tendon length from the link to the guide
+function sw_E(a) = sw_rg * [cos(90 + a), sin(90 + a)];  // where the tendon reaches the boss from the link
+function sw_arm(a) = 90 + a <= sw_at ? sw_rg
+    : let (E = sw_E(a), G = [thumb_gd[0], thumb_gd[1]]) (E[0] * G[1] - E[1] * G[0]) / norm(G - E);
+function sw_len(a) = 90 + a <= sw_at
+    ? sw_rg * (sw_at - 90 - a) * PI / 180 + sqrt(pow(norm([thumb_gd[0], thumb_gd[1]]), 2) - sw_rg * sw_rg)
+    : norm([thumb_gd[0], thumb_gd[1]] - sw_E(a));
+sw_travel = sw_len(0) - sw_len(thumb_swing_max);
+// One return elastic serves both motions: from the thumb's distal phalanx over the base joint, along
+// a groove on the link's dorsal face, it leaves the link at sw_ek and runs to a knot post on the palm's
+// radial wall (sw_ep), distal of the pin and above the link. Its turning moment about the swivel pin
+// (sw_el_arm, positive = back towards the rest stop) is checked at rest and at the stop. With one
+// elastic the order of the motions follows from the lever arms: the swivel turns at a lower tendon
+// pull than the fold (sw_seq_ratio < 1), so it goes first when closing and last when opening.
+sw_ek = [sw_Re - 1, 0];                                  // where the elastic leaves the link, M_tsw frame (x, y)
+sw_ep = [15, -(thumb_standoff - 1.5)];                   // knot post, M_tsw frame (x, y); 2.0: 9 mm more distal than in pechand.scad, so the
+                                                         // swivel still turns first with the covered joint's smaller cord radius (sw_seq_ratio)
+function sw_el_arm(a) = let (K = [sw_ek[0] * cos(a) - sw_ek[1] * sin(a), sw_ek[0] * sin(a) + sw_ek[1] * cos(a)], d = sw_ep - K)
+    -(K[0] * d[1] - K[1] * d[0]) / norm(d);
+sw_post_z0 = thumb_pos_z + sw_W / 2 + 2;                 // the post stands clear above the link
+sw_post_h = 6;                                           // post height
+sw_post_r = knot_d / 2 + 1.6;                            // post radius
+sw_ehole = elastic_d + 0.6;                              // elastic hole through the post; the knot sits on top
+// sw_seq_ratio (the order of the two motions) is computed after the flex-joint sizes, below fx_M.
+// Thumb tendon route (palm frame): from the guide beside the swivel it climbs the outside of the radial
+// wall in a rib (thumb_rib) to the dorsal run, so it stays clear of the limb room. The cavity clearance
+// is checked by intersecting the route with palm_cavity().
+thumb_rib_wall = 1.6;                                    // wall of the rib round the thumb tendon bore
+function thumb_route() = let (G = thumb_gp, x = G[0], C = xf(M_D, [p2uv(4)[0], p2uv(4)[1], -run_ctr]))
+    [G,
+     [x - 2, hyp(x - 2) + 1, lerp(G[2], C[2], 0.5)],
+     [x - 5, hyp(x - 5) - 3, C[2] - 2],
+     C];
+// Thumb tendon over the swivel at pose c (palm frame): along the link's groove, round the boss to where it leaves
+function sw_path(c) = let (a = tc1(c) * thumb_swing_max)
+    concat([xf(M_sw(c), [sw_Re + 2.5, sw_rg, sw_zg])],
+           90 + a < sw_at ? [for (t = [0:0.5:1]) let (b = lerp(90 + a, sw_at, t)) xf(M_tsw, [sw_rg * cos(b), sw_rg * sin(b), sw_zg])]
+                          : [xf(M_tsw, [sw_rg * cos(90 + a), sw_rg * sin(90 + a), sw_zg])]);
 // Tendon routing points on the dorsal facet (facet frame u, v)
 function fu(x) = (x - palm_x0) / cos(facet_ang);
 function p2uv(i) = i == 4
-    ? [fu(thumb_x_e - 6), p2uv(0)[1] + 4.7]            // just radial of the index exit
+    ? [fu(thumb_gp[0] - 6), p2uv(0)[1] + 4.7]          // just radial of the index exit
     : let (g = xf(Mf(i), [-(dRe[i] + joint_gap + palm_run + palm_rise), 0, 0])) [fu(g[0]), g[1] * cover_pinch];
 u_a = fl_rim;
 u_fl = u_a + 1.5;
@@ -885,7 +955,7 @@ function fj_zlo(j) = min([for (b = fj_bl(j)) for (q = fx_arc_pts(b, fj_h(j), 8))
 // Bands across the joint (Y, symmetric): drum |y| < fx_yc, side_gap, strip band to fx_y_ck, cheek beyond.
 // Drum width: flex_drum_w, at least the tendon slot (and with flex_elastic the cord tunnel) with a min_wall each side.
 fx_dt = elastic_tunnel_h;                                  // cord tunnel diameter (flex_elastic)
-fx_drum_w = max(flex_drum_w, tendon_slot_w + 2 * min_wall, flex_elastic ? fx_dt + 2 * min_wall : 0);
+fx_drum_w = max(flex_drum_w, tendon_slot_w + 2 * min_wall, fx_dt + 2 * min_wall);   // the thumb's base joint always has the cord tunnel
 fx_yc = fx_drum_w / 2;
 fx_y2 = fx_yc + side_gap;
 fx_ysi = fx_y2 + flex_wall_in;                             // inner face of the strip slots
@@ -927,10 +997,25 @@ function fj_pe(j) = fj_re(j) * [cos(fj_psi(j)), sin(fj_psi(j))];   // exit point
 function fj_pd(j) = [sin(fj_psi(j)), -cos(fj_psi(j))];             // cord direction there
 function fj_p1(j) = fj_pe(j) + (sqrt(pow(fx_RK[j] + joint_gap, 2) - pow(fj_re(j), 2)) + 0.3) * fj_pd(j);
 function fx_ex(i) = dRe[i] + 10;                                   // fingertip knot pocket (flex_elastic)
+// joints with the elastic option's cord tunnel: all with flex_elastic; otherwise the thumb's base joint (j = 9), whose
+// cord is the swivel's return elastic: from a knot pocket in the thumb's proximal phalanx (fx_px) under the hood,
+// round the drum and back through the swivel link to the knot post on the palm
+function fx_elj(j) = flex_elastic || j == 9;
+elastic_cap_n = flex && !flex_elastic ? 1 : 9;                        // knot pockets closed by caps (the thumb's palm end is the knot post)
+fx_px = dRe[4] + 8;                                                  // thumb knot pocket on the proximal phalanx (without flex_elastic)
+function fx_pzs() = dRe[4] * (1 + finger_swell_h * seg(fx_px / dL1[4]));   // its surface height
 // Return moment of the two strips of a joint (linear beam, small strain): M = 2 E I theta / l, I = w t^3 / 12.
 // Assumed flexural modulus of TPU 95A: fx_E_lo .. fx_E_hi MPa (not measured; printed TPU varies widely).
 fx_E_lo = 20; fx_E_hi = 60;
 function fx_M(E, b) = 2 * E * fx_sw * pow(flex_strip_t, 3) / 12 * (b * PI / 180) / flex_strip_l;
+// Thumb: tendon pull (per unit elastic tension) at which each motion starts: the swivel against the elastic's
+// swivel arm, the fold against the elastic's arm at the base joint. Pin joints: the cord runs dRe - 1 dorsal of
+// the axis and the tendon rt palmar of it. Covered joints: the strips hardly hold the open thumb (fx_M at
+// flex_pre), so the thumb's base joint always has the elastic option's cord (radius fj_re(9) on the drum); the
+// tendon's arm is the mean over the first 5 deg of the travel through the drum.
+sw_arm_e = flex ? fj_re(9) : dRe[4] - 1;
+sw_arm_t = flex ? joint_travel(fj_Rk(9), 0, 5, dFlex1[4]) / (5 * PI / 180) : rt;
+sw_seq_ratio = (sw_el_arm(0) / sw_arm(0)) / (sw_arm_e / sw_arm_t);
 
 // Grip metric: distance between the thumb pad and the index pad centres
 function pad_point(i, c) = xf(Md(i, c), [dL2[i] * 0.75, 0, -dZb[i]]);
@@ -938,6 +1023,11 @@ function grip_aperture(c) = norm(pad_point(4, c) - pad_point(0, c));
 pinch_scan = [for (k = [0:50]) [grip_aperture(k / 50), k / 50]];
 pinch_min = min([for (p = pinch_scan) p[0]]);
 pinch_pose = [for (p = pinch_scan) if (p[0] == pinch_min) p[1]][0];
+// Grip metric of the two-motion thumb: thumb pad to little-finger pad over the closing stroke (same pose for
+// all digits); the thumb and the little finger close round an object as an open ring
+ring_scan = [for (k = [0:50]) [norm(pad_point(4, k / 50) - pad_point(3, k / 50)), k / 50]];
+ring_min = min([for (p = ring_scan) p[0]]);
+ring_pose = [for (p = ring_scan) if (p[0] == ring_min) p[1]][0];
 
 // ---------------------------------------------------------------------------
 //  Tendon travel estimate
@@ -958,7 +1048,7 @@ function digit_travel(i, c = 1) = flex
       + joint_travel(fj_Rk(i), dRest2[i], dRest2[i] + c * dFlex2[i], dRest2[i] + dFlex2[i])   // flex: the tendon runs through the drum
     : joint_travel(dRe[i], 0, c * dFlex1[i], dFlex1[i])
     + joint_travel(dRe[i], dRest2[i], dRest2[i] + c * dFlex2[i], dRest2[i] + dFlex2[i]);
-travel_req = [for (i = [0:4]) digit_travel(i)];
+travel_req = [for (i = [0:4]) digit_travel(i) + (i == 4 ? sw_travel : 0)];   // thumb: plus the swivel
 travel_max = max(travel_req);
 
 // Servo drive (wrist variant): a covered pod on the crown of the gauntlet, in place of the
@@ -969,7 +1059,8 @@ travel_max = max(travel_req);
 servo_on = drive == "servo";
 noact = humeral || servo_on;                             // gauntlet without the tensioner block
 drum_rf = max([for (i = [0:3]) travel_req[i]]) / (servo_sweep * PI / 180);   // large step: finger stroke over servo_sweep
-drum_rt = travel_req[4] / (servo_sweep * PI / 180);                          // small step: thumb stroke
+drum_rt = travel_req[4] / (servo_sweep * PI / 180);                          // thumb step: thumb stroke (since the two-motion thumb the larger one)
+drum_rmax = max(drum_rf, drum_rt);                       // larger step: sets the pod's room for the drums
 drum_gw = 2.4;                                           // width of the thumb groove
 drum_nb = servo_count == 1 ? 4 : 3;                      // most finger tendons that share the large groove
 drum_tp = tendon_d + 0.2;                                // pitch of the tendons lying side by side in it
@@ -980,10 +1071,10 @@ drum_w = 3 * drum_ft + drum_gb + drum_gw;
 tr_floor = 1.6;                                          // pod floor over the gauntlet
 tr_hb = servo_body[2] / 2;                               // servos are centred on the centre line, shafts sideways
 tr_ytab = -tr_hb + servo_tab[2];                         // underside of the tabs (for the servo whose drum is on +Y)
-tr_zf = max(4, drum_rf + drum_rim + 1.5 - servo_body[1] / 2);   // servo seat above the crown
+tr_zf = max(4, drum_rmax + drum_rim + 1.5 - servo_body[1] / 2);   // servo seat above the crown
 tr_zax = tr_zf + servo_body[1] / 2;                      // servo shaft axis = split plane between base and cover
 tr_yd = tr_hb + 1 + drum_w;                              // outer face of a drum
-tr_zd = tr_zax + drum_rf + drum_rim + 0.8;               // top of a drum, with clearance
+tr_zd = tr_zax + drum_rmax + drum_rim + 0.8;               // top of a drum, with clearance
 pod_drop = 6;                                            // the pod's widest level, below the crown
 pod_n = 4;
 tr_yb = tr_hb + servo_fit + 1.6;                         // side face of a servo cradle
@@ -1222,8 +1313,23 @@ assert(z_cut < -lug_r + 3, "palm_thick too small: wrist lugs are not covered by 
 assert(cav_end + 6 <= palm_len - Re_max - joint_gap - palm_run - palm_rise - grp_len[1] * sin(knuckle_sweep_angle),
        str("knuckle block too short: stump_len can be at most ",
            palm_len - Re_max - joint_gap - palm_run - palm_rise - grp_len[1] * sin(knuckle_sweep_angle) - 6 - pad_t, " mm for this palm_len"));
-assert(thumb_x_e >= cav_end + 12, "thumb_pos_x must sit on the solid knuckle block");
-assert(thumb_x_e <= palm_len - 20, "thumb_pos_x too close to the index knuckle");
+assert(thumb_x_e >= palm_x0 + 20 && thumb_x_e <= palm_len - sw_Re, "thumb_pos_x: the swivel pin must lie between the wrist lug and the knuckles");
+assert(thumb_standoff >= sw_Re + 2 && thumb_standoff <= 18, "thumb_standoff: the swivel boss must stand outside the palm wall (at least its radius + 2 mm), at most 18 mm");
+assert(thumb_pos_z - sw_tg / 2 >= z_pb + 2 * min_wall && thumb_pos_z <= 12,
+       "thumb_pos_z: the palm's swivel tongue must stay above the bed plane");
+assert(thumb_link_len >= sw_Re + joint_gap + dRe[4] + 2,
+       "thumb_link_len: the thumb's base-joint ears would sweep into the swivel's fork");
+assert(thumb_swing_max >= 45 && thumb_swing_max <= 100 && 90 + thumb_swing_max <= sw_ag - 10,
+       "thumb_swing_max: 45..100 deg, and the tendon must still turn the swivel at the stop (guide too far radial)");
+assert(sw_arm(0) >= 2 && sw_arm(thumb_swing_max) >= 2, str("thumb swivel: tendon lever arm below 2 mm (rest ", sw_arm(0), ", stop ", sw_arm(thumb_swing_max), ")"));
+assert(sw_el_arm(0) >= 1 && sw_el_arm(thumb_swing_max) >= 1,
+       str("thumb swivel: the return elastic does not turn it back (lever arm rest ", sw_el_arm(0), ", stop ", sw_el_arm(thumb_swing_max), " mm)"));
+assert(sw_seq_ratio < 1, str("thumb: the fold would start before the swivel (one elastic; ratio ", sw_seq_ratio, "): move the knot post or the tendon guide"));
+assert(thumb_pitch >= -10 && thumb_pitch <= 45, "thumb_pitch: -10..45 deg");
+assert(thumb_seq >= 0.1 && thumb_seq <= 0.7, "thumb_seq: 0.1..0.7");
+assert(sw_zg - tendon_hole_d / 2 >= -sw_W / 2 + 2 * min_wall, "thumb swivel: tendon groove too close to the underside of the fork");
+assert(thumb_ip_rest_flex >= 0 && thumb_ip_rest_flex <= 35 && thumb_mcp_flex_max >= 20 && thumb_mcp_flex_max <= 150
+       && thumb_ip_flex_max >= 10 && thumb_ip_flex_max <= 90, "thumb joint angles out of range");
 assert(facet_half(palm_x0 + u_b * cos(facet_ang)) >= w_b + 0.5 && facet_half(palm_x0) >= w_a + 0.5,
        "dorsal tendon runs reach beyond the flat dorsal facet: raise palm_facet_depth, palm_exp or palm_width");
 assert(knuckle_round >= 0 && knuckle_round <= Re_max - 3.5, "knuckle_round leaves less than 3.5 mm of extension stop face");
@@ -1401,7 +1507,7 @@ assert(!shoulder || (lug_r + 2 <= g_d0 && lock_r + lock_tab_r + 1 <= g_d0 && sf_
        "shoulder variant: the elbow fork or the forearm housing does not fit: the upper-arm sections must start at least lug_r + 2 and lock_r + lock_tab_r + 1 mm from the elbow axis, the tongue must be 4 lug_r thick, and the housing (elbow_dist minus the upper arm's half width) must hold the two servo rows and 24 mm for the button and switch");
 assert(!shoulder || (servo_input == "button" && sf_ys - drum_rim >= 1
                      && min([for (k = [0:servo_count - 1], dx = [-1, 0, 1], dy = [-1, 1])
-                             sf_zi(-(sf_dx(k) + dx * (drum_rf + drum_rim)), sf_sy(k) + dy * (drum_rf + drum_rim)) - sf_zdt]) >= 1
+                             sf_zi(-(sf_dx(k) + dx * (drum_rmax + drum_rim)), sf_sy(k) + dy * (drum_rmax + drum_rim)) - sf_zdt]) >= 1
                      && min([for (z = [z_cut, sf_pcb_z0 + sf_pcb_size[1] + 1]) sf_yi(-(sf_pcb_x0 + sf_pcb_size[0]), z)])
                         - (sf_pcb_y + sf_pcb_size[2] + sf_pcb_side_h[0] + servo_fit) >= 1
                      && min([for (z = [z_cut, sf_cell_z + cell_r]) sf_yi(-(sf_cell_x + battery_size[0] / 2), z)]) + sf_cell_y - cell_r >= 1
@@ -1445,8 +1551,9 @@ echo(str("Palm: ", palm_deep, " mm deeper than z_cut from ", deep_x1, " mm (bed 
 echo(str("Actuator interface: stroke >= ", travel_max, " mm per tendon, tendon pitch ", act_pitch,
          " mm, tendon line ", act_axis_z, " mm above deck, slider adjustment ", act_adjust, " mm"));
 echo(str("Fingertips to the palm's underside (plates) at pose 1 [index..little] mm: ", [for (i = [0:3]) cover_tip_gap(i)]));
+echo(str("Thumb pad to little-finger pad: ", ring_scan[0][0], " mm open, closest ", ring_min, " mm at pose ", ring_pose));
 echo(str("Grip aperture, thumb pad to index pad: ", grip_aperture(0), " mm open, ", grip_aperture(0.5),
-         " mm at pose 0.5; pads meet (", pinch_min, " mm) at pose ", pinch_pose));
+         " mm at pose 0.5; ", pinch_min < 3 ? "pads meet (" : "pads closest (", pinch_min, " mm) at pose ", pinch_pose));
 echo(str("Fingertip to palm underside at pose 1 [index..little] mm: ",
          [for (i = [0:3]) z_cut - xf(Md(i, 1), [dL2[i], 0, -dZb[i]])[2]]));
 echo(str("Palmar flat width, least along the proximal / distal phalanx [index..thumb] mm: ", [for (i = [0:4]) min(prox_flat_w(i))],
@@ -1962,10 +2069,10 @@ module palm_lighten() {
         loft([for (k = [0:4]) palm_ring_c(lerp(cav_end - 8, palm_len, k / 4), 1)]);
         multmatrix(M_grp_r) translate([-keep_x, -500, -500]) cube(1000);
         multmatrix(M_grp_u) translate([-keep_x, -500, -500]) cube(1000);
-        multmatrix(M_thumb) y_cyl(2 * (dRe[4] + 10), dW[4] + 12);
+        multmatrix(M_tsw) cylinder(r = sw_Re + thumb_standoff + 6, h = sw_W + 12, center = true);
         for (i = [0:4]) {
             p = p2uv(i);
-            B = xf(Mf(i), [-(dRe[i] + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]);
+            B = i == 4 ? thumb_gp : xf(Mf(i), [-(dRe[i] + joint_gap + palm_run), 0, -rt]);
             C = xf(M_D, [p[0], p[1], -run_ctr]);
             hull() for (q = [B, C], dz = [0, 60]) translate(q + [0, 0, dz]) sphere(d = dk, $fn = 16);
         }
@@ -2164,13 +2271,73 @@ module chin_under2d() {
     polygon([[-(chin_drop + 6), -(chin_edge + chin_drop)], [0, -(chin_edge - 6)], [50, -(chin_edge - 6)], [50, -200], [-(chin_drop + 6), -200]]);
 }
 module thumb_stub() {
-    Re = dRe[4];
+    // support of the swivel tongue: from behind the pin to the radial wall, blended down to the wrist
     hull() {
-        multmatrix(M_thumb)
-            loft([for (x = [-(Re + joint_gap + 9), 0]) dring(x, dW[4] / 2, Re, Re)]);
-        for (t = [0, 0.5, 1]) let (x = thumb_x_e + 6 - thenar_len * t, r = lerp(Re, thenar_r0, t * t))
-            translate([x, hyp(x) - r, lerp(thumb_pos_z + 2, thenar_z0, t)]) sphere(r = r);
+        multmatrix(M_tsw) translate([-(sw_Re + joint_gap + 3), 0, 0]) cylinder(r = sw_Re + 0.3, h = sw_W, center = true);   // 0.3 proud of the tongue flat: no coincident faces
+        for (t = [0, 0.5, 1]) let (x = thumb_x_e - 4 - thenar_len * t, r = lerp(sw_Re, thenar_r0, t * t))
+            translate([x, hyp(x) - r, lerp(thumb_pos_z, thenar_z0, t)]) sphere(r = r);
     }
+}
+// Knot post of the thumb's return elastic on the radial wall, above the swivel link.
+module sw_post() {
+    P = xf(M_tsw, [sw_ep[0], sw_ep[1], 0]);
+    hull() for (dy = [0, -(sw_post_r + 2)]) translate([P[0], P[1] + dy, sw_post_z0]) cylinder(r = sw_post_r, h = sw_post_h);
+}
+module sw_post_cut() {
+    P = xf(M_tsw, [sw_ep[0], sw_ep[1], 0]);
+    translate([P[0], P[1], sw_post_z0 - 1]) {
+        cylinder(d = sw_ehole, h = sw_post_h + 2, $fn = 16);
+        translate([0, 0, sw_post_h - 1]) cylinder(d = knot_d + 1, h = 3, $fn = 20);   // knot seat on top
+    }
+}
+// Thumb swivel (motion 1), in the M_tsw frame: fork round the palm's swivel tongue, link, and at the end of the
+// link the palm side of the thumb's base joint: with pin joints a tongue and the thumb base pin, with covered
+// joints (2.0 default) the drum side of the flex joint (as fj_palm_stub on the palm for the fingers).
+// The swivel pin is a printed snap pin whose heads sit sunk in counterbores in both faces of the fork.
+// Bed face: the underside of the fork.
+module thumb_swivel_make() {
+    Re = dRe[4];
+    MT = Tm([thumb_link_len, 0, 0]) * Rym(thumb_pitch);    // thumb base joint
+    difference() {
+        union() {
+            difference() {
+                multmatrix(Rxm(90)) xz_extrude(sw_W) ear2d(sw_Re, sw_Re, thumb_link_len);
+                if (!flex) multmatrix(MT) shoulder_cut(Re, dZb[4], dFlex1[4], dW[4] + 1.5);   // room for the thumb's ears
+                multmatrix(Rxm(90)) slot_cut(sw_Re, sw_Re, thumb_swing_max, sw_tg);
+            }
+            if (!flex) multmatrix(MT) tongue(Re, dZb[4], dWt1[4]);
+            // covered joint: the thumb section from the link to the axis, and the drum side of the joint
+            if (flex) multmatrix(MT) {
+                loft([for (x = [-4, 0]) dring(x, dW[4] / 2, Re, Re)]);   // short: the joint is pitched, a longer piece rises into the fork
+                fj_palm_stub(4);
+            }
+        }
+        if (flex) pv() multmatrix(MT) fj_prox_cuts(9, fj_palm_ylim(4));
+        multmatrix(Rxm(90)) y_cyl(pin_run_d, sw_W + 4);       // swivel pin, running in the fork
+        if (snap) multmatrix(Rxm(90)) pin_seat_cut(sw_W, [-1, 1]);
+        if (!flex) multmatrix(MT) y_cyl(pin_hold_d, dW[4] + 4);   // thumb base pin
+        // tendon: out of the base joint, back along an open groove on the radial face, round the boss
+        channel([xf(MT, [-(Re + joint_gap) + 0.5, 0, -rt]), [sw_Re + 2.5, sw_rg, sw_zg], [0, sw_rg, sw_zg]], tendon_hole_d);
+        if (!flex) multmatrix(MT) tendon_slot(Re, dZb[4], 0, dFlex1[4]);
+        translate([0, 0, sw_zg]) rotate(85) rotate_extrude(angle = sw_at - 80, $fn = 48) translate([sw_rg, 0]) circle(d = tendon_hole_d, $fn = 12);
+        // return elastic. Pin joints: groove over the base joint and along the link's dorsal face to where it
+        // leaves (sw_ek). Covered joints: a closed tunnel from the top of the drum (the elastic option's cord,
+        // always on for the thumb's base joint) back through the link to an exit on its dorsal face at sw_ek
+        if (!flex) {
+            multmatrix(MT) translate([-(Re + joint_gap + 4), -elastic_w / 2, Re - elastic_depth]) cube([2 * Re + joint_gap + 5, elastic_w, 30]);
+            translate([sw_ek[0] - 1, -elastic_w / 2, sw_W / 2 - elastic_depth]) cube([thumb_link_len, elastic_w, 30]);
+        }
+        if (flex) channel([xf(MT, [0.01, 0, fj_re(9)]), xf(MT, [-(Re + joint_gap + 3), 0, fj_re(9)]),
+                           [sw_ek[0] + 3, 0, sw_W / 2 - fx_dt / 2 - min_wall], [sw_ek[0], 0, sw_W / 2 + 1]], fx_dt);
+        translate([-50, -50, -sw_W / 2 - 100]) cube(100);     // bed face
+    }
+}
+// Rib on the outside of the radial wall that carries the thumb tendon from the base lug to the dorsal run.
+module thumb_rib() {
+    r = tendon_hole_d / 2 + thumb_rib_wall;
+    q = thumb_route();
+    for (k = [0:len(q) - 3]) hull() for (pt = [q[k], q[k + 1]]) translate(pt) sphere(r = r, $fn = 16);
+    hull() { translate(q[len(q) - 2]) sphere(r = r, $fn = 16); translate(q[len(q) - 1]) sphere(r = r, $fn = 16); }
 }
 // Tendon passages for one digit (palm frame): knuckle block, closed dorsal run and the fairlead.
 // 2.0: the back of the hand has no openings. The access window at each bend (where the rising run
@@ -2181,14 +2348,17 @@ module thumb_stub() {
 // other way); the same windows serve for inspection and for clearing a run with a wire.
 module palm_tendon_cut(i) {
     Re = dRe[i];
-    run = i == 4 ? 4 : palm_run;
+    run = palm_run;
     p = p2uv(i);
     y_fl = fl_slot[i] * fairlead_pitch;
-    // closed two-segment passage through the knuckle block
-    channel([xf(Mf(i), [-(Re + joint_gap) + 0.5, 0, -rt]),
-             xf(Mf(i), [-(Re + joint_gap + run), 0, -rt]),
-             xf(M_D, [p[0], p[1], -run_ctr])], tendon_hole_d);
-    if (!flex) multmatrix(Mf(i)) tendon_slot(Re, dZb[i], 0, dFlex1[i]);   // flex: the drum's slot (fj_prox_cuts)
+    // closed two-segment passage through the knuckle block (thumb: from the guide beside the swivel up the rib)
+    if (i == 4) channel(thumb_route(), tendon_hole_d);
+    else {
+        channel([xf(Mf(i), [-(Re + joint_gap) + 0.5, 0, -rt]),
+                 xf(Mf(i), [-(Re + joint_gap + run), 0, -rt]),
+                 xf(M_D, [p[0], p[1], -run_ctr])], tendon_hole_d);
+        if (!flex) multmatrix(Mf(i)) tendon_slot(Re, dZb[i], 0, dFlex1[i]);   // flex: the drum's slot (fj_prox_cuts)
+    }
     // palmar access window at the bend (under palm_cover)
     C = xf(M_D, [p[0], p[1], -run_ctr]);
     translate([C[0], C[1], z_cut - 1]) cylinder(d = access_d, h = C[2] - z_cut + 1, $fn = 20);
@@ -2215,9 +2385,11 @@ module palm_make() {
                             palm_lug(-1);
                             palm_lug_band();
                             thumb_stub();
+                            thumb_rib();
+                            sw_post();
                             // elbow variant: bosses for the pins that fix the forearm part to the palm
                             if (elbow) for (sy = [-1, 1])
-                                translate([wrist_lock_x, sy * (y_lug0 + lug_t / 2), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);
+                                translate([wrist_lock_x, sy * (y_lug0 + lug_t / 2 - 0.05), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);   // 0.05 inside the lug plane: no coincident faces
                         }
                         palm_cavity();
                         palm_lighten();
@@ -2239,25 +2411,26 @@ module palm_make() {
                         }
                     }
                     // flex joints: the palm side of each base joint (stub of the digit section with the drum)
-                    if (flex) for (i = [0:4]) multmatrix(Mf(i)) fj_palm_stub(i);
+                    if (flex) for (i = [0:3]) multmatrix(Mf(i)) fj_palm_stub(i);
                 }
-                if (flex) pv() for (i = [0:4]) multmatrix(Mf(i)) fj_prox_cuts(5 + i, fj_palm_ylim(i));
+                if (flex) pv() for (i = [0:3]) multmatrix(Mf(i)) fj_prox_cuts(5 + i, fj_palm_ylim(i));
                 // pin joints (separate children, as before the switch: the export stays byte-identical)
                 if (!flex) for (i = [0:3]) multmatrix(Mf(i))
                     shoulder_cut(dRe[i], dZb[i], dFlex1[i], dW[i] + finger_gap + 2 * eps, xlen = dRe[i] + chin_drop);
-                // the thumb cut spans the whole proximal phalanx: relief in the palm side
-                if (!flex) multmatrix(M_thumb)
-                    shoulder_cut(dRe[4], dZb[4], dFlex1[4], dW[4] + 1.5, xlen = dL1[4] + dRe[4]);
+                // the swivel's fork and link sweep round its pin: relief in the palm side
+                multmatrix(M_swj) shoulder_cut(sw_Re, sw_Re, thumb_swing_max, sw_W + 1.5, xlen = thumb_link_len + sw_Re);
             }
-            if (!flex) for (i = [0:4]) multmatrix(Mf(i)) tongue(dRe[i], dZb[i], dWt1[i]);
+            if (!flex) for (i = [0:3]) multmatrix(Mf(i)) tongue(dRe[i], dZb[i], dWt1[i]);
+            multmatrix(M_swj) tongue(sw_Re, sw_Re, sw_tg);
             palm_cover_seat();
         }
         // knuckle rods (retaining fit in the palm) and thumb pin
         if (!flex) multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_hold_d, grp_len[0] + 2);
         if (!flex) multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_hold_d, grp_len[1] + 2);
-        if (!flex) multmatrix(M_thumb) y_cyl(pin_hold_d, dW[4] + 4);
-        for (i = [0:4]) {
-            palm_tendon_cut(i);
+        multmatrix(M_swj) y_cyl(pin_hold_d, sw_W + 4);
+        sw_post_cut();
+        for (i = [0:4]) palm_tendon_cut(i);
+        for (i = [0:3]) {
             // dorsal knot pocket (anchor) and elastic channel: 2.0 closes the channel behind the
             // knuckle with a bridge, as on the phalanges, so only the groove over the joint is open
             if (!flex) multmatrix(Mf(i)) translate([-elastic_knot_x(i), 0, 0]) {
@@ -2582,7 +2755,7 @@ module fj_D0(j, xlen = 300) {
     intersection() {
         fj_D4(j, xlen);
         difference() { union() { rotate(flex_pre) fj_above(0); fj_halfx(0); } fj_stadium(j); }
-        if (!flex_elastic) fj_back(j);
+        if (!fx_elj(j)) fj_back(j);
     }
 }
 // drum sector of the proximal side over the strip bands, and the room the distal side leaves for it at every pose
@@ -2666,7 +2839,7 @@ module fj_prox_cuts(j, ylim = 50) {
     intersection() { fx_rb(y2, yck); fx_zr(5) difference() { union() { fj_halfx(0, -1); circle(r = Rk + 0.01); } fj_P2(j); } }
     fj_strip_cuts(j, "p");
     tendon_slot(Rk, fj_zb(j), fj_rest(j), fj_rest(j) + fj_flex(j));
-    if (flex_elastic) fj_elastic_drum(j);
+    if (fx_elj(j)) fj_elastic_drum(j);
 }
 // distal side, in the model's distal frame: intersect the body with fj_dist_env, then remove fj_dist_cuts.
 // Middle joints: behind its own axis the distal side stays inside the joint section of the proximal side in the open
@@ -2733,6 +2906,10 @@ module digit_prox_flex(i) {
         translate([L, 0, 0]) fj_prox_cuts(i);
         translate([0, 0, -rt]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d, h = L - Re - joint_gap, $fn = 16);
         if (flex_elastic) fj_elastic_dist(5 + i, [[L - 2, 0, fj_re(i)], [L + 0.01, 0, fj_re(i)]]);
+        if (!flex_elastic && i == 4) {                       // the swivel's return elastic ends here
+            fj_elastic_dist(9, [[fx_px, 0, fj_re(9)]]);
+            translate([fx_px, 0, 0]) fx_knot_pocket(fx_pzs(), fj_re(9));
+        }
     }
 }
 module digit_dist_flex(i) {
@@ -2758,6 +2935,7 @@ module digit_dist_flex(i) {
 }
 // the fingertip's elastic cap in place (distal frame), flex_elastic
 module fx_cap_dist(i) { translate([fx_ex(i), 0, dist_top(i, fx_ex(i) / dL2[i]) - elastic_cap_t]) elastic_cap_make(); }
+module fx_cap_prox() { translate([fx_px, 0, fx_pzs() - elastic_cap_t]) elastic_cap_make(); }   // the thumb's, without flex_elastic
 module fx_cap_palm(i) { translate([-elastic_knot_x(i), 0, elastic_palm_zs(i) - elastic_cap_t]) elastic_cap_make(); }
 // strip in print orientation (on edge), thickness step k (offset (k - 1) * 0.05 mm per face)
 module fx_strip_flat(k) { linear_extrude(height = fx_sw) offset(delta = (k - 1) * 0.05) translate([0, -fj_h(0)]) fj_strip2d(0, 0); }
@@ -2811,7 +2989,7 @@ for (j = [0:9]) {
                        && fj_Re(j) - (fj_h(j) + fx_o / 2 + max(flex_bulb, flex_head)) >= 2 * min_wall),
            str("flex joint ", j, ": wall over or under the strip slot below 2 * min_wall"));
     assert(!fx_req || (fj_zb(j) - rt - tendon_hole_d / 2 >= min_wall), str("flex joint ", j, ": tendon bore too close to the palmar flat"));
-    assert(!fx_req || !flex_elastic || (fj_re(j) - fx_dt / 2 >= min_wall
+    assert(!fx_req || !fx_elj(j) || (fj_re(j) - fx_dt / 2 >= min_wall
                        && min(fj_p1(j)[1], fj_pe(j)[1]) - fx_dt / 2 - (-rt + tendon_hole_d / 2) >= min_wall),
            str("flex joint ", j, ": elastic cord tunnel too close to the joint axis or the tendon bore"));
 }
@@ -2870,6 +3048,8 @@ module part_print(id) {
             if (id == "knuckle_pin_r") pin_make(knuckle_span[0]);
             if (id == "knuckle_pin_u") pin_make(knuckle_span[1]);
         }
+        if (id == "thumb_swivel") translate([0, 0, sw_W / 2]) thumb_swivel_make();
+        if (id == "thumb_swivel_pin") pin_make(sw_W);
         if (id == "wrist_pin") wrist_pin_make();
         if (id == "elastic_cap") elastic_cap_make();
     }
@@ -3356,7 +3536,7 @@ module servo_tray_make() {
             servo_rows() {
                 translate([-bl / 2, -tr_hb - servo_fit, tr_zf]) cube([bl, 60, 40]);                    // servo body
                 for (sx = [-1, 1]) translate([sx * servo_tab_holes / 2, tr_ytab - 4, tr_zax]) y_cyl(1.6, 10, $fn = 12);   // its own screws
-                translate([tr_xs, tr_hb + 0.5 + drum_w / 2, tr_zax]) y_cyl(2 * (drum_rf + drum_rim + 1), drum_w + 1);   // room for the drum beside the seat
+                translate([tr_xs, tr_hb + 0.5 + drum_w / 2, tr_zax]) y_cyl(2 * (drum_rmax + drum_rim + 1), drum_w + 1);   // room for the drum beside the seat
             }
             // M3 nuts under the servo seats, screws from inside the gauntlet
             for (sx = [-1, 1]) translate([sx * tr_x1, 0, 0]) {
@@ -3397,7 +3577,7 @@ module servo_cover_make() {
         }
         // tendon exits through the distal end
         for (sy = servo_count == 2 ? [-1, 1] : [1]) translate([tr_len / 2 - 1, sy > 0 ? tr_hb + 1.3 : -tr_yd + 0.3, tr_zax - 1])
-            cube([tr_nose + 6, drum_w - 0.6, drum_rf + 2.6]);
+            cube([tr_nose + 6, drum_w - 0.6, drum_rmax + 2.6]);
         // screws into the base, heads sunk in the ends
         cell_cut(0.1);
         for (sx = [-1, 1]) translate([sx * tr_cov, pod_yc, 0]) {
@@ -3561,12 +3741,14 @@ module section_half() { translate([-500, xf(Mf(section_digit), [0, 0, 0])[1], -5
 module section_cut() { if (view == "section") render() difference() { children(); section_half(); } else children(); }
 module hand_assembly(c = 0, e = 0) {
     color("BurlyWood") palm_make();
-    if (!flex) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) elastic_cap_palm(i);
-    if (flex && flex_elastic) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) fx_cap_palm(i);
+    if (!flex) color("BurlyWood") for (i = [0:3]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) elastic_cap_palm(i);
+    if (flex && flex_elastic) color("BurlyWood") for (i = [0:3]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) fx_cap_palm(i);
+    color("Wheat") translate(0.5 * e * (xf(M_sw(c), [0, 1, 0]) - xf(M_sw(c), [0, 0, 0]))) multmatrix(M_sw(c)) thumb_swivel_make();
+    if (flex && !flex_elastic) color("Wheat") multmatrix(Mp(4, c)) translate(e * (xf(M_thumb(c), [1, 0, 0]) - xf(M_thumb(c), [0, 0, 0])) + [0, 0, 0.4 * e]) fx_cap_prox();
     color(palm_cover_col) translate([0, 0, z_pb - 1.5 * e]) palm_cover_make();
     color(palm_cover_col) translate([0, 0, z_pb - 1.5 * e]) palm_plate_make();
     for (i = [0:4]) {
-        ex = i == 4 ? xf(M_thumb, [1, 0, 0]) - xf(M_thumb, [0, 0, 0]) : [1, 0, 0];
+        ex = i == 4 ? xf(M_thumb(c), [1, 0, 0]) - xf(M_thumb(c), [0, 0, 0]) : [1, 0, 0];
         translate(e * ex) color("Wheat") multmatrix(Mp(i, c)) digit_prox_make(i);
         translate(2 * e * ex) {
             color("Tan") multmatrix(Md(i, c)) digit_dist_make(i);
@@ -3578,9 +3760,9 @@ module hand_assembly(c = 0, e = 0) {
     }
     // flex joints: the TPU strips in their slots (parts flex_strip; laid out of the slots in the exploded view)
     if (flex) color("LimeGreen") for (i = [0:4]) {
-        ex = i == 4 ? xf(M_thumb, [1, 0, 0]) - xf(M_thumb, [0, 0, 0]) : [1, 0, 0];
-        translate(0.5 * e * ex) multmatrix(Mf(i)) fj_strips(5 + i, flex_pre + c * dFlex1[i]);
-        translate(1.5 * e * ex) multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + c * dFlex2[i]);
+        ex = i == 4 ? xf(M_thumb(c), [1, 0, 0]) - xf(M_thumb(c), [0, 0, 0]) : [1, 0, 0];
+        translate(0.5 * e * ex) multmatrix(Mf(i, c)) fj_strips(5 + i, flex_pre + dcl(i, c) * dFlex1[i]);
+        translate(1.5 * e * ex) multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + dcl(i, c) * dFlex2[i]);
     }
     if (elbow) color("CadetBlue") translate([-0.75 * e, 0, 0]) forearm_make();
     if (shoulder) translate([-0.75 * e, 0, -e]) {
@@ -3615,8 +3797,9 @@ module aids(c = 0) {
         color("Red") channel(concat([
             xf(Md(i, c), [knot_x(i), 0, -rt]), xf(Md(i, c), [fx2, 0, -rt]),
             xf(Mp(i, c), [dL1[i] + bore_end_x(R2, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx1, 0, -rt]),
-            xf(Mf(i), [bore_end_x(R1, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
-            xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
+            xf(Mf(i, c), [bore_end_x(R1, dFlex1[i]), 0, -rt]),
+            each (i == 4 ? concat(sw_path(c), thumb_route()) : [xf(Mf(i), [-(Re + joint_gap + palm_run), 0, -rt]), xf(M_D, [p[0], p[1], -run_ctr])]),
+            xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
             shoulder ? (servo_step < 2 ? [] : [[-sf_d0 + 2, y_fl, sf_bore_z], [-(sf_d0 + sf_wall) - 2, y_fl, sf_bore_z], sf_tan(i)]) :
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
             shoulder ? [] :
@@ -3625,21 +3808,26 @@ module aids(c = 0) {
             carriage ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
                     : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
                        xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
-        if (!flex) color("RoyalBlue") channel([
+        // the thumb's return elastic starts at the knot post on the palm and runs along the swivel link
+        PS = xf(M_tsw, [sw_ep[0], sw_ep[1], 0]);
+        TH = [[PS[0], PS[1], sw_post_z0 + sw_post_h], [PS[0], PS[1], sw_post_z0], xf(M_sw(c), [sw_ek[0], 0, sw_W / 2 - 1])];
+        if (!flex) color("RoyalBlue") channel(concat(i == 4 ? TH : [
             xf(Mf(i), [-elastic_knot_x(i), 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]),
-            xf(Mf(i), [-elastic_knot_x(i) + elastic_anchor_x0, 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]), xf(Mf(i), [0, 0, Re - 1]),
-            xf(Mp(i, c), [dL1[i], 0, Re - 1]), xf(Md(i, c), [elastic_x(i), 0, Re - 1])], elastic_d);
+            xf(Mf(i), [-elastic_knot_x(i) + elastic_anchor_x0, 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2])], [xf(Mf(i, c), [0, 0, Re - 1]),
+            xf(Mp(i, c), [dL1[i], 0, Re - 1]), xf(Md(i, c), [elastic_x(i), 0, Re - 1])]), elastic_d);
         // flex_elastic: the cord through its tunnels (the wraps on the drums drawn as chords)
-        if (flex && flex_elastic) color("RoyalBlue") channel([
-            xf(Mf(i), [-elastic_knot_x(i), 0, fj_re(5 + i)]), xf(Mf(i), [0, 0, fj_re(5 + i)]),
-            xf(Mp(i, c), fx_x3(fj_pe(5 + i))), xf(Mp(i, c), fx_x3(fj_p1(5 + i))), xf(Mp(i, c), [dL1[i], 0, fj_re(i)]),
-            xf(Md(i, c), fx_x3(fj_pe(i))), xf(Md(i, c), fx_x3(fj_p1(i))), xf(Md(i, c), [fx_ex(i), 0, fj_re(i)])], elastic_d);
+        if (flex && fx_elj(5 + i)) color("RoyalBlue") channel(concat(
+            i == 4 ? concat(TH, [xf(Mf(i, c), [-(Re + joint_gap + 3), 0, fj_re(9)])]) : [xf(Mf(i), [-elastic_knot_x(i), 0, fj_re(5 + i)])],
+            [xf(Mf(i, c), [0, 0, fj_re(5 + i)]), xf(Mp(i, c), fx_x3(fj_pe(5 + i))), xf(Mp(i, c), fx_x3(fj_p1(5 + i)))],
+            flex_elastic ? [xf(Mp(i, c), [dL1[i], 0, fj_re(i)]), xf(Md(i, c), fx_x3(fj_pe(i))), xf(Md(i, c), fx_x3(fj_p1(i))), xf(Md(i, c), [fx_ex(i), 0, fj_re(i)])]
+                         : [xf(Mp(i, c), [fx_px, 0, fj_re(9)])]), elastic_d);
         if (!flex) color("Silver") {
-            if (i == 4) multmatrix(M_thumb) y_cyl(pin_d, dW[4]);
+            if (i == 4) multmatrix(M_thumb(c)) y_cyl(pin_d, dW[4]);
             multmatrix(Mp(i, c)) translate([dL1[i], 0, 0]) y_cyl(pin_d, dWp[i]);
         }
     }
     color("Silver") {
+        multmatrix(M_swj) y_cyl(pin_d, sw_W);                 // swivel pin (both joint types)
         if (!flex) {
             multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_d, grp_len[0]);
             multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_d, grp_len[1]);
@@ -3661,6 +3849,12 @@ module aids(c = 0) {
 module interference(c) {
     module dp(i) { multmatrix(Mp(i, c)) digit_prox_make(i); }
     module dd(i) { multmatrix(Md(i, c)) digit_dist_make(i); }
+    module sw() { multmatrix(M_sw(c)) thumb_swivel_make(); }
+    // thumb swivel against the palm (and its plates) and the thumb
+    intersection() { palm_make(); sw(); }
+    intersection() { translate([0, 0, z_pb]) union() { palm_cover_make(); palm_plate_make(); } sw(); }
+    intersection() { sw(); dp(4); }
+    intersection() { sw(); dd(4); }
     for (i = [0:4]) {
         intersection() { palm_make(); dp(i); }
         intersection() { palm_make(); dd(i); }
@@ -3686,16 +3880,17 @@ module interference(c) {
     // 2.0: the elastic caps in their seats (lifted 0.05 mm off the ledge)
     if (!flex) for (i = [0:4]) {
         intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, 0.05]) elastic_cap_dist(i); }
-        intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) elastic_cap_palm(i); }
+        if (i < 4) intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) elastic_cap_palm(i); }
     }
     if (flex && flex_elastic) for (i = [0:4]) {
         intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, 0.05]) fx_cap_dist(i); }
-        intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) fx_cap_palm(i); }
+        if (i < 4) intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) fx_cap_palm(i); }
     }
+    if (flex && !flex_elastic) intersection() { dp(4); multmatrix(Mp(4, c)) translate([0, 0, 0.05]) fx_cap_prox(); }
     // flex joints: each pair of strips against the two parts it joins
     if (flex) for (i = [0:4]) {
-        intersection() { union() { palm_make(); dp(i); } multmatrix(Mf(i)) fj_strips(5 + i, flex_pre + c * dFlex1[i]); }
-        intersection() { union() { dp(i); dd(i); } multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + c * dFlex2[i]); }
+        intersection() { union() { if (i == 4) sw(); else palm_make(); dp(i); } multmatrix(Mf(i, c)) fj_strips(5 + i, flex_pre + dcl(i, c) * dFlex1[i]); }
+        intersection() { union() { dp(i); dd(i); } multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + dcl(i, c) * dFlex2[i]); }
     }
     // 2.0: each fingertip pad in its pocket (lowered 0.05 mm off the pocket floor)
     for (i = [0:4]) intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, -0.05]) digit_pad_place(i); }
@@ -3742,6 +3937,7 @@ module print_layout() {
             translate([18 + 26 * i, 132, 0]) rotate(90) lp(str(digit_names[i], "_prox"));
             translate([134, 14 + 23 * i, 0]) lp(str(digit_names[i], "_dist"));
         }
+        translate([150, 132, 0]) lp("thumb_swivel");
     }
     on_plate(1) {
         translate([shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8, shoulder ? 60 : 52, 0]) lp("gauntlet");
@@ -3770,14 +3966,18 @@ module print_layout() {
         if (!flex) {
             for (i = [0:4]) translate([70, 15 + 12 * i, 0]) lp(str(digit_names[i], "_pin"));
             translate([70, 80, 0]) lp("thumb_base_pin");
+            translate([100, 80, 0]) lp("thumb_swivel_pin");
             translate([70, 92, 0]) lp("knuckle_pin_r");
             translate([70, 104, 0]) lp("knuckle_pin_u");
-        } else for (k = [0:19]) translate([66 + 26 * floor(k / 10), 12 + 9 * (k % 10), 0]) lp("flex_strip");   // two strips per joint
+        } else {
+            for (k = [0:19]) translate([66 + 26 * floor(k / 10), 12 + 9 * (k % 10), 0]) lp("flex_strip");   // two strips per joint
+            translate([100, 104, 0]) lp("thumb_swivel_pin");
+        }
         for (k = [0, 1]) translate([70, 116 + 12 * k, 0]) lp("wrist_pin");
         translate([140, 90, 0]) lp("flex_strip_card");
         translate([150, 168, 0]) lp("palm_cover");                     // TPU, on the flexible plate
         translate([150, 100, 0]) lp("palm_plate");
-        if (!flex || flex_elastic) for (k = [0:9]) translate([110 + 8 * (k % 5), 150 + 8 * floor(k / 5), 0]) lp("elastic_cap");
+        for (k = [0:elastic_cap_n - 1]) translate([110 + 8 * (k % 5), 150 + 8 * floor(k / 5), 0]) lp("elastic_cap");
         if (shoulder) {
             translate([10, 140, 0]) lp("elbow_pin");
             for (k = [0:servo_count - 1]) translate([120 + 26 * k, 30, 0]) lp("servo_drum");
