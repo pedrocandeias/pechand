@@ -4,6 +4,29 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.63.0] - 2026-12-08
+
+### 2026-12-08
+#### PEC HAND 2.0 – Thumb of 0.59.0 restored
+- update: `openscad/pechandv2.scad` is back to the thumb of 0.59.0: the two-motion thumb taken in 0.62.0 is withdrawn, with the parts `thumb_swivel` and `thumb_swivel_pin`, the swivel frames, the knot post, the hidden cord on the thumb's base joint and its `elastic_cap`, and the 0.62.1 large-hand thumb fixes (`thumb_so_e`, `sw_stub_k`). `thumb_abduction` and `thumb_opposition` return with the 0.59.0 values. The file is the 0.59.0 file from git with one change kept from 0.62.1: the cut under the knuckle chins (`chin_under2d()`) lies 0.05 mm under the chamfer line
+- update: `tools/render/export_scene.sh`, `tools/render/scene_v2_wrist.scad`, `tools/render/person_wrist.py` and `tools/render/marketing.py` are back to their 0.59.0 state (no swivel)
+- update: `docs/pechand-v2.md` (phase 8 records the withdrawal; the "Two-motion thumb" section is removed; checks), `docs/pechand-v2-assembly.md` (0.59.0 text), `docs/pechand-v2-thumb-grasp.md`, `docs/pechand-thumb-studies.md` and `thumb.html` (section 5 and the section cuts marked withdrawn), `v2.html`
+- note: checked with the copy of `tests/export_parts.sh` for the 2.0 parts for the default, `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small and large hands: every part watertight as one body, 0 mm³ interference at all five poses
+- note: `openscad/pechand.scad` keeps the two-motion thumb
+
+#### PEC HAND 2.0 – One palmar plane
+- update: the underside of the palm and of the open fingers is one horizontal plane; where the palm must be deeper than the fingers it grows upwards. New derived `mcp_z_e`: the knuckle axis lies where the palmar flat of the deepest finger meets the palm's underside (`z_pb`), 11.8 mm lower than `mcp_axis_z` at the defaults; `mcp_axis_z` and `palm_thick` still set `z_cut` and `z_pb`, so the limb cavity and the wrist hinge do not move. The knuckle top (`zfB`) follows the fingers down; the assert on the finger flats now requires them on `z_pb`
+- update: straight fingers at rest: `mcp_rest_flex` 0 (was 15), `pip_rest_flex` 0 (was 25), `mcp_rest_ulnar_extra` 0 (was 5), `pip_rest_extra` [0, 0, 0, 0] (was [0, 3, 6, 9]), `palm_arch_angle` 0 (was 4)
+- update: no palmar heel slope: the palm is `palm_deep` deeper than `z_cut` from the proximal rim (`deep_x1 = palm_x0`, `deep()` constant) and `palm_bed_cut()` is one plane at `z_pb`; `heel_ang` is removed
+- update: `mcp_flex_max` 95 (was 80, range now 40–100) and `pip_flex_max` 100 (was 85, range 40–115), with a new assert on both ranges; tendon travel up to 18.5 mm of 19.4 mm, wrist flexion needed 45.5° of 48° (was 38.3°)
+- update: thumb angles `thumb_abduction` 15 (was 25), `thumb_pitch` 20 (was 27), `thumb_opposition` 25 (was 33), chosen from a search of 83 combinations against the echoed pad distance: thumb pad to index pad 63.2 mm open, 35.1 mm at pose 0.5, closest 0.68 mm at pose 0.94 (was 7.1 mm with the straight fingers and the old angles; rotating the thumb further out, abduction 40–55°, gave 9.7–14.1 mm). With `auto_fit` the small hand's pads come within 4.2 mm, the large hand's within 8.0 mm
+- note: with the knuckle on the palm's plane the closed fingers curl below the palm: at pose 1 the fingertips are 15.6–21.9 mm from the plates (1–3 mm before); accepted. The palm is 70.9 cm³ (89.7 before)
+- update: `docs/pechand-v2.md` (new section "One palmar plane", comparison table, phases, checks, limits), `v2.html` (table, phase 08, limits)
+
+#### Images – 2.0 hand
+- update: rendered again from the 0.63.0 model: the 2.0 page images and animations (`assets/site/v2/`: hero, compare-dorsal, compare-radial, c8-hand-compare-half, compare-close-three, finger, palmar, `v2-hand.mp4`, `v2-hand-palmar.mp4`), the index finger open and closed (`c7-finger-open.jpg`, `c7-finger-closed.jpg`), the two images on a person (`person-wrist-front.jpg`, `person-wrist-close.jpg`) and the nine 2.0 assembly images (`assets/assembly/pechand-v2-wrist-*.png`)
+- note: the marketing images on `v2.html` (`assets/site/marketing/`) still show an earlier 2.0 hand
+
 ## [0.62.1] - 2026-12-07
 
 ### 2026-12-07

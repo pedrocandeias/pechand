@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# pechand-version: 0.62.0 (2026-12-07)
+# pechand-version: 0.63.0 (2026-12-08)
 # Export the parts of openscad/pechand.scad for rendering: one STL per part in the frame it
 # moves with, plus frames.json with the joint matrices of a pose sweep (0 = open, 1 = closed).
 # Usage: tools/render/export_scene.sh <output_dir> [extra openscad args, e.g. -D 'arm_style="elbow"']
@@ -16,7 +16,7 @@ if [ "${1:-}" = "--v2-wrist" ]; then
     # The person and studio illustrations use the right, body-powered wrist with flexure joints.
     shift
     cat "$ROOT/openscad/pechandv2.scad" "$ROOT/tools/render/scene_v2_wrist.scad" >"$SCAD"
-    PARTS="palm palm_cover palm_plate gauntlet act_sliders act_cover pins_wrist thumb_swivel pins_thumb"
+    PARTS="palm palm_cover palm_plate gauntlet act_sliders act_cover pins_wrist"
     for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad"; done
 else
     cat "${PECHAND_SCAD:-$ROOT/openscad/pechand.scad}" "$ROOT/tools/render/scene_export.scad" >"$SCAD"
@@ -49,7 +49,7 @@ with open(out + "/frames.echo") as stream:
 frames = values["SCENE"]
 keys = ["pose", "gauntlet", "prox", "dist", "tendons", "tendon_d"]
 if "GFACTS" in values:
-    keys.extend(["wrist_deg", "swivel"])
+    keys.append("wrist_deg")
     facts = ["sections", "pad_t", "shell_t", "g_zcut", "g_d0", "g_d1", "strap_w", "strap_t", "strap_x", "stump_len", "z_cut"]
     with open(out + "/gauntlet.json", "w") as stream:
         json.dump(dict(zip(facts, values["GFACTS"], strict=True)), stream)

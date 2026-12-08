@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.62.1 (2026-12-07) -->
+<!-- pechand-version: 0.63.0 (2026-12-08) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -64,9 +64,9 @@
       <table class="files-table compare-table">
         <thead><tr><th>Area</th><th>0.52</th><th>2.0</th></tr></thead>
         <tbody>
-          <tr><td>Rest posture</td><td>Fingers nearly parallel</td><td>Flexion grows towards the little finger</td></tr>
-          <tr><td>Palm</td><td>Widest at the wrist, five tendon openings on the back</td><td>Narrowest at the wrist, edge along the knuckle line, no openings on the back</td></tr>
-          <tr><td>Thumb</td><td>Out to the side</td><td>Two motions from one tendon: a swivel beside the palm, near the wrist, turns the thumb across the palm, then the thumb folds</td></tr>
+          <tr><td>Rest posture</td><td>Fingers nearly parallel</td><td>Straight fingers; with the hand open, the palm and the fingers lie on one plane underneath</td></tr>
+          <tr><td>Palm</td><td>Widest at the wrist, five tendon openings on the back</td><td>Narrowest at the wrist, edge along the knuckle line, no openings on the back; flat underneath from the wrist to the knuckles</td></tr>
+          <tr><td>Thumb</td><td>Out to the side</td><td>Lower and turned towards the index</td></tr>
           <tr><td>Fingers</td><td>Two straight, near-round blocks</td><td>Rounded segments, fuller on the palm side, curled tip; a narrow print flat underneath that runs round into the sides</td></tr>
           <tr><td>Fingertip pads</td><td>Flat plates</td><td>Domed pulps, flush in a pocket</td></tr>
           <tr><td>Joints</td><td>Pins, ears and tongues, elastic cords over the back</td><td>Covered flexure joints: a drum under a hood and two TPU strips; no pins or cords on the outside (pin joints still selectable)</td></tr>
@@ -88,13 +88,14 @@
     <p class="eyebrow">03 / PHASES</p>
     <h2>Step by step.</h2>
     <div class="tool-list">
-      <article class="tool-row"><span class="tool-number" aria-hidden="true">01</span><h4>Palm and posture</h4><p>New defaults, the rest cascade, the palm shape, tendon windows under the palm cover, sunk wrist-pin heads.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">01</span><h4>Palm and posture</h4><p>New defaults, the rest cascade (removed in 0.63.0), the palm shape, tendon windows under the palm cover, sunk wrist-pin heads.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">02</span><h4>Fingers</h4><p>Asymmetric section, curled fingertip, pulp pads, smoother joints, proportions, and a covered-joint test coupon.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">03</span><h4>Segments and elastics</h4><p>Rounded segments with a crease on the distal part; printed caps over the ten elastic knot pockets.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Covered joints</h4><p>Flexure joints with TPU strips under a continuous skin at every finger and thumb joint; no pins, knuckle rods or elastic cords on the outside. Pin joints remain selectable with <code>joint_type</code>.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">05</span><h4>Rounder finger underside</h4><p>The flat each phalanx prints on is narrower and runs round into the sides, so the fingers read round from below.</p><span>done</span></article>
       <article class="tool-row"><span class="tool-number" aria-hidden="true">06</span><h4>Palm in TPU plates</h4><p>A deeper palm closed by two flat TPU plates flush with its underside: a removable one with ventilation holes over the residual palm, a glued one over the pocket.</p><span>done</span></article>
-      <article class="tool-row"><span class="tool-number" aria-hidden="true">07</span><h4>Two-motion thumb</h4><p>The thumb of 1.x 0.61: a swivel on a hidden pin beside the palm turns it across the palm, then it folds. Its base joint is a covered joint on the swivel with a hidden elastic cord.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">07</span><h4>Two-motion thumb withdrawn</h4><p>Taken into 2.0 in 0.62.0 and withdrawn in 0.63.0: 2.0 is back to the thumb of 0.59.0, with no swivel and no turn across the palm. The record is on the <a href="thumb.html">thumb studies page</a>.</p><span>withdrawn</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">08</span><h4>One palmar plane</h4><p>The palm and the straight fingers lie on one plane underneath; the knuckles are lower, the limb room does not move. The closed fingers curl below the palm. The thumb lies closer to the fingers and turns less, so its pad comes back to the index pad.</p><span>done</span></article>
     </div>
     <p class="section-intro" style="margin-top:20px">How to put 2.0 together: <a href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v2-assembly.md">2.0 assembly guide</a> (covered joints, palm plates, pulp pads).</p>
         <h3 style="margin:36px 0 16px">Covered joints</h3>
@@ -122,7 +123,8 @@
     <div class="prose"><ul>
       <li>Covered joints: the strips alone may not reopen the hand; from the palm the strips show through small windows between the parts. Bench-test items.</li>
       <li>The wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the finger extension stops are smaller; the pads stand 0.6 mm proud. Bench-test items.</li>
-      <li>Thumb: whether the swivel turns before the thumb folds depends on elastic forces and friction, which are assumed. Bench-test item.</li>
+      <li>The closed fingers curl below the palm: at full closure the fingertips are 15.6–21.9&nbsp;mm from the plates.</li>
+      <li>With <code>auto_fit</code> the thumb and index pads come within 4.2&nbsp;mm on the small hand and 8.0&nbsp;mm on the large hand (0.68&nbsp;mm at the defaults).</li>
             <li>The shoulder variant in 2.0 does not yet have the closed upper arm of 0.51.0.</li>
     </ul></div>
   </section>
@@ -140,7 +142,7 @@
     <p class="eyebrow">06 / SUPERSEDED STUDY</p>
     <h2>A thumb for holding a glass.</h2>
     <div class="prose">
-      <p>Superseded: 2.0 now has the two-motion thumb, and this saddle thumb is no longer planned for 2.1. The study is kept as a record; all the thumb studies, with section cuts of the current thumb, are on the <a href="thumb.html">thumb studies page</a>. It started from one task: pick up an upright glass of 55, 65 or 75&nbsp;mm from a table, thumb up, with the forearm level to 30° down. Grasping ranks above pinch. The work lives in a copy of the model, <code>openscad/studies/pechandv2-thumb-cmc.scad</code>, and is recorded in <a href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v2-thumb-grasp.md">the study document</a>.</p>
+      <p>Superseded in 0.62.0: this saddle thumb is no longer planned for 2.1. The study is kept as a record; all the thumb studies, with section cuts of the withdrawn two-motion thumb, are on the <a href="thumb.html">thumb studies page</a>. It started from one task: pick up an upright glass of 55, 65 or 75&nbsp;mm from a table, thumb up, with the forearm level to 30° down. Grasping ranks above pinch. The work lives in a copy of the model, <code>openscad/studies/pechandv2-thumb-cmc.scad</code>, and is recorded in <a href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v2-thumb-grasp.md">the study document</a>.</p>
       <ul>
         <li>The thumb (still 36 + 32&nbsp;mm) sits on a saddle that turns 17.3° about an oblique axis as the hand closes.</li>
         <li>The saddle is a fork round a tab on the outside of the palm, held by a snap pin, so the bearing stays out of the room of the residual hand.</li>

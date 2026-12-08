@@ -1,4 +1,4 @@
-# pechand-version: 0.62.0 (2026-12-07)
+# pechand-version: 0.63.0 (2026-12-08)
 """Photographic marketing stills of PEC HAND 2.0 (wrist variant) from an exported scene folder.
 
 Usage (from the repository root):
@@ -347,7 +347,6 @@ def frame_of(part):
         if part == d + "_prox": return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
     if part in ("gauntlet", "act_sliders", "act_cover"): return ("gauntlet", 0)
-    if part in ("thumb_swivel", "pins_thumb"): return ("swivel", 0)
     return ("palm", 0)
 
 def part_matrix(F, part):

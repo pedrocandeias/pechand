@@ -1,12 +1,13 @@
-<!-- pechand-version: 0.62.1 (2026-12-07) -->
+<!-- pechand-version: 0.63.0 (2026-12-08) -->
 # PEC HAND — thumb studies
 
 This document collects the thumb studies made between 0.59 and 0.62: the five thumbs that were
 modelled (sections 1–5), what each one was for, the problems found and what was done about them.
 Each one answered problems of the one before and found new ones. It ends with
-section cuts through the current mechanism (PEC HAND 2.0). The details of each step are in
+section cuts through the two-motion mechanism as it was in PEC HAND 2.0 (0.62.1). In 0.63.0 the
+two-motion thumb was withdrawn from 2.0, which is back to the thumb of 0.59.0 (section 1). The details of each step are in
 `CHANGELOG.md`, in `docs/pechand-reference.md` ("Thumb"), in `docs/pechand-v2.md`
-("Two-motion thumb") and in [pechand-v2-thumb-grasp.md](pechand-v2-thumb-grasp.md) (the saddle
+(git history at 0.62.1, "Two-motion thumb") and in [pechand-v2-thumb-grasp.md](pechand-v2-thumb-grasp.md) (the saddle
 study).
 
 Every check named here is digital: geometry, mesh, interference, echoed grip metrics, and one
@@ -141,7 +142,11 @@ Grip metrics at the defaults (geometric only): thumb pad to little-finger pad 84
 63.3 mm closest; the thumb does not overlap any finger from pose 0 to 1 and is 14.5 mm from the
 index at pose 1.
 
-## 6. Section cuts through the 2.0 mechanism
+**Withdrawn (0.63.0).** `openscad/pechandv2.scad` is back to the thumb of 0.59.0: no swivel and no
+turn across the palm. The lower cut under the knuckle chins of 0.62.1 stays; the thumb fixes of
+0.62.1 for the large hand went with the swivel. `pechand.scad` keeps the two-motion thumb.
+
+## 6. Section cuts through the 2.0 mechanism (0.62.1, withdrawn)
 
 Colours: palm light brown, `thumb_swivel` orange-brown, thumb proximal phalanx pale yellow, distal
 phalanx tan, pulp pad dark grey, swivel pin grey, `elastic_cap` gold; the tendon is red and the

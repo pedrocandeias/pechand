@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.62.1 (2026-12-07) -->
+<!-- pechand-version: 0.63.0 (2026-12-08) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -40,9 +40,9 @@ comparison with one generated body, not a fit.
 
 | Area | 0.52 (`pechand.scad`) | 2.0 (`pechandv2.scad`) |
 |---|---|---|
-| Rest posture | Fingers nearly parallel | A cascade: flexion grows towards the little finger (`mcp_rest_ulnar_extra`, `pip_rest_extra`) |
-| Palm | Widest at the wrist lugs, straight distal cut, five tendon windows on the back | Narrowest at the wrist, distal edge along the curved knuckle line (`palm_warp`), no openings on the back: the tendon windows open under `palm_cover` |
-| Thumb | Abducted in the palm plane | The two-motion thumb of `pechand.scad` 0.61 (0.62.0): a separate swivel (`thumb_swivel`) on a hidden pin beside the palm, near the wrist, turns the thumb across the palm first, then the thumb folds (see "Two-motion thumb") |
+| Rest posture | Fingers nearly parallel | Straight fingers on the palm's plane (0.63.0: `mcp_rest_flex`, `pip_rest_flex`, `mcp_rest_ulnar_extra`, `pip_rest_extra` and `palm_arch_angle` 0; from 0.51.1 to 0.62 a cascade in which flexion grew towards the little finger) |
+| Palm | Widest at the wrist lugs, straight distal cut, five tendon windows on the back | One palmar plane from the wrist rim to the fingertips with the hand open (0.63.0); narrowest at the wrist, distal edge along the curved knuckle line (`palm_warp`), no openings on the back: the tendon windows open under `palm_cover` |
+| Thumb | Abducted in the palm plane | Lower and turned towards the index (0.63.0: `thumb_abduction` 15°, `thumb_pitch` 20°, `thumb_opposition` 25°); thumb and index pads come within 0.68 mm at pose 0.94 (0.40 mm at pose 0.70 before 0.63.0) |
 | Finger section | Near-round tube | Fuller on the palm side, narrower and flatter on the back (`dring()`); the print flat underneath is narrow and runs into the sides through elliptical corners (`finger_flat_w`, `finger_flat_w_pad`, `finger_flat_exp`) |
 | Finger shape | Two straight blocks | Rounded segments that swell between the joints; the distal part reads as two segments with a crease (`finger_swell_h`, `finger_swell_w`, `finger_crease`) |
 | Fingertip | Straight, flat grey pad plate | Curled towards the palm (`finger_tip_curl`), domed pulp recessed flush in a pocket (`pad_pocket`, `pad_dome`); a nail outline drawn as a 0.6 × 0.4 mm groove on the back, from the cuticle round to the tip, which is its free edge (`nail_depth`, `nail_w`; 0.59.0) |
@@ -79,8 +79,38 @@ Animations: [back of the hand](../assets/site/v2/v2-hand.mp4), [palm side](../as
    closes 4° less: `little_mcp_flex_cut`).
 7. **Wrist and gauntlet** (in progress): sunk wrist hinge and a slimmer gauntlet (see below), with
    a bench test protocol.
-8. **Two-motion thumb** (0.62.0): the thumb of `pechand.scad` 0.61 replaces the 2.0 thumb (see
-   "Two-motion thumb"); the saddle thumb studied for 2.1 is dropped.
+8. **Two-motion thumb withdrawn** (0.62.0–0.63.0): 0.62.0 took the two-motion thumb of
+   `pechand.scad` 0.61 into 2.0; 0.63.0 withdrew it and restored the thumb of 0.59.0 (no swivel,
+   no turn across the palm). The record is in [pechand-thumb-studies.md](pechand-thumb-studies.md).
+9. **One palmar plane** (0.63.0): see below.
+
+## One palmar plane (0.63.0)
+
+The underside of the palm and of the fingers is one horizontal plane: where the palm had to be
+deeper than the fingers, it now grows upwards, not downwards.
+
+- **Fingers lowered.** The knuckle axis is no longer `mcp_axis_z`: it lies at `mcp_z_e`, so that
+  the palmar flat of the deepest finger lies on the palm's underside (`z_pb`). At the defaults the
+  axis is 11.8 mm lower (−16.8 mm). `mcp_axis_z` and `palm_thick` still set the palm's planes
+  (`z_cut`, `z_pb`), so the limb cavity and the wrist hinge do not move. The knuckle top follows the
+  fingers down (`zfB`), and the dorsal ramp from the back of the hand to the knuckles is steeper.
+- **Straight fingers.** The rest flexions (`mcp_rest_flex`, `pip_rest_flex`, the cascade
+  `mcp_rest_ulnar_extra`, `pip_rest_extra`) and the transverse arch (`palm_arch_angle`) are 0, so
+  the open fingers lie on the plane.
+- **No palmar heel slope.** The palm is `palm_deep` deeper than `z_cut` from the proximal rim
+  (`deep_x1 = palm_x0`); the heel slope of 0.59.0 is gone, and the bed cut is one plane.
+- **Travel.** With straight fingers the travel starts from 0°: `mcp_flex_max` 95° (was 80°) and
+  `pip_flex_max` 100° (was 85°), with an assert on their ranges. The tendon travel rises to 18.5 mm
+  (middle finger) of 19.4 mm available; wrist flexion needed 45.5° of 48°.
+- **Closing.** With the knuckle on the palm's plane the closed fingers curl below the palm, not
+  against it: at pose 1 the fingertips are 15.6–21.9 mm from the plates (1–3 mm before). This was
+  accepted.
+- **Thumb.** To bring the thumb back to the index, the thumb turns less about its own axis and
+  lies closer to the fingers: `thumb_abduction` 15° (was 25°), `thumb_pitch` 20° (was 27°),
+  `thumb_opposition` 25° (was 33°), chosen from a search of 83 combinations against the echoed pad
+  distance. Thumb pad to index pad: 63.2 mm open, 35.1 mm at pose 0.5, closest 0.68 mm at pose
+  0.94. Rotating the thumb further out (abduction 40–55°) left the pads 9.7–14.1 mm apart.
+  With `auto_fit` the small hand's pads come within 4.2 mm, the large hand's within 8.0 mm.
 
 Assembly: [PEC HAND 2.0 assembly guide](pechand-v2-assembly.md).
 
@@ -104,16 +134,16 @@ hinge stay (a metal pin was considered and not chosen).
 | Closest moving hinge part to the residual hand (lateral) | 3.0 mm (gauntlet arm) | 7.5 mm (gauntlet arm); the palm lug, which moves with the hand, keeps 3.0 mm |
 | Lug / arm / pin | Ø16 × 4 mm / 5.5 mm / Ø6 | unchanged |
 | Bearing behind the pin head / behind the barbs | 2.6 mm (lug) / 3.5 mm (arm) | unchanged |
-| Wrist flexion needed / range | 38.0° / 48° | unchanged |
+| Wrist flexion needed / range | 38.0° / 48° | 45.5° / 48° (0.63.0; 38.3° before) |
 | Donning gap between the innermost hinge parts | 64 mm | 64 mm |
-| Volume: palm + gauntlet + palm_cover | 182.2 cm³ | 182.7 cm³ (0.59.0: palm 89.7, gauntlet 90.4, palm_cover 2.7; 185.5 cm³ before) |
+| Volume: palm + gauntlet + palm_cover | 182.2 cm³ | 163.9 cm³ (0.63.0: palm 70.9, gauntlet 90.4, palm_cover 2.65; 182.7 cm³ in 0.59.0) |
 
 **Lower palm, palmar heel and arched tensioner block (0.59.0).** The back of the palm is nearly flat:
 its arch rises 1 mm (`palm_crown`, was 5) and the dorsal wall is 4.4 mm (`palm_dorsal_t`, was 4.6,
 the least the tendon runs allow), so the back is about 3.5 mm lower at its centre line and the palm
 stands 51.2 mm on the bed (was 54.7). The limb cavity keeps its width and height: its top follows
 the dorsal facet less the wall, not the crown, so the residual hand goes in as before. Under the plates the palm is still 10.4 mm deeper than `z_cut`, but
-towards the wrist that depth now runs out on one straight heel slope that reaches `z_cut` at the
+towards the wrist that depth ran out on one straight heel slope (removed in 0.63.0: see "One palmar plane") that reaches `z_cut` at the
 proximal rim (43.4° at the defaults, at most 45°), instead of a vertical step at the rim, and under the
 knuckles it rises in one 45° slope from the bed plane to the knuckle stop faces instead of ending in a
 vertical wall below the chins; the
@@ -191,58 +221,9 @@ flexion, with a largest bending strain of 16 %. That is likely less than the mom
 phalanx's own weight, so whether the strips alone reopen the hand is the first bench question;
 `flex_elastic` is the fallback.
 
-## Two-motion thumb
-
-The 2.0 thumb is the two-motion thumb of `pechand.scad` (0.60–0.61): the thumb's base joint is no
-longer on the palm but on a separate part, `thumb_swivel`, which turns about a fixed pin beside the
-palm, near the wrist (`thumb_pos_x` 38 mm from the wrist axis, `thumb_standoff` 10 mm outside the
-palm wall, `thumb_link_len` 20 mm from the pin to the base joint). One tendon first turns the swivel
-across the palm (up to `thumb_swing_max` 94°), then folds the thumb (`thumb_seq` 0.58 of the
-stroke). The values and lengths (32 + 28 mm) start from those of 0.61.1; the principle is that of
-`docs/pechand-reference.md`, "Thumb".
-
-What is different in 2.0:
-
-- **Swivel pin hidden.** The swivel's fork sits round a tongue on the palm and turns on a printed
-  snap pin (`thumb_swivel_pin`) whose heads are sunk flush in counterbores of the fork, as the wrist
-  pins are; there is no separate cover over them.
-- **Covered base joint.** With `joint_type = "flex"` (default) the thumb's base and tip joints are
-  covered flexure joints like those of the fingers: the base-joint stub is on the swivel. With
-  `joint_type = "pin"` both are pin joints, as in `pechand.scad`.
-- **Hidden elastic on the thumb's base joint.** The swivel must turn before the thumb folds; that
-  needs a return force on the base joint larger than the strips give (0.13 N·mm at the extension
-  stop). The thumb's base joint therefore always has the hidden elastic cord of `flex_elastic`: it
-  runs from a knot pocket in the thumb's proximal phalanx (closed by its own `elastic_cap`) through a
-  tunnel in the swivel to the knot post on the palm. The other joints follow `flex_elastic`.
-- **Knot post moved.** The swivel's elastic knot post (`sw_ep`) is 9 mm more distal than in
-  `pechand.scad`, so the swivel still moves first with the smaller cord radius of the covered
-  joint: the sequencing ratio (`sw_seq_ratio`, which must stay below 1) is about 0.74 at the
-  defaults.
-- **Sizes.** With `auto_fit` the thumb and the swivel fork grow with the thumb width while the
-  palm keeps its depth: the swivel pin stands further from the palm wall (`thumb_so_e`) and the
-  support behind the pin starts higher (`sw_stub_k`), each by the thumb's extra width (0.62.1). At
-  the default and smaller sizes both add nothing.
-- **Echoes.** The thumb-to-little-finger pad distance is echoed as in `pechand.scad`.
-
-Grip metrics at the defaults (geometric only): thumb pad to little-finger pad 84.1 mm open,
-closest 63.3 mm at pose 1; thumb pad to index pad 61.5 mm open, 85.8 mm at pose 0.5, closest
-30.0 mm at pose 1 (the thumb no longer meets the index pad: it closes towards the middle and ring
-fingers, as in `pechand.scad`); thumb tendon travel 18.6 mm; wrist flexion needed for full closure
-45.9° of 48°. The thumb does not overlap any finger at any pose from 0 to 1; at pose 1 it is 14.5 mm from the
-index finger.
-
 ## Checks recorded
 
-Two-motion thumb (0.62.0): export, mesh and interference (five poses) with a copy of
-`tests/export_parts.sh` that adds `thumb_swivel`, `thumb_swivel_pin` and `elastic_cap`, for the
-default (covered joints), `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the
-`auto_fit` small and large hands (large since 0.62.1): every part watertight as one body, 0 mm³ at all poses; the thumb and each
-finger do not overlap at poses 0.6–1 either (the interference view checks the thumb/index pair only
-up to pose 0.5). The large `auto_fit` hand (palm 100 × 112 mm, wrist 72 × 50 mm) failed the mesh
-check in 0.62.0: its palm export carried two loose degenerate triangles (zero area) where the knuckle
-chins meet the cut under them on one face. Since 0.62.1 the cut lies 0.05 mm lower (`chin_under2d`),
-and the large hand passes the mesh check; its thumb then met the palm in the interference check
-(21.7 mm³ open, 2.4 mm³ closed), fixed by `thumb_so_e` and `sw_stub_k` (see "Two-motion thumb").
+Thumb of 0.59.0 restored and one palmar plane (0.63.0): export, mesh and interference (five poses) with the copy of `tests/export_parts.sh` for the 2.0 parts, for the default (covered joints), `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small and large hands, run three times: on the restored 0.59.0 thumb, after the palmar plane and after the thumb angles. Every part watertight as one body, 0 mm³ at all five poses each time. Palm 70.9 cm³ (89.7 before: the knuckle top is lower), gauntlet 90.4, palm_cover 2.65.
 
 Rounder finger underside (0.54.0): export, mesh and interference for right, left, elbow, humeral,
 servo drive, shoulder, small and large hands, `joint_type = "pin"` (right and small) and
@@ -260,13 +241,12 @@ Each phase was checked with a copy of `tests/export_parts.sh` that adds the 2.0 
 (`PECHAND_SCAD=openscad/pechandv2.scad`), for the right and left hand, the elbow, humeral and
 shoulder variants, the servo drive, and an `auto_fit` small (palm 70 × 78 mm) and large (palm
 100 × 112 mm) hand: every part exported watertight as one body and the interference was 0 mm³
-at all five poses. Grip metrics at the defaults before 0.62.0: pinch 0.40 mm at pose 0.70; fingertip to palm at
+at all five poses. Grip metrics at the defaults before 0.63.0: pinch 0.40 mm at pose 0.70; fingertip to palm at
 pose 1 11.6 / 13.7 / 12.8 / 9.2 mm; tendon travel up to 17.1 mm of 19.5 mm available.
 
 ## Thumb and grasp study (superseded)
 
-Superseded in 0.62.0 by the two-motion thumb above; the saddle thumb is no longer planned for 2.1.
-A study for the thumb of 2.1, designed from a user task (an upright glass on a table), is recorded in
+Superseded in 0.62.0; the saddle thumb is no longer planned for 2.1. A study for the thumb of 2.1, designed from a user task (an upright glass on a table), is recorded in
 [pechand-v2-thumb-grasp.md](pechand-v2-thumb-grasp.md). It proposes a rotating thumb base on a
 saddle, a whiffletree instead of the five sliders, and a counter-cord at the wrist. It is
 developed in a copy, `openscad/studies/pechandv2-thumb-cmc.scad`, and was not taken into the model.
@@ -281,7 +261,7 @@ developed in a copy, `openscad/studies/pechandv2-thumb-cmc.scad`, and was not ta
 - The wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the extension-stop face of the
   finger joints is 3.5–4.2 mm high; the pads stand 0.6 mm proud at their centre. These are
   bench-test items.
-- Two-motion thumb: whether the swivel turns before the thumb folds depends on the elastic forces
-  and friction, which are assumed; the sequencing ratio is geometric. The swivel pin heads are sunk
-  flush but visible on the fork. Bench-test items.
+- With `auto_fit` the thumb and index pads come within 4.2 mm on the small hand and 8.0 mm on the
+  large hand (0.68 mm at the defaults).
+- The closed fingers curl below the palm (fingertips 15.6–21.9 mm from the plates at pose 1).
 - `pechandv2.scad` does not yet have the closed upper arm of the shoulder variant (0.51.0).
