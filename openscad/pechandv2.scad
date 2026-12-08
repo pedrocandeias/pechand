@@ -1,4 +1,4 @@
-// pechand-version: 0.62.0 (2026-12-07)
+// pechand-version: 0.62.1 (2026-12-07)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -453,7 +453,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.62.0";
+pechand_version = "0.62.1";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -593,6 +593,9 @@ deep_x1 = palm_cover_start > 0 ? palm_cover_start : palm_x0 + palm_deep;   // fu
 function deep(x) = palm_deep * clamp01((x - palm_x0) / (deep_x1 - palm_x0));
 heel_ang = atan(palm_deep / (deep_x1 - palm_x0));       // palmar heel slope from the bed plane
 thumb_x_e = auto_fit ? thumb_pos_x * fit_l : thumb_pos_x;
+// stand-off of the swivel pin from the palm wall: with auto_fit it grows by half the thumb's extra width, so a wider
+// thumb keeps its clearance to the palm wall (open) and to the thenar underside (closed); never less than thumb_standoff
+thumb_so_e = thumb_standoff + (auto_fit ? max(0, dW[4] - thumb_width) / 2 : 0);
 edge_r = 1.2;                                            // rim radius on lugs and hinge arms (skin-facing edges)
 lug_blend_len = 14;                                      // length over which the wrist lugs fade into the palm wall (2.0: short, so the palm is not widest at the wrist)
 thenar_r0 = 4;                                           // radius of the thumb mound at its proximal end
@@ -745,7 +748,7 @@ M_grp_u = M_knuckle * Rzm(-knuckle_sweep_angle) * Rxm(palm_arch_angle) * Rym(mcp
 // M_swj is the swivel's joint frame for the joint primitives: its local Y is the palm normal, so a
 // positive turn swings the link radially and the primitives' palmar side (-Z) faces radially.
 // The closing stroke c is split: motion 1 (swivel) takes 0..thumb_seq, motion 2 (fold) the rest.
-M_tsw = Tm([thumb_x_e, hyp(thumb_x_e) + thumb_standoff, thumb_pos_z]);
+M_tsw = Tm([thumb_x_e, hyp(thumb_x_e) + thumb_so_e, thumb_pos_z]);
 M_swj = M_tsw * Rxm(90);
 function tc1(c) = min(1, c / thumb_seq);
 function tc2(c) = max(0, (c - thumb_seq) / (1 - thumb_seq));
@@ -763,13 +766,17 @@ function Md(i, c) = Mp(i, c) * Tm([dL1[i], 0, 0]) * Rym(dRest2[i] + dcl(i, c) * 
 sw_Re = dRe[4];                                          // boss radius (as the thumb's base joint)
 sw_W = dW[4];                                            // height of the fork along the pin
 sw_tg = dWt1[4];                                         // thickness of the palm's swivel tongue
+// with auto_fit a wider thumb also makes the fork taller (sw_W = dW[4]) while the palm keeps its depth, and the closed
+// thumb comes down onto the support behind the swivel pin: the support's lower edge rises by the thumb's extra width,
+// but never above the bottom of the swivel tongue (0 at the default and smaller sizes)
+sw_stub_k = auto_fit ? min(max(0, dW[4] - thumb_width), (sw_W - sw_tg) / 2) : 0;
 // The thumb tendon leaves the thumb's base joint, runs back along the link in an open groove on its
 // radial face, in the lower fork plate, and round the proximal side of the boss to a guide on the palm
 // (thumb_gd), from where the rib takes it to the dorsal run. Pulling it turns the swivel radially: at
 // rest it wraps the boss (lever arm sw_rg); towards the stop it leaves the boss (see sw_arm).
 sw_zg = -(sw_tg / 2 + side_gap + tendon_hole_d / 2 + 1.2);   // groove level below the link's mid-plane
 sw_rg = sw_Re - tendon_hole_d / 2;                       // tendon radius round the boss
-thumb_gd = [-(sw_Re + joint_gap + 4.5), -(thumb_standoff - 1.5), sw_zg];   // guide, M_tsw frame
+thumb_gd = [-(sw_Re + joint_gap + 4.5), -(thumb_so_e - 1.5), sw_zg];   // guide, M_tsw frame
 thumb_gp = xf(M_tsw, thumb_gd);                          // guide, palm frame
 sw_ag = atan2(thumb_gd[1], thumb_gd[0]) + 360;           // direction of the guide from the pin (deg, 180..270)
 sw_at = sw_ag - acos(sw_rg / norm([thumb_gd[0], thumb_gd[1]]));   // where the tendon leaves the boss towards the guide
@@ -788,7 +795,7 @@ sw_travel = sw_len(0) - sw_len(thumb_swing_max);
 // elastic the order of the motions follows from the lever arms: the swivel turns at a lower tendon
 // pull than the fold (sw_seq_ratio < 1), so it goes first when closing and last when opening.
 sw_ek = [sw_Re - 1, 0];                                  // where the elastic leaves the link, M_tsw frame (x, y)
-sw_ep = [15, -(thumb_standoff - 1.5)];                   // knot post, M_tsw frame (x, y); 2.0: 9 mm more distal than in pechand.scad, so the
+sw_ep = [15, -(thumb_so_e - 1.5)];                   // knot post, M_tsw frame (x, y); 2.0: 9 mm more distal than in pechand.scad, so the
                                                          // swivel still turns first with the covered joint's smaller cord radius (sw_seq_ratio)
 function sw_el_arm(a) = let (K = [sw_ek[0] * cos(a) - sw_ek[1] * sin(a), sw_ek[0] * sin(a) + sw_ek[1] * cos(a)], d = sw_ep - K)
     -(K[0] * d[1] - K[1] * d[0]) / norm(d);
@@ -1314,7 +1321,8 @@ assert(cav_end + 6 <= palm_len - Re_max - joint_gap - palm_run - palm_rise - grp
        str("knuckle block too short: stump_len can be at most ",
            palm_len - Re_max - joint_gap - palm_run - palm_rise - grp_len[1] * sin(knuckle_sweep_angle) - 6 - pad_t, " mm for this palm_len"));
 assert(thumb_x_e >= palm_x0 + 20 && thumb_x_e <= palm_len - sw_Re, "thumb_pos_x: the swivel pin must lie between the wrist lug and the knuckles");
-assert(thumb_standoff >= sw_Re + 2 && thumb_standoff <= 18, "thumb_standoff: the swivel boss must stand outside the palm wall (at least its radius + 2 mm), at most 18 mm");
+assert(sw_stub_k >= 0 && -sw_W / 2 + sw_stub_k <= -sw_tg / 2 + 1e-6, "thumb: the support behind the swivel pin must reach the bottom of the swivel tongue");
+assert(thumb_standoff >= sw_Re + 2 && thumb_standoff <= 18 && thumb_so_e <= 24, "thumb_standoff: the swivel boss must stand outside the palm wall (at least its radius + 2 mm), at most 18 mm");
 assert(thumb_pos_z - sw_tg / 2 >= z_pb + 2 * min_wall && thumb_pos_z <= 12,
        "thumb_pos_z: the palm's swivel tongue must stay above the bed plane");
 assert(thumb_link_len >= sw_Re + joint_gap + dRe[4] + 2,
@@ -1527,7 +1535,7 @@ assert(!elbow || (fa_d1 + lug_swing_r + 2 <= elbow_dist && elbow_dist + (humeral
 assert(!elbow || shoulder || fa_sections[len(fa_sections) - 1][1] / 2 + pad_t + shell_t <= yd_lug0,
        "elbow_width too small: the forearm part is wider than the gap between its elbow lugs");
 // Bounding-size estimates against the build volume (print orientation)
-assert(lug_r + palm_len + 2 <= build_volume[0] && palm_width + 2 * thumb_standoff + 30 <= build_volume[1]
+assert(lug_r + palm_len + 2 <= build_volume[0] && palm_width + 2 * thumb_so_e + 30 <= build_volume[1]
        && zfA - z_cut <= build_volume[2], "palm does not fit the build volume");
 assert(g_d1 + lug_r <= build_volume[0] && 2 * (max(y_lug0, yd_lug0) + lug_t) <= build_volume[1]
        && deck_z(act_off + act_len) - g_zcut <= build_volume[2], "gauntlet does not fit the build volume");
@@ -2069,7 +2077,7 @@ module palm_lighten() {
         loft([for (k = [0:4]) palm_ring_c(lerp(cav_end - 8, palm_len, k / 4), 1)]);
         multmatrix(M_grp_r) translate([-keep_x, -500, -500]) cube(1000);
         multmatrix(M_grp_u) translate([-keep_x, -500, -500]) cube(1000);
-        multmatrix(M_tsw) cylinder(r = sw_Re + thumb_standoff + 6, h = sw_W + 12, center = true);
+        multmatrix(M_tsw) cylinder(r = sw_Re + thumb_so_e + 6, h = sw_W + 12, center = true);
         for (i = [0:4]) {
             p = p2uv(i);
             B = i == 4 ? thumb_gp : xf(Mf(i), [-(dRe[i] + joint_gap + palm_run), 0, -rt]);
@@ -2267,13 +2275,15 @@ module chin2d() {
 // 2.0: what lies under the chin's chamfer line, distal of where it leaves the palm: cut from the palm, so
 // that the palm's underside rises along the chamfer to the stop face instead of ending in a vertical wall
 // at the knuckle trim with the chamfer above it.
+// The cut lies 0.05 mm under the chamfer line, so the chin overlaps the palm instead of meeting it on a
+// coincident face (which left loose degenerate triangles in the large auto_fit palm).
 module chin_under2d() {
-    polygon([[-(chin_drop + 6), -(chin_edge + chin_drop)], [0, -(chin_edge - 6)], [50, -(chin_edge - 6)], [50, -200], [-(chin_drop + 6), -200]]);
+    polygon([[-(chin_drop + 6), -(chin_edge + chin_drop) - 0.05], [0, -(chin_edge - 6) - 0.05], [50, -(chin_edge - 6) - 0.05], [50, -200], [-(chin_drop + 6), -200]]);
 }
 module thumb_stub() {
     // support of the swivel tongue: from behind the pin to the radial wall, blended down to the wrist
     hull() {
-        multmatrix(M_tsw) translate([-(sw_Re + joint_gap + 3), 0, 0]) cylinder(r = sw_Re + 0.3, h = sw_W, center = true);   // 0.3 proud of the tongue flat: no coincident faces
+        multmatrix(M_tsw) translate([-(sw_Re + joint_gap + 3), 0, -sw_W / 2 + sw_stub_k]) cylinder(r = sw_Re + 0.3, h = sw_W - sw_stub_k);   // 0.3 proud of the tongue flat: no coincident faces
         for (t = [0, 0.5, 1]) let (x = thumb_x_e - 4 - thenar_len * t, r = lerp(sw_Re, thenar_r0, t * t))
             translate([x, hyp(x) - r, lerp(thumb_pos_z, thenar_z0, t)]) sphere(r = r);
     }

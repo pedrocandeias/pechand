@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.62.0 (2026-12-07) -->
+<!-- pechand-version: 0.62.1 (2026-12-07) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -218,6 +218,10 @@ What is different in 2.0:
   `pechand.scad`, so the swivel still moves first with the smaller cord radius of the covered
   joint: the sequencing ratio (`sw_seq_ratio`, which must stay below 1) is about 0.74 at the
   defaults.
+- **Sizes.** With `auto_fit` the thumb and the swivel fork grow with the thumb width while the
+  palm keeps its depth: the swivel pin stands further from the palm wall (`thumb_so_e`) and the
+  support behind the pin starts higher (`sw_stub_k`), each by the thumb's extra width (0.62.1). At
+  the default and smaller sizes both add nothing.
 - **Echoes.** The thumb-to-little-finger pad distance is echoed as in `pechand.scad`.
 
 Grip metrics at the defaults (geometric only): thumb pad to little-finger pad 84.1 mm open,
@@ -232,11 +236,13 @@ index finger.
 Two-motion thumb (0.62.0): export, mesh and interference (five poses) with a copy of
 `tests/export_parts.sh` that adds `thumb_swivel`, `thumb_swivel_pin` and `elastic_cap`, for the
 default (covered joints), `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the
-`auto_fit` small hand: every part watertight as one body, 0 mm³ at all poses; the thumb and each
+`auto_fit` small and large hands (large since 0.62.1): every part watertight as one body, 0 mm³ at all poses; the thumb and each
 finger do not overlap at poses 0.6–1 either (the interference view checks the thumb/index pair only
-up to pose 0.5). The large `auto_fit` hand (palm 100 × 112 mm, wrist 72 × 50 mm) fails the mesh
-check: its palm export carries two loose degenerate triangles (zero area) at the distal underside,
-near the index/middle and little finger stubs; they are already in the 0.61.1 model and are not caused by the thumb. Open item.
+up to pose 0.5). The large `auto_fit` hand (palm 100 × 112 mm, wrist 72 × 50 mm) failed the mesh
+check in 0.62.0: its palm export carried two loose degenerate triangles (zero area) where the knuckle
+chins meet the cut under them on one face. Since 0.62.1 the cut lies 0.05 mm lower (`chin_under2d`),
+and the large hand passes the mesh check; its thumb then met the palm in the interference check
+(21.7 mm³ open, 2.4 mm³ closed), fixed by `thumb_so_e` and `sw_stub_k` (see "Two-motion thumb").
 
 Rounder finger underside (0.54.0): export, mesh and interference for right, left, elbow, humeral,
 servo drive, shoulder, small and large hands, `joint_type = "pin"` (right and small) and

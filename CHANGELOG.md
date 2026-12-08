@@ -4,6 +4,23 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.62.1] - 2026-12-07
+
+### 2026-12-07
+#### PEC HAND 2.0 – Large hand: palm and thumb
+- fix: the knuckle chins of the 2.0 palm met the cut under them (`chin_under2d()`) on one coincident face; the large `auto_fit` palm (palm 100 × 112 mm, wrist 72 × 50 mm) exported with two loose degenerate triangles and failed the mesh check. The cut now lies 0.05 mm under the chamfer line, so the chin overlaps the palm
+- fix: with the mesh passing, the large hand's interference check showed the 0.62.0 thumb against the palm: 21.7 mm³ of the open thumb in the radial palm wall and 2.4 mm³ of the closed thumb in the support behind the swivel pin (`thumb_stub()`). With `auto_fit` the thumb and the swivel fork grow with the thumb width while the palm keeps its depth. New derived `thumb_so_e`: the swivel pin's stand-off from the palm wall grows by half the thumb's extra width (10 → 13.97 mm on the large hand); new derived `sw_stub_k`: the support's lower edge rises by the thumb's extra width, never above the bottom of the swivel tongue (7.81 mm on the large hand), with an assert. Both are 0 extra at the default and smaller sizes, so those hands are unchanged
+- update: `docs/pechand-v2.md` (two-motion thumb, checks: the open item is closed), `docs/pechand-thumb-studies.md`
+- note: checked with the copy of `tests/export_parts.sh` with the 2.0 thumb parts, for the default, `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small (palm 70 × 78 mm) and large (palm 100 × 112 mm, wrist 72 × 50 mm) hands: every part watertight as one body, 0 mm³ interference at all five poses; `tests/check_docs.py` 0 problems
+
+#### Thumb studies – document and page
+- new: `docs/pechand-thumb-studies.md`, the thumb studies from 0.59 to 0.62 (the abducted thumb, the saddle study for 2.1, the Phoenix-principle thumb, the two-motion thumb and its 2.0 version): what each was for, the problems found and what was done, with section cuts through the 2.0 mechanism
+- new: `thumb.html`, a page that summarises it; linked from `index.html` (navigation and documents), `v2.html` (navigation and the superseded saddle section) and the `README.md` file list and "Keeping the documents in step" table
+- new: images in `assets/studies/thumb/`: the five versions from the same camera at pose 0, 0.5 and 1 (`v0590.jpg`, `v0600.jpg`, `v0610.jpg`, `v0611.jpg`, `v20.jpg`, OpenSCAD renders of each version's model from git), two strips of section cuts of the 2.0 thumb (`section-flexion.jpg`, in the thumb's flexion plane, and `section-swivel.jpg`, across the swivel pin, at pose 0, 0.58 and 1), a 0.61 search candidate (`search-two-motion.jpg`) and a 0.60 search candidate against the glass model (`glass-phoenix.jpg`)
+
+#### PEC HAND 2.0 page
+- update: `v2.html` opens with the existing animation `assets/site/v2/v2-hand.mp4` (opening and closing, back of the hand) instead of the still `hero.jpg`; the palm-side animation follows it on its own row
+
 ## [0.62.0] - 2026-12-07
 
 ### 2026-12-07
