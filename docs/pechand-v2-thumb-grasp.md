@@ -1,10 +1,10 @@
-<!-- pechand-version: 0.63.0 (2026-12-08) -->
+<!-- pechand-version: 0.65.2 (2026-12-09) -->
 # PEC HAND 2.1 — thumb and grasp study
 
-A design study for the thumb of PEC HAND 2.1. **Superseded (0.62.0):** this saddle thumb is no longer
-the plan for 2.1. (0.62.0 took the two-motion thumb of `openscad/pechand.scad` 0.61 into 2.0; 0.63.0
-withdrew it and restored the thumb of 0.59.0, see [pechand-thumb-studies.md](pechand-thumb-studies.md).) The study is kept as a record. The geometry described here
-lives in a copy, `openscad/studies/pechandv2-thumb-cmc.scad`; it was never taken into the model. Every check below is digital (geometry, mesh, interference,
+A design study for the thumb of PEC HAND 2.1: the new thumb is taken into the model in 2.1, after
+2.0 is released; 2.0 keeps its current thumb. **It is a study:** the model in `openscad/pechandv2.scad` is unchanged,
+and the geometry described here lives in a copy, `openscad/studies/pechandv2-thumb-cmc.scad`, until
+the result is taken into the model. Every check below is digital (geometry, mesh, interference,
 simulation). Physical status is the author's to record. Nothing here is a claim about grip function,
 grip force on a person, comfort or strength.
 

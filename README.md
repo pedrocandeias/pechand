@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.62.1 (2026-12-07) -->
+<!-- pechand-version: 0.65.2 (2026-12-09) -->
 # PEC HAND
 
 PEC HAND is an open-source, parametric upper-limb prosthesis prototype written in OpenSCAD
@@ -82,10 +82,8 @@ docs/pechand-variants.md  Limb-level variants and their assumptions
 docs/pechand-assembly.md  Visual step-by-step assembly of the four variants
 docs/pechand-electronics.md Motorised control (wrist variant pod, also used in the shoulder variant's arm): servos, the ATtiny3224 board, three inputs
 docs/pechand-electronics-xiao.md Appendix: the Seeed XIAO ESP32 alternative (hand-wired builds, XIAO board)
-docs/pechand-thumb-studies.md Thumb studies 0.59–0.62: variants, problems, solutions, section cuts (page: thumb.html)
 docs/third-party.md       Attribution and licences of reference material
 shoulder.html             Project page of the shoulder variant
-thumb.html                Page of the thumb studies (summarises docs/pechand-thumb-studies.md)
 firmware/pechand_wrist/   Arduino sketch for the servo drive (ATtiny3224 board)
 tests/                    Part export, mesh, interference and document checks (check_docs.py)
 tools/render/             Export to Blender, stills and animation
@@ -285,7 +283,6 @@ same change.
 | Assembly order | `docs/pechand-assembly.md` and its images | `index.html` assembly section, `shoulder.html` |
 | What changed | `CHANGELOG.md` | commit message (the same text) |
 | PEC HAND 2.0 in development | `docs/pechand-v2.md`, `docs/pechand-v2-assembly.md` | `v2.html`, `index.html` link |
-| Thumb studies (0.59–0.62) | `docs/pechand-thumb-studies.md` | `thumb.html`, `index.html` and `v2.html` links |
 | Progress against the brief | `TODO.md` progress section | — |
 | Files to download | `tools/site/files_table.py` | `index.html` "Files" (generated) |
 

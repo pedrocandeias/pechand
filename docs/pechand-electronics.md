@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.61.1 (2026-12-06) -->
+<!-- pechand-version: 0.65.2 (2026-12-09) -->
 # PEC HAND — electronics for the wrist variant
 
 This document describes a first motorised control for the wrist-powered variant: two servos
@@ -130,7 +130,7 @@ Each grip is a row of the `GRIPS` table in `config.h`: the closure of each digit
   while locked.
 - The closures (0.8 for the pinches, 1.0 elsewhere) are starting values. Since 0.60.0 the
   default thumb of `openscad/pechand.scad` is not set for pinch; since 0.61.0 it forms an open
-  ring with the little finger and does not reach the index (pads 27 mm apart at their closest), so `pinch` and `pinch-t` close the thumb
+  ring with the little finger and does not reach the index (pads 24 mm apart at their closest), so `pinch` and `pinch-t` close the thumb
   and index without meeting; they need a thumb set for pinch (for example the 0.59 values,
   listed in `docs/pechand-reference.md`, section 1).
 - These are common grip patterns of multi-grip prosthetic hands. Whether this hand holds

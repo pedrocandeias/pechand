@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.61.1 (2026-12-06) -->
+<!-- pechand-version: 0.65.2 (2026-12-09) -->
 # PEC HAND — limb-level variants
 
 This document defines the variants of the PEC HAND reference prototype by the level of the
@@ -323,11 +323,11 @@ B2 53.1 / 23.2, B3 88.5 / 67.4, B4 83.3 / 66.3, B5 51.7 / 21.6; the forearm part
 118–129 mm. The prosthetic fingertips now hang 10–160 mm above the natural ones (table). The
 three illustrations above use a separate 1700 mm male figure. On that figure the closed hand cleared the trunk by 63.2 mm (0.59).
 
-**With the 0.61.1 thumb and the 147 mm cap** (`tools/render/person.py`, re-run on two bodies
-only): on the 1700 mm male figure of the illustrations the hand clears the body by 80.9 mm open
-and 71.5 mm closed, the upper-arm shell by 45.8 mm and the forearm by 93.3 mm; on B4 by 78.7 /
-73.4, 44.4 and 91.5 mm (0.61.0 thumb: 84.1 / 74.0, 51.2, 98.7 and 84.4 / 75.9, 49.8, 96.9 mm;
-0.60.0 thumb: 70.2 / 71.4, 52.0, 99.5 and 72.6 / 72.2, 50.6, 97.7 mm). The cap stays outside both bodies: wings at least 10.0 mm (figure) and
+**With the 0.61.0 thumb and the 147 mm cap** (`tools/render/person.py`, re-run on two bodies
+only): on the 1700 mm male figure of the illustrations the hand clears the body by 84.1 mm open
+and 74.0 mm closed, the upper-arm shell by 51.2 mm and the forearm by 98.7 mm; on B4 by 84.4 /
+75.9, 49.8 and 96.9 mm (with the 0.60.0 thumb: 70.2 / 71.4, 52.0, 99.5 and 72.6 / 72.2, 50.6,
+97.7 mm). The cap stays outside both bodies: wings at least 10.0 mm (figure) and
 6.5 mm (B4), top band 3.0 mm minimum (median 14.5 / 15.2 mm), lateral part median 67–68 mm and
 at most 120 mm off the shoulder (it is 17 mm deeper). B1, B2, B3 and B5 were not re-run. The
 first fit map now shows the 1700 mm male figure
