@@ -1,4 +1,4 @@
-// pechand-version: 0.64.0 (2026-12-09)
+// pechand-version: 0.65.0 (2026-12-09)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -151,30 +151,30 @@ thumb_prox_len = 36; // [24:1:50]
 thumb_dist_len = 32; // [20:1:45]
 thumb_width = 19; // [14:0.5:26]
 thumb_thick = 15; // [12:0.5:20]
-// Thumb base position along the palm (must sit on the solid knuckle block)
-thumb_pos_x = 64; // [40:1:90]
+// Thumb base position along the palm (2.0: at least 4 mm beyond the limb cavity; the rail's seat must stay out of it)
+thumb_pos_x = 49; // [40:1:90]
 // Thumb base height relative to the wrist axis
-thumb_pos_z = 2.5; // [-12:0.5:12]
+thumb_pos_z = 9; // [-12:0.5:12]
 // Stand-off of the thumb axis from the palm side
-thumb_standoff = 7; // [4:0.5:12]
+thumb_standoff = 11; // [4:0.5:12]
 // Abduction: thumb swung away from the index in the palm plane (2.0: open hand, rest pose on the rail)
-thumb_abduction = 46; // [10:1:70]
+thumb_abduction = 52; // [10:1:70]
 // Palmar tilt of the thumb
-thumb_pitch = 15; // [-10:1:30]
+thumb_pitch = 23; // [-10:1:30]
 // Opposition: roll of the thumb flexion plane towards the palm (2.0: the pad faces the index side at rest)
-thumb_opposition = 90; // [0:1:90]
-// 2.0 opposition rail: the thumb base (part thumb_shoe) slides on a curved rail round the palm's radial-palmar
-// corner. The rail is an arc about a virtual axis that runs inside the palm block (no part lies on it), so the
+thumb_opposition = 82; // [0:1:90]
+// 2.0 opposition rail: the thumb base (part thumb_shoe) slides on a curved rail down the palm's radial
+// side. The rail is an arc about a virtual axis that runs inside the palm block (no part lies on it), so the
 // limb cavity stays free. Turn of the thumb base from rest to the rail's end stop
-thumb_opp_turn = 78; // [30:1:95]
+thumb_opp_turn = 52; // [30:1:95]
 // Direction of the rail axis: azimuth in the palm plane from +X towards +Y, and elevation towards the back
-thumb_opp_az = 157.7; // [120:0.1:180]
-thumb_opp_el = 11.1; // [-20:0.1:30]
+thumb_opp_az = 151.6; // [120:0.1:180]
+thumb_opp_el = -18.6; // [-20:0.1:30]
 // A point of the rail axis, from the thumb base at rest [distal, radial, dorsal] (mm; not scaled by auto_fit)
-thumb_opp_centre = [-10.8, -21.7, -8.9];
+thumb_opp_centre = [-29.4, -45.8, -14.4];
 // Pose at which the thumb base reaches the end stop. Assumption: the shoe's return elastic is weaker than the thumb
 // joints', so the one thumb tendon first turns the shoe to its stop and only then flexes the thumb
-thumb_opp_end = 0.79; // [0.5:0.01:0.95]
+thumb_opp_end = 0.8; // [0.5:0.01:0.95]
 
 /* [5. Rest posture and joint travel (degrees)] */
 // Flexion of the knuckles at the extension stop (2.0 default 0: straight fingers, their palmar flats on the palm's plane)
@@ -193,8 +193,8 @@ mcp_flex_max = 95; // [40:1:100]
 little_mcp_flex_cut = 4; // [0:0.5:10]
 pip_flex_max = 100; // [40:1:115]
 // 2.0: the thumb's own joints flex only after the opposition turn (pose thumb_opp_end .. 1)
-thumb_mcp_flex_max = 14; // [5:1:90]
-thumb_ip_flex_max = 10; // [5:1:90]
+thumb_mcp_flex_max = 20; // [5:1:90]
+thumb_ip_flex_max = 5; // [5:1:90]
 // 2.0: travel of the index middle joint. Less than pip_flex_max, so the index closes into a round O with the
 // opposed thumb: its base joint leads in the same proportion over the whole closure (one tendon; the ratio is
 // set by the joints' return stiffness, an assumption to be checked on the bench)
@@ -463,7 +463,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.64.0";
+pechand_version = "0.65.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -603,7 +603,7 @@ function deep(x) = palm_deep;
 // underside (z_pb); the knuckle top follows the fingers down, the limb cavity does not move.
 mcp_z_e = z_pb + max([for (i = [0:3]) dZb[i]]);
 zfB = mcp_z_e + Re_max + knuckle_cover;                  // facet height, knuckles
-thumb_x_e = auto_fit ? max(cav_end + 12, min(palm_len - 20, thumb_pos_x * fit_l)) : thumb_pos_x;
+thumb_x_e = auto_fit ? max(cav_end + 4, min(palm_len - 20, thumb_pos_x * fit_l)) : thumb_pos_x;
 edge_r = 1.2;                                            // rim radius on lugs and hinge arms (skin-facing edges)
 lug_blend_len = 14;                                      // length over which the wrist lugs fade into the palm wall (2.0: short, so the palm is not widest at the wrist)
 cover_pinch = 0.66;                                      // tendon exits under the cover are drawn in towards the centre line
@@ -1272,7 +1272,7 @@ assert(z_cut < -lug_r + 3, "palm_thick too small: wrist lugs are not covered by 
 assert(cav_end + 6 <= palm_len - Re_max - joint_gap - palm_run - palm_rise - grp_len[1] * sin(knuckle_sweep_angle),
        str("knuckle block too short: stump_len can be at most ",
            palm_len - Re_max - joint_gap - palm_run - palm_rise - grp_len[1] * sin(knuckle_sweep_angle) - 6 - pad_t, " mm for this palm_len"));
-assert(thumb_x_e >= cav_end + 12, "thumb_pos_x must sit on the solid knuckle block");
+assert(thumb_x_e >= cav_end + 4, "thumb_pos_x: the thumb base must lie at least 4 mm beyond the end of the limb cavity (the rail seat is checked against the cavity in the interference view)");
 assert(thumb_x_e <= palm_len - 20, "thumb_pos_x too close to the index knuckle");
 assert(facet_half(palm_x0 + u_b * cos(facet_ang)) >= w_b + 0.5 && facet_half(palm_x0) >= w_a + 0.5,
        "dorsal tendon runs reach beyond the flat dorsal facet: raise palm_facet_depth, palm_exp or palm_width");
@@ -2260,7 +2260,10 @@ opp_aE = opp_a0 - 10;                                    // return elastic leave
 // a fixed number of points, so that the render scenes can redraw it at every pose
 function opp_tendon_route(c, n = 16) = let (a0 = opp_aS + opp_turn(c) + acos(opp_rg / (opp_rs + 1)))
     concat([xf(M_opp(c), opp_S)], [for (k = [0:n]) opp_pt(opp_rg, a0 + (opp_aW - a0) * k / n, opp_hc)]);
-module opp_sweep(a0, a1) rotate([0, 0, a0]) rotate_extrude(angle = a1 - a0) children();
+// Fragments of the rail sweeps: chords at most 0.05 mm deep at the ridge tops, so the facets of the ridges and of the
+// shoe's groove stay well inside slide_clear whatever the rail radius (a fixed $fn is too coarse on a large radius)
+opp_fn = max(ceil(180 / acos(1 - 0.05 / (opp_rs + opp_rail_t + 2))), 24);
+module opp_sweep(a0, a1) rotate([0, 0, a0]) rotate_extrude(angle = a1 - a0, $fn = opp_fn) children();
 module opp_sector(r0, r1, h0, h1, a0, a1) opp_sweep(a0, a1) translate([r0, h0]) square([r1 - r0, h1 - h0]);
 // the two ridges (c = 0, palm) or the groove that takes them (c = clearance, shoe), in the (r, h) plane
 module opp_rail2d(c = 0) {
@@ -3861,6 +3864,8 @@ module interference(c) {
     }
     // 2.0: the thumb shoe on its rail, against the palm, the plates and the gauntlet
     intersection() { palm_make(); shoe(); }
+    // 2.0: the rail's seat must not open the limb cavity (the residual hand's room is not a part, so it is checked here)
+    intersection() { opp_seat_cut(); palm_cavity(); }
     intersection() { translate([0, 0, z_pb]) union() { palm_cover_make(); palm_plate_make(); } shoe(); }
     intersection() { multmatrix(M_gauntlet(c)) gauntlet_make(); shoe(); }
     for (i = [0:2]) intersection() { union() { dp(i); dd(i); } union() { dp(i + 1); dd(i + 1); } }

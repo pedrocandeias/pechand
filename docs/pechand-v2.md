@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.64.0 (2026-12-09) -->
+<!-- pechand-version: 0.65.0 (2026-12-09) -->
 # PEC HAND 2.0 — in development
 
 PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
@@ -42,7 +42,7 @@ comparison with one generated body, not a fit.
 |---|---|---|
 | Rest posture | Fingers nearly parallel | Straight fingers on the palm's plane (0.63.0: `mcp_rest_flex`, `pip_rest_flex`, `mcp_rest_ulnar_extra`, `pip_rest_extra` and `palm_arch_angle` 0; from 0.51.1 to 0.62 a cascade in which flexion grew towards the little finger) |
 | Palm | Widest at the wrist lugs, straight distal cut, five tendon windows on the back | One palmar plane from the wrist rim to the fingertips with the hand open (0.63.0); narrowest at the wrist, distal edge along the curved knuckle line (`palm_warp`), no openings on the back: the tendon windows open under `palm_cover` |
-| Thumb | Abducted in the palm plane | On a separate base (`thumb_shoe`) that turns 78° round the palm's radial-palmar corner on a curved rail before the thumb's joints flex (0.64.0); thumb and index form a closed ring, pads 1.35 mm apart at pose 0.78 |
+| Thumb | Abducted in the palm plane | On a separate base (`thumb_shoe`) that slides 52° along a curved rail on the radial side of the palm before the thumb's joints flex (0.64.0); since 0.65.0 the thumb base is 49 mm from the wrist axis (64 mm in 0.64.0); thumb and index form a closed ring, pads 1.67 mm apart at pose 0.72 |
 | Finger section | Near-round tube | Fuller on the palm side, narrower and flatter on the back (`dring()`); the print flat underneath is narrow and runs into the sides through elliptical corners (`finger_flat_w`, `finger_flat_w_pad`, `finger_flat_exp`) |
 | Finger shape | Two straight blocks | Rounded segments that swell between the joints; the distal part reads as two segments with a crease (`finger_swell_h`, `finger_swell_w`, `finger_crease`) |
 | Fingertip | Straight, flat grey pad plate | Curled towards the palm (`finger_tip_curl`), domed pulp recessed flush in a pocket (`pad_pocket`, `pad_dome`); a nail outline drawn as a 0.6 × 0.4 mm groove on the back, from the cuticle round to the tip, which is its free edge (`nail_depth`, `nail_w`; 0.59.0) |
@@ -83,7 +83,7 @@ Animations: [back of the hand](../assets/site/v2/v2-hand.mp4), [palm side](../as
    `pechand.scad` 0.61 into 2.0; 0.63.0 withdrew it and restored the thumb of 0.59.0 (no swivel,
    no turn across the palm). The record is in [pechand-thumb-studies.md](pechand-thumb-studies.md).
 9. **One palmar plane** (0.63.0): see below.
-10. **Opposition rail** (0.64.0): see below.
+10. **Opposition rail** (0.64.0; thumb closer to the wrist in 0.65.0): see below.
 
 ## One palmar plane (0.63.0)
 
@@ -115,6 +115,9 @@ deeper than the fingers, it now grows upwards, not downwards.
   (Replaced in 0.64.0 by the opposition rail.)
 
 ## Opposition rail (0.64.0)
+
+*The figures in the list are those of 0.64.0; 0.65.0 moved the thumb closer to the wrist and changed
+the rail and the rest pose (last paragraph of this section).*
 
 The task: thumb and index close into a ring (the "OK" sign), the thumb's pad against the index's
 pad with the thumb's tip joint bent and the web between them open, as in a tip-to-tip pinch.
@@ -152,6 +155,22 @@ by turning, not by growing.
 - **Parts.** New part `thumb_shoe` (prints on its proximal face). The palm loses the thumb's stub
   and gains the seat, ridges, slot, stop and the tendon and elastic bores; the palmar plates are
   trimmed along the shoe's path. With `joint_type = "pin"` the `thumb_base_pin` goes through the shoe.
+
+**Thumb closer to the wrist (0.65.0).** The thumb base moved from 64 to 49 mm from the wrist axis
+(`thumb_pos_x`). Over the residual palm there is no room for the 0.64.0 rail: its seat would have
+cut into the limb cavity from about 60 mm on. A new search placed the rail axis further from the
+thumb (`thumb_opp_centre` [−29.4, −45.8, −14.4] mm, `thumb_opp_az` 151.6°, `thumb_opp_el` −18.6°),
+so the rail is a flatter arc (radius 55.7 mm at the thumb base) that runs diagonally down the radial
+side of the palm, and the shoe turns 52° (`thumb_opp_turn`, end at pose 0.80). Rest pose:
+`thumb_pos_z` 9, `thumb_standoff` 11, `thumb_abduction` 52°, `thumb_pitch` 23°, `thumb_opposition`
+82°; `thumb_mcp_flex_max` 20°, `thumb_ip_flex_max` 5°. The slot floor radius `opp_rg` is 8.3 mm and
+the thumb needs 9.4 mm of tendon. Thumb pad to index pad: 87.1 mm open, 35.0 mm at pose 0.5,
+1.67 mm at pose 0.72; with `auto_fit` 5.8 mm (small hand) and 6.2 mm (large hand), worse than in
+0.64.0 (2.8 and 1.4 mm): one set of rail values serves every size, and a refinement over the three
+sizes found no better compromise. The interference view now also reports any part of the rail's seat
+inside the limb cavity, and the thumb base must lie at least 4 mm beyond the cavity
+(`thumb_x_e`, asserted; it was 12 mm when the thumb sat on the knuckle block). The rail sweeps are
+built with enough fragments for chords of at most 0.05 mm at the ridges (`opp_fn`).
 
 Assembly: [PEC HAND 2.0 assembly guide](pechand-v2-assembly.md).
 
@@ -264,6 +283,8 @@ phalanx's own weight, so whether the strips alone reopen the hand is the first b
 
 ## Checks recorded
 
+Thumb closer to the wrist (0.65.0): the same nine configurations with the interference view now including the rail's seat against the limb cavity: every part watertight as one body, 0 mm³ at all five poses. Palm 69.9 cm³, `thumb_shoe` 3.45, `palm_plate` 2.35, `palm_cover` 2.65.
+
 Opposition rail (0.64.0): export, mesh and interference (five poses, with the shoe checked against the palm, the plates, the gauntlet and every phalanx) with the copy of `tests/export_parts.sh` for the 2.0 parts, now with `thumb_shoe`, for the default (covered joints), `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small and large hands: every part watertight as one body, 0 mm³ at all five poses. Neither the shoe nor the thumb lies in the limb cavity at poses 0, 0.5, 0.79 and 1 (default hand); between the seat and the cavity at least 2 mm of palm remain at the defaults. Palm 66.9 cm³, `thumb_shoe` 2.59, `palm_plate` 2.37, `palm_cover` 2.65.
 
 Thumb of 0.59.0 restored and one palmar plane (0.63.0): export, mesh and interference (five poses) with the copy of `tests/export_parts.sh` for the 2.0 parts, for the default (covered joints), `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small and large hands, run three times: on the restored 0.59.0 thumb, after the palmar plane and after the thumb angles. Every part watertight as one body, 0 mm³ at all five poses each time. Palm 70.9 cm³ (89.7 before: the knuckle top is lower), gauntlet 90.4, palm_cover 2.65.
@@ -304,8 +325,8 @@ developed in a copy, `openscad/studies/pechandv2-thumb-cmc.scad`, and was not ta
 - The wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the extension-stop face of the
   finger joints is 3.5–4.2 mm high; the pads stand 0.6 mm proud at their centre. These are
   bench-test items.
-- With `auto_fit` the thumb and index pads come within 2.8 mm on the small hand and 1.4 mm on the
-  large hand (1.35 mm at the defaults).
+- With `auto_fit` the thumb and index pads come within 5.8 mm on the small hand and 6.2 mm on the
+  large hand (1.67 mm at the defaults).
 - Opposition rail: nothing holds the shoe against being pulled off its seat (the tendon and the
   elastic pull it on; a keeper is to be designed); the turn-then-flex order rests on the
   elastic being weaker than the thumb's joint return; the index middle joint flexes only 60°, so

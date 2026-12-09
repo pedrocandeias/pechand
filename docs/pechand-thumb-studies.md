@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.64.0 (2026-12-09) -->
+<!-- pechand-version: 0.65.0 (2026-12-09) -->
 # PEC HAND — thumb studies
 
 This document collects the thumb studies made between 0.59 and 0.62: the five thumbs that were
@@ -146,9 +146,9 @@ index at pose 1.
 turn across the palm. The lower cut under the knuckle chins of 0.62.1 stays; the thumb fixes of
 0.62.1 for the large hand went with the swivel. `pechand.scad` keeps the two-motion thumb.
 
-**Since 0.64.0** the 2.0 thumb sits on a separate base that turns round the palm's corner on a
-rail before the thumb flexes (the opposition rail, `thumb_shoe`); it is described in
-[pechand-v2.md](pechand-v2.md#opposition-rail-0640).
+**Since 0.64.0** the 2.0 thumb sits on a separate base that slides on a rail down the radial side of
+the palm before the thumb flexes (the opposition rail, `thumb_shoe`; close to the wrist since 0.65.0);
+it is described in [pechand-v2.md](pechand-v2.md#opposition-rail-0640).
 
 ## 6. Section cuts through the 2.0 mechanism (0.62.1, withdrawn)
 

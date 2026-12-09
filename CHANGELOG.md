@@ -4,6 +4,21 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.65.0] - 2026-12-09
+
+### 2026-12-09
+#### PEC HAND 2.0 – Thumb closer to the wrist
+- update: the thumb base is 49 mm from the wrist axis (`thumb_pos_x` 49, was 64). Over the residual palm the 0.64.0 rail would have cut into the limb cavity from about 60 mm on, so a new search placed the rail axis further from the thumb: `thumb_opp_centre` [−29.4, −45.8, −14.4] mm (was [−10.8, −21.7, −8.9]), `thumb_opp_az` 151.6° (was 157.7°), `thumb_opp_el` −18.6° (was 11.1°). The rail is a flatter arc (radius 55.7 mm at the thumb base, was 25.8 mm) that runs diagonally down the radial side of the palm; `thumb_opp_turn` 52° (was 78°), `thumb_opp_end` 0.80 (was 0.79)
+- update: rest pose and thumb travel: `thumb_pos_z` 9 (was 2.5), `thumb_standoff` 11 (was 7), `thumb_abduction` 52° (was 46°), `thumb_pitch` 23° (was 15°), `thumb_opposition` 82° (was 90°), `thumb_mcp_flex_max` 20° (was 14°), `thumb_ip_flex_max` 5° (was 10°); slot floor radius `opp_rg` 8.3 mm, thumb tendon travel 9.4 mm. Thumb pad to index pad: 87.1 mm open, 35.0 mm at pose 0.5, 1.67 mm at pose 0.72 (1.35 mm at pose 0.78 before)
+- update: with `auto_fit` the pads come within 5.8 mm on the small hand and 6.2 mm on the large hand (2.8 and 1.4 mm in 0.64.0); a refinement over the three sizes with the model's own echo found no better compromise for one set of values
+- update: with `auto_fit` the thumb base is kept at least 4 mm beyond the limb cavity (`thumb_x_e`, was 12 mm, the rule of the thumb fixed on the knuckle block), with the assert changed to match; the interference view now also reports any part of the rail's seat (`opp_seat_cut()`) inside the limb cavity (`palm_cavity()`), so the export check catches it in every configuration
+- fix: on the larger rail radius the faceting of the rail sweeps left chords up to about 0.35 mm deep, more than `slide_clear`, and the ridges met the shoe's groove (2–6 mm³ at four poses). The sweeps now take their fragment count from a chord depth of at most 0.05 mm at the ridges (`opp_fn`, 67 at the defaults)
+- update: `docs/pechand-v2.md` (comparison table, phases, a paragraph on the thumb closer to the wrist, limits, checks), `v2.html` (table, phase 09, limits), `docs/pechand-thumb-studies.md` and `thumb.html` (the rail's description), model comments
+- note: checked with the copy of `tests/export_parts.sh` for the 2.0 parts (with `thumb_shoe`) for the default, `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small and large hands: every part watertight as one body, 0 mm³ interference at all five poses, the seat-against-cavity term included. Palm 69.9 cm³, `thumb_shoe` 3.45 cm³
+
+#### Images – 2.0 hand
+- update: rendered again from the 0.65.0 model: the 2.0 page images and animations (`assets/site/v2/`: hero, compare-dorsal, compare-radial, c8-hand-compare-half, compare-close-three, finger, palmar, `v2-hand.mp4`, `v2-hand-palmar.mp4`), the two images on a person (`person-wrist-front.jpg`, `person-wrist-close.jpg`) and the nine 2.0 assembly images (`assets/assembly/pechand-v2-wrist-*.png`)
+
 ## [0.64.0] - 2026-12-09
 
 ### 2026-12-09
