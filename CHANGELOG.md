@@ -10,6 +10,7 @@ change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use t
 #### Whole repository – Back to 0.61.0
 - update: every tracked file is restored to its 0.61.0 state (commit `306eb12`): `openscad/pechand.scad`, `openscad/pechandv2.scad`, the tests, the render tools, the documents, the pages and the images, so the pages show the 0.61.0 images again
 - note: the changes of 0.61.1, 0.62.0, 0.62.1, 0.63.0, 0.64.0, 0.65.0 and 0.65.1 are withdrawn; they stay in the git history (their entries are no longer in this file)
+- update: the files table of `index.html` (`tools/site/files_table.py`) gives the restored files' version and date
 
 ## [0.61.0] - 2026-12-06
 
