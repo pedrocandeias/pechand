@@ -1,4 +1,4 @@
-// pechand-version: 0.63.0 (2026-12-08)
+// pechand-version: 0.64.0 (2026-12-09)
 // PEC HAND — pechandv2.scad (version 2 in development: the redesigned, more natural-looking hand).
 // Copied from pechand.scad at 0.50.0 (commit ea6ca1b); pechand.scad stays the released model until 2.0.
 // Standalone, fully parametric reference prototype. No includes, no libraries.
@@ -31,7 +31,7 @@
 //   hand closed by servos in a housing in the forearm part; its elbow and shoulder axes are turned so
 //   that, with the arm hanging, the palm faces the body and the thumb points forward.
 //
-// Part identifiers (variable `part`): palm, gauntlet, forearm (not in the wrist variant),
+// Part identifiers (variable `part`): palm, thumb_shoe (2.0 opposition rail), gauntlet, forearm (not in the wrist variant),
 //   tendon_carriage, cable_hanger (humeral variant), shoulder_cap, forearm_cover, elbow_pin
 //   (shoulder variant), servo_tray, servo_cover (drive = "servo", wrist variant),
 //   servo_drum (wrist variant with drive = "servo", and shoulder variant),
@@ -54,7 +54,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
+part = "palm"; // [palm, thumb_shoe, palm_cover, palm_plate, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, elastic_cap, coupon, coupon_lid, flex_coupon_prox, flex_coupon_dist, flex_strip_card, flex_strip]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -152,17 +152,29 @@ thumb_dist_len = 32; // [20:1:45]
 thumb_width = 19; // [14:0.5:26]
 thumb_thick = 15; // [12:0.5:20]
 // Thumb base position along the palm (must sit on the solid knuckle block)
-thumb_pos_x = 58; // [40:1:90]
+thumb_pos_x = 64; // [40:1:90]
 // Thumb base height relative to the wrist axis
-thumb_pos_z = -8; // [-12:0.5:12]
+thumb_pos_z = 2.5; // [-12:0.5:12]
 // Stand-off of the thumb axis from the palm side
-thumb_standoff = 10; // [4:0.5:12]
-// Abduction: thumb swung away from the index in the palm plane
-thumb_abduction = 15; // [10:1:70]
+thumb_standoff = 7; // [4:0.5:12]
+// Abduction: thumb swung away from the index in the palm plane (2.0: open hand, rest pose on the rail)
+thumb_abduction = 46; // [10:1:70]
 // Palmar tilt of the thumb
-thumb_pitch = 20; // [-10:1:30]
-// Opposition: roll of the thumb flexion plane towards the palm
-thumb_opposition = 25; // [0:1:90]
+thumb_pitch = 15; // [-10:1:30]
+// Opposition: roll of the thumb flexion plane towards the palm (2.0: the pad faces the index side at rest)
+thumb_opposition = 90; // [0:1:90]
+// 2.0 opposition rail: the thumb base (part thumb_shoe) slides on a curved rail round the palm's radial-palmar
+// corner. The rail is an arc about a virtual axis that runs inside the palm block (no part lies on it), so the
+// limb cavity stays free. Turn of the thumb base from rest to the rail's end stop
+thumb_opp_turn = 78; // [30:1:95]
+// Direction of the rail axis: azimuth in the palm plane from +X towards +Y, and elevation towards the back
+thumb_opp_az = 157.7; // [120:0.1:180]
+thumb_opp_el = 11.1; // [-20:0.1:30]
+// A point of the rail axis, from the thumb base at rest [distal, radial, dorsal] (mm; not scaled by auto_fit)
+thumb_opp_centre = [-10.8, -21.7, -8.9];
+// Pose at which the thumb base reaches the end stop. Assumption: the shoe's return elastic is weaker than the thumb
+// joints', so the one thumb tendon first turns the shoe to its stop and only then flexes the thumb
+thumb_opp_end = 0.79; // [0.5:0.01:0.95]
 
 /* [5. Rest posture and joint travel (degrees)] */
 // Flexion of the knuckles at the extension stop (2.0 default 0: straight fingers, their palmar flats on the palm's plane)
@@ -180,8 +192,13 @@ mcp_flex_max = 95; // [40:1:100]
 // 2.0: less base-joint flexion for the little finger only (deg off its flexion stop), so that its closed fingertip clears the palm's underside (plates)
 little_mcp_flex_cut = 4; // [0:0.5:10]
 pip_flex_max = 100; // [40:1:115]
-thumb_mcp_flex_max = 45; // [20:1:90]
-thumb_ip_flex_max = 50; // [20:1:90]
+// 2.0: the thumb's own joints flex only after the opposition turn (pose thumb_opp_end .. 1)
+thumb_mcp_flex_max = 14; // [5:1:90]
+thumb_ip_flex_max = 10; // [5:1:90]
+// 2.0: travel of the index middle joint. Less than pip_flex_max, so the index closes into a round O with the
+// opposed thumb: its base joint leads in the same proportion over the whole closure (one tendon; the ratio is
+// set by the joints' return stiffness, an assumption to be checked on the bench)
+index_pip_flex_max = 60; // [40:1:115]
 // Wrist flexion available to the user for actuation
 wrist_flex_max = 48; // [20:1:70]
 
@@ -446,7 +463,7 @@ fxc_crop = 12; // [8:1:20]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.63.0";
+pechand_version = "0.64.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -494,7 +511,7 @@ wrist_pin_lip = wrist_pin_lip_ref * wrist_fit;
 // Graded rest cascade: the extra rest flexion is taken off the travel, so every finger still stops at
 // mcp_rest_flex + mcp_flex_max and pip_rest_flex + pip_flex_max: only the open hand changes, the closed hand does not.
 dFlex1 = [mcp_flex_max, mcp_flex_max, mcp_flex_max - mcp_rest_ulnar_extra, mcp_flex_max - mcp_rest_ulnar_extra - little_mcp_flex_cut, thumb_mcp_flex_max];
-dFlex2 = concat([for (k = [0:3]) pip_flex_max - pip_rest_extra[k]], [thumb_ip_flex_max]);
+dFlex2 = concat([for (k = [0:3]) (k == 0 ? index_pip_flex_max : pip_flex_max) - pip_rest_extra[k]], [thumb_ip_flex_max]);
 dRest2 = concat([for (k = [0:3]) pip_rest_flex + pip_rest_extra[k]], [thumb_ip_rest_flex]);   // graded rest cascade
 dRe = [for (t = dT) t / 2];                              // hinge / ear radius
 dZb = [for (r = dRe) r * finger_flat_ratio];             // palmar flat below axis
@@ -589,9 +606,6 @@ zfB = mcp_z_e + Re_max + knuckle_cover;                  // facet height, knuckl
 thumb_x_e = auto_fit ? max(cav_end + 12, min(palm_len - 20, thumb_pos_x * fit_l)) : thumb_pos_x;
 edge_r = 1.2;                                            // rim radius on lugs and hinge arms (skin-facing edges)
 lug_blend_len = 14;                                      // length over which the wrist lugs fade into the palm wall (2.0: short, so the palm is not widest at the wrist)
-thenar_r0 = 4;                                           // radius of the thumb mound at its proximal end
-thenar_z0 = z_cut + 5 + strap_t + thenar_r0 + 1.5;          // proximal end passes above the strap slot
-thenar_len = thumb_x_e + 6 - (palm_x0 + 20);            // mound runs back to just distal of the wrist lug
 cover_pinch = 0.66;                                      // tendon exits under the cover are drawn in towards the centre line
 palm_run = 12;                                           // level tendon run in block
 palm_rise = 14;                                          // rising tendon run in block
@@ -739,8 +753,27 @@ M_thumb = Tm([thumb_x_e, hyp(thumb_x_e) + thumb_standoff, thumb_pos_z])
           * Rzm(thumb_abduction) * Rym(thumb_pitch) * Rxm(-thumb_opposition);
 M_D = Tm([palm_x0, 0, zfA]) * Rym(facet_ang);            // dorsal facet frame
 function Mf(i) = i == 4 ? M_thumb : (i < 2 ? M_grp_r : M_grp_u) * Tm([0, dyl[i], 0]);
-function Mp(i, c) = Mf(i) * Rym(c * dFlex1[i]);
-function Md(i, c) = Mp(i, c) * Tm([dL1[i], 0, 0]) * Rym(dRest2[i] + c * dFlex2[i]);
+// 2.0 opposition rail. Rail frame M_opp_A: origin on the rail axis (opp_F), +X towards the thumb base at rest,
+// +Z along the axis; the shoe turns by +opp_turn(c) about +Z.
+function Raxm(u, a) = let (c = cos(a), s = sin(a), t = 1 - c)
+    [[t*u[0]*u[0]+c, t*u[0]*u[1]-s*u[2], t*u[0]*u[2]+s*u[1], 0], [t*u[0]*u[1]+s*u[2], t*u[1]*u[1]+c, t*u[1]*u[2]-s*u[0], 0],
+     [t*u[0]*u[2]-s*u[1], t*u[1]*u[2]+s*u[0], t*u[2]*u[2]+c, 0], [0, 0, 0, 1]];
+opp_u = [cos(thumb_opp_el) * cos(thumb_opp_az), cos(thumb_opp_el) * sin(thumb_opp_az), sin(thumb_opp_el)];
+opp_B0 = xf(M_thumb, [0, 0, 0]);
+opp_P = opp_B0 + thumb_opp_centre;                      // not scaled with the hand: knuckle, ridges and slot round the axis do not scale
+opp_F = opp_P + ((opp_B0 - opp_P) * opp_u) * opp_u;     // foot of the perpendicular from the thumb base
+opp_rm = norm(opp_B0 - opp_F);                           // radius of the thumb base about the rail axis
+opp_ex = (opp_B0 - opp_F) / opp_rm;
+opp_ey = cross(opp_u, opp_ex);
+M_opp_A = [[opp_ex[0], opp_ey[0], opp_u[0], opp_F[0]], [opp_ex[1], opp_ey[1], opp_u[1], opp_F[1]],
+           [opp_ex[2], opp_ey[2], opp_u[2], opp_F[2]], [0, 0, 0, 1]];
+function opp_turn(c) = thumb_opp_turn * min(1, c / thumb_opp_end);
+function M_opp(c) = Tm(opp_F) * Raxm(opp_u, opp_turn(c)) * Tm(-opp_F);
+// joint fraction of the pose: the thumb's joints flex after the opposition turn
+function jc(i, c) = i == 4 ? max(0, (c - thumb_opp_end) / (1 - thumb_opp_end)) : c;
+function Mfc(i, c) = i == 4 ? M_opp(c) * M_thumb : Mf(i);
+function Mp(i, c) = Mfc(i, c) * Rym(jc(i, c) * dFlex1[i]);
+function Md(i, c) = Mp(i, c) * Tm([dL1[i], 0, 0]) * Rym(dRest2[i] + jc(i, c) * dFlex2[i]);
 
 // Tendon routing points on the dorsal facet (facet frame u, v)
 function fu(x) = (x - palm_x0) / cos(facet_ang);
@@ -954,11 +987,18 @@ function bore_start(Re, a) = let (F0 = [sqrt(pow(Re + 1, 2) - rt * rt), -rt])
 function bore_end_x(Re, amax) = max(-(Re + joint_gap), min(bore_start(Re, amax)[0], -rt) - 0.5);
 function joint_travel(Re, a0, a1, amax) = let (E = [bore_end_x(Re, amax), -rt])
     norm(bore_start(Re, a0) - E) - norm(bore_start(Re, a1) - E);
-function digit_travel(i, c = 1) = flex
-    ? joint_travel(fj_Rk(5 + i), 0, c * dFlex1[i], dFlex1[i])
-      + joint_travel(fj_Rk(i), dRest2[i], dRest2[i] + c * dFlex2[i], dRest2[i] + dFlex2[i])   // flex: the tendon runs through the drum
-    : joint_travel(dRe[i], 0, c * dFlex1[i], dFlex1[i])
-    + joint_travel(dRe[i], dRest2[i], dRest2[i] + c * dFlex2[i], dRest2[i] + dFlex2[i]);
+function joints_travel(i, c) = let (k = jc(i, c)) flex
+    ? joint_travel(fj_Rk(5 + i), 0, k * dFlex1[i], dFlex1[i])
+      + joint_travel(fj_Rk(i), dRest2[i], dRest2[i] + k * dFlex2[i], dRest2[i] + dFlex2[i])   // flex: the tendon runs through the drum
+    : joint_travel(dRe[i], 0, k * dFlex1[i], dFlex1[i])
+    + joint_travel(dRe[i], dRest2[i], dRest2[i] + k * dFlex2[i], dRest2[i] + dFlex2[i]);
+// 2.0 opposition rail: in the shoe the thumb tendon leaves the rail on the floor of the slot between the two
+// ridges and wraps round that floor (radius opp_rg about the rail axis) to the exit at the far end of the rail.
+// The turn takes opp_rg * turn of tendon; opp_rg is chosen so that the turn takes the share thumb_opp_end of the
+// thumb tendon's travel (the shoe stops on its end stop at that pose, then the thumb flexes).
+thumb_joint_travel = joints_travel(4, 1);
+opp_rg = thumb_opp_end / (1 - thumb_opp_end) * thumb_joint_travel / (thumb_opp_turn * PI / 180);
+function digit_travel(i, c = 1) = joints_travel(i, c) + (i == 4 ? opp_rg * opp_turn(c) * PI / 180 : 0);
 travel_req = [for (i = [0:4]) digit_travel(i)];
 travel_max = max(travel_req);
 
@@ -1196,6 +1236,15 @@ assert(len(pip_rest_extra) == 4 && min(pip_rest_extra) >= 0 && max(pip_rest_extr
        && mcp_rest_ulnar_extra >= 0 && mcp_rest_ulnar_extra <= 12 && mcp_flex_max - mcp_rest_ulnar_extra >= 40
        && pip_flex_max - max(pip_rest_extra) >= 40,
        "graded rest cascade: pip_rest_extra needs 4 entries of 0..15 deg (pip_rest_flex plus the largest at most 40), mcp_rest_ulnar_extra 0..12 deg, and at least 40 deg of travel left at each joint");
+assert(index_pip_flex_max >= 40 && index_pip_flex_max <= pip_flex_max && index_pip_flex_max - pip_rest_extra[0] >= 30,
+       "index_pip_flex_max must lie between 40 deg and pip_flex_max and leave at least 30 deg of travel after the rest extra");
+assert(thumb_opp_turn >= 30 && thumb_opp_turn <= 95 && thumb_opp_end >= 0.5 && thumb_opp_end <= 0.95
+       && thumb_opp_az >= 120 && thumb_opp_az <= 180 && abs(thumb_opp_el) <= 30 && len(thumb_opp_centre) == 3,
+       "opposition rail: thumb_opp_turn 30..95 deg, thumb_opp_end 0.5..0.95, thumb_opp_az 120..180 deg, thumb_opp_el -30..30 deg, thumb_opp_centre a 3-vector");
+assert(opp_rg >= tendon_hole_d + 2 && opp_rs >= opp_rg + tendon_hole_d,
+       str("opposition rail: the slot floor (radius ", opp_rg, " mm) or the seat (radius ", opp_rs,
+           " mm) is too small for the tendon wrap: move thumb_opp_centre away from the thumb base or lower thumb_opp_end"));
+assert(opp_aW + 6 - (opp_aE - 4) < 300, "opposition rail: the rail and its tendon exits span more than 300 deg round the axis");
 assert(len(finger_prox_len) == 4 && len(finger_dist_len) == 4 && len(finger_width) == 4
        && len(finger_thick) == 4, "finger vectors need 4 entries: index, middle, ring, little");
 assert(knuckle_row <= palm_width, str("fingers plus gaps (", knuckle_row, " mm) are wider than palm_width: reduce finger_width or set auto_fit"));
@@ -1305,7 +1354,6 @@ for (i = [0:4]) assert(!snap || (dWp[i] - dWt2[i]) / 2 - side_gap - snap_cb >= 1
     str(digit_names[i], ": less than 1.8 mm of ear left behind the snap pin counterbore"));
 assert(edge_round >= 0 && edge_round <= min(palm_facet_depth, 3), "edge_round must not exceed palm_facet_depth (or 3 mm)");
 assert(rim_round >= 0 && rim_round <= shell_t / 2, "rim_round must leave at least half the shell wall at the proximal rim");
-assert(thenar_len >= 10, "thumb_pos_x too close to the wrist lug for the thumb base blend");
 assert(w_a + 2 <= y_lug0, "fairlead wider than the wrist");
 assert(gauntlet_strap_w >= 12 && gauntlet_strap_w <= 40 && gauntlet_strap_t >= 2 && gauntlet_strap_t <= 6
        && gauntlet_strap_w / 2 <= 0.14 * (g_d1 - g_d0), "gauntlet_strap_w must be 12..40 mm (and the slots fit the gauntlet), gauntlet_strap_t 2..6 mm");
@@ -2101,11 +2149,12 @@ palm_cover_col = "#E2B296";                               // presentation colour
 module palm_cover_make() {
     render(convexity = 6) difference() {
         cover_body(cover_fit);
+        translate([0, 0, -z_pb]) opp_seat_cut(0.5);   // 2.0: the thumb shoe's path
         for (q = cover_holes) translate([q[0], q[1], -1]) cylinder(d = cover_hole_d, h = palm_cover_t + 2, $fn = 16);
     }
 }
 // Glued plate over the lightening pocket, palmar face on Z = 0 (palm XY; in the palm it sits at z_pb).
-module palm_plate_make() { render(convexity = 4) plate_body(plate_gap); }
+module palm_plate_make() { render(convexity = 4) difference() { plate_body(plate_gap); translate([0, 0, -z_pb]) opp_seat_cut(0.5); } }   // 2.0: less the thumb shoe's path
 // 2.0: vertical gap from the palm's underside (the plates, z_pb) down to the palmar line of a closed distal phalanx
 // (pad dome included) at pose 1, where it lies under the deep palm (negative: the fingertip would reach into the palm)
 function cover_tip_gap(i) = min([for (k = [0:40]) let (x = dL2[i] * k / 40,
@@ -2167,13 +2216,121 @@ module chin2d() {
 module chin_under2d() {
     polygon([[-(chin_drop + 6), -(chin_edge + chin_drop) - 0.05], [0, -(chin_edge - 6) - 0.05], [50, -(chin_edge - 6) - 0.05], [50, -200], [-(chin_drop + 6), -200]]);
 }
-module thumb_stub() {
-    Re = dRe[4];
-    hull() {
-        multmatrix(M_thumb)
-            loft([for (x = [-(Re + joint_gap + 9), 0]) dring(x, dW[4] / 2, Re, Re)]);
-        for (t = [0, 0.5, 1]) let (x = thumb_x_e + 6 - thenar_len * t, r = lerp(Re, thenar_r0, t * t))
-            translate([x, hyp(x) - r, lerp(thumb_pos_z + 2, thenar_z0, t)]) sphere(r = r);
+// ---------------------------------------------------------------------------
+//  2.0 opposition rail and thumb shoe. Rail frame M_opp_A: r and phi about the rail axis, h along it; the thumb
+//  base lies at r = opp_rm, phi = 0, h = 0 at rest, and the shoe turns to phi = thumb_opp_turn.
+//  Palm: over the shoe's band and path the corner is cut back to a seat of radius opp_rs. On the seat stand two
+//  ridges with a slot between them; the shoe's groove runs on them. The thumb tendon runs from the shoe down into
+//  the slot, wraps round the slot floor (radius opp_rg) and leaves through a bore beyond the end stop; the return
+//  elastic wraps the other way and leaves through the palm wall behind the shoe. Stops: at rest the shoe's trailing
+//  face lies against the end of the seat (the palm wall), at the end its leading face against a block on the rail.
+//  The shoe is put on the rail from outside; tendon and elastic pull it onto the seat, the ridges guide it sideways.
+//  Nothing holds it against being pulled off the seat (to be reviewed: a keeper).
+// ---------------------------------------------------------------------------
+opp_A_inv = [[opp_ex[0], opp_ex[1], opp_ex[2], -opp_ex * opp_F], [opp_ey[0], opp_ey[1], opp_ey[2], -opp_ey * opp_F],
+             [opp_u[0], opp_u[1], opp_u[2], -opp_u * opp_F], [0, 0, 0, 1]];
+function opp_loc(p) = let (d = p - opp_F) [d * opp_ex, d * opp_ey, d * opp_u];
+function opp_phi(p) = let (l = opp_loc(p)) atan2(l[1], l[0]);
+function opp_pt(r, a, h) = xf(M_opp_A, [r * cos(a), r * sin(a), h]);
+function opp_deg(mm, r) = mm / r * 180 / PI;
+opp_rail_t = 3.5;                                        // ridges: height above the seat
+opp_h0 = -(dRe[4] + 1.5);                                // band of the shoe along the axis (thumb base at h = 0)
+opp_h1 = dRe[4] - 2;                                     // (the proximal side is short: the end of the limb cavity lies there)
+opp_rail_w = 11;                                         // ridges and slot together, width along the axis
+opp_slot_w = tendon_hole_d + 0.5;                        // slot between the ridges (tendon, return elastic)
+opp_hc = opp_h1 - opp_rail_w / 2 - 1;                    // rail centre: proximal side of the band, behind the thumb's joint
+// closest approach of the thumb's base knuckle (radius dRe, width dW) to the rail axis, over the ridges' band
+opp_kn = min([for (t = [0:10:350], y = [-0.5:0.1:0.5]) let (q = xf(M_thumb, [dRe[4] * cos(t), y * dW[4], dRe[4] * sin(t)]),
+              l = opp_loc(q)) if (abs(l[2] - opp_hc) <= opp_rail_w / 2 + 1) norm([l[0], l[1]])]);
+opp_rs = opp_kn - opp_rail_t - 1;                        // seat radius: the ridge tops stay 1 mm clear of that knuckle
+opp_root = dRe[4] + joint_gap + 5;                       // the shoe reaches this far behind the thumb's base axis
+opp_shoe_phi = [for (x = [-opp_root, dRe[4]]) for (q = dring(x, dW[4] / 2, dRe[4], dRe[4])) opp_phi(xf(M_thumb, q))];
+opp_pa = min(opp_shoe_phi) - 2;                          // angular extent of the shoe at rest
+opp_pb = max(opp_shoe_phi) + 2;
+opp_a0 = opp_pa - opp_deg(joint_gap, opp_rs);            // rest stop: end of the seat
+opp_ae = opp_pb + thumb_opp_turn + opp_deg(joint_gap, opp_rs);   // end stop face
+opp_a1 = opp_ae + opp_deg(6, opp_rs);                    // end of the stop block
+opp_J = xf(M_thumb, [-(dRe[4] + joint_gap + 4), 0, -rt]);   // tendon: end of the base joint's bore in the shoe
+opp_aS = min(opp_pb - 4, max(opp_pa + 8, opp_phi(opp_J)));
+opp_S = opp_pt(opp_rs + 1, opp_aS, opp_hc);              // tendon enters the slot
+opp_aW = opp_a1 + 4;                                     // tendon leaves the slot floor here, into the palm
+opp_W = opp_pt(opp_rg, opp_aW, opp_hc);
+opp_aE = opp_a0 - 10;                                    // return elastic leaves the slot floor here
+// thumb tendon at pose c, from where it leaves the shoe round the slot floor to the far end of the slot (opp_W);
+// a fixed number of points, so that the render scenes can redraw it at every pose
+function opp_tendon_route(c, n = 16) = let (a0 = opp_aS + opp_turn(c) + acos(opp_rg / (opp_rs + 1)))
+    concat([xf(M_opp(c), opp_S)], [for (k = [0:n]) opp_pt(opp_rg, a0 + (opp_aW - a0) * k / n, opp_hc)]);
+module opp_sweep(a0, a1) rotate([0, 0, a0]) rotate_extrude(angle = a1 - a0) children();
+module opp_sector(r0, r1, h0, h1, a0, a1) opp_sweep(a0, a1) translate([r0, h0]) square([r1 - r0, h1 - h0]);
+// the two ridges (c = 0, palm) or the groove that takes them (c = clearance, shoe), in the (r, h) plane
+module opp_rail2d(c = 0) {
+    o = opp_rail_w / 2 + c; i = opp_slot_w / 2 - c; t = opp_rs + opp_rail_t + c;
+    if (c == 0) for (sg = [-1, 1]) translate([opp_rs - 1, opp_hc + min(sg * i, sg * o)]) square([t - opp_rs + 1, o - i]);
+    else translate([opp_rs - 1, opp_hc - o]) square([t - opp_rs + 1, 2 * o]);
+}
+// palm side: what is cut, what is added
+// m: margin on every side (the plates are trimmed with more clearance)
+module opp_seat_cut(m = 0) multmatrix(M_opp_A)
+    opp_sector(opp_rs - m, opp_rm + 60, opp_h0 - joint_gap - m, opp_h1 + joint_gap + 1 + m, opp_a0 - opp_deg(m, opp_rs), opp_ae + opp_deg(m, opp_rs));   // 1 mm more on the proximal side: the thumb's base knuckle
+// solid round the seat out to the skin (the lightening pocket stops shell_t short of the seat's side walls)
+module opp_core() multmatrix(M_opp_A)
+    opp_sector(opp_rg - 4, opp_rm + 60, opp_h0 - joint_gap - shell_t, opp_h1 + joint_gap + 1 + shell_t, opp_aE - 4, opp_aW + 6);
+module opp_rail() multmatrix(M_opp_A) {
+    opp_sweep(opp_a0 - 1, opp_ae) opp_rail2d();
+    opp_sector(opp_rs - 1, opp_rs + opp_rail_t + 2, opp_h0, opp_h1, opp_ae - 0.05, opp_a1);   // end stop (overlaps the seat cut's end)
+}
+module opp_palm_cuts() {
+    multmatrix(M_opp_A) {
+        opp_sector(opp_rg - tendon_hole_d / 2, opp_rs + opp_rail_t + 3, opp_hc - opp_slot_w / 2, opp_hc + opp_slot_w / 2, opp_aE, opp_ae);
+        // beyond the end stop only the tendon's channel on the slot floor
+        opp_sector(opp_rg - tendon_hole_d / 2, opp_rg + tendon_hole_d / 2, opp_hc - tendon_hole_d / 2, opp_hc + tendon_hole_d / 2, opp_ae - 1, opp_aW);
+        // return elastic: from the slot floor out through the palm wall (knot on the outside)
+        rotate([0, 0, opp_aE]) translate([opp_rg, 0, opp_hc]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d + 0.4, h = 60);
+    }
+    // thumb tendon: from the far end of the slot to the dorsal run
+    channel([opp_W, xf(M_D, [p2uv(4)[0], p2uv(4)[1], -run_ctr])], tendon_hole_d);
+}
+// shoe
+module thumb_shoe_body() {
+    intersection() {
+        hull() {
+            multmatrix(M_thumb) loft([for (x = [-opp_root, 0]) dring(x, dW[4] / 2, dRe[4], dRe[4])]);
+            multmatrix(M_opp_A) opp_sector(opp_rs + joint_gap, opp_rs + opp_rail_t + 3, opp_h0, opp_h1, opp_pa, opp_pb);
+        }
+        multmatrix(M_opp_A) opp_sector(opp_rs + joint_gap, opp_rm + 60, opp_h0, opp_h1, opp_pa, opp_pb);
+    }
+}
+module thumb_shoe_make() {
+    i = 4;
+    difference() {
+        union() {
+            difference() {
+                union() {
+                    thumb_shoe_body();
+                    if (flex) multmatrix(M_thumb) fj_palm_stub(i);
+                }
+                if (flex) pv() multmatrix(M_thumb) fj_prox_cuts(5 + i, fj_palm_ylim(i));
+                if (!flex) multmatrix(M_thumb) shoulder_cut(dRe[i], dZb[i], dFlex1[i], dW[i] + 1.5, xlen = dL1[i] + dRe[i]);
+            }
+            if (!flex) multmatrix(M_thumb) tongue(dRe[i], dZb[i], dWt1[i]);
+        }
+        if (!flex) multmatrix(M_thumb) y_cyl(pin_hold_d, dW[i] + 4);
+        channel([xf(M_thumb, [-(dRe[i] + joint_gap) + 0.5, 0, -rt]), opp_J, opp_S], tendon_hole_d);
+        if (!flex) multmatrix(M_thumb) tendon_slot(dRe[i], dZb[i], 0, dFlex1[i]);
+        if (!flex) multmatrix(M_thumb) translate([-elastic_knot_x(i), 0, 0]) {
+            translate([elastic_anchor_x0 + 3, -elastic_w / 2, dRe[i] - elastic_depth])
+                cube([elastic_knot_x(i) - elastic_anchor_x0 - 3 + dRe[i] + 1, elastic_w, 30]);
+            elastic_anchor_cut(dRe[i] - elastic_depth, elastic_palm_zs(i), 30);
+        }
+        if (flex && flex_elastic) multmatrix(M_thumb) {
+            translate([-elastic_knot_x(i), 0, 0]) fx_knot_pocket(elastic_palm_zs(i), fj_re(5 + i));
+            channel([[-elastic_knot_x(i), 0, fj_re(5 + i)], [0.01, 0, fj_re(5 + i)]], fx_dt);
+        }
+        multmatrix(M_opp_A) {
+            opp_sweep(opp_pa - 10, opp_pb + 10) opp_rail2d(slide_clear);
+            // return elastic: tied in a bore from the slot out through the shoe's trailing end (knot on the outside)
+            rotate([0, 0, opp_pa + 4]) translate([opp_rs, 0, opp_hc]) rotate([0, 90, 0]) cylinder(d = tendon_hole_d + 0.4, h = 60);
+        }
     }
 }
 // Tendon passages for one digit (palm frame): knuckle block, closed dorsal run and the fairlead.
@@ -2188,11 +2345,11 @@ module palm_tendon_cut(i) {
     run = i == 4 ? 4 : palm_run;
     p = p2uv(i);
     y_fl = fl_slot[i] * fairlead_pitch;
-    // closed two-segment passage through the knuckle block
-    channel([xf(Mf(i), [-(Re + joint_gap) + 0.5, 0, -rt]),
+    // closed two-segment passage through the knuckle block (2.0: the thumb's comes from the opposition rail, opp_palm_cuts)
+    if (i < 4) channel([xf(Mf(i), [-(Re + joint_gap) + 0.5, 0, -rt]),
              xf(Mf(i), [-(Re + joint_gap + run), 0, -rt]),
              xf(M_D, [p[0], p[1], -run_ctr])], tendon_hole_d);
-    if (!flex) multmatrix(Mf(i)) tendon_slot(Re, dZb[i], 0, dFlex1[i]);   // flex: the drum's slot (fj_prox_cuts)
+    if (!flex && i < 4) multmatrix(Mf(i)) tendon_slot(Re, dZb[i], 0, dFlex1[i]);   // flex: the drum's slot (fj_prox_cuts)
     // palmar access window at the bend (under palm_cover)
     C = xf(M_D, [p[0], p[1], -run_ctr]);
     translate([C[0], C[1], z_cut - 1]) cylinder(d = access_d, h = C[2] - z_cut + 1, $fn = 20);
@@ -2207,7 +2364,32 @@ module palm_tendon_cut(i) {
         }
     }
 }
+// 2.0: the palm with the opposition rail (the thumb's base joint is on thumb_shoe)
 module palm_make() {
+    difference() {
+        union() {
+            difference() { palm_make0(); opp_seat_cut(); }
+            difference() {
+                union() {
+                    difference() {
+                        intersection() { opp_core(); palm_outer(); }
+                        opp_seat_cut();
+                        // the core stays out of the plates' mouth (the palm's own seat, lip and land stay)
+                        translate([0, 0, z_pb - 1]) linear_extrude(1 + palm_cover_t + plate_glue + plate_land_t + 0.1)
+                            offset(delta = 0.3) { cover_mouth2d(); plate_mouth2d(); }
+                    }
+                    opp_rail();
+                }
+                palm_cavity();
+                palm_bed_cut();
+                palm_cover_clear();
+            }
+        }
+        opp_palm_cuts();
+        for (i = [0:3]) palm_tendon_cut(i);
+    }
+}
+module palm_make0() {
     difference() {
         union() {
             difference() {
@@ -2218,7 +2400,6 @@ module palm_make() {
                             palm_lug(1);
                             palm_lug(-1);
                             palm_lug_band();
-                            thumb_stub();
                             // elbow variant: bosses for the pins that fix the forearm part to the palm
                             if (elbow) for (sy = [-1, 1])
                                 translate([wrist_lock_x, sy * (y_lug0 + lug_t / 2), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);
@@ -2243,25 +2424,21 @@ module palm_make() {
                         }
                     }
                     // flex joints: the palm side of each base joint (stub of the digit section with the drum)
-                    if (flex) for (i = [0:4]) multmatrix(Mf(i)) fj_palm_stub(i);
+                    if (flex) for (i = [0:3]) multmatrix(Mf(i)) fj_palm_stub(i);
                 }
-                if (flex) pv() for (i = [0:4]) multmatrix(Mf(i)) fj_prox_cuts(5 + i, fj_palm_ylim(i));
+                if (flex) pv() for (i = [0:3]) multmatrix(Mf(i)) fj_prox_cuts(5 + i, fj_palm_ylim(i));
                 // pin joints (separate children, as before the switch: the export stays byte-identical)
                 if (!flex) for (i = [0:3]) multmatrix(Mf(i))
                     shoulder_cut(dRe[i], dZb[i], dFlex1[i], dW[i] + finger_gap + 2 * eps, xlen = dRe[i] + chin_drop);
-                // the thumb cut spans the whole proximal phalanx: relief in the palm side
-                if (!flex) multmatrix(M_thumb)
-                    shoulder_cut(dRe[4], dZb[4], dFlex1[4], dW[4] + 1.5, xlen = dL1[4] + dRe[4]);
             }
-            if (!flex) for (i = [0:4]) multmatrix(Mf(i)) tongue(dRe[i], dZb[i], dWt1[i]);
+            if (!flex) for (i = [0:3]) multmatrix(Mf(i)) tongue(dRe[i], dZb[i], dWt1[i]);
             palm_cover_seat();
         }
         // knuckle rods (retaining fit in the palm) and thumb pin
         if (!flex) multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_hold_d, grp_len[0] + 2);
         if (!flex) multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_hold_d, grp_len[1] + 2);
-        if (!flex) multmatrix(M_thumb) y_cyl(pin_hold_d, dW[4] + 4);
-        for (i = [0:4]) {
-            palm_tendon_cut(i);
+        for (i = [0:4]) palm_tendon_cut(i);
+        for (i = [0:3]) {
             // dorsal knot pocket (anchor) and elastic channel: 2.0 closes the channel behind the
             // knuckle with a bridge, as on the phalanges, so only the groove over the joint is open
             if (!flex) multmatrix(Mf(i)) translate([-elastic_knot_x(i), 0, 0]) {
@@ -2841,6 +3018,8 @@ module handed() { if (side == "left") mirror([0, 1, 0]) children(); else childre
 module part_print(id) {
     handed() {
         if (id == "palm") translate([0, 0, -z_pb]) palm_make();
+        // 2.0: the shoe prints on its proximal face (the plane h = opp_h1 of the rail frame)
+        if (id == "thumb_shoe") multmatrix(Rxm(180) * Tm([0, 0, -opp_h1]) * opp_A_inv) thumb_shoe_make();
         if (id == "palm_cover") translate([-cover_x0, 0, 0]) palm_cover_make();
         if (id == "palm_plate") translate([-cover_xj, 0, 0]) palm_plate_make();
         if (id == "gauntlet") translate([0, 0, -g_zcut]) gauntlet_make();
@@ -3565,12 +3744,13 @@ module section_half() { translate([-500, xf(Mf(section_digit), [0, 0, 0])[1], -5
 module section_cut() { if (view == "section") render() difference() { children(); section_half(); } else children(); }
 module hand_assembly(c = 0, e = 0) {
     color("BurlyWood") palm_make();
-    if (!flex) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) elastic_cap_palm(i);
-    if (flex && flex_elastic) color("BurlyWood") for (i = [0:4]) multmatrix(Mf(i)) translate([0, 0, 0.4 * e]) fx_cap_palm(i);
+    color("BurlyWood") translate(-0.6 * e * opp_ex) multmatrix(M_opp(c)) thumb_shoe_make();
+    if (!flex) color("BurlyWood") for (i = [0:4]) translate(i == 4 ? -0.6 * e * opp_ex : [0, 0, 0]) multmatrix(Mfc(i, c)) translate([0, 0, 0.4 * e]) elastic_cap_palm(i);
+    if (flex && flex_elastic) color("BurlyWood") for (i = [0:4]) translate(i == 4 ? -0.6 * e * opp_ex : [0, 0, 0]) multmatrix(Mfc(i, c)) translate([0, 0, 0.4 * e]) fx_cap_palm(i);
     color(palm_cover_col) translate([0, 0, z_pb - 1.5 * e]) palm_cover_make();
     color(palm_cover_col) translate([0, 0, z_pb - 1.5 * e]) palm_plate_make();
     for (i = [0:4]) {
-        ex = i == 4 ? xf(M_thumb, [1, 0, 0]) - xf(M_thumb, [0, 0, 0]) : [1, 0, 0];
+        ex = i == 4 ? xf(Mfc(4, c), [1, 0, 0]) - xf(Mfc(4, c), [0, 0, 0]) : [1, 0, 0];
         translate(e * ex) color("Wheat") multmatrix(Mp(i, c)) digit_prox_make(i);
         translate(2 * e * ex) {
             color("Tan") multmatrix(Md(i, c)) digit_dist_make(i);
@@ -3582,9 +3762,9 @@ module hand_assembly(c = 0, e = 0) {
     }
     // flex joints: the TPU strips in their slots (parts flex_strip; laid out of the slots in the exploded view)
     if (flex) color("LimeGreen") for (i = [0:4]) {
-        ex = i == 4 ? xf(M_thumb, [1, 0, 0]) - xf(M_thumb, [0, 0, 0]) : [1, 0, 0];
-        translate(0.5 * e * ex) multmatrix(Mf(i)) fj_strips(5 + i, flex_pre + c * dFlex1[i]);
-        translate(1.5 * e * ex) multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + c * dFlex2[i]);
+        ex = i == 4 ? xf(Mfc(4, c), [1, 0, 0]) - xf(Mfc(4, c), [0, 0, 0]) : [1, 0, 0];
+        translate(0.5 * e * ex) multmatrix(Mfc(i, c)) fj_strips(5 + i, flex_pre + jc(i, c) * dFlex1[i]);
+        translate(1.5 * e * ex) multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + jc(i, c) * dFlex2[i]);
     }
     if (elbow) color("CadetBlue") translate([-0.75 * e, 0, 0]) forearm_make();
     if (shoulder) translate([-0.75 * e, 0, -e]) {
@@ -3619,8 +3799,9 @@ module aids(c = 0) {
         color("Red") channel(concat([
             xf(Md(i, c), [knot_x(i), 0, -rt]), xf(Md(i, c), [fx2, 0, -rt]),
             xf(Mp(i, c), [dL1[i] + bore_end_x(R2, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx1, 0, -rt]),
-            xf(Mf(i), [bore_end_x(R1, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
-            xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
+            xf(Mfc(i, c), [bore_end_x(R1, dFlex1[i]), 0, -rt]), xf(Mfc(i, c), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt])],
+            i == 4 ? opp_tendon_route(c) : [],
+            [xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
             shoulder ? (servo_step < 2 ? [] : [[-sf_d0 + 2, y_fl, sf_bore_z], [-(sf_d0 + sf_wall) - 2, y_fl, sf_bore_z], sf_tan(i)]) :
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
             shoulder ? [] :
@@ -3630,19 +3811,24 @@ module aids(c = 0) {
                     : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
                        xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
         if (!flex) color("RoyalBlue") channel([
-            xf(Mf(i), [-elastic_knot_x(i), 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]),
-            xf(Mf(i), [-elastic_knot_x(i) + elastic_anchor_x0, 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]), xf(Mf(i), [0, 0, Re - 1]),
+            xf(Mfc(i, c), [-elastic_knot_x(i), 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]),
+            xf(Mfc(i, c), [-elastic_knot_x(i) + elastic_anchor_x0, 0, elastic_palm_zs(i) - elastic_bridge_t - elastic_tunnel_h / 2]), xf(Mfc(i, c), [0, 0, Re - 1]),
             xf(Mp(i, c), [dL1[i], 0, Re - 1]), xf(Md(i, c), [elastic_x(i), 0, Re - 1])], elastic_d);
         // flex_elastic: the cord through its tunnels (the wraps on the drums drawn as chords)
         if (flex && flex_elastic) color("RoyalBlue") channel([
-            xf(Mf(i), [-elastic_knot_x(i), 0, fj_re(5 + i)]), xf(Mf(i), [0, 0, fj_re(5 + i)]),
+            xf(Mfc(i, c), [-elastic_knot_x(i), 0, fj_re(5 + i)]), xf(Mfc(i, c), [0, 0, fj_re(5 + i)]),
             xf(Mp(i, c), fx_x3(fj_pe(5 + i))), xf(Mp(i, c), fx_x3(fj_p1(5 + i))), xf(Mp(i, c), [dL1[i], 0, fj_re(i)]),
             xf(Md(i, c), fx_x3(fj_pe(i))), xf(Md(i, c), fx_x3(fj_p1(i))), xf(Md(i, c), [fx_ex(i), 0, fj_re(i)])], elastic_d);
         if (!flex) color("Silver") {
-            if (i == 4) multmatrix(M_thumb) y_cyl(pin_d, dW[4]);
+            if (i == 4) multmatrix(Mfc(4, c)) y_cyl(pin_d, dW[4]);
             multmatrix(Mp(i, c)) translate([dL1[i], 0, 0]) y_cyl(pin_d, dWp[i]);
         }
     }
+    // 2.0: the shoe's return elastic, from its bore in the shoe back round the slot floor and out through the palm wall
+    color("RoyalBlue") let (t = opp_pa + 4 + opp_turn(c), at = t - acos(opp_rg / opp_rs)) channel(concat(
+        [opp_pt(opp_rs + 3, t, opp_hc), opp_pt(opp_rs, t, opp_hc)],
+        at > opp_aE ? [for (a = [at:-4:opp_aE]) opp_pt(opp_rg, a, opp_hc)] : [],
+        [opp_pt(opp_rg, opp_aE, opp_hc), opp_pt(opp_rm + 8, opp_aE, opp_hc)]), elastic_d);
     color("Silver") {
         if (!flex) {
             multmatrix(M_grp_r) translate([0, grp_len[0] / 2, 0]) y_cyl(pin_d, grp_len[0]);
@@ -3665,11 +3851,18 @@ module aids(c = 0) {
 module interference(c) {
     module dp(i) { multmatrix(Mp(i, c)) digit_prox_make(i); }
     module dd(i) { multmatrix(Md(i, c)) digit_dist_make(i); }
+    module shoe() { multmatrix(M_opp(c)) thumb_shoe_make(); }
     for (i = [0:4]) {
         intersection() { palm_make(); dp(i); }
         intersection() { palm_make(); dd(i); }
         intersection() { dp(i); dd(i); }
+        intersection() { shoe(); dp(i); }
+        intersection() { shoe(); dd(i); }
     }
+    // 2.0: the thumb shoe on its rail, against the palm, the plates and the gauntlet
+    intersection() { palm_make(); shoe(); }
+    intersection() { translate([0, 0, z_pb]) union() { palm_cover_make(); palm_plate_make(); } shoe(); }
+    intersection() { multmatrix(M_gauntlet(c)) gauntlet_make(); shoe(); }
     for (i = [0:2]) intersection() { union() { dp(i); dd(i); } union() { dp(i + 1); dd(i + 1); } }
     if (interference_pinch_pair) intersection() { union() { dp(4); dd(4); } union() { dp(0); dd(0); } }
     intersection() { palm_make(); multmatrix(M_gauntlet(c)) gauntlet_make(); }
@@ -3690,16 +3883,16 @@ module interference(c) {
     // 2.0: the elastic caps in their seats (lifted 0.05 mm off the ledge)
     if (!flex) for (i = [0:4]) {
         intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, 0.05]) elastic_cap_dist(i); }
-        intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) elastic_cap_palm(i); }
+        intersection() { if (i == 4) shoe(); else palm_make(); multmatrix(Mfc(i, c)) translate([0, 0, 0.05]) elastic_cap_palm(i); }
     }
     if (flex && flex_elastic) for (i = [0:4]) {
         intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, 0.05]) fx_cap_dist(i); }
-        intersection() { palm_make(); multmatrix(Mf(i)) translate([0, 0, 0.05]) fx_cap_palm(i); }
+        intersection() { if (i == 4) shoe(); else palm_make(); multmatrix(Mfc(i, c)) translate([0, 0, 0.05]) fx_cap_palm(i); }
     }
     // flex joints: each pair of strips against the two parts it joins
     if (flex) for (i = [0:4]) {
-        intersection() { union() { palm_make(); dp(i); } multmatrix(Mf(i)) fj_strips(5 + i, flex_pre + c * dFlex1[i]); }
-        intersection() { union() { dp(i); dd(i); } multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + c * dFlex2[i]); }
+        intersection() { union() { if (i == 4) shoe(); else palm_make(); dp(i); } multmatrix(Mfc(i, c)) fj_strips(5 + i, flex_pre + jc(i, c) * dFlex1[i]); }
+        intersection() { union() { dp(i); dd(i); } multmatrix(Mp(i, c) * Tm([dL1[i], 0, 0])) fj_strips(i, flex_pre + jc(i, c) * dFlex2[i]); }
     }
     // 2.0: each fingertip pad in its pocket (lowered 0.05 mm off the pocket floor)
     for (i = [0:4]) intersection() { dd(i); multmatrix(Md(i, c)) translate([0, 0, -0.05]) digit_pad_place(i); }

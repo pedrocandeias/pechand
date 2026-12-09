@@ -1,4 +1,4 @@
-# pechand-version: 0.63.0 (2026-12-08)
+# pechand-version: 0.64.0 (2026-12-09)
 """PEC HAND 2.0, wrist variant, on a generated person (MakeHuman / MPFB), for illustration only.
 
 Usage:
@@ -168,6 +168,7 @@ def dev_mat(part):
     return MAT["hand"]
 
 def frame_of(part):
+    if part == "thumb_shoe": return ("shoe", 0)   # 2.0 opposition rail: frames.json "shoe"
     for i, d in enumerate(DIGITS):
         if part == d + "_prox": return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)

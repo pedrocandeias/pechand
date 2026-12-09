@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.63.0 (2026-12-08) -->
+<!-- pechand-version: 0.64.0 (2026-12-09) -->
 # PEC HAND 2.0 — assembly guide (in development)
 
 How the parts of `openscad/pechandv2.scad` go together, for the wrist-powered hand with covered
@@ -44,7 +44,8 @@ the [1.x guide](pechand-assembly.md#1-wrist-powered-hand-arm_style--wrist-defaul
 | `flex_coupon_prox`, `flex_coupon_dist` | 1 each | As the digits | On their palmar flat | Fit test of one real joint |
 | `<digit>_prox`, `<digit>_dist` | 5 each | As 1.x | On the palmar flat | Drums and sockets print with the part; no support inside the strip slots |
 | `<digit>_pad` | 5 | TPU 95A | Bond face down, domed face up | Pulp pads |
-| `palm` | 1 | As 1.x | On the palm's underside (`z_pb`) | Carries the five base-joint stubs |
+| `palm` | 1 | As 1.x | On the palm's underside (`z_pb`) | Carries the four finger base-joint stubs and the thumb's rail (0.64.0) |
+| `thumb_shoe` | 1 | As the digits | On its proximal face, as exported | The thumb's base: carries the thumb's base-joint stub and runs on the rail |
 | `palm_plate`, `palm_cover` | 1 each | TPU 95A | Flat, as exported | As in 0.55.0 |
 | `elastic_cap` | 10 | As the digits | As exported | Only with `joint_type = "pin"` or `flex_elastic = true` |
 | Pins and knuckle rods | — | — | — | Not used with covered joints; `wrist_pin` ×2 as in 1.x |
@@ -81,8 +82,15 @@ the strip heads. Check that the joint moves freely between its stops. Repeat for
 
 **Step 2 — digits to the palm (base joints).** Each finger's base joint is a stub on the palm with
 the same drum and strip slots. Lay two strips into the slots of each stub, then slide the finger's
-proximal phalanx onto its stub along the stub's axis; the thumb goes onto its stub at the thumb base
-the same way. There are no knuckle rods or pins to fit. Check each joint between its stops.
+proximal phalanx onto its stub along the stub's axis; the thumb goes the same way onto the stub of
+`thumb_shoe`. There are no knuckle rods or pins to fit. Check each joint between its stops.
+
+*Thumb shoe (0.64.0).* Tie the shoe's return elastic in the bore at its trailing end, set the
+shoe's groove on the two ridges of the palm's rail at the rest end of the seat, lead the elastic
+back along the slot and out through the bore in the palm wall behind the shoe, and knot it there
+under light tension so that it holds the shoe against the end of the seat. Turn the shoe by hand
+to its stop and back: it must slide without catching. Nothing holds the shoe on the rail yet but
+the tendon and the elastic; a keeper is still to be designed.
 
 ![Step 2: digits to the palm](../assets/assembly/pechand-v2-wrist-02-digits.png)
 
@@ -106,7 +114,9 @@ window at each bend opens from the palmar side, inside the lightening pocket: ta
 there and feed it on into the knuckle block. From the knuckle block it passes the base joint through
 the slot in the drum, runs through the proximal phalanx, passes the middle joint through that drum's
 slot, and ends at the tie bar in the pulp pocket of the fingertip, where it is knotted (the pad
-covers it in step 8). Lead the free ends to the tensioner on the gauntlet. Knots and tensions as in
+covers it in step 8). The thumb tendon leaves the dorsal run by a bore to the far end of the rail's
+slot, runs back along the slot floor round the rail and enters the shoe, then passes the shoe's
+base joint into the thumb. Lead the free ends to the tensioner on the gauntlet. Knots and tensions as in
 the reference, section 6.
 
 ![Step 4: tendons](../assets/assembly/pechand-v2-wrist-04-tendons.png)

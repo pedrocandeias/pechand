@@ -4,6 +4,28 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.64.0] - 2026-12-09
+
+### 2026-12-09
+#### PEC HAND 2.0 – Opposition rail: thumb and index close into a ring
+- new: part `thumb_shoe`, the thumb's base: it carries the thumb's base joint (stub, strip slots, flexure cuts; with `joint_type = "pin"` the tongue and the `thumb_base_pin` hole) and runs on a curved rail round the palm's radial-palmar corner, turning about a virtual axis inside the palm block and outside the limb cavity. It prints on its proximal face. The thumb keeps its length (`thumb_prox_len` 36, `thumb_dist_len` 32)
+- new: parameters `thumb_opp_turn` 78° (turn of the shoe), `thumb_opp_az` 157.7° and `thumb_opp_el` 11.1° (direction of the rail axis), `thumb_opp_centre` [−10.8, −21.7, −8.9] mm (a point of the axis from the thumb base, not scaled by `auto_fit`: the knuckle, ridges and slot round the axis do not scale) and `thumb_opp_end` 0.79 (pose at which the shoe reaches its stop), with asserts on their ranges, on the slot floor and seat radii and on the rail's span. The seat radius is derived from the closest approach of the thumb's base knuckle to the rail axis (`opp_kn`), less the ridge height and 1 mm, so the ridges stay clear of the wider thumb of the large `auto_fit` hand
+- new: one thumb tendon, two stages: it wraps round the floor of the slot between the rail's two ridges (radius `opp_rg`, 5.07 mm, derived so that the wrap takes the turn's share of the travel) and first turns the shoe to its stop, then flexes the thumb; the shoe's return elastic wraps the other way and leaves through the palm wall behind the shoe. The order rests on the assumption that this elastic is weaker than the return of the thumb's joints. Thumb travel 8.7 mm
+- new: `index_pip_flex_max` 60°: the index's middle joint flexes less than the other fingers' (`pip_flex_max` 100°), so the index closes into a ring instead of a fist
+- update: thumb rest pose `thumb_pos_x` 64 (was 58), `thumb_pos_z` 2.5 (was −8), `thumb_standoff` 7 (was 10), `thumb_abduction` 46° (was 15°), `thumb_pitch` 15° (was 20°), `thumb_opposition` 90° (was 25°); `thumb_mcp_flex_max` 14° (was 45°, range now 5–90) and `thumb_ip_flex_max` 10° (was 50°, range 5–90). Thumb pad to index pad: 67.8 mm open, 39.4 mm at pose 0.5, 1.35 mm at pose 0.78 (0.68 mm at pose 0.94 before); `auto_fit` small hand 2.8 mm, large hand 1.4 mm (4.2 and 8.0 mm before). At pose 1 the index tip is 29.9 mm from the plates
+- update: the palm loses the thumb's stub, its knuckle-block channel and its elastic pocket, and gains the seat, the ridges, the slot, the end stop and the tendon and elastic bores; round the seat the palm is solid out to the skin (`opp_core()`), so the lightening pocket stays closed, and it keeps out of the plates' mouth. `palm_plate` and `palm_cover` are trimmed along the shoe's path with 0.5 mm margin. The thenar mound of 0.63.0 (`thenar_len` and the `thumb_stub` module) is removed
+- update: the visual aids draw the thumb tendon round the rail (`opp_tendon_route()`) and the shoe's return elastic; the interference view checks the shoe against the palm, the plates, the gauntlet and every phalanx
+- update: `docs/pechand-v2.md` (new section "Opposition rail", comparison table, phases, limits, checks), `docs/pechand-v2-assembly.md` (parts table, thumb shoe in step 2, thumb tendon in step 4), `v2.html` (table, phase 09, limits), `docs/pechand-thumb-studies.md` and `thumb.html` (a pointer to the opposition rail)
+- note: checked with the copy of `tests/export_parts.sh` for the 2.0 parts (with `thumb_shoe`) for the default, `joint_type = "pin"`, left, elbow, humeral, shoulder, servo drive and the `auto_fit` small and large hands: every part watertight as one body, 0 mm³ interference at all five poses; neither shoe nor thumb in the limb cavity at poses 0, 0.5, 0.79 and 1, at least 2 mm of palm between seat and cavity at the defaults. Palm 66.9 cm³ (70.9 before), `thumb_shoe` 2.59 cm³
+- note: nothing holds the shoe against being pulled off its seat (tendon and elastic pull it on); a keeper is still to be designed. The grasp of an upright glass was not checked with this thumb
+
+#### Render tools – thumb shoe
+- update: `tools/render/export_scene.sh --v2-wrist` exports `thumb_shoe` and a `shoe` frame per pose (`tools/render/scene_v2_wrist.scad`, whose tendon path now follows the rail); `tools/render/render.py`, `person_wrist.py` and `marketing.py` move the shoe with that frame, and the `build` mode sets the thumb on its shoe in the digits step
+
+#### Images – 2.0 hand
+- update: rendered again from the 0.64.0 model: the 2.0 page images and animations (`assets/site/v2/`: hero, compare-dorsal, compare-radial, c8-hand-compare-half, compare-close-three, finger, palmar, `v2-hand.mp4`, `v2-hand-palmar.mp4`), the index finger open and closed (`c7-finger-open.jpg`, `c7-finger-closed.jpg`), the two images on a person (`person-wrist-front.jpg`, `person-wrist-close.jpg`; the gauntlet's inner faces now measure 3.0–12.8 mm from the generated skin, median 8.2 mm) and the nine 2.0 assembly images (`assets/assembly/pechand-v2-wrist-*.png`; step 2 shows the thumb on its shoe)
+- note: the marketing images on `v2.html` (`assets/site/marketing/`) still show an earlier 2.0 hand
+
 ## [0.63.0] - 2026-12-08
 
 ### 2026-12-08

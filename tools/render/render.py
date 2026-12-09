@@ -1,4 +1,4 @@
-# pechand-version: 0.61.0 (2026-12-06)
+# pechand-version: 0.64.0 (2026-12-09)
 """Render stills and a closing animation of PEC HAND from a scene exported by export_scene.sh.
 
 Usage:
@@ -86,6 +86,7 @@ def mat_for(part):
 def frame_of(part):
     """Which frame the part moves with: ('palm'|'gauntlet'|'prox'|'dist', digit index)."""
     if part in ("thumb_swivel", "pins_thumb"): return ("swivel", 0)
+    if part == "thumb_shoe": return ("shoe", 0)   # 2.0 opposition rail
     for i, d in enumerate(DIGITS):
         if part in (d + "_prox", d + "_pinviz"): return ("prox", i)
         if part in (d + "_dist", d + "_pad"): return ("dist", i)
@@ -347,6 +348,7 @@ if mode == "build":
             (part("index_dist"), axis_of(objs["index_dist"], 0), 22, "one"), (part("index_pinviz"), PY, None, "each")], False),
         ("digits", Vector((0.7, 0.6, 0.7)), [(part("palm"), PX, 0, None)]
             + [(finger(d), PX, 32, "one") for d in DIGITS[:4]] + ([(finger("thumb") + part("pins_thumb"), side(objs["thumb_swivel"]), 58, None), (part("thumb_swivel"), side(objs["thumb_swivel"]), 58, "each")] if "thumb_swivel" in objs   # thumb pinned to its swivel; the fork slides onto the palm's tongue
+               else [(finger("thumb") + part("thumb_shoe"), side(objs["thumb_shoe"]), 40, "one")] if "thumb_shoe" in objs   # 2.0: the thumb on its shoe, set onto the rail from outside
                else [(finger("thumb"), axis_of(objs["thumb_prox"], 0), 32, "one")])
             + [([o], outward(o, pc), None, "each") for o in part("pins_knuckle")], False),
         ("tray", Vector((-0.4, 0.6, 0.9)), [(part("forearm_cover"), PX, 0, None)] + [(part(*g), PZ, 40, "one") for g in TRAY] if SH else [], False),
