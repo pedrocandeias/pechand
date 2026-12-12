@@ -1,5 +1,5 @@
-// pechand-version: 0.65.2 (2026-12-09)
-// PEC HAND 2.0 wrist scene for the person and studio illustrations. Appended to the standalone model.
+// pechand-version: 0.66.0 (2026-12-11)
+// PEC HAND 2.1 wrist scene (openscad/pechandv21.scad) for the person and studio illustrations. Appended to the standalone model.
 scene_part = "none";
 scene_steps = 40;
 assert(arm_style == "wrist" && side == "right" && drive == "body" && flex,
@@ -26,13 +26,15 @@ module scene_wrist_pin_in(sy) {
 // Tendon path of digit i at pose c, in the palm frame (same points as aids()), wrist variant, body drive.
 function scene_tendon(i, c) = let (Re = dRe[i], p = p2uv(i), y_fl = fl_slot[i] * fairlead_pitch,
         R2 = fj_Rk(i), R1 = fj_Rk(5 + i),
-        fx2 = sqrt(pow(R2 + 1, 2) - rt * rt), fx1 = sqrt(pow(R1 + 1, 2) - rt * rt), MG = M_gauntlet(c)) [
+        fx2 = sqrt(pow(R2 + 1, 2) - rt * rt), fx1 = sqrt(pow(R1 + 1, 2) - rt * rt), MG = M_gauntlet(c)) concat([
     xf(Md(i, c), [knot_x(i), 0, -rt]), xf(Md(i, c), [fx2, 0, -rt]),
     xf(Mp(i, c), [dL1[i] + bore_end_x(R2, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx1, 0, -rt]),
-    xf(Mf(i), [bore_end_x(R1, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
+    xf(Mf(i), [bore_end_x(R1, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt])],
+    // 2.0 (0.66.0): the thumb tendon climbs the radial rib outside the limb cavity (thumb_route_pts, without its ends)
+    i == 4 ? let (R = thumb_route_pts()) [for (k = [1:len(R) - 2]) R[k]] : [], [
     xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr]),
     xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
-    xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])];
+    xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]);
 // gauntlet facts for the person script: limb sections, liner, shell, rim, strap slots
 if (scene_part == "frames") {
     echo(SCENE = [for (k = [0:scene_steps]) let (c = k / scene_steps)

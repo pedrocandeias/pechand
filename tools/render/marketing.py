@@ -1,10 +1,10 @@
-# pechand-version: 0.65.2 (2026-12-09)
-"""Photographic marketing stills of PEC HAND 2.0 (wrist variant) from an exported scene folder.
+# pechand-version: 0.66.0 (2026-12-11)
+"""Photographic marketing stills of PEC HAND 2.1 (wrist variant, openscad/pechandv21.scad) from an exported scene folder.
 
 Usage (from the repository root):
     tools/render/export_scene.sh <scene> --v2-wrist
     blender -b -P tools/render/marketing.py -- <scene> [hero grip table macro]
-Use a fresh scene folder for the 2.0 wrist. It holds the STL parts in their moving frames, frames.json and gauntlet.json. Each shot is built in
+Use a fresh scene folder for the 2.1 wrist. It holds the STL parts in their moving frames, frames.json and gauntlet.json. Each shot is built in
 a fresh Blender scene, rendered with Cycles (CPU, OpenImageDenoise), then given a light vignette and
 film grain, and written as
     assets/renders/marketing/pechand-<shot>.png   3000 px on the long side

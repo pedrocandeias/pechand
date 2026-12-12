@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.65.2 (2026-12-09) -->
+<!-- pechand-version: 0.66.0 (2026-12-11) -->
 # TODO — PEC HAND reference prototype
 
 This file holds the design brief for the standalone reference prototype
@@ -37,7 +37,8 @@ author's to record.
       since 0.55.0 the palm itself is 10.4 mm deeper behind the knuckles, closed by flat TPU plates),
       and, since 0.61.0, a two-motion thumb (a swivel normal to the palm, then a fold over the palm, one
       tendon, sequenced by lever arms) set to form an open ring with the little finger; it does not meet
-      the index, so there is no pinch; the order of the two motions is a bench-test item
+      the index, so there is no pinch; the order of the two motions is a bench-test item; since 0.61.1
+      the thumb's base sits two thirds of the way from the wrist to the knuckles, with shorter phalanges
 - [~] Grip is assessed by geometry only (apertures, clearances); object and force tests are bench-test items
 - [x] Elbow-powered architecture as a separate variant (`arm_style = "elbow"`, 0.31.0; see section 7, limb-level variants)
 - [ ] Differential / whippletree between tendons
@@ -99,6 +100,8 @@ author's to record.
 - [x] Deliverables 1–10 written in `docs/pechand-reference.md`
 - [x] Document checks: `tests/check_docs.py` (links, part IDs, parameter defaults, pins, KiCad projects) and version stamps (`tools/version.py check`), run by `tests/export_parts.sh`
 - [~] Limb-level variants (`docs/pechand-variants.md`, section 2 defines the status words): W wrist-powered modelled (default); E elbow-powered modelled (33 parts with `forearm`, 0.31.0); H transhumeral modelled (33 parts, 0.32.0; harness described, not designed); S shoulder modelled (36 parts; saddle cap 0.34.0; turned so that with the arm hanging the palm faces the body, pinned elbow, hand closed by two servos in a forearm housing with a tray, 0.47.0; cap defaults set against five generated bodies, 0.49.0; 12° carrying angle, 0.50.0; closed shells with the board, cell, button and switch in a 45 mm longer upper arm, 0.51.0); WL planned. Open for S: harness, shoulder lock, a motorised elbow, the sleeve of the servo leads, the arm still shorter than a natural arm
+- [~] PEC HAND 2.0 (`openscad/pechandv2.scad`, `docs/pechand-v2.md`): the mechanics of `pechand.scad` 0.65.2 with a more human skin (no openings, covered joints, nails, flat palmar side for thermoforming, 0.66.0); export, mesh and interference pass in seven configurations, the large `auto_fit` hand fails as in 0.65.2; the closed upper arm of the shoulder variant is still to come
+- [~] PEC HAND 2.1 (`openscad/pechandv21.scad`, `docs/pechand-v21.md`): the redesigned hand (covered flexure joints, thumb after the reference hand, contact between the digits), the 2.0 model until 0.66.0
 - [~] Parametric FreeCAD port (`tools/freecad/build_parametric.py`): all 32 parts of the wrist variant in the document; the palm is not yet robust to every change; the full comparison with the OpenSCAD export has no recorded result yet
 
 ### Physical work (status recorded by the author)

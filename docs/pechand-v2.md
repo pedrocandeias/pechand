@@ -1,231 +1,98 @@
-<!-- pechand-version: 0.65.2 (2026-12-09) -->
+<!-- pechand-version: 0.66.0 (2026-12-11) -->
 # PEC HAND 2.0 — in development
 
-PEC HAND 2.0 is a redesign of the hand for a more natural look. It is developed in
-`openscad/pechandv2.scad`, a copy of `openscad/pechand.scad` taken at 0.50.0. **It is work in
-progress:** the reference model and its assembly guide follow `pechand.scad` on main. The downloadable STL sets use v0.52.0. Nothing
-in 2.0 is final, and its parameters and parts may still change. The FreeCAD port follows at the
-end of 2.0. As for 0.52, the checks below are digital (export, mesh, interference, echoed grip
-metrics); physical status is the author's to record.
+From 0.66.0, PEC HAND 2.0 is the hand of the reference model with a more human skin. It keeps
+the mechanics of `openscad/pechand.scad` at 0.65.2 (printed pins, ears and tongues, elastic cord
+return, the two-motion swivel thumb, the dorsal tendon runs, the tensioner block) and changes only
+what the hand looks like: no openings, covered joints, nails, rounded fingers. It is developed in
+`openscad/pechandv2.scad`. **It is work in progress:** its parameters and parts may still change,
+and the checks below are digital (export, mesh, interference, echoed grip metrics); physical status
+is the author's to record.
 
-Order of work: the hand first (this document), then the shoulder variant (the closed upper arm
-of 0.51.0, an arm split into as many parts as needed to fit any adult), then the FreeCAD port.
+The redesigned hand that was called 2.0 until 0.66.0 (covered flexure joints with TPU strips, the
+thumb after the user's reference hand, contact between the digits) is now PEC HAND 2.1:
+[pechand-v21.md](pechand-v21.md), `openscad/pechandv21.scad`.
 
-The ideas learned from the Kwawu arm (Jacquin Buchanan) are listed in `docs/third-party.md`; no
-Kwawu geometry, code or dimensions were copied.
+**How the file was made.** `pechandv2.scad` is `pechand.scad` of 0.65.2 (commit 7423def) with the
+skin of the 2.0 development file merged in with `git merge-file`: 0.51.1 (palm plan shape, closed
+back, sunk wrist-pin heads, rest cascade) and 0.52.0 (finger section, segments, curled fingertip,
+pulp pads, elastic caps), then the nail outline of 0.59.0, then the work of 0.66.0 below. The
+flexure joints, the flex coupons and the 2.1 thumb were left out. The ideas learned from the Kwawu
+arm (Jacquin Buchanan) are listed in `docs/third-party.md`; no Kwawu geometry, code or dimensions
+were copied.
 
-![Back of the hand: 0.50.0, 2.0 with pin joints, 2.0 now](../assets/site/v2/compare-dorsal.jpg)
+## What changes from 0.65.2
 
-## Gallery
-
-Photographic-style renders of 2.0 made with `tools/render/marketing.py` (CC0 lighting, textures
-and MakeHuman assets, listed in `docs/third-party.md`): `assets/site/marketing/pechand-hero.jpg`,
-`pechand-macro.jpg` and `pechand-table.jpg`. The grip scene (`pechand-grip.jpg`) is off the page: seen from
-the camera the can stood beside the closed fingers instead of inside the hand, and it is to be redone. The
-scenes illustrate the look of the device; they are not evidence of grip function.
-
-## On a person
-
-| | |
-|---|---|
-| ![Render: PEC HAND 2.0 on a generated person](../assets/site/v2/person-wrist-front.jpg) | ![Render: gauntlet and hand, closer view](../assets/site/v2/person-wrist-close.jpg) |
-
-Render: PEC HAND 2.0, wrist-powered variant, on a generated figure (MakeHuman/MPFB, male adult of 1700 mm) with the right hand absent at the wrist; the gauntlet is on the forearm, the hand at a relaxed pose, the straps are illustrative. A computer illustration, not a fitting. Made with `tools/render/person_wrist.py`
-(the anatomy, placement rule and fit method are in its docstring). On this generated body the
-gauntlet's inner faces stay 3.0–13.3 mm from the skin (median 8.0 mm, none inside it): the
-generated forearm is slimmer than the model's default `forearm_sections`. This is a geometric
-comparison with one generated body, not a fit.
-
-## What changes from 0.52
-
-| Area | 0.52 (`pechand.scad`) | 2.0 (`pechandv2.scad`) |
+| Area | 0.65.2 (`pechand.scad`) | 2.0 (`pechandv2.scad`) |
 |---|---|---|
-| Rest posture | Fingers nearly parallel | A cascade: flexion grows towards the little finger (`mcp_rest_ulnar_extra`, `pip_rest_extra`) |
-| Palm | Widest at the wrist lugs, straight distal cut, five tendon windows on the back | Narrowest at the wrist, distal edge along the curved knuckle line (`palm_warp`), no openings on the back: the tendon windows open under `palm_cover` |
-| Thumb | Abducted in the palm plane | Lower and turned towards the index; thumb and index pads meet within 0.40 mm at pose 0.70 (1.26 mm in 0.50.0) |
-| Finger section | Near-round tube | Fuller on the palm side, narrower and flatter on the back (`dring()`); the print flat underneath is narrow and runs into the sides through elliptical corners (`finger_flat_w`, `finger_flat_w_pad`, `finger_flat_exp`) |
-| Finger shape | Two straight blocks | Rounded segments that swell between the joints; the distal part reads as two segments with a crease (`finger_swell_h`, `finger_swell_w`, `finger_crease`) |
-| Fingertip | Straight, flat grey pad plate | Curled towards the palm (`finger_tip_curl`), domed pulp recessed flush in a pocket (`pad_pocket`, `pad_dome`); a nail outline drawn as a 0.6 × 0.4 mm groove on the back, from the cuticle round to the tip, which is its free edge (`nail_depth`, `nail_w`; 0.59.0) |
-| Joints | Pins, ears and tongues, proud heels and pin heads | Covered flexure joints (`joint_type = "flex"`): a drum under a hood and two TPU strips, no pins or knuckle rods; with `joint_type = "pin"` the pin joints with rounded heels and sunk wrist-pin heads |
-| Wrist and gauntlet | Palm lugs outside the gauntlet arms; palm flared to 84 mm at the wrist | Palm lugs inside the gauntlet arms at the palm wall line (palm 72 mm at the wrist); no brim flare, a rounded tensioner block that blends into the shell (0.59.0), 16 × 3 mm strap slots |
-| Elastics | Open knot pockets and grooves, cords over the back | None with covered joints (optional hidden cord, `flex_elastic`); with pin joints, knot pockets closed by printed caps (`elastic_cap`) and the cord over each joint still visible |
+| Mechanics | Pins, ears and tongues; elastic cords; swivel thumb; dorsal tendon runs | Unchanged |
+| Palm, palmar side | Deeper under the plates, with a heel slope towards the wrist | One flat plane from the wrist rim to the knuckles (`deep()` constant, `palm_arch_angle` 0), so that the palm can be thermoformed open later to fit a residual hand |
+| Palm, back | Five tendon access windows on the back | No openings: the access windows are drilled from the palmar side, inside the lightening pocket under `palm_plate` (thumb: none, its passage lies in the rib) |
+| Palm cover | 20 Ø3 ventilation holes | No holes by default (`cover_vent` false; true restores them) |
+| Palm shape | Widest at the wrist lugs | Narrowest at the wrist, distal edge along the knuckle line (`palm_warp`), wrist-pin heads sunk in counterbores (`wrist_head_seat`) |
+| Rest posture | Fingers nearly parallel | Graded cascade towards the little finger (`mcp_rest_ulnar_extra` 5°, `pip_rest_extra` [0, 3, 6, 9]°) |
+| Finger section and shape | Near-round blocks | Fuller on the palm side, narrower back (`dring()`), segments that swell between the joints, a crease on the distal part (`finger_swell_h`, `finger_swell_w`, `finger_crease`) |
+| Fingertip | Straight, flat pad plate | Curled towards the palm (`finger_tip_curl` 20°), domed pulp flush in a pocket (`pad_pocket`, `pad_dome`), the tendon knot under the pad, a nail outline drawn as a 0.6 × 0.4 mm groove (`nail_depth`, `nail_w`) |
+| Joints | Open slot on the back of each joint, tongue and gap visible | Covered: the tongue's knuckle round is 1.35 mm smaller and the next part closes over it with a 1 mm hood that stays within the ear radius, flush with the skin; behind the axis the slot stays open up to the round's top, so the part still slides on from behind (`joint_hood_t`; 0 restores the open joints) |
+| Elastic cord | Open grooves and knot pockets, the cord over every joint | Closed tunnels from the palm to each fingertip; at each joint the cord wraps the smaller knuckle round in a groove under the hood; ten knot pockets closed by printed caps (`elastic_cap`): four on the palm (tilted flush with the knuckle slope, `pocket_slope`), five fingertips and the thumb's post |
+| Thumb swivel link | Open elastic groove on its back | Closed tunnel from the cord's entry to the thumb base |
 
-![Fingers close-up: 0.50.0, 2.0 with pin joints, 2.0 now](../assets/site/v2/compare-close-three.jpg)
-
-![Index finger open; the fingers closed](../assets/site/v2/finger.jpg)
-
-![Palm side: rounder finger undersides and the two TPU palm plates](../assets/site/v2/palmar.jpg)
-
-Animations: [back of the hand](../assets/site/v2/v2-hand.mp4), [palm side](../assets/site/v2/v2-hand-palmar.mp4).
-
-## Phases
-
-1. **Palm and posture** (committed in 0.51.1): new defaults, the rest cascade, the palm plan shape,
-   hidden tendon windows and closed elastic grooves on the palm, sunk wrist-pin heads.
-2. **Fingers** (0.52.0): asymmetric section, curled fingertip, pulp pad, smoother joints,
-   proportions, and a covered flexure-joint test coupon (`flex_coupon_prox`, `flex_coupon_dist`,
-   `flex_strip_card`).
-3. **Rounded segments and hidden elastics** (0.52.0): segment swell and crease; caps over the ten
-   knot pockets.
-4. **Covered joints** (0.53.0): `joint_type = "flex"` (the default) replaces pins, knuckle rods,
-   ears, tongues and dorsal cords at every finger and thumb joint by a covered flexure joint;
-   `joint_type = "pin"` gives the pin joints of 0.52.0 unchanged (byte-identical parts).
-5. **Rounder finger underside** (0.54.0): the flat each phalanx prints on stays, but it is
-   narrower and blends into the sides with elliptical corners instead of an edge (see below).
-6. **Palm in TPU plates** (0.56.0): as in 0.55, the palm is 10.4 mm deeper and closed by two
-   flat TPU plates flush with its underside: a removable, ventilated `palm_cover` over the residual
-   palm (18 Ø3 holes) and a glued `palm_plate` over the pocket, both 3.00 mm from the assumed
-   residual palm. The closed fingertips clear the plates by at least 0.86 mm (little finger, which
-   closes 4° less: `little_mcp_flex_cut`).
-7. **Wrist and gauntlet** (in progress): sunk wrist hinge and a slimmer gauntlet (see below), with
-   a bench test protocol.
-
-Assembly: [PEC HAND 2.0 assembly guide](pechand-v2-assembly.md).
-
-## Wrist and gauntlet
-
-The palm lugs now lie at the palm wall line, inside the hinge arms of the gauntlet (and of the
-forearm part in the elbow, transhumeral and shoulder variants), so the palm needs no flare at the
-wrist and the lugs are hidden under the arms. The wrist pin goes in from inside the palm: its head
-is sunk in the lug's inner face, its barbs sit in a counterbore in the arm's outer face. The
-gauntlet has no brim flare, a rounded tensioner block that blends into the shell (see below; 0.56–0.58
-had a block with flat sloped sides, a 3 mm foot and an 8 mm tail), and 16 × 3 mm strap slots for 16 mm (5/8 in) hook-and-loop webbing
-(`gauntlet_strap_w`, `gauntlet_strap_t`; the palmar strap, the forearm part, the shoulder cap and
-the cable hanger keep `strap_w` × `strap_t`, 20 × 3.5 mm). The printed wrist pin and the 84 mm
-hinge stay (a metal pin was considered and not chosen).
-
-| | Before (0.56) | Now |
+| Metric (defaults, echoed) | 0.65.2 | 2.0 |
 |---|---|---|
-| Palm width at the wrist rim | 84 mm | 72 mm |
-| Hinge width over the arms | 84 mm | 84 mm |
-| Gauntlet width at its distal end | 75.6 mm | 84.6 mm |
-| Closest moving hinge part to the residual hand (lateral) | 3.0 mm (gauntlet arm) | 7.5 mm (gauntlet arm); the palm lug, which moves with the hand, keeps 3.0 mm |
-| Lug / arm / pin | Ø16 × 4 mm / 5.5 mm / Ø6 | unchanged |
-| Bearing behind the pin head / behind the barbs | 2.6 mm (lug) / 3.5 mm (arm) | unchanged |
-| Wrist flexion needed / range | 38.0° / 48° | unchanged |
-| Donning gap between the innermost hinge parts | 64 mm | 64 mm |
-| Volume: palm + gauntlet + palm_cover | 182.2 cm³ | 182.7 cm³ (0.59.0: palm 89.7, gauntlet 90.4, palm_cover 2.7; 185.5 cm³ before) |
+| Tendon travel needed, index / little / thumb | 16.4 / 16.2 / 18.7 mm | 17.1 / 14.9 / 18.7 mm |
+| Wrist flexion needed for full closure | 45.7° of 48° | 45.7° of 48° |
+| Thumb pad to index pad: open / pose 0.5 / closest | 37.7 / 79.6 / 24.1 mm | 31.6 / 78.4 / 27.9 mm |
+| Fingertip to palm underside at pose 1 (index … little) | 17.9 / 20.7 / 19.1 / 13.8 mm | 11.6 / 13.7 / 12.2 / 10.4 mm |
 
-**Lower palm, palmar heel and arched tensioner block (0.59.0).** The back of the palm is nearly flat:
-its arch rises 1 mm (`palm_crown`, was 5) and the dorsal wall is 4.4 mm (`palm_dorsal_t`, was 4.6,
-the least the tendon runs allow), so the back is about 3.5 mm lower at its centre line and the palm
-stands 51.2 mm on the bed (was 54.7). The limb cavity keeps its width and height: its top follows
-the dorsal facet less the wall, not the crown, so the residual hand goes in as before. Under the plates the palm is still 10.4 mm deeper than `z_cut`, but
-towards the wrist that depth now runs out on one straight heel slope that reaches `z_cut` at the
-proximal rim (43.4° at the defaults, at most 45°), instead of a vertical step at the rim, and under the
-knuckles it rises in one 45° slope from the bed plane to the knuckle stop faces instead of ending in a
-vertical wall below the chins; the
-removable `palm_cover` therefore starts at 18 mm (`palm_cover_start`, was 12) and is 23.6 mm long
-with 11 holes. The residual palm is assumed to reach `palm_under - pad_t` below `z_cut`, so the
-slope keeps the 3.00 mm (`pad_t`) to it. The tensioner block is one rounded body instead of a box with flat sloped sides: its top is arched with
-the palm's dorsal arch (0.4 mm over its 48.5 mm width), and from a rounded shoulder at the lid guides its
-sides, its rear (over 18 mm) and its front ramp (down to the distal rim, with the five tendon slots) come
-down to the shell in smooth S-curves that end tangent to it, the sides 1 mm inside the shell's widest
-line, so that it reads as a fuller forearm rather than a box on it. Channels, sliders, the lid guides,
-the adjuster holes and the tendon exits are unchanged. The lid (`act_cover`) follows the arch and prints standing on its proximal
-end. A stronger arch on the block needs a stronger palm arch (`palm_crown`) or a wider block.
+The little finger closes 6° less than the others at its base joint (`little_mcp_flex_cut`): with
+the flat palm and the fuller fingertip it touched the palm at pose 1 with 4° and 5°.
 
-The hinge itself is not narrower: per side it stacks the liner (`pad_t` 3 mm), the lug (at least
-1.4 mm head counterbore + 2.5 mm bearing), `arm_gap` (0.5 mm) and the arm (at least 2.0 mm barb
-counterbore + 3.0 mm bearing at the largest wrist size), 13 mm outside the limb. A metal pin
-without head or barb counterbores (for example a Ø4 steel dowel with flush printed caps) would allow
-3 mm lug and arm and about 77 mm over the arms; it was considered and not chosen.
+## Phases (0.66.0)
 
-Bench test protocol: [wrist and gauntlet tests](pechand-v2-tests.md).
+1. **Palm (A).** No dorsal openings: the access windows move under the palm plates; the cover
+   has no vents by default; the 0.51.1 palm shape and sunk wrist-pin heads.
+2. **Fingers (B).** Section, segments, curled fingertip, pulp pads and elastic caps of 0.52.0;
+   nails of 0.59.0.
+3. **Joints (C).** Covered middle joints, knuckles and thumb base (`joint_hood_t`), with the
+   elastic in closed tunnels and grooves under the hoods.
+4. **Tendon openings (D).** The palm's knot pockets lie flush with the skin. Kept on purpose: the
+   palmar slit of each joint (about 1.6 mm wide), where the tendon drops towards the palm as the
+   joint flexes; closing it would change the tendon's lever arm and travel, i.e. the mechanics.
+   The tendon exits at the wrist rim stay; the tendons run from there to the tensioner.
+5. **Thumb (E).** The swivel link's elastic runs in a tunnel; the knot pocket on top of the
+   elastic post is closed by a cap (post radius `sw_post_r` 4.05 mm, was 3.85). Kept: the tendon
+   groove round the swivel boss (it sequences the thumb's two motions) and the sunk pin heads.
+6. **Flat palmar side.** See the table above.
 
-## Rounder finger underside
+## Assembly
 
-Each phalanx keeps one flat face to print on, but the palmar half of its section now ends in a
-straight bottom of `finger_flat_w` (0.25) of the half-width with elliptical corners
-(`finger_flat_exp` 2.0) that run tangentially into it. On the distal phalanx the bottom widens
-towards the fingertip to `finger_flat_w_pad` (0.45) at the tendon tie bar, which keeps the pulp
-pad's bond area and the walls beside the tie-bar pocket. `finger_flat_min` (4 mm) is the least
-flat width allowed (asserted; the value is an assumption, about ten extrusion lines).
-
-| | Before | Now |
-|---|---|---|
-| Least flat, proximal phalanges | 9.7–12.3 mm | 5.9–7.2 mm |
-| Least flat, distal phalanges (to the pad end) | 7.1–9.0 mm | 4.9–6.0 mm |
-| Pulp pad bond area | 90–154 mm² | 70.6–114.9 mm² (little finger of the small hand 68.3 mm², limit `pad_bond_min` 60) |
-
-The limit on rounding further is the room beside the drum for the TPU strips of the covered
-joints (1.59 mm, 1.41 mm on the small hand, for a 1.4 mm strip). Pinch, fingertip-to-palm and
-tendon travel are unchanged.
-
-## Covered joints
-
-Each joint has a drum on its proximal part and a socket on its distal part whose hood carries the
-skin over the joint, so the open hand shows one crease and no step. Two TPU strips (`flex_strip`,
-20 per hand) lie in side bands beside the drum: their head is laid into the proximal slot from the
-side before the distal part slides on, and the distal cheek then holds it. The tendon runs over the
-drum. The base joints of the fingers become separate stubs on the palm, one per finger, so the
-shared knuckle rods go. An optional elastic cord in closed tunnels under the hoods
-(`flex_elastic`, off by default) can add return force.
-
-Sizes that do not scale with the hand (strip thickness and width, fits, walls) are parameters with
-minimums; the strip width is derived from the narrowest joint (`flex_strip_w`, never below
-`flex_strip_w_min`), the drum radii from each digit's skin height, and the strip clamp from where
-the distal cheek still covers it at every pose (2.18 mm, set by the little finger's middle joint).
-
-![The hand with pin joints and with covered joints](../assets/site/v2/c8-hand-compare-half.jpg)
-
-| | |
-|---|---|
-| ![Index finger with covered joints, open](../assets/site/v2/c7-finger-open.jpg) | ![Index finger with covered joints, closed](../assets/site/v2/c7-finger-closed.jpg) |
-
-**Test coupon.** `flex_coupon_prox` and `flex_coupon_dist` are a crop of this hand's real index
-middle joint, and `flex_strip_card` holds strips in four thicknesses, to tune the strip fit on the
-bench before printing a hand.
-
-| | |
-|---|---|
-| ![Coupon, open](../assets/site/v2/c1-open.jpg) | ![Coupon, fully flexed](../assets/site/v2/c2-flexed.jpg) |
-| ![Coupon assembly: strips into the proximal slots from the side, distal piece slid on](../assets/site/v2/c3-insertion.jpg) | ![Section through a strip band at mid-flexion](../assets/site/v2/c4-section.jpg) |
-| ![Strip card with four thickness steps](../assets/site/v2/c5-strip-card.jpg) | ![Coupon pieces and strip card on the bed](../assets/site/v2/c6-bed.jpg) |
-
-**Return force.** With an assumed TPU 95A modulus of 20–60 MPa (not measured), the two strips
-of a joint give an estimated 0.13–0.39 N·mm at the extension stop and 0.9–4.5 N·mm at full
-flexion, with a largest bending strain of 16 %. That is likely less than the moment of a
-phalanx's own weight, so whether the strips alone reopen the hand is the first bench question;
-`flex_elastic` is the fallback.
+[PEC HAND 2.0 assembly guide](pechand-v2-assembly.md): the 1.x guide with the differences of
+2.0 (elastic through tunnels, caps, access windows under the plates).
 
 ## Checks recorded
 
-Rounder finger underside (0.54.0): export, mesh and interference for right, left, elbow, humeral,
-servo drive, shoulder, small and large hands, `joint_type = "pin"` (right and small) and
-`flex_elastic` (right and small).
-
-Covered joints (0.53.0): export, mesh and interference with the strips included, for right, left,
-elbow, humeral, servo drive, shoulder, small and large hands and with `flex_elastic`; the strips
-clear both parts at nine poses at all ten joints; each distal part slides on over 0.5–10 mm
-without touching; both stops engage at the ends of the range. Tendon travel falls from 17.1 to
-15.8 mm at the index (wrist flexion needed 38.0° of 48°). The pinch and fingertip-to-palm figures
-are those of the pin joints.
-
-
-Each phase was checked with a copy of `tests/export_parts.sh` that adds the 2.0 parts
-(`PECHAND_SCAD=openscad/pechandv2.scad`), for the right and left hand, the elbow, humeral and
-shoulder variants, the servo drive, and an `auto_fit` small (palm 70 × 78 mm) and large (palm
-100 × 112 mm) hand: every part exported watertight as one body and the interference was 0 mm³
-at all five poses. Grip metrics at the defaults: pinch 0.40 mm at pose 0.70; fingertip to palm at
-pose 1 11.6 / 13.7 / 12.8 / 9.2 mm; tendon travel up to 17.1 mm of 19.5 mm available.
-
-## Thumb and grasp study
-
-A study for the thumb of 2.1 (not part of 2.0), designed from a user task (an upright glass on a table), is recorded in
-[pechand-v2-thumb-grasp.md](pechand-v2-thumb-grasp.md). It proposes a rotating thumb base on a
-saddle, a whiffletree instead of the five sliders, and a counter-cord at the wrist. It is
-developed in a copy, `openscad/studies/pechandv2-thumb-cmc.scad`; `pechandv2.scad` is unchanged.
+0.66.0, final model: `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` (which adds
+`elastic_cap` when the model has it) for right, left, the `auto_fit` small (70 × 78 mm) and large
+(100 × 112 mm) hands, elbow, humeral, shoulder and servo drive. All except the large hand: every
+part watertight as one body, 0 mm³ at all five poses (the thumb/index pair to pose 0.5, as the
+script checks it). Large hand: see the limits.
 
 ## Known limits so far
 
-- With the pin joints the elastic cord over each joint stays visible; the covered joints remove it.
-- Covered joints: the strips alone may not reopen the hand; seen from the palm, the strips show
-  through windows of about 2.5 × 3 mm between the parts; the strip head is held over 2.2 mm; the
-  distal strip end slides 7 mm into a closed slot while bent; with `flex_elastic` the cord's exit
-  slot shows on the knuckle top late in flexion. Bench-test items.
-- The wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the extension-stop face of the
-  finger joints is 3.5–4.2 mm high; the pads stand 0.6 mm proud at their centre. These are
-  bench-test items.
-- With `auto_fit` the small hand pinches with a 3.5 mm gap (2.7 mm in 0.50.0).
-- `pechandv2.scad` does not yet have the closed upper arm of the shoulder variant (0.51.0).
+- **Large `auto_fit` hand (100 × 112 mm).** Interference 30.7 mm³ at pose 0 (thumb on the index),
+  0.7 mm³ at 0.75 and 197.3 mm³ at pose 1 (the folded thumb in the lower half of the swivel fork,
+  whose height follows the thumb width, 27 mm). The unchanged `pechand.scad` 0.65.2 fails the same
+  configuration (59 and about 145 mm³ at poses 0 and 1, without the thumb/index pair). Clearing it
+  by `thumb_pitch`, `thumb_standoff` and `thumb_swing_max` alone took the thumb's opposition away;
+  it needs a change to the swivel thumb's mechanics and is recorded as a limit inherited from 0.65.2.
+- **Elastic threading.** The cord runs through closed tunnels about 40 mm long on the proximal
+  phalanx and about 30 mm from the palm pocket to the knuckle; threading it is harder than over
+  open grooves. Bench item.
+- **Thermoforming.** The flat palmar side is for the author's process of thermoforming the palm
+  open to fit a residual hand; nothing in the model checks the formed shape, the material's
+  behaviour or the wall thickness after forming.
+- **Palmar slits** at the joints and the tendon exits at the wrist rim stay visible (phase D).
+- **Covered joints.** With the joint flexed, the top of the smaller knuckle round shows; the hood
+  is 1 mm thick; the cord bears on the groove floor round the knuckle. Bench items.
+- The wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the pads stand 0.6 mm proud at
+  their centre. Bench items.

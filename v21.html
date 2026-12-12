@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- pechand-version: 0.66.0 (2026-12-11) -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PEC HAND · 2.1 in development</title>
+  <meta name="description" content="PEC HAND 2.1, in development: the redesigned hand with covered flexure joints and a thumb after the user's reference hand.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site/site.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header wrap">
+  <a class="identity" href="index.html"><span class="monogram">PH</span><span>PEC HAND<small>2.1 in development</small></span></a>
+  <nav class="navigation" aria-label="Sections"><a href="#gallery">Gallery</a><a href="#status">Status</a><a href="#changes">What changes</a><a href="#phases">Phases</a><a href="#limits">Limits</a><a href="thumb.html">Thumb studies</a><a href="v2.html">PEC HAND 2.0</a><a href="index.html">PEC HAND reference model</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">PEC HAND 2.1 · IN DEVELOPMENT</p>
+      <h1>The redesigned hand.</h1>
+      <p class="lead">PEC HAND 2.1 is the redesigned hand: covered flexure joints with TPU strips, a thumb modelled on the user's own hand, and digits that stop where they touch each other. The working model is <code>openscad/pechandv21.scad</code>; until 0.66.0 it was the 2.0 model. <a href="v2.html">PEC HAND 2.0</a> is now the nearer step: the mechanics of the reference model with a more human skin.</p>
+      <p class="byline">Not final: parameters and parts may still change. The checks so far are digital.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v21.md">Design notes <span aria-hidden="true">↗</span></a>
+        <a class="button handfab-button" href="https://github.com/pedrocandeias/pechand/blob/main/openscad/pechandv21.scad">pechandv21.scad <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="index.html">PEC HAND reference model <span aria-hidden="true">←</span></a>
+      </div>
+    </div>
+    <figure class="hero-image"><video src="assets/site/v21/v2-hand.mp4" autoplay loop muted playsinline width="800" height="500" style="width:100%;height:auto;display:block" aria-label="The model with covered joints (before 0.66.0) opening and closing, back of the hand."></video><figcaption>Covered joints, opening and closing (images from before the 0.66.0 thumb).</figcaption></figure>
+    <figure class="hero-image" style="margin-top:20px"><video src="assets/site/v21/v2-hand-palmar.mp4" autoplay loop muted playsinline width="800" height="500" style="width:100%;height:auto;display:block" aria-label="The hand opening and closing, palm side."></video><figcaption>From the palm side.</figcaption></figure>
+    <figure class="hero-image" style="margin-top:20px"><img src="assets/site/v21/palmar.jpg" alt="Palm side of the hand: rounded finger undersides, domed pulps and the two TPU palm plates, the removable one with ventilation holes." width="1400" height="1094" loading="lazy"><figcaption>Palm side: rounder finger undersides and the two TPU palm plates.</figcaption></figure>
+  </section>
+
+  <section class="steps-section wrap" id="gallery">
+    <div class="steps two">
+      <figure><img src="assets/site/marketing/pechand-table.jpg" alt="A man at a kitchen counter wearing the hand (before 0.66.0) on his right forearm, the hand resting beside a mug." width="1800" height="1200" loading="lazy"></figure>
+      <figure><img src="assets/site/marketing/pechand-hero.jpg" alt="The hand and gauntlet (before 0.66.0) on a grey backdrop." width="1800" height="1200" loading="lazy"></figure>
+      <figure><img src="assets/site/marketing/pechand-macro.jpg" alt="Close-up of the fingers and thumb (before 0.66.0) with printed layer lines." width="1440" height="1800" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section class="about wrap" id="status">
+    <div>
+      <p class="eyebrow">01 / STATUS</p>
+      <h2>In development.</h2>
+      <dl><dt>File</dt><dd><code>openscad/pechandv21.scad</code></dd><dt>Reference model</dt><dd><code>openscad/pechand.scad</code></dd><dt>STL release</dt><dd>v0.52.0</dd><dt>Now</dt><dd>After PEC HAND 2.0</dd><dt>Before 0.66.0</dt><dd>This model was 2.0</dd></dl>
+    </div>
+    <div class="prose">
+      <p>The hand comes first, then the shoulder variant (its closed upper arm, and an arm split into as many parts as needed to fit any adult), then the FreeCAD port. The assembly guide follows the reference model on <code>main</code>. The downloadable STL sets use its earlier v0.52.0 geometry.</p>
+      <p>The ideas come from studying the Kwawu arm by Jacquin Buchanan; no Kwawu geometry, code or dimensions were copied. Sources and licences are in <a class="text-link" href="https://github.com/pedrocandeias/pechand/blob/main/docs/third-party.md">docs/third-party.md</a>.</p>
+    </div>
+  </section>
+
+  <section class="steps-section wrap" id="changes">
+    <p class="eyebrow">02 / WHAT CHANGES</p>
+    <h2>From 0.52 to 2.1.</h2>
+    <figure class="person-figure"><img src="assets/site/v21/compare-dorsal.jpg" alt="Back of the hand in three versions: 0.50.0 with five tendon openings, and 2.0 with a smooth back." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Back of the hand: 0.50.0, 2.0 with pin joints, 2.0 now.</figcaption></figure>
+    <div class="files-wrap" style="margin-top:28px">
+      <table class="files-table compare-table">
+        <thead><tr><th>Area</th><th>0.52</th><th>2.1</th></tr></thead>
+        <tbody>
+          <tr><td>Rest posture</td><td>Fingers nearly parallel</td><td>Straight knuckles, the middle joints a little bent, more towards the little finger; with the hand open, the palm and the fingers lie on one plane underneath</td></tr>
+          <tr><td>Palm</td><td>Widest at the wrist, five tendon openings on the back</td><td>Narrowest at the wrist, edge along the knuckle line, no openings on the back; flat underneath from the wrist to the knuckles</td></tr>
+          <tr><td>Thumb</td><td>Out to the side</td><td>Modelled on the user's own 2.0 hand (0.66.0): base at the palm's corner near the wrist, lying in front of the index; longer, nearly round, with a flat end</td></tr>
+          <tr><td>Fingers</td><td>Two straight, near-round blocks</td><td>Rounded segments, fuller on the palm side, curled tip; a narrow print flat underneath that runs round into the sides</td></tr>
+          <tr><td>Fingertip pads</td><td>Flat plates</td><td>Domed pulps, flush in a pocket</td></tr>
+          <tr><td>Joints</td><td>Pins, ears and tongues, elastic cords over the back</td><td>Covered flexure joints: a drum under a hood and two TPU strips; no pins or cords on the outside (pin joints still selectable)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="steps two" style="margin-top:28px">
+      <figure><img src="assets/site/v21/finger.jpg" alt="The index finger open from the thumb side, and the closed fingers from the front." width="2000" height="783" loading="lazy" style="aspect-ratio:auto"><figcaption>Index finger open; the fingers closed.</figcaption></figure>
+      <figure><img src="assets/site/v21/compare-radial.jpg" alt="The hand from the thumb side in three versions." width="2000" height="522" loading="lazy" style="aspect-ratio:auto"><figcaption>From the thumb side: 0.50.0, 2.0 with pin joints, 2.0 now.</figcaption></figure>
+    </div>
+    <h3 style="margin:36px 0 16px">On a person</h3>
+    <div class="steps two">
+      <figure><img src="assets/site/v21/person-wrist-front.jpg" alt="A generated person wearing PEC HAND 2.1 with the gauntlet on the right forearm." width="1600" height="2000" loading="lazy" style="aspect-ratio:auto"></figure>
+      <figure><img src="assets/site/v21/person-wrist-close.jpg" alt="Closer view of the gauntlet on the forearm and the 2.1 hand." width="1600" height="2000" loading="lazy" style="aspect-ratio:auto"></figure>
+    </div>
+  </section>
+
+  <section class="resources" id="phases"><div class="wrap">
+    <p class="eyebrow">03 / PHASES</p>
+    <h2>Step by step.</h2>
+    <div class="tool-list">
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">01</span><h4>Palm and posture</h4><p>New defaults, the rest cascade (removed in 0.63.0), the palm shape, tendon windows under the palm cover, sunk wrist-pin heads.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">02</span><h4>Fingers</h4><p>Asymmetric section, curled fingertip, pulp pads, smoother joints, proportions, and a covered-joint test coupon.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">03</span><h4>Segments and elastics</h4><p>Rounded segments with a crease on the distal part; printed caps over the ten elastic knot pockets.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">04</span><h4>Covered joints</h4><p>Flexure joints with TPU strips under a continuous skin at every finger and thumb joint; no pins, knuckle rods or elastic cords on the outside. Pin joints remain selectable with <code>joint_type</code>.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">05</span><h4>Rounder finger underside</h4><p>The flat each phalanx prints on is narrower and runs round into the sides, so the fingers read round from below.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">06</span><h4>Palm in TPU plates</h4><p>A deeper palm closed by two flat TPU plates flush with its underside: a removable one with ventilation holes over the residual palm, a glued one over the pocket.</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">07</span><h4>Two-motion thumb withdrawn</h4><p>Taken into 2.0 in 0.62.0 and withdrawn in 0.63.0: 2.0 is back to the thumb of 0.59.0, with no swivel and no turn across the palm. The record is on the <a href="thumb.html">thumb studies page</a>.</p><span>withdrawn</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">08</span><h4>One palmar plane</h4><p>The palm and the straight fingers lie on one plane underneath; the knuckles are lower, the limb room does not move. The closed fingers curl below the palm. The back of the hand falls in one nearly straight line to the knuckles (0.66.0).</p><span>done</span></article>
+      <article class="tool-row"><span class="tool-number" aria-hidden="true">09</span><h4>Thumb after the reference hand</h4><p>The thumb is modelled on photographs of the user's 2.0 hand: base at the palm's corner near the wrist, lying in front of the index at rest. The fingers and the thumb stop where they touch each other as the hand closes; nothing passes through (0.66.0).</p><span>done</span></article>
+    </div>
+    <p class="section-intro" style="margin-top:20px">How to put 2.1 together: <a href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v21-assembly.md">2.1 assembly guide</a> (covered joints, palm plates, pulp pads).</p>
+        <h3 style="margin:36px 0 16px">Covered joints</h3>
+    <p class="section-intro">A drum on the proximal part, a socket with a hood on the distal part, and two TPU strips beside the drum that act as hinge and spring. The open hand shows one crease per joint. Whether the strips alone reopen the hand is the first bench question; an optional hidden elastic is the fallback.</p>
+    <figure class="person-figure"><img src="assets/site/v21/c8-hand-compare-half.jpg" alt="The hand half closed: 0.50.0, 2.0 with pin joints, 2.0 with covered joints." width="2000" height="522" style="display:block;width:100%;height:auto"><figcaption>Left to right: 0.50.0, 2.0 with pin joints, 2.0 with covered joints.</figcaption></figure>
+    <div class="steps two" style="margin-top:20px">
+      <figure><img src="assets/site/v21/c7-finger-open.jpg" alt="Index finger with covered joints, open." width="1400" height="933" loading="lazy"><figcaption>Index finger, covered joints, open.</figcaption></figure>
+      <figure><img src="assets/site/v21/c7-finger-closed.jpg" alt="Index finger with covered joints, closed." width="1400" height="933" loading="lazy"><figcaption>Closed.</figcaption></figure>
+    </div>
+    <h3 style="margin:36px 0 16px">Test coupon</h3>
+    <p class="section-intro">A crop of the hand's real index middle joint and a card of strips in four thicknesses, to tune the strip fit on the bench before printing a hand.</p>
+    <div class="steps two">
+      <figure><img src="assets/site/v21/c1-open.jpg" alt="Coupon assembled, open." width="1400" height="900" loading="lazy"><figcaption>Coupon assembled, open.</figcaption></figure>
+      <figure><img src="assets/site/v21/c2-flexed.jpg" alt="Coupon fully flexed." width="1400" height="900" loading="lazy"><figcaption>Coupon fully flexed.</figcaption></figure>
+      <figure><img src="assets/site/v21/c3-insertion.jpg" alt="Assembly: the strips go into the proximal slots from the side, then the distal piece slides on." width="1400" height="900" loading="lazy"><figcaption>Assembly: the strips go into the proximal slots from the side, then the distal piece slides on.</figcaption></figure>
+      <figure><img src="assets/site/v21/c4-section.jpg" alt="Section through a strip band at mid-flexion: strip, drum, hood and stops." width="1400" height="900" loading="lazy"><figcaption>Section through a strip band at mid-flexion: strip, drum, hood and stops.</figcaption></figure>
+      <figure><img src="assets/site/v21/c5-strip-card.jpg" alt="Strip card: four thicknesses to tune the fit." width="1400" height="900" loading="lazy"><figcaption>Strip card: four thicknesses to tune the fit.</figcaption></figure>
+      <figure><img src="assets/site/v21/c6-bed.jpg" alt="The coupon pieces and the strip card on the bed." width="1400" height="900" loading="lazy"><figcaption>The coupon pieces and the strip card on the bed.</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="steps-section wrap" id="limits">
+    <p class="eyebrow">04 / LIMITS SO FAR</p>
+    <h2>What is not solved yet.</h2>
+    <div class="prose"><ul>
+      <li>Covered joints: the strips alone may not reopen the hand; from the palm the strips show through small windows between the parts. Bench-test items.</li>
+      <li>The wrist pin bears on 2.6 mm of the palm lug instead of 4 mm; the finger extension stops are smaller; the pads stand 0.6 mm proud. Bench-test items.</li>
+      <li>The closed fingers curl below the palm: at full closure the fingertips are 15.6–36.1&nbsp;mm from the plates; the index, middle and ring fingers stop on the thumb.</li>
+      <li>The thumb closes under the curled fingers; on the reference hand it appears to lie over them. The contact is geometric, with no forces.</li>
+      <li>The lower back of the hand leaves about 30&nbsp;mm over the residual palm at 45&nbsp;mm from the wrist axis.</li>
+      <li>The thumb and index pads do not meet: closest 23.6&nbsp;mm at the defaults, 23.0&nbsp;mm on the small and 30.6&nbsp;mm on the large hand with <code>auto_fit</code>.</li>
+            <li>The shoulder variant in 2.1 does not yet have the closed upper arm of 0.51.0.</li>
+    </ul></div>
+  </section>
+
+    <section class="steps-section wrap" id="contact">
+    <p class="eyebrow">05 / CONTACT</p>
+    <h2>Questions, problems, ideas.</h2>
+    <div class="prose">
+      <p>Open an issue on GitHub for a question, a problem with the model or the documents, or a suggestion: <a href="https://github.com/pedrocandeias/pechand/issues/new">open an issue <span aria-hidden="true">↗</span></a> (or <a href="https://github.com/pedrocandeias/pechand/issues">see the existing ones</a>). Issues are public; please do not post personal or medical information there.</p>
+      <p>For anything private, write to <a href="mailto:hello@handfab.pedrocandeias.net">hello@handfab.pedrocandeias.net</a> (HandFab).</p>
+    </div>
+  </section>
+
+  <section class="steps-section wrap" id="thumb">
+    <p class="eyebrow">06 / SUPERSEDED STUDY</p>
+    <h2>A thumb for holding a glass.</h2>
+    <div class="prose">
+      <p>Superseded in 0.62.0: this saddle thumb is no longer planned for 2.1. The study is kept as a record; all the thumb studies, with section cuts of the withdrawn two-motion thumb, are on the <a href="thumb.html">thumb studies page</a>. It started from one task: pick up an upright glass of 55, 65 or 75&nbsp;mm from a table, thumb up, with the forearm level to 30° down. Grasping ranks above pinch. The work lives in a copy of the model, <code>openscad/studies/pechandv2-thumb-cmc.scad</code>, and is recorded in <a href="https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-v2-thumb-grasp.md">the study document</a>.</p>
+      <ul>
+        <li>The thumb (still 36 + 32&nbsp;mm) sits on a saddle that turns 17.3° about an oblique axis as the hand closes.</li>
+        <li>The saddle is a fork round a tab on the outside of the palm, held by a snap pin, so the bearing stays out of the room of the residual hand.</li>
+        <li>The thumb tendon runs from the saddle up the radial wall of the palm to the back of the hand; the same tendon turns the saddle.</li>
+        <li>A whiffletree in the tensioner block lets each digit stop when it touches the glass while the others close.</li>
+        <li>In the geometric check all five digits touch the glass in all 12 cases (three glasses, four forearm angles).</li>
+        <li>In a MuJoCo simulation with assumed friction, the hand holds the 55&nbsp;mm glass level from about 61&nbsp;N on the cord; several cases are not held up to 400&nbsp;N. Grip force is the open problem; a counter-cord across the wrist is the next step.</li>
+      </ul>
+      <p>All checks are digital: geometry, mesh, interference and simulation. They say nothing about grip on a person.</p>
+    </div>
+    <div class="steps two" style="margin-top:20px">
+      <figure><video src="assets/studies/thumb-grasp/23-assembly-motion.mp4" controls loop muted playsinline preload="metadata" width="1280" height="720" style="width:100%;height:auto;display:block" aria-label="Study hand assembled part by part, then closing and opening with wrist flexion."></video><figcaption>Assembly, then the hand closing with wrist flexion.</figcaption></figure>
+      <figure><video src="assets/studies/thumb-grasp/22-thumb-section.mp4" controls loop muted playsinline preload="metadata" width="1280" height="720" style="width:100%;height:auto;display:block" aria-label="Sections through the thumb saddle: across the saddle axis, then in the thumb flexion plane with the tendon."></video><figcaption>Sections: the fork on the palm tab, then the tendon through the saddle and the thumb.</figcaption></figure>
+    </div>
+  </section>
+
+<p class="scope wrap"><strong>Experimental, in development.</strong> PEC HAND is not a medical device. Do not use a model generated from it on a person without physical testing and assessment by qualified clinical and engineering professionals. Images labelled design study are renders; colours are presentation choices.</p>
+</main>
+<footer class="wrap"><p>PEC HAND · experimental · created by <a href="https://pedrocandeias.net">Pedro Candeias</a> · used in <a href="https://handfab.pedrocandeias.net">HandFab</a></p><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
-# pechand-version: 0.65.2 (2026-12-09)
+# pechand-version: 0.66.0 (2026-12-11)
 # Export the parts of openscad/pechand.scad for rendering: one STL per part in the frame it
 # moves with, plus frames.json with the joint matrices of a pose sweep (0 = open, 1 = closed).
 # Usage: tools/render/export_scene.sh <output_dir> [extra openscad args, e.g. -D 'arm_style="elbow"']
-# Append --v2-wrist after the output directory for the PEC HAND 2.0 wrist illustrations.
+# Append --v2-wrist after the output directory for the PEC HAND 2.1 wrist illustrations (openscad/pechandv21.scad, the 2.0 model until 0.66.0).
 # OPENSCAD selects the binary (default: tools/bin/openscad).
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
@@ -15,7 +15,7 @@ SCAD="$OUT/_scene.scad"
 if [ "${1:-}" = "--v2-wrist" ]; then
     # The person and studio illustrations use the right, body-powered wrist with flexure joints.
     shift
-    cat "$ROOT/openscad/pechandv2.scad" "$ROOT/tools/render/scene_v2_wrist.scad" >"$SCAD"
+    cat "$ROOT/openscad/pechandv21.scad" "$ROOT/tools/render/scene_v2_wrist.scad" >"$SCAD"
     PARTS="palm palm_cover palm_plate gauntlet act_sliders act_cover pins_wrist"
     for d in index middle ring little thumb; do PARTS="$PARTS ${d}_prox ${d}_dist ${d}_pad"; done
 else

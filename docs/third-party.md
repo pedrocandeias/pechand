@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.61.0 (2026-12-06) -->
+<!-- pechand-version: 0.66.0 (2026-12-11) -->
 # Third-Party Sources
 
 The legacy sources and third-party reference files named below were moved to `openscad/old/`,
@@ -80,10 +80,11 @@ was read to understand the arrangement (single guide along the forearm, tensione
 upper-arm cuff). The PEC HAND duct is generated from PEC HAND parameters, with five separate
 bores on the shell crown; no geometry, dimensions or code were copied.
 
-## Kwawu Arm 2.0 / 3.0 (Jacquin Buchanan) — ideas only, no geometry (`openscad/pechandv2.scad`)
+## Kwawu Arm 2.0 / 3.0 (Jacquin Buchanan) — ideas only, no geometry (`openscad/pechandv2.scad`, `openscad/pechandv21.scad`)
 
-PEC HAND 2.0, in development in `openscad/pechandv2.scad`, takes design direction from the Kwawu
-arm. Sources read: "Using OpenSCAD to Render Kwawu 2.0 Prosthetic Hand" (J. Buchanan, 2018,
+PEC HAND 2.0 and 2.1, in development in `openscad/pechandv2.scad` and `openscad/pechandv21.scad`
+(2.0 carries the skin of the 2.0 work up to 0.59.0 over the mechanics of `pechand.scad` 0.65.2;
+2.1 is the 2.0 model of 0.66.0), take design direction from the Kwawu arm. Sources read: "Using OpenSCAD to Render Kwawu 2.0 Prosthetic Hand" (J. Buchanan, 2018,
 CC BY 4.0); "Kwawu Arm 3.0 Wrap Version Instruction Guide" (J. Buchanan, 2022, CC BY 4.0,
 https://3d.nih.gov/entries/3DPX-021888, https://www.thingiverse.com/thing:5334320); "Kwawu 3.0 –
 Socket.scad" (J. Buchanan; its header states Creative Commons Attribution-ShareAlike, NIH 3D lists
