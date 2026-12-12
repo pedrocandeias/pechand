@@ -1,8 +1,8 @@
-<!-- pechand-version: 0.66.0 (2026-12-11) -->
+<!-- pechand-version: 0.66.1 (2026-12-12) -->
 # PEC HAND 2.0 — in development
 
 From 0.66.0, PEC HAND 2.0 is the hand of the reference model with a more human skin. It keeps
-the mechanics of `openscad/pechand.scad` at 0.65.2 (printed pins, ears and tongues, elastic cord
+the mechanics of `openscad/pechand.scad` at 0.66.0 (printed pins, ears and tongues, elastic cord
 return, the two-motion swivel thumb, the dorsal tendon runs, the tensioner block) and changes only
 what the hand looks like: no openings, covered joints, nails, rounded fingers. It is developed in
 `openscad/pechandv2.scad`. **It is work in progress:** its parameters and parts may still change,
@@ -16,14 +16,17 @@ thumb after the user's reference hand, contact between the digits) is now PEC HA
 **How the file was made.** `pechandv2.scad` is `pechand.scad` of 0.65.2 (commit 7423def) with the
 skin of the 2.0 development file merged in with `git merge-file`: 0.51.1 (palm plan shape, closed
 back, sunk wrist-pin heads, rest cascade) and 0.52.0 (finger section, segments, curled fingertip,
-pulp pads, elastic caps), then the nail outline of 0.59.0, then the work of 0.66.0 below. The
+pulp pads, elastic caps), then the nail outline of 0.59.0, then the work of 0.66.0 below. In 0.66.1
+the thumb moved to its place and lengths of `pechand.scad` 0.66.0 (`thumb_pos_x` 38, phalanges 32
+and 28 mm), with that release's two fixes for coincident faces, so the mechanics are those of
+`pechand.scad` 0.66.0. The
 flexure joints, the flex coupons and the 2.1 thumb were left out. The ideas learned from the Kwawu
 arm (Jacquin Buchanan) are listed in `docs/third-party.md`; no Kwawu geometry, code or dimensions
 were copied.
 
-## What changes from 0.65.2
+## What changes from the reference model
 
-| Area | 0.65.2 (`pechand.scad`) | 2.0 (`pechandv2.scad`) |
+| Area | `pechand.scad` 0.66.0 | 2.0 (`pechandv2.scad`) |
 |---|---|---|
 | Mechanics | Pins, ears and tongues; elastic cords; swivel thumb; dorsal tendon runs | Unchanged |
 | Palm, palmar side | Deeper under the plates, with a heel slope towards the wrist | One flat plane from the wrist rim to the knuckles (`deep()` constant, `palm_arch_angle` 0), so that the palm can be thermoformed open later to fit a residual hand |
@@ -37,11 +40,12 @@ were copied.
 | Elastic cord | Open grooves and knot pockets, the cord over every joint | Closed tunnels from the palm to each fingertip; at each joint the cord wraps the smaller knuckle round in a groove under the hood; ten knot pockets closed by printed caps (`elastic_cap`): four on the palm (tilted flush with the knuckle slope, `pocket_slope`), five fingertips and the thumb's post |
 | Thumb swivel link | Open elastic groove on its back | Closed tunnel from the cord's entry to the thumb base |
 
-| Metric (defaults, echoed) | 0.65.2 | 2.0 |
+| Metric (defaults, echoed) | `pechand.scad` 0.66.0 | 2.0 |
 |---|---|---|
 | Tendon travel needed, index / little / thumb | 16.4 / 16.2 / 18.7 mm | 17.1 / 14.9 / 18.7 mm |
 | Wrist flexion needed for full closure | 45.7° of 48° | 45.7° of 48° |
-| Thumb pad to index pad: open / pose 0.5 / closest | 37.7 / 79.6 / 24.1 mm | 31.6 / 78.4 / 27.9 mm |
+| Thumb pad to index pad: open / pose 0.5 / closest | 67.3 / 90.1 / 26.7 mm | 61.5 / 85.8 / 30.0 mm |
+| Thumb pad to little-finger pad: open / closest | 92.8 / 63.2 mm | 86.4 / 65.2 mm |
 | Fingertip to palm underside at pose 1 (index … little) | 17.9 / 20.7 / 19.1 / 13.8 mm | 11.6 / 13.7 / 12.2 / 10.4 mm |
 
 The little finger closes 6° less than the others at its base joint (`little_mcp_flex_cut`): with
@@ -71,7 +75,7 @@ the flat palm and the fuller fingertip it touched the palm at pose 1 with 4° an
 
 ## Checks recorded
 
-0.66.0, final model: `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` (which adds
+0.66.1 (thumb of `pechand.scad` 0.66.0): `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` (which adds
 `elastic_cap` when the model has it) for right, left, the `auto_fit` small (70 × 78 mm) and large
 (100 × 112 mm) hands, elbow, humeral, shoulder and servo drive. All except the large hand: every
 part watertight as one body, 0 mm³ at all five poses (the thumb/index pair to pose 0.5, as the
@@ -79,12 +83,12 @@ script checks it). Large hand: see the limits.
 
 ## Known limits so far
 
-- **Large `auto_fit` hand (100 × 112 mm).** Interference 30.7 mm³ at pose 0 (thumb on the index),
-  0.7 mm³ at 0.75 and 197.3 mm³ at pose 1 (the folded thumb in the lower half of the swivel fork,
-  whose height follows the thumb width, 27 mm). The unchanged `pechand.scad` 0.65.2 fails the same
-  configuration (59 and about 145 mm³ at poses 0 and 1, without the thumb/index pair). Clearing it
+- **Large `auto_fit` hand (100 × 112 mm).** Interference 21.8 mm³ at pose 0 (thumb on the index),
+  0.7 mm³ at 0.75 and 198.7 mm³ at pose 1 (the folded thumb in the lower half of the swivel fork,
+  whose height follows the thumb width, 27 mm). `pechand.scad` 0.65.2 and 0.66.0 fail the same
+  configuration (0.66.0: 147 mm³ in its interference view at pose 1). Clearing it
   by `thumb_pitch`, `thumb_standoff` and `thumb_swing_max` alone took the thumb's opposition away;
-  it needs a change to the swivel thumb's mechanics and is recorded as a limit inherited from 0.65.2.
+  it needs a change to the swivel thumb's mechanics and is recorded as a limit inherited from the reference model.
 - **Elastic threading.** The cord runs through closed tunnels about 40 mm long on the proximal
   phalanx and about 30 mm from the palm pocket to the knuckle; threading it is harder than over
   open grooves. Bench item.

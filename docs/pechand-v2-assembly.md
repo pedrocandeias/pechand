@@ -1,8 +1,8 @@
-<!-- pechand-version: 0.66.0 (2026-12-11) -->
+<!-- pechand-version: 0.66.1 (2026-12-12) -->
 # PEC HAND 2.0 — assembly guide (in development)
 
 How the parts of `openscad/pechandv2.scad` go together. From 0.66.0, 2.0 keeps the mechanics of
-`openscad/pechand.scad` 0.65.2, so it is assembled as the reference model: follow the 1.x
+`openscad/pechand.scad` 0.66.0, so it is assembled as the reference model: follow the 1.x
 [visual assembly guide](pechand-assembly.md) and section 6 of
 [`pechand-reference.md`](pechand-reference.md) (pin types, tendon threading, knots, adjustment,
 purchased items). This page lists only **what differs in 2.0**. PEC HAND 2.0 is work in progress

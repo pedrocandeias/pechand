@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- pechand-version: 0.66.0 (2026-12-11) -->
+<!-- pechand-version: 0.66.1 (2026-12-12) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -39,7 +39,7 @@
     <div>
       <p class="eyebrow">01 / STATUS</p>
       <h2>In development.</h2>
-      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Mechanics from</dt><dd><code>openscad/pechand.scad</code> 0.65.2</dd><dt>Next</dt><dd>PEC HAND 2.1, the redesigned hand</dd></dl>
+      <dl><dt>File</dt><dd><code>openscad/pechandv2.scad</code></dd><dt>Mechanics from</dt><dd><code>openscad/pechand.scad</code> 0.66.0</dd><dt>Next</dt><dd>PEC HAND 2.1, the redesigned hand</dd></dl>
     </div>
     <div class="prose">
       <p>2.0 is the nearer step: the reference model's working parts under a skin that reads as a hand. The redesigned hand with covered flexure joints and a new thumb, which was 2.0 until 0.66.0, is now <a class="text-link" href="v21.html">PEC HAND 2.1</a>.</p>
@@ -49,10 +49,10 @@
 
   <section class="steps-section wrap" id="changes">
     <p class="eyebrow">02 / WHAT CHANGES</p>
-    <h2>From 0.65.2 to 2.0.</h2>
+    <h2>From the reference model to 2.0.</h2>
     <div class="files-wrap">
       <table class="files-table compare-table">
-        <thead><tr><th>Area</th><th>0.65.2</th><th>2.0</th></tr></thead>
+        <thead><tr><th>Area</th><th>Reference model</th><th>2.0</th></tr></thead>
         <tbody>
           <tr><td>Mechanics</td><td>Pins, ears and tongues; elastic cords; swivel thumb; dorsal tendon runs</td><td>Unchanged</td></tr>
           <tr><td>Palm, palmar side</td><td>Deeper under the plates, with a heel slope</td><td>One flat plane from the wrist to the knuckles, so the palm can be thermoformed open later to fit a residual hand</td></tr>
@@ -70,7 +70,7 @@
     <p class="eyebrow">03 / LIMITS SO FAR</p>
     <h2>What is not solved yet.</h2>
     <div class="prose"><ul>
-      <li>The large hand with <code>auto_fit</code> (100 × 112&nbsp;mm) does not pass the interference check: the folded thumb meets the swivel fork. The reference model 0.65.2 fails the same case; it needs a change to the swivel thumb.</li>
+      <li>The large hand with <code>auto_fit</code> (100 × 112&nbsp;mm) does not pass the interference check: the folded thumb meets the swivel fork. The reference model (0.65.2 and 0.66.0) fails the same case; it needs a change to the swivel thumb.</li>
       <li>The elastic cord runs through closed tunnels about 30–40&nbsp;mm long; threading it is a bench item.</li>
       <li>Nothing in the model checks the palm after thermoforming.</li>
       <li>The palmar slits at the joints, the tendon exits at the wrist and the pin heads on the sides stay visible.</li>

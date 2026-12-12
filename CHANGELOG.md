@@ -4,6 +4,18 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.66.1] - 2026-12-12
+
+### 2026-12-12
+#### PEC HAND 2.0 – Thumb of 0.66.0
+- update: `openscad/pechandv2.scad` takes the thumb place and lengths of `pechand.scad` 0.66.0 (the two-motion thumb of 0.61.1): `thumb_pos_x` 38 (was 72), `thumb_prox_len` 32 and `thumb_dist_len` 28 (were 36 and 32); 0.66.0 had built 2.0 on `pechand.scad` 0.65.2, whose thumb sat at the 0.61.0 place
+- fix: the two coincident-face fixes of `pechand.scad` 0.66.0: the thumb stub cylinder is 0.3 mm proud of the swivel tongue's flank (was 0.05), and the wrist lock disc lies 0.05 mm inside the lug plane
+- update: thumb pad to index pad 61.5 mm open, 85.8 mm at pose 0.5, closest 30.0 mm (were 31.6, 78.4, 27.9); thumb pad to little-finger pad 86.4 mm open, closest 65.2 mm; fingers and tendon travel unchanged
+
+#### PEC HAND 2.0 – Documents
+- update: `docs/pechand-v2.md`, `docs/pechand-v2-assembly.md`, `v2.html`, `TODO.md` and the header of `pechandv2.scad` name `pechand.scad` 0.66.0 as the source of the mechanics; the comparison table and metrics are against `pechand.scad` 0.66.0; new renders `assets/site/v2/v2-open.jpg` and `v2-closed.jpg`
+- note: export, mesh and interference (five poses) of `openscad/pechandv2.scad` passed for right, left, small `auto_fit`, elbow, humeral, shoulder and servo drive (every part watertight as one body, 0 mm³); the large `auto_fit` hand still fails (21.8, 0.7 and 198.7 mm³ at poses 0, 0.75 and 1), as `pechand.scad` 0.66.0 does (147 mm³ in its interference view at pose 1)
+
 ## [0.66.0] - 2026-12-11
 
 ### 2026-12-11
