@@ -4,6 +4,18 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.66.2] - 2026-12-12
+
+### 2026-12-12
+#### PEC HAND 2.0 – Thumb orientation
+- new: `thumb_roll` (−45°, range −60..0) turns the thumb about its own long axis at the base joint (`M_thumb()` and the base joint frame of `thumb_swivel_make()`): the nail faces outwards and the pulp towards the fingers, as in a human thumb; the base joint axis turns with it, so the thumb flexes towards the fingers; assert on the range
+- update: with `thumb_roll` below 0 the cut in the swivel link for the thumb's ears sweeps 14 mm further along the proximal phalanx (`shoulder_cut()` with `xlen`), since the phalanx now flexes out of the link's plane (with −30° and the short cut the phalanx met the link by 48 mm³ at pose 1)
+- update: thumb pad to index pad 57.5 mm open, 82.9 mm at pose 0.5, closest 19.2 mm (were 61.5, 85.8, 30.0); thumb pad to little-finger pad 78.9 mm open, closest 67.0 mm
+
+#### PEC HAND 2.0 – Documents
+- update: `docs/pechand-v2.md` and `v2.html` describe the thumb orientation; the page images are new renders under versioned names (`assets/site/v2/v2-open-0662.jpg`, `v2-closed-0662.jpg`) so that browsers do not show a cached copy; `v2-open.jpg` and `v2-closed.jpg` are removed
+- note: export, mesh and interference (five poses) of `openscad/pechandv2.scad` passed for right, left, small `auto_fit`, elbow, humeral, shoulder and servo drive (every part watertight as one body, 0 mm³); the large `auto_fit` hand still fails, now 141.4 mm³ at pose 0 (the turned thumb on the radial side of the palm beside the index), 2.2–2.5 mm³ at poses 0.25–0.75 and 12.4 mm³ at pose 1 (was 21.8, 0, 0, 0.7 and 198.7 mm³)
+
 ## [0.66.1] - 2026-12-12
 
 ### 2026-12-12

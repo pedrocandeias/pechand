@@ -1,4 +1,4 @@
-// pechand-version: 0.66.1 (2026-12-12)
+// pechand-version: 0.66.2 (2026-12-12)
 // PEC HAND — pechandv2.scad (version 2.0 in development: the mechanics of pechand.scad 0.66.0 with a more human skin).
 // From 0.66.0: pechand.scad of 0.65.2 (commit 7423def; thumb place and lengths of pechand.scad 0.66.0 from 0.66.1), with the 2.0 skin of pechandv2.scad 0.51.1 onwards merged in
 // (git merge-file; the 2.1 model, openscad/pechandv21.scad, is the 2.0 model of 0.66.0 before this).
@@ -170,6 +170,8 @@ thumb_link_len = 20; // [14:0.5:30]
 thumb_swing_max = 94; // [45:1:100]
 // Palmar tilt of the thumb at the hinge (0 = in the palm plane at rest)
 thumb_pitch = 38; // [-10:0.5:45]
+// 2.0: roll of the thumb about its own long axis at the base joint (deg; negative turns the pulp from the palm towards the fingers, as in a human thumb)
+thumb_roll = -45; // [-60:1:0]
 // Share of the closing stroke taken by motion 1 (the pose at which the swivel reaches its stop)
 thumb_seq = 0.58; // [0.1:0.01:0.7]
 
@@ -417,7 +419,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.66.1";
+pechand_version = "0.66.2";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -710,7 +712,7 @@ M_swj = M_tsw * Rxm(90);
 function tc1(c) = min(1, c / thumb_seq);
 function tc2(c) = max(0, (c - thumb_seq) / (1 - thumb_seq));
 function M_sw(c) = M_tsw * Rzm(tc1(c) * thumb_swing_max);
-function M_thumb(c = 0) = M_sw(c) * Tm([thumb_link_len, 0, 0]) * Rym(thumb_pitch);
+function M_thumb(c = 0) = M_sw(c) * Tm([thumb_link_len, 0, 0]) * Rym(thumb_pitch) * Rxm(thumb_roll);
 M_D = Tm([palm_x0, 0, zfA]) * Rym(facet_ang);            // dorsal facet frame
 function dcl(i, c) = i == 4 ? tc2(c) : c;                // share of the stroke at the digit's own joints
 function Mf(i, c = 0) = i == 4 ? M_thumb(c) : (i < 2 ? M_grp_r : M_grp_u) * Tm([0, dyl[i], 0]);
@@ -1193,6 +1195,7 @@ assert(sw_el_arm(0) >= 1 && sw_el_arm(thumb_swing_max) >= 1,
        str("thumb swivel: the return elastic does not turn it back (lever arm rest ", sw_el_arm(0), ", stop ", sw_el_arm(thumb_swing_max), " mm)"));
 assert(sw_seq_ratio < 1, "thumb: the fold would start before the swivel (one elastic): move the knot post or the tendon guide");
 assert(thumb_pitch >= -10 && thumb_pitch <= 45, "thumb_pitch: -10..45 deg");
+assert(thumb_roll >= -60 && thumb_roll <= 0, "thumb_roll: -60..0 deg");
 assert(thumb_seq >= 0.1 && thumb_seq <= 0.7, "thumb_seq: 0.1..0.7");
 assert(sw_zg - tendon_hole_d / 2 >= -sw_W / 2 + 2 * min_wall, "thumb swivel: tendon groove too close to the underside of the fork");
 assert(thumb_ip_rest_flex >= 0 && thumb_ip_rest_flex <= 60 && thumb_mcp_flex_max >= 10 && thumb_mcp_flex_max <= 150
@@ -2175,12 +2178,14 @@ module sw_post_cut() {
 // of the thumb's base joint at the end of the link. Bed face: the underside of the fork.
 module thumb_swivel_make() {
     Re = dRe[4];
-    MT = Tm([thumb_link_len, 0, 0]) * Rym(thumb_pitch);    // thumb base joint
+    MT = Tm([thumb_link_len, 0, 0]) * Rym(thumb_pitch) * Rxm(thumb_roll);    // thumb base joint
     difference() {
         union() {
             difference() {
                 multmatrix(Rxm(90)) xz_extrude(sw_W) ear2d(sw_Re, sw_Re, thumb_link_len);
-                multmatrix(MT) shoulder_cut(Re, dZb[4], dFlex1[4], dW[4] + 1.5);   // room for the thumb's ears
+                // room for the thumb's ears (2.0: with thumb_roll the phalanx flexes out of the link's plane, so the sweep runs
+                // further along it)
+                multmatrix(MT) shoulder_cut(Re, dZb[4], dFlex1[4], dW[4] + 1.5, thumb_roll < 0 ? Re + 14 : 0);
                 multmatrix(Rxm(90)) slot_cut(sw_Re, sw_Re, thumb_swing_max, sw_tg);
             }
             multmatrix(MT) tongue(Re, dZb[4], dWt1[4], joint_hood_t > 0 ? hood_r(Re) : undef);

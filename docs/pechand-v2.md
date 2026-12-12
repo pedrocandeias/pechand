@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.66.1 (2026-12-12) -->
+<!-- pechand-version: 0.66.2 (2026-12-12) -->
 # PEC HAND 2.0 — in development
 
 From 0.66.0, PEC HAND 2.0 is the hand of the reference model with a more human skin. It keeps
@@ -39,13 +39,14 @@ were copied.
 | Joints | Open slot on the back of each joint, tongue and gap visible | Covered: the tongue's knuckle round is 1.35 mm smaller and the next part closes over it with a 1 mm hood that stays within the ear radius, flush with the skin; behind the axis the slot stays open up to the round's top, so the part still slides on from behind (`joint_hood_t`; 0 restores the open joints) |
 | Elastic cord | Open grooves and knot pockets, the cord over every joint | Closed tunnels from the palm to each fingertip; at each joint the cord wraps the smaller knuckle round in a groove under the hood; ten knot pockets closed by printed caps (`elastic_cap`): four on the palm (tilted flush with the knuckle slope, `pocket_slope`), five fingertips and the thumb's post |
 | Thumb swivel link | Open elastic groove on its back | Closed tunnel from the cord's entry to the thumb base |
+| Thumb orientation | The pulp faces the palm, as on the fingers | Turned 45° about its own long axis at the base joint (`thumb_roll` −45): the nail faces outwards and the pulp towards the fingers, as in a human thumb; the base joint axis turns with it, so the thumb flexes towards the fingers; the link's cut for the thumb's ears runs 14 mm further along the phalanx |
 
 | Metric (defaults, echoed) | `pechand.scad` 0.66.0 | 2.0 |
 |---|---|---|
 | Tendon travel needed, index / little / thumb | 16.4 / 16.2 / 18.7 mm | 17.1 / 14.9 / 18.7 mm |
 | Wrist flexion needed for full closure | 45.7° of 48° | 45.7° of 48° |
-| Thumb pad to index pad: open / pose 0.5 / closest | 67.3 / 90.1 / 26.7 mm | 61.5 / 85.8 / 30.0 mm |
-| Thumb pad to little-finger pad: open / closest | 92.8 / 63.2 mm | 86.4 / 65.2 mm |
+| Thumb pad to index pad: open / pose 0.5 / closest | 67.3 / 90.1 / 26.7 mm | 57.5 / 82.9 / 19.2 mm |
+| Thumb pad to little-finger pad: open / closest | 92.8 / 63.2 mm | 78.9 / 67.0 mm |
 | Fingertip to palm underside at pose 1 (index … little) | 17.9 / 20.7 / 19.1 / 13.8 mm | 11.6 / 13.7 / 12.2 / 10.4 mm |
 
 The little finger closes 6° less than the others at its base joint (`little_mcp_flex_cut`): with
@@ -75,7 +76,7 @@ the flat palm and the fuller fingertip it touched the palm at pose 1 with 4° an
 
 ## Checks recorded
 
-0.66.1 (thumb of `pechand.scad` 0.66.0): `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` (which adds
+0.66.2 (thumb of `pechand.scad` 0.66.0, `thumb_roll` −45): `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` (which adds
 `elastic_cap` when the model has it) for right, left, the `auto_fit` small (70 × 78 mm) and large
 (100 × 112 mm) hands, elbow, humeral, shoulder and servo drive. All except the large hand: every
 part watertight as one body, 0 mm³ at all five poses (the thumb/index pair to pose 0.5, as the
@@ -83,9 +84,11 @@ script checks it). Large hand: see the limits.
 
 ## Known limits so far
 
-- **Large `auto_fit` hand (100 × 112 mm).** Interference 21.8 mm³ at pose 0 (thumb on the index),
-  0.7 mm³ at 0.75 and 198.7 mm³ at pose 1 (the folded thumb in the lower half of the swivel fork,
-  whose height follows the thumb width, 27 mm). `pechand.scad` 0.65.2 and 0.66.0 fail the same
+- **Large `auto_fit` hand (100 × 112 mm).** With `thumb_roll` −45: interference 141.4 mm³ at pose 0 (the
+  turned thumb on the radial side of the palm beside the index), 2.2–2.5 mm³ at poses 0.25–0.75 and
+  12.4 mm³ at pose 1; with the thumb unturned it was 21.8 mm³ at pose 0 (thumb on the index) and
+  198.7 mm³ at pose 1 (the folded thumb in the lower half of the swivel fork, whose height follows
+  the thumb width, 27 mm). `pechand.scad` 0.65.2 and 0.66.0 fail the same
   configuration (0.66.0: 147 mm³ in its interference view at pose 1). Clearing it
   by `thumb_pitch`, `thumb_standoff` and `thumb_swing_max` alone took the thumb's opposition away;
   it needs a change to the swivel thumb's mechanics and is recorded as a limit inherited from the reference model.
