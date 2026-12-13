@@ -1,4 +1,4 @@
-<!-- pechand-version: 0.66.2 (2026-12-12) -->
+<!-- pechand-version: 0.66.3 (2026-12-12) -->
 # PEC HAND 2.0 — in development
 
 From 0.66.0, PEC HAND 2.0 is the hand of the reference model with a more human skin. It keeps
@@ -40,6 +40,7 @@ were copied.
 | Elastic cord | Open grooves and knot pockets, the cord over every joint | Closed tunnels from the palm to each fingertip; at each joint the cord wraps the smaller knuckle round in a groove under the hood; ten knot pockets closed by printed caps (`elastic_cap`): four on the palm (tilted flush with the knuckle slope, `pocket_slope`), five fingertips and the thumb's post |
 | Thumb swivel link | Open elastic groove on its back | Closed tunnel from the cord's entry to the thumb base |
 | Thumb orientation | The pulp faces the palm, as on the fingers | Turned 45° about its own long axis at the base joint (`thumb_roll` −45): the nail faces outwards and the pulp towards the fingers, as in a human thumb; the base joint axis turns with it, so the thumb flexes towards the fingers; the link's cut for the thumb's ears runs 14 mm further along the phalanx |
+| Thumb swivel link and its support | A flat plate with square edges; the palm's support a cylinder with square rims | A slab round at both ends with rounded rims (`thumb_link_round` 3 mm), ending 3 mm short of the base joint axis; the base joint's tongue is trimmed to the link and its knuckle round, so the turned thumb's tongue does not stand out; the support on the palm has the same rounded rims |
 
 | Metric (defaults, echoed) | `pechand.scad` 0.66.0 | 2.0 |
 |---|---|---|
@@ -76,7 +77,7 @@ the flat palm and the fuller fingertip it touched the palm at pose 1 with 4° an
 
 ## Checks recorded
 
-0.66.2 (thumb of `pechand.scad` 0.66.0, `thumb_roll` −45): `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` (which adds
+0.66.3 (thumb of `pechand.scad` 0.66.0, `thumb_roll` −45, rounded thumb link): `PECHAND_SCAD=openscad/pechandv2.scad tests/export_parts.sh` (which adds
 `elastic_cap` when the model has it) for right, left, the `auto_fit` small (70 × 78 mm) and large
 (100 × 112 mm) hands, elbow, humeral, shoulder and servo drive. All except the large hand: every
 part watertight as one body, 0 mm³ at all five poses (the thumb/index pair to pose 0.5, as the
@@ -85,8 +86,8 @@ script checks it). Large hand: see the limits.
 ## Known limits so far
 
 - **Large `auto_fit` hand (100 × 112 mm).** With `thumb_roll` −45: interference 141.4 mm³ at pose 0 (the
-  turned thumb on the radial side of the palm beside the index), 2.2–2.5 mm³ at poses 0.25–0.75 and
-  12.4 mm³ at pose 1; with the thumb unturned it was 21.8 mm³ at pose 0 (thumb on the index) and
+  turned thumb on the radial side of the palm beside the index), 2.2–2.5 mm³ at poses 0.25–1 (12.4 mm³ at pose 1
+  before the rounded link of 0.66.3); with the thumb unturned it was 21.8 mm³ at pose 0 (thumb on the index) and
   198.7 mm³ at pose 1 (the folded thumb in the lower half of the swivel fork, whose height follows
   the thumb width, 27 mm). `pechand.scad` 0.65.2 and 0.66.0 fail the same
   configuration (0.66.0: 147 mm³ in its interference view at pose 1). Clearing it

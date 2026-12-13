@@ -1,4 +1,4 @@
-// pechand-version: 0.66.2 (2026-12-12)
+// pechand-version: 0.66.3 (2026-12-12)
 // PEC HAND — pechandv2.scad (version 2.0 in development: the mechanics of pechand.scad 0.66.0 with a more human skin).
 // From 0.66.0: pechand.scad of 0.65.2 (commit 7423def; thumb place and lengths of pechand.scad 0.66.0 from 0.66.1), with the 2.0 skin of pechandv2.scad 0.51.1 onwards merged in
 // (git merge-file; the 2.1 model, openscad/pechandv21.scad, is the 2.0 model of 0.66.0 before this).
@@ -172,6 +172,8 @@ thumb_swing_max = 94; // [45:1:100]
 thumb_pitch = 38; // [-10:0.5:45]
 // 2.0: roll of the thumb about its own long axis at the base joint (deg; negative turns the pulp from the palm towards the fingers, as in a human thumb)
 thumb_roll = -45; // [-60:1:0]
+// 2.0: radius of the rounded rims of the thumb swivel link and of its support on the palm (mm)
+thumb_link_round = 3; // [0.5:0.5:4]
 // Share of the closing stroke taken by motion 1 (the pose at which the swivel reaches its stop)
 thumb_seq = 0.58; // [0.1:0.01:0.7]
 
@@ -419,7 +421,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.66.2";
+pechand_version = "0.66.3";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -1196,6 +1198,8 @@ assert(sw_el_arm(0) >= 1 && sw_el_arm(thumb_swing_max) >= 1,
 assert(sw_seq_ratio < 1, "thumb: the fold would start before the swivel (one elastic): move the knot post or the tendon guide");
 assert(thumb_pitch >= -10 && thumb_pitch <= 45, "thumb_pitch: -10..45 deg");
 assert(thumb_roll >= -60 && thumb_roll <= 0, "thumb_roll: -60..0 deg");
+assert(thumb_link_round >= 0.5 && thumb_link_round <= min(4, sw_W / 2 - sw_tg / 2 - side_gap - min_wall),
+       "thumb_link_round: 0.5..4 mm, and the fork's cheeks must keep a flat round the swivel tongue");
 assert(thumb_seq >= 0.1 && thumb_seq <= 0.7, "thumb_seq: 0.1..0.7");
 assert(sw_zg - tendon_hole_d / 2 >= -sw_W / 2 + 2 * min_wall, "thumb swivel: tendon groove too close to the underside of the fork");
 assert(thumb_ip_rest_flex >= 0 && thumb_ip_rest_flex <= 60 && thumb_mcp_flex_max >= 10 && thumb_mcp_flex_max <= 150
@@ -2155,7 +2159,7 @@ module thumb_stub() {
     // support of the swivel tongue: from behind the pin to the radial wall, blended down to the wrist
     hull() {
         // (r 0.05 mm over sw_Re: its flank would otherwise lie on the flat side of the swivel tongue and leave a zero-thickness sheet)
-        multmatrix(M_tsw) translate([-(sw_Re + joint_gap + 3), 0, 0]) cylinder(r = sw_Re + 0.3, h = sw_W, center = true);   // 0.3 proud of the tongue flat: no coincident faces
+        multmatrix(M_tsw) translate([-(sw_Re + joint_gap + 3), 0, 0]) multmatrix(Rxm(90)) pill_disc(sw_Re + 0.3, sw_W, thumb_link_round);   // 0.3 proud of the tongue flat: no coincident faces (2.0: rounded rims)
         for (t = [0, 0.5, 1]) let (x = thumb_x_e - 4 - thenar_len * t, r = lerp(sw_Re, thenar_r0, t * t))
             translate([x, hyp(x) - r, lerp(thumb_pos_z, thenar_z0, t)]) sphere(r = r);
     }
@@ -2174,6 +2178,11 @@ module sw_post_cut() {
         translate([0, 0, sw_post_h + 1 - elastic_cap_t]) cylinder(d = knot_d + 1 + 2 * elastic_cap_ledge, h = 3, $fn = 24);
     }
 }
+// 2.0: body of the swivel link, M_tsw frame: a slab of the fork's height from the swivel pin to the thumb's base
+// joint, round at both ends, with rounded rims (thumb_link_round) instead of square edges; its distal end disc is
+// centred 3 mm short of the base joint axis (the tongue carries the joint): centred on the axis, the turned thumb's
+// sweep (thumb_roll) cut a loose sliver from the rim
+module thumb_link_body() multmatrix(Rxm(90)) hull() for (x = [0, thumb_link_len - 3]) translate([x, 0, 0]) pill_disc(sw_Re, sw_W, thumb_link_round);
 // Thumb swivel (motion 1), in the M_tsw frame: fork round the palm's swivel tongue, link, and the tongue
 // of the thumb's base joint at the end of the link. Bed face: the underside of the fork.
 module thumb_swivel_make() {
@@ -2182,13 +2191,17 @@ module thumb_swivel_make() {
     difference() {
         union() {
             difference() {
-                multmatrix(Rxm(90)) xz_extrude(sw_W) ear2d(sw_Re, sw_Re, thumb_link_len);
+                thumb_link_body();
                 // room for the thumb's ears (2.0: with thumb_roll the phalanx flexes out of the link's plane, so the sweep runs
                 // further along it)
                 multmatrix(MT) shoulder_cut(Re, dZb[4], dFlex1[4], dW[4] + 1.5, thumb_roll < 0 ? Re + 14 : 0);
                 multmatrix(Rxm(90)) slot_cut(sw_Re, sw_Re, thumb_swing_max, sw_tg);
             }
-            multmatrix(MT) tongue(Re, dZb[4], dWt1[4], joint_hood_t > 0 ? hood_r(Re) : undef);
+            // (2.0: trimmed to the link and the knuckle round, so the turned thumb's tongue does not stand out of the link)
+            intersection() {
+                multmatrix(MT) tongue(Re, dZb[4], dWt1[4], joint_hood_t > 0 ? hood_r(Re) : undef);
+                union() { thumb_link_body(); multmatrix(MT) y_cyl(2 * (joint_hood_t > 0 ? hood_r(Re) : Re) + 0.02, dW[4]); }
+            }
         }
         multmatrix(Rxm(90)) y_cyl(pin_run_d, sw_W + 4);       // swivel pin, running in the fork
         if (snap) multmatrix(Rxm(90)) pin_seat_cut(sw_W, [-1, 1]);

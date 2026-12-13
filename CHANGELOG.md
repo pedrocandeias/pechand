@@ -4,6 +4,19 @@
 Format: one section per version; under it the date, the area changed, and one bullet per
 change starting with `new:`, `update:`, `fix:` or `note:`. Commit messages use the same text.
 
+## [0.66.3] - 2026-12-12
+
+### 2026-12-12
+#### PEC HAND 2.0 – Rounded thumb link
+- new: `thumb_link_round` (3 mm, range 0.5..4, assert that the fork's cheeks keep a flat round the swivel tongue) rounds the rims of the thumb swivel link and of its support on the palm
+- update: the swivel link body is a slab round at both ends with rounded rims (`thumb_link_body()`, `pill_disc()` hulled from the swivel pin to 3 mm short of the thumb's base joint axis) instead of the extruded `ear2d()` profile with square edges; centred on the axis, the turned thumb's sweep cut a loose 0.07 mm³ sliver from its rim
+- update: the tongue of the thumb's base joint is trimmed to the link body and its knuckle round, so with `thumb_roll` its root does not stand out of the link in points
+- update: the support of the swivel on the palm (`thumb_stub()`) starts from a disc with rounded rims instead of a square-rimmed cylinder
+
+#### PEC HAND 2.0 – Documents
+- update: `docs/pechand-v2.md` and `v2.html` describe the rounded link; the page images are new renders, `assets/site/v2/v2-open-0663.jpg` and `v2-closed-0663.jpg` (the 0662 files are removed)
+- note: export, mesh and interference (five poses) of `openscad/pechandv2.scad` passed for right, left, small `auto_fit`, elbow, humeral, shoulder and servo drive (every part watertight as one body, 0 mm³); the large `auto_fit` hand still fails at pose 0 (141.4 mm³, the turned thumb beside the index) and by 2.2–2.5 mm³ at poses 0.25–1 (12.4 mm³ at pose 1 before)
+
 ## [0.66.2] - 2026-12-12
 
 ### 2026-12-12
